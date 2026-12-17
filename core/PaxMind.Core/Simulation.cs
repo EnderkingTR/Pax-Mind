@@ -14,6 +14,9 @@ public sealed record SimulationOptions
 
     /// <summary>Keep every applied or rejected command (for tests, replays and debugging).</summary>
     public bool KeepJournal { get; init; }
+
+    /// <summary>Start with the game's systems (public opinion...). Tests of the pipeline itself turn it off.</summary>
+    public bool StandardSystems { get; init; } = true;
 }
 
 /// <summary>
@@ -53,6 +56,7 @@ public sealed class Simulation
         for (int c = 0; c < n; c++) _buffers[c] = new CommandBuffer();
         _systemPhase = SystemPhase;
         _aiPhase = AiPhase;
+        if (_options.StandardSystems) AddSystem(new PublicOpinionSystem());
     }
 
     /// <summary>Applied and rejected commands, oldest first (only with <see cref="SimulationOptions.KeepJournal"/>).</summary>

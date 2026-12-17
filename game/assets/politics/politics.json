@@ -10,7 +10,8 @@
    "party",
    "tribes",
    "unions"
-  ]
+  ],
+  "policy_effect": "stat approval|trust; value and lean on the 0..1 scale; effect = (value + lean . ideology) * issue salience * (lasting + (1 - lasting) * max(0, 1 - age / fade))"
  },
  "names": {
   "turkish": {
@@ -1207,8 +1208,8 @@
      "role": "government",
      "ideology": [
       -0.3,
-      -0.8,
-      -0.7
+      -0.6,
+      -0.6
      ],
      "appeal": []
     },
@@ -1343,9 +1344,9 @@
      "name_tr": "Sağ-dindar kamp",
      "role": "government",
      "ideology": [
-      0.4,
-      -0.5,
-      -0.5
+      0.35,
+      -0.35,
+      -0.45
      ],
      "appeal": [
       "haredi"
@@ -2439,6 +2440,335 @@
    "names": "arabic",
    "female": 0.0,
    "blocs": []
+  }
+ ],
+ "policies": [
+  {
+   "key": "fuel_subsidy",
+   "name": "Fuel subsidy",
+   "name_tr": "Akaryakıt sübvansiyonu",
+   "note_tr": "Fiyatları düşük tutar. Hemen hissedilir, alışılınca etkisi azalır. Kaldırmak, hiç koymamaktan daha çok kızdırır.",
+   "issue": "economy",
+   "effects": [
+    {
+     "stat": "approval",
+     "value": 0.03,
+     "lean": [
+      -0.06,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 180,
+     "lasting": 0.4
+    },
+    {
+     "stat": "approval",
+     "value": 0.015,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "settlement": [
+       "rural"
+      ]
+     },
+     "fade": 180,
+     "lasting": 0.4
+    }
+   ],
+   "on_remove": [
+    {
+     "stat": "approval",
+     "value": -0.07,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 150,
+     "lasting": 0.0
+    },
+    {
+     "stat": "trust",
+     "value": -0.03,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 150,
+     "lasting": 0.0
+    }
+   ]
+  },
+  {
+   "key": "wage_support",
+   "name": "Minimum wage support",
+   "name_tr": "Asgari ücret desteği",
+   "note_tr": "Devlet düşük ücretlerin bir kısmını üstlenir. Daha az eğitimli çalışanlar en çok fark eder.",
+   "issue": "economy",
+   "effects": [
+    {
+     "stat": "approval",
+     "value": 0.04,
+     "lean": [
+      -0.05,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "education": [
+       "low",
+       "mid"
+      ],
+      "age": [
+       "18-29",
+       "30-44",
+       "45-64"
+      ]
+     },
+     "fade": 120,
+     "lasting": 0.3
+    }
+   ],
+   "on_remove": [
+    {
+     "stat": "approval",
+     "value": -0.04,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "education": [
+       "low",
+       "mid"
+      ],
+      "age": [
+       "18-29",
+       "30-44",
+       "45-64"
+      ]
+     },
+     "fade": 120,
+     "lasting": 0.0
+    }
+   ]
+  },
+  {
+   "key": "social_media_limits",
+   "name": "Social media limits",
+   "name_tr": "Sosyal medya kısıtlaması",
+   "note_tr": "Platformlar yavaşlatılır, içerik kaldırma artar. Gençler ve özgürlükçüler tepki gösterir, otoriter eğilimliler destekler.",
+   "issue": "freedoms",
+   "effects": [
+    {
+     "stat": "approval",
+     "value": -0.02,
+     "lean": [
+      0.0,
+      0.0,
+      -0.08
+     ],
+     "target": {},
+     "fade": 365,
+     "lasting": 0.7
+    },
+    {
+     "stat": "approval",
+     "value": -0.04,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "age": [
+       "18-29",
+       "30-44"
+      ]
+     },
+     "fade": 365,
+     "lasting": 0.7
+    },
+    {
+     "stat": "trust",
+     "value": -0.03,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "education": [
+       "high"
+      ]
+     },
+     "fade": 365,
+     "lasting": 0.8
+    }
+   ],
+   "on_remove": []
+  },
+  {
+   "key": "refugee_returns",
+   "name": "Refugee returns",
+   "name_tr": "Sığınmacıların geri gönderilmesi",
+   "note_tr": "Sığınmacıların ülkelerine dönüşü hızlandırılır. Göçü dert edenler destekler, sığınmacılar devlete güvenini yitirir.",
+   "issue": "migration",
+   "effects": [
+    {
+     "stat": "approval",
+     "value": 0.03,
+     "lean": [
+      0.0,
+      -0.03,
+      -0.03
+     ],
+     "target": {},
+     "fade": 365,
+     "lasting": 0.6
+    },
+    {
+     "stat": "approval",
+     "value": -0.3,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "identity": [
+       "syrian"
+      ]
+     },
+     "fade": 365,
+     "lasting": 0.9
+    },
+    {
+     "stat": "trust",
+     "value": -0.2,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "identity": [
+       "syrian"
+      ]
+     },
+     "fade": 365,
+     "lasting": 0.9
+    }
+   ],
+   "on_remove": []
+  },
+  {
+   "key": "religious_education",
+   "name": "More religious education",
+   "name_tr": "Okullarda din eğitiminin artırılması",
+   "note_tr": "Din dersleri artırılır. Gelenekçiler destekler, sekülerler ve dinî azınlıklar karşı çıkar.",
+   "issue": "religion_values",
+   "effects": [
+    {
+     "stat": "approval",
+     "value": 0.0,
+     "lean": [
+      0.0,
+      -0.1,
+      0.0
+     ],
+     "target": {},
+     "fade": 365,
+     "lasting": 0.8
+    },
+    {
+     "stat": "approval",
+     "value": -0.06,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "identity": [
+       "copt",
+       "christian",
+       "druze",
+       "alawite"
+      ]
+     },
+     "fade": 365,
+     "lasting": 0.8
+    }
+   ],
+   "on_remove": []
+  },
+  {
+   "key": "anti_corruption",
+   "name": "Anti-corruption campaign",
+   "name_tr": "Yolsuzlukla mücadele kampanyası",
+   "note_tr": "Soruşturmalar ve denetimler başlatılır. Güveni artırır ama sonuç görülmezse etkisi söner; durdurmak kötü görünür.",
+   "issue": "corruption",
+   "effects": [
+    {
+     "stat": "approval",
+     "value": 0.03,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 270,
+     "lasting": 0.25
+    },
+    {
+     "stat": "trust",
+     "value": 0.05,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 270,
+     "lasting": 0.4
+    }
+   ],
+   "on_remove": [
+    {
+     "stat": "approval",
+     "value": -0.02,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 90,
+     "lasting": 0.0
+    },
+    {
+     "stat": "trust",
+     "value": -0.03,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 180,
+     "lasting": 0.0
+    }
+   ]
   }
  ]
 }

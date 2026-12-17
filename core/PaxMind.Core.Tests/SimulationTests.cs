@@ -35,6 +35,7 @@ public class SimulationTests
         var b = NewSim(parallel: false, chaos: true);
         for (int i = 0; i < 730; i++) { a.Tick(); b.Tick(); }
         Assert.True(a.Stats.CommandsAccepted > 100, "chaos brains should change the map");
+        Assert.Contains(a.Journal, r => r.Command is SetPolicy && r.Result.Accepted);
         Assert.Equal(a.World.ComputeHash(), b.World.ComputeHash());
     }
 

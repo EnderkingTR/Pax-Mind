@@ -1,6 +1,8 @@
 using PaxMind.Core.Map;
+using PaxMind.Core.Modifiers;
 using PaxMind.Core.People;
 using PaxMind.Core.Politics;
+using PaxMind.Core.Systems;
 
 namespace PaxMind.Core;
 
@@ -28,6 +30,9 @@ public sealed class WorldState
     /// <summary>Regimes, elites and leaders (TASARIM.md §6.6).</summary>
     public PoliticsTable Politics { get; }
 
+    /// <summary>Everything that pushes on people's opinion, with its cause (§10.2).</summary>
+    public ModifierTable Modifiers { get; }
+
     private readonly bool[] _changed;
     private readonly List<int> _changedList = [];
 
@@ -40,8 +45,11 @@ public sealed class WorldState
             throw new ArgumentException("the politics data was loaded for a different map", nameof(politics));
         Map = map;
         Provinces = new ProvinceTable(map, this);
-        Society = new SocietyTable(society);
+        Society = new SocietyTable(society, politics);
         Politics = new PoliticsTable(politics, seed);
+        Modifiers = new ModifierTable(map.CountryCount);
+        // approval and bloc support start where views and trust put them
+        for (int c = 0; c < map.CountryCount; c++) PublicOpinion.Step(this, c, settle: true);
         _changed = new bool[map.ProvinceCount + 1];
     }
 
@@ -72,6 +80,7 @@ public sealed class WorldState
         Provinces.HashInto(ref h);
         Society.HashInto(ref h);
         Politics.HashInto(ref h);
+        Modifiers.HashInto(ref h);
         return h.Value;
     }
 }

@@ -43,7 +43,7 @@
     },
     "trust": {
       "title": "Hükümete güven",
-      "text": "Halkın iktidardaki kurumlara güveni: hükümet, bakanlıklar, güvenlik güçleri. Lidere onay değildir. Lider değişse de güven hemen değişmez. %0 hiç güvenmiyor, %100 tamamen güveniyor."
+      "text": "Halkın iktidardaki kurumlara güveni: hükümet, bakanlıklar, güvenlik güçleri. Lidere onay değildir. Lider değişse de güven hemen değişmez; onaydan çok daha yavaş hareket eder. %0 hiç güvenmiyor, %100 tamamen güveniyor."
     },
     "activism": {
       "title": "Aktivizm",
@@ -91,11 +91,27 @@
     },
     "elites": {
       "title": "Elitler",
-      "text": "İktidarı ayakta tutan ya da devirebilecek güçlü gruplar: ordu, güvenlik servisleri, iş dünyası, din kurumu, iktidar partisi, aşiretler ve aileler, sendikalar. Yüzde, grubun siyasi gücüdür. En güçlü üçü gösterilir."
+      "text": "İktidarı ayakta tutan ya da devirebilecek güçlü gruplar: ordu, güvenlik servisleri, iş dünyası, din kurumu, iktidar partisi, aşiretler ve aileler, sendikalar.\n\nGüç: grubun siyasi ağırlığı.\nSadakat: lidere bağlılığı. Güçlü ama sadakati düşük bir grup lider için tehlikelidir."
     },
     "blocs": {
       "title": "Siyasi bloklar",
       "text": "İktidar ve muhalefet kampları. Her bloğun bir ideolojisi ve hitap ettiği kesimler vardır. Adlar tanımlayıcıdır; gerçek partiler değildir."
+    },
+    "approval": {
+      "title": "Lidere onay",
+      "text": "Halkın liderin işini onaylama oranı. Kişinin görüşlerinin lidere yakınlığından ve kurumlara güveninden doğar; politikalar ve olaylar onu yükseltir ya da düşürür.\n\nOk, değerin gittiği yeri gösterir. Kamuoyu ani değişmez: her hafta bu hedefe doğru biraz kayar."
+    },
+    "reasons": {
+      "title": "Nedenler",
+      "text": "Onayı şu an etkileyen kararlar ve olaylar, ortalama etkileriyle (puan). Bir etki herkese aynı gelmez: kesimin görüşlerine, kimliğine ve neyi önemsediğine göre değişir. Çoğu etki zamanla söner; insanlar alışır."
+    },
+    "vote_intention": {
+      "title": "Oy niyeti",
+      "text": "Yetişkinlerin hangi siyasi bloğa yakın durduğu. Görüş yakınlığından ve bloğun hitap ettiği kimliklerden doğar. İktidar bloğu liderin onayıyla birlikte yükselir ve düşer."
+    },
+    "policies": {
+      "title": "Politikalar",
+      "text": "Hükümetin açıp kapatabileceği kararlar. Bir politika açıldığında kesimlerin onayı ve güveni haftalar içinde değişir. Bazılarını kaldırmak, hiç koymamaktan daha çok kızdırır. Şimdilik bir maliyetleri yok; ekonomi sistemiyle gelecek."
     }
   }
 }

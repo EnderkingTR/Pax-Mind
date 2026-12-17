@@ -1,4 +1,5 @@
 using PaxMind.Core.Map;
+using PaxMind.Core.Politics;
 
 namespace PaxMind.Core.People;
 
@@ -30,9 +31,19 @@ public sealed class SocietyTable
     internal readonly double[] DemandArr;           // DemandOffset[country] + local cell * IssueCount + issue
     internal readonly int[] DemandOffset;
     internal readonly int[] IssueCountArr;
+    // public opinion (§6.7), moved weekly by the public opinion system
+    internal readonly double[] ApprovalArr;         // per cell: approval of the leader
+    internal readonly double[] BaseTrustArr;        // per cell: trust at the start, where trust returns to
+    internal readonly double[] SupportArr;          // SupportOffset[country] + local cell * BlocCount + bloc
+    internal readonly int[] SupportOffset;
+    internal readonly int[] BlocCountArr;
 
-    internal SocietyTable(SocietyDefinition def)
+    /// <summary>The starting data: identity groups, issues and other names.</summary>
+    public SocietyDefinition Definition { get; }
+
+    internal SocietyTable(SocietyDefinition def, PoliticsDefinition politics)
     {
+        Definition = def;
         var map = def.Map;
         Offset = new int[map.CountryCount];
         CellCount = new int[map.CountryCount];
@@ -65,6 +76,18 @@ public sealed class SocietyTable
             }
         }
         DemandArr = new double[demands];
+        ApprovalArr = new double[total];
+        BaseTrustArr = new double[total];
+        SupportOffset = new int[map.CountryCount];
+        BlocCountArr = new int[map.CountryCount];
+        int support = 0;
+        foreach (var c in map.Countries)
+        {
+            SupportOffset[c.Index] = support;
+            BlocCountArr[c.Index] = CellCount[c.Index] > 0 ? politics.For(c.Index)?.Blocs.Count ?? 0 : 0;
+            support += CellCount[c.Index] * BlocCountArr[c.Index];
+        }
+        SupportArr = new double[support];
         ProvinceCountry = new int[map.ProvinceCount + 1];
         Array.Fill(ProvinceCountry, MapDefinition.None);
         ProvinceUrbanArr = new double[map.ProvinceCount + 1];
@@ -95,6 +118,78 @@ public sealed class SocietyTable
             }
         }
         ProvinceIdentityArr = shares.ToArray();
+        for (int i = 0; i < total; i++) BaseTrustArr[i] = ValueArr[i * CountryOpinion.ValueCount + (int)Opinion.Trust];
+    }
+
+    // A column is one number per cell of a country: value of local cell i = Arr[Base + i * Stride].
+    private readonly record struct Column(double[] Arr, int Base, int Stride);
+
+    private Column ValueColumn(int country, Opinion opinion)
+        => new(ValueArr, Offset[country] * CountryOpinion.ValueCount + (int)opinion, CountryOpinion.ValueCount);
+
+    private Column ApprovalColumn(int country) => new(ApprovalArr, Offset[country], 1);
+
+    private Column SupportColumn(int country, int bloc)
+    {
+        if ((uint)bloc >= (uint)BlocCountArr[country]) throw new ArgumentOutOfRangeException(nameof(bloc));
+        return new(SupportArr, SupportOffset[country] + bloc, BlocCountArr[country]);
+    }
+
+    private double MeanOf(int country, Column col)
+    {
+        double sum = 0, people = 0;
+        int o = Offset[country];
+        for (int i = 0; i < CellCount[country]; i++)
+        {
+            double n = CellPeople[o + i];
+            sum += n * col.Arr[col.Base + i * col.Stride];
+            people += n;
+        }
+        return people > 0 ? sum / people : 0;
+    }
+
+    private void MeanByOf(int country, SocietyAxis axis, Column col, Span<double> into)
+    {
+        int size = AxisSize(country, axis);
+        if (into.Length < size) throw new ArgumentException("span too small", nameof(into));
+        Span<double> people = stackalloc double[Cells.MaxIdentities > Cells.AgeBands ? Cells.MaxIdentities : Cells.AgeBands];
+        into[..size].Clear();
+        int o = Offset[country];
+        for (int i = 0; i < CellCount[country]; i++)
+        {
+            int at = Cells.On(i, axis);
+            double n = CellPeople[o + i];
+            into[at] += n * col.Arr[col.Base + i * col.Stride];
+            people[at] += n;
+        }
+        for (int k = 0; k < size; k++) into[k] = people[k] > 0 ? into[k] / people[k] : 0;
+    }
+
+    private double ProvinceMeanOf(int province, int country, Column col)
+    {
+        int o = Offset[country];
+        double sum = 0, weight = 0;
+        for (int g = 0; g < IdentityCountArr[country]; g++)
+        {
+            double share = ProvinceIdentityShare(province, g);
+            if (share <= 0) continue;
+            for (int st = 0; st < Cells.Settlements; st++)
+            {
+                double w = share * (st == (int)Settlement.Urban ? ProvinceUrbanArr[province] : ProvinceRuralArr[province]);
+                if (w <= 0) continue;
+                double groupSum = 0, groupPeople = 0;
+                for (int i = g * Cells.PerIdentity + st; i < (g + 1) * Cells.PerIdentity; i += Cells.Settlements)
+                {
+                    double n = CellPeople[o + i];
+                    groupSum += n * col.Arr[col.Base + i * col.Stride];
+                    groupPeople += n;
+                }
+                if (groupPeople <= 0) continue;
+                sum += w * groupSum / groupPeople;
+                weight += w;
+            }
+        }
+        return weight > 0 ? sum / weight : 0;
     }
 
     /// <summary>True if the country has a modelled society (every playable country does).</summary>
@@ -175,39 +270,14 @@ public sealed class SocietyTable
     }
 
     /// <summary>The country's adults' average of one opinion, weighted by people.</summary>
-    public double Mean(int country, Opinion opinion)
-    {
-        double sum = 0, people = 0;
-        int o = Offset[country];
-        for (int i = 0; i < CellCount[country]; i++)
-        {
-            double n = CellPeople[o + i];
-            sum += n * ValueArr[(o + i) * CountryOpinion.ValueCount + (int)opinion];
-            people += n;
-        }
-        return people > 0 ? sum / people : 0;
-    }
+    public double Mean(int country, Opinion opinion) => MeanOf(country, ValueColumn(country, opinion));
 
     /// <summary>
     /// Average of one opinion at each position of an axis, e.g. trust per age band.
     /// <paramref name="into"/> needs <see cref="AxisSize"/> slots.
     /// </summary>
     public void MeanBy(int country, SocietyAxis axis, Opinion opinion, Span<double> into)
-    {
-        int size = AxisSize(country, axis);
-        if (into.Length < size) throw new ArgumentException("span too small", nameof(into));
-        Span<double> people = stackalloc double[Cells.MaxIdentities > Cells.AgeBands ? Cells.MaxIdentities : Cells.AgeBands];
-        into[..size].Clear();
-        int o = Offset[country];
-        for (int i = 0; i < CellCount[country]; i++)
-        {
-            int at = Cells.On(i, axis);
-            double n = CellPeople[o + i];
-            into[at] += n * ValueArr[(o + i) * CountryOpinion.ValueCount + (int)opinion];
-            people[at] += n;
-        }
-        for (int k = 0; k < size; k++) into[k] = people[k] > 0 ? into[k] / people[k] : 0;
-    }
+        => MeanByOf(country, axis, ValueColumn(country, opinion), into);
 
     /// <summary>
     /// Average of one opinion among a province's people. Cells are not kept per province, so this
@@ -217,31 +287,48 @@ public sealed class SocietyTable
     public double ProvinceMean(int province, Opinion opinion)
     {
         int country = ProvinceCountry[province];
-        if (country == MapDefinition.None) return 0;
-        int o = Offset[country];
-        double sum = 0, weight = 0;
-        for (int g = 0; g < IdentityCountArr[country]; g++)
-        {
-            double share = ProvinceIdentityShare(province, g);
-            if (share <= 0) continue;
-            for (int st = 0; st < Cells.Settlements; st++)
-            {
-                double w = share * (st == (int)Settlement.Urban ? ProvinceUrbanArr[province] : ProvinceRuralArr[province]);
-                if (w <= 0) continue;
-                double groupSum = 0, groupPeople = 0;
-                for (int i = g * Cells.PerIdentity + st; i < (g + 1) * Cells.PerIdentity; i += Cells.Settlements)
-                {
-                    double n = CellPeople[o + i];
-                    groupSum += n * ValueArr[(o + i) * CountryOpinion.ValueCount + (int)opinion];
-                    groupPeople += n;
-                }
-                if (groupPeople <= 0) continue;
-                sum += w * groupSum / groupPeople;
-                weight += w;
-            }
-        }
-        return weight > 0 ? sum / weight : 0;
+        return country == MapDefinition.None ? 0 : ProvinceMeanOf(province, country, ValueColumn(country, opinion));
     }
+
+    // ---- public opinion (§6.7) -------------------------------------------------------------
+
+    /// <summary>Approval of the leader in one cell (0..1).</summary>
+    public double Approval(int country, int cell)
+    {
+        if ((uint)cell >= (uint)CellCount[country]) throw new ArgumentOutOfRangeException(nameof(cell));
+        return ApprovalArr[Offset[country] + cell];
+    }
+
+    /// <summary>Approval of the leader among all adults.</summary>
+    public double MeanApproval(int country) => MeanOf(country, ApprovalColumn(country));
+
+    /// <summary>Approval at each position of an axis. <paramref name="into"/> needs <see cref="AxisSize"/> slots.</summary>
+    public void MeanApprovalBy(int country, SocietyAxis axis, Span<double> into) => MeanByOf(country, axis, ApprovalColumn(country), into);
+
+    /// <summary>Approval of the leader among a province's people (see <see cref="ProvinceMean"/>).</summary>
+    public double ProvinceApproval(int province)
+    {
+        int country = ProvinceCountry[province];
+        return country == MapDefinition.None ? 0 : ProvinceMeanOf(province, country, ApprovalColumn(country));
+    }
+
+    /// <summary>Political blocs people choose between; 0 where blocs are not modelled yet.</summary>
+    public int BlocCount(int country) => BlocCountArr[country];
+
+    /// <summary>Share of a cell that supports a bloc (a cell's shares add up to 1).</summary>
+    public double Support(int country, int cell, int bloc)
+    {
+        if ((uint)cell >= (uint)CellCount[country]) throw new ArgumentOutOfRangeException(nameof(cell));
+        var col = SupportColumn(country, bloc);
+        return col.Arr[col.Base + cell * col.Stride];
+    }
+
+    /// <summary>Share of the country's adults that supports a bloc (vote intention).</summary>
+    public double MeanSupport(int country, int bloc) => MeanOf(country, SupportColumn(country, bloc));
+
+    /// <summary>Support for a bloc at each position of an axis.</summary>
+    public void MeanSupportBy(int country, SocietyAxis axis, int bloc, Span<double> into)
+        => MeanByOf(country, axis, SupportColumn(country, bloc), into);
 
     public int IssueCount(int country) => IssueCountArr[country];
 
@@ -307,5 +394,7 @@ public sealed class SocietyTable
         foreach (double v in ValueArr) h.Add(v);
         foreach (double v in MediaArr) h.Add(v);
         foreach (double v in DemandArr) h.Add(v);
+        foreach (double v in ApprovalArr) h.Add(v);
+        foreach (double v in SupportArr) h.Add(v);
     }
 }

@@ -1,4 +1,5 @@
-"""Checks politics_2027.toml and writes game/assets/politics/politics.json (TASARIM.md §6.6).
+"""Checks politics_2027.toml and policies_2027.toml and writes game/assets/politics/politics.json
+(TASARIM.md §6.6, §6.7).
 
 Hand-written data only; no downloads. Run after the society data is built, because identity
 group keys are checked against game/assets/society/society.json.
@@ -17,6 +18,12 @@ SOCIETY = ROOT / "game" / "assets" / "society" / "society.json"
 REGIME = ("elections", "press", "courts", "coalition")
 ELITES = ("army", "security", "business", "clergy", "party", "tribes", "unions")
 ROLES = ("government", "opposition")
+STATS = ("approval", "trust")
+AXES = {
+    "age": ("18-29", "30-44", "45-64", "65+"),
+    "education": ("low", "mid", "high"),
+    "settlement": ("urban", "rural"),
+}
 
 
 class BuildError(Exception):
@@ -99,6 +106,52 @@ def country(tag: str, c: dict, name_sets: dict, identities: list[str]) -> dict:
     }
 
 
+def effect(where: str, e: dict, identities: set[str]) -> dict:
+    known = {"stat", "value", "lean", "target", "fade", "lasting"}
+    if set(e) - known:
+        raise BuildError(f"{where}: unknown fields {sorted(set(e) - known)}")
+    if e.get("stat") not in STATS:
+        raise BuildError(f"{where}: stat must be one of {STATS}")
+    target = {}
+    for axis, keys in e.get("target", {}).items():
+        allowed = identities if axis == "identity" else AXES.get(axis)
+        if allowed is None:
+            raise BuildError(f"{where}: unknown target axis '{axis}'")
+        bad = set(keys) - set(allowed)
+        if bad or not keys:
+            raise BuildError(f"{where}: target {axis} has unknown or no keys {sorted(bad)}")
+        target[axis] = list(keys)
+    fade = e.get("fade", 0)
+    if not isinstance(fade, int) or fade < 0:
+        raise BuildError(f"{where}: fade must be whole days >= 0")
+    return {
+        "stat": e["stat"],
+        "value": unit(f"{where}.value", e.get("value", 0.0), -1, 1),
+        "lean": ideology(f"{where}.lean", e.get("lean", [0, 0, 0])),
+        "target": target,
+        "fade": fade,
+        "lasting": unit(f"{where}.lasting", e.get("lasting", 1.0)),
+    }
+
+
+def policies(cfg: dict, issues: set[str], identities: set[str]) -> list[dict]:
+    out = []
+    for key, p in cfg.items():
+        known = {"name", "name_tr", "note_tr", "issue", "effects", "on_remove"}
+        if set(p) - known:
+            raise BuildError(f"policy {key}: unknown fields {sorted(set(p) - known)}")
+        if p.get("issue") not in issues:
+            raise BuildError(f"policy {key}: issue '{p.get('issue')}' is not one of {sorted(issues)}")
+        if not p.get("effects"):
+            raise BuildError(f"policy {key}: no effects")
+        out.append({
+            "key": key, "name": p["name"], "name_tr": p["name_tr"], "note_tr": p["note_tr"], "issue": p["issue"],
+            "effects": [effect(f"policy {key}.effects[{i}]", e, identities) for i, e in enumerate(p["effects"])],
+            "on_remove": [effect(f"policy {key}.on_remove[{i}]", e, identities) for i, e in enumerate(p.get("on_remove", []))],
+        })
+    return out
+
+
 def main() -> int:
     cfg = tomllib.loads((HERE / "politics_2027.toml").read_text(encoding="utf-8"))
     name_sets = cfg.pop("names")
@@ -108,8 +161,8 @@ def main() -> int:
                 raise BuildError(f"names.{key}: empty {part}")
 
     playable = [c["tag"] for c in json.loads(COUNTRIES.read_text(encoding="utf-8"))["countries"] if c["playable"]]
-    society = {c["tag"]: [i["key"] for i in c["identities"]]
-               for c in json.loads(SOCIETY.read_text(encoding="utf-8"))["countries"]}
+    society_doc = json.loads(SOCIETY.read_text(encoding="utf-8"))
+    society = {c["tag"]: [i["key"] for i in c["identities"]] for c in society_doc["countries"]}
     unknown = set(cfg) - set(playable)
     missing = set(playable) - set(cfg)
     if unknown or missing:
@@ -117,15 +170,22 @@ def main() -> int:
 
     out = [country(tag, cfg[tag], name_sets, society.get(tag, [])) for tag in playable]
     used = {c["names"] for c in out}
+    # an issue every country shares; a policy on a local issue would need a country filter
+    common = set.intersection(*({i["key"] for i in c["opinion"]["issues"]} for c in society_doc["countries"]))
+    pols = policies(tomllib.loads((HERE / "policies_2027.toml").read_text(encoding="utf-8")),
+                    common, {k for keys in society.values() for k in keys})
     doc = {
         "meta": {
             "scenario": "2027",
             "regime": "0..1: " + ", ".join(REGIME),
             "elites": list(ELITES),
+            "policy_effect": "stat approval|trust; value and lean on the 0..1 scale; effect = (value + lean . ideology) "
+                             "* issue salience * (lasting + (1 - lasting) * max(0, 1 - age / fade))",
         },
         "names": {k: {"male": v["male"], "female": v.get("female", []), "last": v["last"]}
                   for k, v in name_sets.items() if k in used},
         "countries": out,
+        "policies": pols,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -136,7 +196,9 @@ def main() -> int:
         top = sorted(c["elites"].items(), key=lambda kv: -kv[1]["power"])[:3]
         print(f"{c['tag']:4} {r['elections']:4.2f} {r['press']:4.2f} {r['courts']:4.2f} {r['coalition']:4.2f}  "
               f"{', '.join(f'{k} {v['power']:.2f}' for k, v in top):34} {len(c['blocs'])}")
-    print(f"wrote {OUT.relative_to(ROOT)}: {len(out)} countries, {len(doc['names'])} name sets")
+    for p in pols:
+        print(f"policy {p['key']:20} {p['issue']:16} {len(p['effects'])} effects, {len(p['on_remove'])} on removal")
+    print(f"wrote {OUT.relative_to(ROOT)}: {len(out)} countries, {len(doc['names'])} name sets, {len(pols)} policies")
     return 0
 
 

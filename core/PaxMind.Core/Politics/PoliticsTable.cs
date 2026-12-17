@@ -53,11 +53,17 @@ public sealed class PoliticsTable
     private readonly Leader?[] _leaders;
     private readonly bool[] _monarch;
     private readonly bool[] _has;
+    private readonly bool[] _policyOn;     // country * policy count
+
+    /// <summary>The starting data, including the policies every government can use.</summary>
+    public PoliticsDefinition Definition { get; }
 
     internal PoliticsTable(PoliticsDefinition def, ulong seed)
     {
+        Definition = def;
         var map = def.Map;
         int n = map.CountryCount;
+        _policyOn = new bool[n * def.Policies.Count];
         RegimeArr = new double[n * 4];
         ElitePowerArr = new double[n * PoliticsDefinition.EliteKinds];
         EliteLoyaltyArr = new double[n * PoliticsDefinition.EliteKinds];
@@ -119,11 +125,17 @@ public sealed class PoliticsTable
 
     public Leader? LeaderOf(int country) => _leaders[country];
 
+    /// <summary>True if the country has the policy (index into <see cref="PoliticsDefinition.Policies"/>) in force.</summary>
+    public bool PolicyActive(int country, int policy) => _policyOn[country * Definition.Policies.Count + policy];
+
+    internal void SetPolicy(int country, int policy, bool on) => _policyOn[country * Definition.Policies.Count + policy] = on;
+
     internal void HashInto(ref StateHasher h)
     {
         foreach (double v in RegimeArr) h.Add(v);
         foreach (double v in ElitePowerArr) h.Add(v);
         foreach (double v in EliteLoyaltyArr) h.Add(v);
+        foreach (bool on in _policyOn) h.Add(on ? 1 : 0);
         foreach (var l in _leaders)
         {
             if (l is null) { h.Add(0); continue; }

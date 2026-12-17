@@ -74,6 +74,8 @@ public class PoliticsTests
     [InlineData("government")]
     [InlineData("appeal")]
     [InlineData("missing")]
+    [InlineData("policy_issue")]
+    [InlineData("policy_target")]
     public void Broken_politics_are_rejected(string broken)
     {
         var doc = JsonNode.Parse(TestMap.PoliticsJson())!;
@@ -85,6 +87,8 @@ public class PoliticsTests
             case "government": tur["blocs"]![1]!["role"] = "government"; break;
             case "appeal": tur["blocs"]![0]!["appeal"] = new JsonArray("martian"); break;
             case "missing": countries.Remove(tur); break;
+            case "policy_issue": doc["policies"]![0]!["issue"] = "nile_water"; break; // not every country has it
+            case "policy_target": doc["policies"]![0]!["effects"]![0]!["target"] = new JsonObject { ["age"] = new JsonArray("12-17") }; break;
         }
         Assert.Throws<InvalidDataException>(() => PoliticsDefinition.Parse(doc.ToJsonString(), TestMap.Get(), TestMap.Society()));
     }

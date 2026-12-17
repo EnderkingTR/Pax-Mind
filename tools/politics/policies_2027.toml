@@ -1,0 +1,96 @@
+# Policies a government can switch on or off (TASARIM.md §6.7). Hand-written, draft values.
+#
+# Every effect becomes a modifier whose source is the policy, so the interface can say why
+# opinion moved ("approval among the young: -4, social media limits").
+#
+# Policy fields:
+#   name, name_tr   names in the interface
+#   note_tr         one line for the tooltip
+#   issue           the effects are stronger where people rank this issue high (§6.2 demands)
+#   effects         added while the policy is on
+#   on_remove       added once when the policy is switched off (taking a benefit away hurts)
+#
+# Effect fields:
+#   stat      approval (of the leader) | trust (in institutions)
+#   value     change of the target value, on the 0..1 scale (0.04 = 4 points)
+#   lean      [economy, values, authority]: adds lean · the cell's ideology, so people react
+#             by their views. [0, -0.1, 0]: traditional cells (values -0.5) +0.05, secular -0.05.
+#   target    which cells; leave out for all adults. Keys: age (18-29, 30-44, 45-64, 65+),
+#             education (low, mid, high), settlement (urban, rural), identity (group keys;
+#             a country without the group is simply not affected)
+#   fade      days until the effect settles at `lasting` times its first size
+#   lasting   share left after `fade` (0 = it passes entirely, 1 = it never fades)
+#
+# There is no economy yet, so policies cost nothing. Costs come with the economy system.
+
+[fuel_subsidy]
+name = "Fuel subsidy"
+name_tr = "Akaryakıt sübvansiyonu"
+note_tr = "Fiyatları düşük tutar. Hemen hissedilir, alışılınca etkisi azalır. Kaldırmak, hiç koymamaktan daha çok kızdırır."
+issue = "economy"
+effects = [
+  { stat = "approval", value = 0.03, lean = [-0.06, 0, 0], fade = 180, lasting = 0.4 },
+  { stat = "approval", value = 0.015, target = { settlement = ["rural"] }, fade = 180, lasting = 0.4 },
+]
+on_remove = [
+  { stat = "approval", value = -0.07, fade = 150, lasting = 0 },
+  { stat = "trust", value = -0.03, fade = 150, lasting = 0 },
+]
+
+[wage_support]
+name = "Minimum wage support"
+name_tr = "Asgari ücret desteği"
+note_tr = "Devlet düşük ücretlerin bir kısmını üstlenir. Daha az eğitimli çalışanlar en çok fark eder."
+issue = "economy"
+effects = [
+  { stat = "approval", value = 0.04, lean = [-0.05, 0, 0], target = { education = ["low", "mid"], age = ["18-29", "30-44", "45-64"] }, fade = 120, lasting = 0.3 },
+]
+on_remove = [
+  { stat = "approval", value = -0.04, target = { education = ["low", "mid"], age = ["18-29", "30-44", "45-64"] }, fade = 120, lasting = 0 },
+]
+
+[social_media_limits]
+name = "Social media limits"
+name_tr = "Sosyal medya kısıtlaması"
+note_tr = "Platformlar yavaşlatılır, içerik kaldırma artar. Gençler ve özgürlükçüler tepki gösterir, otoriter eğilimliler destekler."
+issue = "freedoms"
+effects = [
+  { stat = "approval", value = -0.02, lean = [0, 0, -0.08], fade = 365, lasting = 0.7 },
+  { stat = "approval", value = -0.04, target = { age = ["18-29", "30-44"] }, fade = 365, lasting = 0.7 },
+  { stat = "trust", value = -0.03, target = { education = ["high"] }, fade = 365, lasting = 0.8 },
+]
+
+[refugee_returns]
+name = "Refugee returns"
+name_tr = "Sığınmacıların geri gönderilmesi"
+note_tr = "Sığınmacıların ülkelerine dönüşü hızlandırılır. Göçü dert edenler destekler, sığınmacılar devlete güvenini yitirir."
+issue = "migration"
+effects = [
+  { stat = "approval", value = 0.03, lean = [0, -0.03, -0.03], fade = 365, lasting = 0.6 },
+  { stat = "approval", value = -0.30, target = { identity = ["syrian"] }, fade = 365, lasting = 0.9 },
+  { stat = "trust", value = -0.20, target = { identity = ["syrian"] }, fade = 365, lasting = 0.9 },
+]
+
+[religious_education]
+name = "More religious education"
+name_tr = "Okullarda din eğitiminin artırılması"
+note_tr = "Din dersleri artırılır. Gelenekçiler destekler, sekülerler ve dinî azınlıklar karşı çıkar."
+issue = "religion_values"
+effects = [
+  { stat = "approval", value = 0.0, lean = [0, -0.10, 0], fade = 365, lasting = 0.8 },
+  { stat = "approval", value = -0.06, target = { identity = ["copt", "christian", "druze", "alawite"] }, fade = 365, lasting = 0.8 },
+]
+
+[anti_corruption]
+name = "Anti-corruption campaign"
+name_tr = "Yolsuzlukla mücadele kampanyası"
+note_tr = "Soruşturmalar ve denetimler başlatılır. Güveni artırır ama sonuç görülmezse etkisi söner; durdurmak kötü görünür."
+issue = "corruption"
+effects = [
+  { stat = "approval", value = 0.03, fade = 270, lasting = 0.25 },
+  { stat = "trust", value = 0.05, fade = 270, lasting = 0.4 },
+]
+on_remove = [
+  { stat = "approval", value = -0.02, fade = 90, lasting = 0 },
+  { stat = "trust", value = -0.03, fade = 180, lasting = 0 },
+]

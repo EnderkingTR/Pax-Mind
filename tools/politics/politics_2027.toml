@@ -121,7 +121,7 @@ elites = { army = [0.4, 0.6], security = [0.9, 0.85], business = [0.4, 0.5], cle
 leader = { ideology = [-0.4, -0.9, -0.9], age = [60, 85], origin = "persian" }
 names = "persian"
 blocs = [
-  { key = "principlists", name = "Principlists", name_tr = "Muhafazakâr ilkeciler", role = "government", ideology = [-0.3, -0.8, -0.7] },
+  { key = "principlists", name = "Principlists", name_tr = "Muhafazakâr ilkeciler", role = "government", ideology = [-0.3, -0.6, -0.6] },
   { key = "reformists", name = "Reformists", name_tr = "Reformcular", role = "opposition", ideology = [0.0, -0.1, 0.2] },
 ]
 
@@ -160,7 +160,7 @@ leader = { ideology = [0.4, -0.3, -0.4], age = [50, 76], origin = "jewish" }
 names = "hebrew"
 female = 0.1
 blocs = [
-  { key = "right", name = "Right-religious camp", name_tr = "Sağ-dindar kamp", role = "government", ideology = [0.4, -0.5, -0.5], appeal = ["haredi"] },
+  { key = "right", name = "Right-religious camp", name_tr = "Sağ-dindar kamp", role = "government", ideology = [0.35, -0.35, -0.45], appeal = ["haredi"] },
   { key = "centre_left", name = "Centre-left opposition", name_tr = "Merkez-sol muhalefet", role = "opposition", ideology = [0.1, 0.5, 0.3] },
   { key = "arab", name = "Arab parties", name_tr = "Arap partileri", role = "opposition", ideology = [-0.2, -0.2, 0.3], appeal = ["arab"] },
 ]

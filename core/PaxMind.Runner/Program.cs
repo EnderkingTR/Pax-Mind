@@ -7,6 +7,7 @@
 //     --chaos        give every playable country the ChaosBrain test brain
 //     --verify       run again single-threaded and compare the final state hashes
 //     --map DIR      folder with provinces.json and countries.json (default: game/assets/map)
+//     --report       print every country's public opinion at the end (approval, trust, blocs)
 using System.Diagnostics;
 using System.Globalization;
 using PaxMind.Core;
@@ -17,7 +18,7 @@ using PaxMind.Core.Politics;
 
 int days = 3650, threads = Environment.ProcessorCount;
 ulong seed = 1;
-bool chaos = false, verify = false;
+bool chaos = false, verify = false, report = false;
 string? mapDir = null;
 
 for (int i = 0; i < args.Length; i++)
@@ -29,6 +30,7 @@ for (int i = 0; i < args.Length; i++)
         case "--threads": threads = int.Parse(args[++i], CultureInfo.InvariantCulture); break;
         case "--chaos": chaos = true; break;
         case "--verify": verify = true; break;
+        case "--report": report = true; break;
         case "--map": mapDir = args[++i]; break;
         default:
             Console.Error.WriteLine($"unknown option {args[i]}");
@@ -54,6 +56,23 @@ Console.WriteLine($"one game year: {s.AverageMs * 365 / 1000:F2} s");
 Console.WriteLine($"commands: {s.CommandsAccepted} accepted, {s.CommandsRejected} rejected");
 Console.WriteLine($"memory: {GC.GetTotalMemory(false) / 1e6:F1} MB");
 Console.WriteLine($"state hash: {hash:X16}");
+
+if (report)
+{
+    var w = sim.World;
+    Console.WriteLine($"{"tag",-4} {"approval",8} {"trust",6}  by identity group                          blocs");
+    foreach (var c in map.Countries)
+    {
+        if (!w.Politics.Has(c.Index)) continue;
+        var groups = society.For(c.Index)!.Identities;
+        var by = new double[Cells.MaxIdentities];
+        w.Society.MeanApprovalBy(c.Index, SocietyAxis.Identity, by);
+        string ids = string.Join(" ", groups.Select((g, i) => $"{g.Key} {by[i]:F2}"));
+        var blocs = politics.For(c.Index)!.Blocs;
+        string bl = string.Join(" ", blocs.Select((b, i) => $"{b.Key} {w.Society.MeanSupport(c.Index, i):F2}"));
+        Console.WriteLine($"{c.Tag,-4} {w.Society.MeanApproval(c.Index),8:F2} {w.Society.Mean(c.Index, Opinion.Trust),6:F2}  {ids,-42} {bl}");
+    }
+}
 
 if (verify)
 {

@@ -184,7 +184,7 @@ Kuşaklar arası zıtlık bu verilerden kendiliğinden doğar: farklı değerler
 - **Talepler:** 8 ortak konu var: ekonomi, güvenlik, özgürlükler, din ve değerler, göç, yolsuzluk, kimlik hakları, dış politika. Her ülke 1–2 kendi konusunu ekleyebilir; örneğin Mısır'da Nil suyu, İran'da yaptırımlar, İsrail'de Filistin meselesi.
 - **Kapsam:** İlk turda 5 ülke kendi değerleriyle yazıldı: Türkiye, İran, Mısır, Yunanistan, İsrail. Kalan 27 ülke şimdilik bölge varsayılanını (Balkanlar, Orta Doğu, Körfez) ve ortak farkları kullanıyor; arayüzde "bölge varsayılanı" diye işaretli.
 - **İl düzeyi:** Görüşler il başına tutulmaz. İl ortalaması, ülkenin hücrelerinin ilin kentli/kırsal nüfusu ve kimlik paylarıyla karıştırılmasından hesaplanır. Örnek: Diyarbakır'da güven %23, Türkiye genelinde %39.
-- **Henüz yok:** Liderin onay oranı. Lider ve hükümet tanımlanınca kamuoyu sistemi hesaplayacak.
+- **Onay ve oy niyeti:** Haftalık kamuoyu sistemi hesaplıyor (§6.7).
 
 ### 6.3 Devlet Göstergeleri
 Ülke düzeyindeki göstergeler kesimlerden **toplanarak** hesaplanır, ayrıca tutulmaz:
@@ -259,6 +259,58 @@ Her ülkenin bir rejimi, bir lideri, bir kazanan koalisyonu (§4.1) ve siyasi bl
   - Seçim < %30 ve ordu gücü ≥ %90: askerî otoriter.
   - Seçim ≥ %80, basın ve yargı ≥ %55: demokrasi.
   - Seçim ≥ %60: kusurlu demokrasi; ≥ %30: rekabetçi otoriter; altı: kapalı otoriter.
+
+### 6.7 Kamuoyu ve Politikalar (kesinleşti ve ilk sürümü uygulandı, 2026-12-17; sayılar taslak)
+İlk gerçek sistem. Kullanıcı dört konuda da önerilen seçeneği seçti.
+
+**Ne hesaplanır:** Haftalık kamuoyu sistemi her hücre için üç şeyi günceller:
+- **Lidere onay** (0..1).
+- **Hükümete güven:** başlangıç değeri §6.2'den gelir; artık hareket ediyor.
+- **Oy niyeti:** blok desteği; bir hücrenin blok payları toplamı 1'dir. Bloklar şimdilik 5 ülkede var.
+
+**Yavaş kayma:** Her hafta her hücre için bir hedef hesaplanır. Değer o hedefe doğru bir adım atar:
+- onay her hafta aradaki farkın %25'ini kapatır
+- güven %4'ünü kapatır; yavaş değişir
+- oy niyeti %15'ini kapatır
+Kamuoyunun ataleti olur; bir karar haftalar içinde görülür. Oyun başında değerler doğrudan hedefe oturur.
+
+**Hedefler:**
+- **Onay:** 0,6 × güven + 0,5 × liderle görüş yakınlığı − 0,15, artı onaya etki eden modifier'lar.
+  - Yakınlık = 1 − üç eksendeki farkların ortalaması.
+- **Güven:** başlangıç değeri, artı güvene etki eden modifier'lar.
+- **Oy niyeti:**
+  - Her bloğun çekimi, görüş uzaklığıyla üstel olarak azalır.
+  - Bloğun hitap ettiği kimliklerde çekim 3 katına çıkar; o kimliklerin dışında dörtte birine düşer.
+  - İktidar bloğunun çekimi liderin onayıyla birlikte artar ve azalır (0,4 + 1,2 × onay).
+
+**Modifier (kaynağı kayıtlı etki, §10.2):**
+- Her etki şunları taşır: kaynak, ad, hangi değere etki ettiği (onay ya da güven), büyüklük, görüş eğimi, konu, hedef kesimler, başlangıç günü, sönme süresi, kalıcı pay.
+- **Görüş eğimi:** Etkiye "eğim · hücrenin ideolojisi" eklenir. Böylece aynı karar gelenekçiyi memnun edip seküleri kızdırabilir.
+- **Konu:** Etki, hücrenin o konuya verdiği önemle 0,5–1,5 kat çarpılır (§6.2 talepler).
+- **Hedef:** Yaş, eğitim, yerleşim ve kimlik bitleriyle seçilir. Kimlik anahtarla yazılır; o gruba sahip olmayan ülkede etki boşa düşer.
+- **Sönme:** Etki, sönme süresi boyunca kalıcı payına iner. Kalıcı payı 0 olan etki biter ve silinir.
+- **"Neden?" sorusu:** Arayüz, nedenleri kaynaklara göre puanla gösterir. Örnek: "Nedenler: sosyal medya kısıtlaması −2".
+
+**Politikalar:** `tools/politics/policies_2027.toml` dosyasına elle yazılır; `build.py` dosyayı denetler. 6 politika var:
+- akaryakıt sübvansiyonu
+- asgari ücret desteği
+- sosyal medya kısıtlaması
+- sığınmacıların geri gönderilmesi
+- okullarda din eğitiminin artırılması
+- yolsuzlukla mücadele kampanyası
+
+Politika `SetPolicy` komutuyla açılıp kapatılır; AI da aynı komutu kullanır. Açılınca etkileri modifier olarak eklenir. Kapatılınca etkileri silinir ve varsa "kaldırma" etkileri eklenir; örneğin sübvansiyonu kaldırmak öfke yaratır. Politikaların şimdilik maliyeti yok; ekonomi sistemiyle gelecek.
+
+**Arayüz:**
+- Kamuoyu sekmesinde lidere onay, gittiği hedef (ok), kimlik gruplarına göre onay, en büyük beş neden, güven, aktivizm ve oy niyeti gösterilir.
+- Sağda seçili ülkenin politikaları listelenir; tıklayınca açılır ya da kapanır.
+- Oyuncu ülkesi seçimi henüz yok; şimdilik seçili ülke adına oynanır.
+
+**Başlangıç sonuçları (taslak veriyle):**
+- Türkiye onayı %44: Türkler %47, Kürtler %27.
+- Türkiye'de oy niyeti: ittifak %53, laik muhalefet %32, Kürt siyasi hareketi %15.
+- İran onayı %10. Mısır'da iktidar yanlıları %69.
+- Gerçek anketlerle karşılaştırılıp ayarlanmalı.
 
 ## 7. Bilgi Savaşı ve Dış Müdahale
 
@@ -498,7 +550,7 @@ Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kü
 - İlk tick'teki ısınma maliyeti hariç en kötü tick yaklaşık 0,04 ms.
 - Paralel ve tek iş parçacıklı koşular aynı durum özetini veriyor.
 
-**Testler:** `core/PaxMind.Core.Tests` (42 test). Kapsadıkları:
+**Testler:** `core/PaxMind.Core.Tests` (51 test). Kapsadıkları:
 - harita yükleme ve tarih
 - komut sırası
 - işgalin sahipliği değiştirmemesi
@@ -515,13 +567,13 @@ Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kü
   - kimlik gruplarının il paylarıyla ve ulusal paylarla tutması
   - görüşlerin aralıkta kalması, ağırlıkların toplamının 1 olması, veriyle uyumu (örneğin Kürtlerin güveninin daha düşük olması, İsrail'deki yaş istisnası)
   - siyaset: her ülkede rejim, elit ve lider olması, rejim etiketleri, liderlerin seed'le aynı/farklı çekilmesi, blokların kimlik gruplarına bağlanması, bozuk verinin reddedilmesi
+  - kamuoyu: başlangıç onayının ve oy niyetinin akla yatkınlığı; politikanın haftalar içinde etki etmesi ve en çok hedefini vurması; nedenlerin kaynağı göstermesi; güvenin onaydan yavaş değişmesi; kaldırma öfkesinin gelip geçmesi; komut kuralları; olmayan kimliğe etki; sönme hesabı
   - bozuk verinin reddedilmesi
 
 **Henüz yok, sıradakiler:**
-- Modifier altyapısı (kaynağı kayıtlı etkiler, §10.2). İlk gerçek sistemle birlikte gelecek.
-- Toplum modelinin devamı:
-  - kalan 27 ülkenin görüş değerleri (§6.2) ve siyasi blokları (§6.6)
-  - ilk gerçek sistem: haftalık kamuoyu
+- Toplum modelinin devamı: kalan 27 ülkenin görüş değerleri (§6.2) ve siyasi blokları (§6.6).
+- Oyuncu ülkesi seçimi ve AI'ın politikaları kullanması.
+- **Paralel yük:** Haftalık kamuoyu sistemi eklenince 10 yıllık kaos koşusunda ortalama tick 0,28 ms oldu (sistemler 0,2 ms). Tek iş parçacığında süre bunun yarısı. Küçük işlerde paralel çalışmanın yükü kazancını aşıyor. Tüm dünya modunda tekrar ölçülmeli; gerekirse sistem aşaması yalnızca o gün işi olan ülkeleri dağıtmalı.
 - Kayıt ve yükleme.
 - Simülasyonu ayrı bir iş parçacığında çalıştırmak. Şu an Godot'nun ana iş parçacığında çalışıyor; tick'ler yeterince kısa.
 
@@ -589,6 +641,8 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - [x] ~~Veri lisansları: BM nüfus verisi, World Values Survey~~: Çözüldü (§6.1.1). BM CC BY 3.0 IGO; WVS ticari kullanıma kapalı, kullanılmıyor.
 - [x] ~~Elit aktörlerin listesi ve yapısı~~: Kesinleşti (§6.6). Ülke ülke değerleri yazılacak.
 - [ ] Eğitim (tutorial) tasarımı: ilk oyunda yönlendirme ve terim başvuru sayfası (§12.1)
+- [ ] Kamuoyu modelinin sayılarının (onay formülü, kayma hızları, blok çekimi) ve politika etkilerinin gerçek anketlerle ayarlanması (§6.7)
+- [ ] Oyuncu ülkesi seçimi: şimdilik panelde seçili ülke adına politika açılıyor (§6.7)
 - [ ] Siyasi yapı taslağının gözden geçirilmesi (§6.6, `tools/politics/politics_2027.toml`): rejim ayarları ve etiketleri, elitlerin gücü ve sadakati
 - [ ] İsrail'de iktidar kampı Ocak 2027 için kontrol edilmeli (seçimler Ekim 2026'ya kadar). Haritadaki gibi diğer ülkelerin durumu da çıkıştan önce güncellenmeli (§6.6).
 - [ ] Rejim ayarlarını açık bir veriye (örneğin V-Dem) dayandırmak. Önce lisansı kontrol edilmeli (§6.6).
@@ -664,3 +718,5 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
   Uygulama sıradaki iş.
 - **2026-12-17:** Değişmez Kural 5 (gerçek lider yok) kullanıcının onayıyla yerinde kaldı. Oyuncunun veri dosyalarıyla adları kendisinin değiştirebilmesi (mod) bir seçenek olarak not edildi.
 - **2026-12-17:** Siyasi yapının ilk sürümü uygulandı (§6.6). 32 ülkede rejim, elitler ve kurgusal lider var; 5 ülkede siyasi bloklar. Çekirdekte `WorldState.Politics`; `WorldState` artık oyun başı çekilişleri için bir seed alıyor. Godot panelinde terimleri açıklanan "Yönetim" bölümü var. 42 test geçiyor, simülasyon deterministik.
+- **2026-12-17:** Haftalık kamuoyu sistemi ve modifier altyapısı uygulandı (§6.7). Kullanıcı dört konuda da önerilen seçeneği seçti: onay + güven + oy niyeti, hedefe doğru yavaş kayma, eksen seçicili ve süreli etkiler, ilk eylem olarak birkaç politika. 6 politika veri dosyasında. Godot panelinde onay, hedefi, nedenleri ve oy niyeti gösteriliyor. Sağdaki listeden politika açılıp kapatılabiliyor. 51 test geçiyor, simülasyon deterministik.
+- **2026-12-17:** Sol bilgi paneli sekmelere bölündü, kullanıcının isteğiyle; panel küçük ekranlarda ekranın altına taşıyordu. Başlıkta il, ülke ve nüfus her zaman görünüyor. Dört sekme var: İl, Yönetim (rejim, lider, tüm elitler güç ve sadakatiyle), Halk (yetişkinler, eğilim, öncelikler, haber), Kamuoyu (onay, nedenler, güven, oy niyeti). Metin pencereden uzunsa kaydırılıyor. Yeni sistemler kendi sekmesini alabilecek. Geliştirici argümanı `--tab=` eklendi.

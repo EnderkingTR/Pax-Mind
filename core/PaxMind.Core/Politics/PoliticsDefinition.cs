@@ -1,5 +1,6 @@
 using System.Text.Json;
 using PaxMind.Core.Map;
+using PaxMind.Core.Modifiers;
 using PaxMind.Core.People;
 
 namespace PaxMind.Core.Politics;
@@ -22,7 +23,11 @@ public readonly record struct RegimeSettings(double Elections, double Press, dou
 /// <summary>A political camp: government or opposition (§6.6). Names describe, never copy real parties.</summary>
 /// <param name="Ideology">Economy, values, authority on the scales of §6.2 (-1..1).</param>
 /// <param name="Appeal">Identity groups (indices into the country's groups) the camp speaks to.</param>
-public sealed record Bloc(string Key, string Name, string NameTr, BlocRole Role, IReadOnlyList<double> Ideology, IReadOnlyList<int> Appeal);
+public sealed record Bloc(string Key, string Name, string NameTr, BlocRole Role, IReadOnlyList<double> Ideology, IReadOnlyList<int> Appeal)
+{
+    /// <summary><see cref="Appeal"/> as one bit per identity group; 0 = the bloc speaks to everyone.</summary>
+    public int AppealMask { get; } = Appeal.Aggregate(0, (m, g) => m | 1 << g);
+}
 
 public sealed record NameSet(IReadOnlyList<string> Male, IReadOnlyList<string> Female, IReadOnlyList<string> Last);
 
@@ -46,6 +51,19 @@ public sealed record CountryPolitics(
     double FemaleChance,
     IReadOnlyList<Bloc> Blocs);
 
+/// <summary>A decision a government can switch on or off (§6.7). Its effects become modifiers.</summary>
+/// <param name="Issue">Key of a common issue (§6.2); the effects are stronger where people rank it high.</param>
+/// <param name="OnRemove">Effects added once when the policy is switched off.</param>
+public sealed record Policy(
+    int Index, string Key, string Name, string NameTr, string NoteTr, string Issue,
+    IReadOnlyList<EffectSpec> Effects, IReadOnlyList<EffectSpec> OnRemove)
+{
+    /// <summary>Source key of the modifiers the policy adds.</summary>
+    public string Source => "policy:" + Key;
+
+    public string RemovedSource => "policy-removed:" + Key;
+}
+
 /// <summary>
 /// Starting political structure of every playable country (game/assets/politics/politics.json).
 /// Read-only; what changes during play lives in <see cref="PoliticsTable"/>.
@@ -57,11 +75,17 @@ public sealed class PoliticsDefinition
     public MapDefinition Map { get; }
     private readonly CountryPolitics?[] _byCountry;
 
-    private PoliticsDefinition(MapDefinition map, CountryPolitics?[] byCountry)
+    private PoliticsDefinition(MapDefinition map, CountryPolitics?[] byCountry, IReadOnlyList<Policy> policies)
     {
         Map = map;
         _byCountry = byCountry;
+        Policies = policies;
     }
+
+    /// <summary>Policies every government can use, in data order.</summary>
+    public IReadOnlyList<Policy> Policies { get; }
+
+    public Policy? FindPolicy(string key) => Policies.FirstOrDefault(p => p.Key == key);
 
     public CountryPolitics? For(int country) => _byCountry[country];
 
@@ -75,7 +99,9 @@ public sealed class PoliticsDefinition
         PropertyNameCaseInsensitive = true,
     };
 
-    private sealed record FileJson(Dictionary<string, NameSetJson> Names, List<CountryJson> Countries);
+    private sealed record FileJson(Dictionary<string, NameSetJson> Names, List<CountryJson> Countries, List<PolicyJson>? Policies);
+    private sealed record EffectJson(string Stat, double Value, double[]? Lean, Dictionary<string, List<string>>? Target, int Fade, double Lasting);
+    private sealed record PolicyJson(string Key, string Name, string NameTr, string NoteTr, string Issue, List<EffectJson> Effects, List<EffectJson>? OnRemove);
     private sealed record NameSetJson(List<string> Male, List<string>? Female, List<string> Last);
     private sealed record EliteJson(double Power, double Loyalty);
     private sealed record LeaderJson(double[] Ideology, int[] Age, string? Origin);
@@ -156,7 +182,58 @@ public sealed class PoliticsDefinition
         foreach (var c in map.Countries)
             if (c.Playable && byCountry[c.Index] is null)
                 throw new InvalidDataException($"politics: playable country {c.Tag} is missing");
-        return new PoliticsDefinition(map, byCountry);
+
+        var policies = new List<Policy>();
+        foreach (var p in file.Policies ?? [])
+        {
+            if (policies.Any(q => q.Key == p.Key)) throw new InvalidDataException($"policy {p.Key} is listed twice");
+            foreach (var s in society.Countries)
+                if (!s.Opinion.Issues.Any(i => i.Key == p.Issue))
+                    throw new InvalidDataException($"policy {p.Key}: issue '{p.Issue}' is missing in {map.Countries[s.Country].Tag}");
+            if (p.Effects.Count == 0) throw new InvalidDataException($"policy {p.Key} has no effects");
+            policies.Add(new Policy(policies.Count, p.Key, p.Name, p.NameTr, p.NoteTr, p.Issue,
+                p.Effects.Select(e => Effect($"policy {p.Key}", e)).ToArray(),
+                (p.OnRemove ?? []).Select(e => Effect($"policy {p.Key}", e)).ToArray()));
+        }
+        return new PoliticsDefinition(map, byCountry, policies);
+    }
+
+    private static readonly Dictionary<string, string[]> AxisKeys = new()
+    {
+        ["age"] = ["18-29", "30-44", "45-64", "65+"],
+        ["education"] = ["low", "mid", "high"],
+        ["settlement"] = ["urban", "rural"],
+    };
+
+    private static EffectSpec Effect(string where, EffectJson e)
+    {
+        var stat = e.Stat switch
+        {
+            "approval" => Stat.Approval,
+            "trust" => Stat.Trust,
+            _ => throw new InvalidDataException($"{where}: unknown stat '{e.Stat}'"),
+        };
+        var lean = e.Lean ?? [0, 0, 0];
+        if (lean.Length != 3 || lean.Any(x => x < -1 || x > 1) || e.Value < -1 || e.Value > 1)
+            throw new InvalidDataException($"{where}: value or lean out of range");
+        if (e.Fade < 0 || e.Lasting < 0 || e.Lasting > 1) throw new InvalidDataException($"{where}: bad fade or lasting");
+        byte Mask(string axis)
+        {
+            if (e.Target is null || !e.Target.TryGetValue(axis, out var keys)) return 0xFF;
+            byte m = 0;
+            foreach (var k in keys)
+            {
+                int i = Array.IndexOf(AxisKeys[axis], k);
+                if (i < 0) throw new InvalidDataException($"{where}: unknown {axis} '{k}'");
+                m |= (byte)(1 << i);
+            }
+            return m;
+        }
+        if (e.Target is not null && e.Target.Keys.Except([.. AxisKeys.Keys, "identity"]).FirstOrDefault() is { } bad)
+            throw new InvalidDataException($"{where}: unknown target axis '{bad}'");
+        List<string>? identities = null;
+        e.Target?.TryGetValue("identity", out identities);
+        return new EffectSpec(stat, e.Value, lean, Mask("age"), Mask("education"), Mask("settlement"), identities, e.Fade, e.Lasting);
     }
 
     public static PoliticsDefinition Load(string path, MapDefinition map, SocietyDefinition society)

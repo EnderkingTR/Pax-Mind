@@ -1,0 +1,172 @@
+using PaxMind.Core.Modifiers;
+using PaxMind.Core.People;
+
+namespace PaxMind.Core.Systems;
+
+/// <summary>
+/// The weekly public opinion system (TASARIM.md §6.7). Every week each cell of a country gets a
+/// target for approval, trust and bloc support, and moves part of the way towards it, so opinion
+/// has inertia: a decision shows over weeks, not overnight. Trust moves slower than approval.
+/// </summary>
+public sealed class PublicOpinionSystem : ISystem
+{
+    public string Name => "public_opinion";
+
+    public Schedule Schedule => Schedule.Weekly;
+
+    public void Update(WorldState world, in SystemContext ctx, int country) => PublicOpinion.Step(world, country, settle: false);
+}
+
+/// <summary>One cause of a value, for the "why?" lines of the interface.</summary>
+/// <param name="Effect">Average change of the target it causes, on the 0..1 scale.</param>
+public sealed record Reason(string Source, string LabelTr, double Effect);
+
+/// <summary>The opinion model. Its numbers are a draft, tuned so the starting values look plausible.</summary>
+public static class PublicOpinion
+{
+    /// <summary>Share of the gap to the target closed in one week.</summary>
+    public const double ApprovalRate = 0.25, TrustRate = 0.04, SupportRate = 0.15;
+
+    // Approval without modifiers: trust in institutions plus closeness to the leader's views.
+    private const double TrustWeight = 0.6, ClosenessWeight = 0.5, ApprovalShift = -0.15;
+    // Bloc support: closeness in views; a bloc that speaks to certain groups is strong among them
+    // and weak outside them; the government bloc rises and falls with the leader's approval.
+    private const double BlocSharpness = 4, AppealBonus = 3, OutsiderFactor = 0.25, GovernmentFloor = 0.4, GovernmentSlope = 1.2;
+
+    private const int VC = CountryOpinion.ValueCount;
+
+    /// <summary>Approval with no modifiers: what people think of the leader on views and trust alone.</summary>
+    public static double BaseApproval(double economy, double values, double authority, double trust, IReadOnlyList<double> leader)
+    {
+        double distance = (Math.Abs(economy - leader[0]) + Math.Abs(values - leader[1]) + Math.Abs(authority - leader[2])) / 3;
+        double closeness = Math.Clamp(1 - distance, 0, 1);
+        return TrustWeight * trust + ClosenessWeight * closeness + ApprovalShift;
+    }
+
+    /// <summary>How strongly a cell feels an effect on an issue: 1 for an average weight, 0.5..1.5.</summary>
+    public static double Salience(double weight, int issues) => Math.Clamp(0.5 + 0.5 * weight * issues, 0.5, 1.5);
+
+    /// <summary>
+    /// Moves every cell of a country towards its targets. With <paramref name="settle"/> the cells
+    /// jump to the targets (game start). Changes only this country's data.
+    /// </summary>
+    internal static void Step(WorldState world, int country, bool settle)
+    {
+        var soc = world.Society;
+        var pol = world.Politics;
+        if (!soc.Has(country) || !pol.Has(country)) return;
+        world.Modifiers.Prune(country, world.Day);
+
+        var mods = world.Modifiers.ListOf(country);
+        Span<double> strength = mods.Count <= 128 ? stackalloc double[mods.Count] : new double[mods.Count];
+        for (int k = 0; k < mods.Count; k++) strength[k] = mods[k].Strength(world.Day);
+        var blocs = pol.Definition.For(country)!.Blocs;
+        int nb = soc.BlocCountArr[country];
+        Span<double> weights = stackalloc double[Math.Max(nb, 1)];
+        int o = soc.Offset[country], so = soc.SupportOffset[country];
+        var values = soc.ValueArr;
+
+        for (int i = 0; i < soc.CellCount[country]; i++)
+        {
+            Targets(world, country, i, mods, strength, out double targetApproval, out double targetTrust);
+            int v = (o + i) * VC;
+            double trust = values[v + (int)Opinion.Trust];
+            values[v + (int)Opinion.Trust] = settle ? targetTrust : trust + TrustRate * (targetTrust - trust);
+            double approval = soc.ApprovalArr[o + i];
+            approval = settle ? targetApproval : approval + ApprovalRate * (targetApproval - approval);
+            soc.ApprovalArr[o + i] = approval;
+            if (nb == 0) continue;
+
+            double e = values[v + (int)Opinion.Economy], val = values[v + (int)Opinion.Values], a = values[v + (int)Opinion.Authority];
+            int identity = Cells.Identity(i);
+            double sum = 0;
+            for (int b = 0; b < nb; b++)
+            {
+                var bloc = blocs[b];
+                double d = (Math.Abs(e - bloc.Ideology[0]) + Math.Abs(val - bloc.Ideology[1]) + Math.Abs(a - bloc.Ideology[2])) / 3;
+                double w = Math.Exp(-BlocSharpness * d);
+                if (bloc.AppealMask != 0) w *= (bloc.AppealMask >> identity & 1) != 0 ? AppealBonus : OutsiderFactor;
+                if (bloc.Role == Politics.BlocRole.Government) w *= GovernmentFloor + GovernmentSlope * approval;
+                weights[b] = w;
+                sum += w;
+            }
+            for (int b = 0; b < nb; b++)
+            {
+                int at = so + i * nb + b;
+                double target = weights[b] / sum;
+                soc.SupportArr[at] = settle ? target : soc.SupportArr[at] + SupportRate * (target - soc.SupportArr[at]);
+            }
+        }
+    }
+
+    /// <summary>The values one cell is drifting towards: base values plus every modifier on it.</summary>
+    private static void Targets(WorldState world, int country, int cell, List<Modifier> mods, ReadOnlySpan<double> strength,
+        out double approval, out double trust)
+    {
+        var soc = world.Society;
+        int v = (soc.Offset[country] + cell) * VC;
+        double e = soc.ValueArr[v + (int)Opinion.Economy], val = soc.ValueArr[v + (int)Opinion.Values];
+        double a = soc.ValueArr[v + (int)Opinion.Authority];
+        double modApproval = 0, modTrust = 0;
+        for (int k = 0; k < mods.Count; k++)
+        {
+            var m = mods[k];
+            if (!m.Target.Matches(cell)) continue;
+            double effect = m.On(e, val, a, CellSalience(soc, country, cell, m.Issue)) * strength[k];
+            if (m.Stat == Stat.Approval) modApproval += effect;
+            else modTrust += effect;
+        }
+        trust = Math.Clamp(soc.BaseTrustArr[soc.Offset[country] + cell] + modTrust, 0, 1);
+        approval = Math.Clamp(BaseApproval(e, val, a, soc.ValueArr[v + (int)Opinion.Trust], world.Politics.LeaderOf(country)!.Ideology) + modApproval, 0, 1);
+    }
+
+    private static double CellSalience(SocietyTable soc, int country, int cell, int issue)
+        => issue < 0 ? 1 : Salience(soc.Demand(country, cell, issue), soc.IssueCount(country));
+
+    /// <summary>Average target of a stat among some of a country's people: where the value is heading.</summary>
+    public static double Target(WorldState world, int country, Stat stat, CellSelector who)
+    {
+        var soc = world.Society;
+        var mods = world.Modifiers.ListOf(country);
+        var strength = mods.Select(m => m.Strength(world.Day)).ToArray();
+        double sum = 0, people = 0;
+        for (int i = 0; i < soc.CellsOf(country); i++)
+        {
+            if (!who.Matches(i)) continue;
+            Targets(world, country, i, mods, strength, out double approval, out double trust);
+            double n = soc.People(country, i);
+            sum += n * (stat == Stat.Approval ? approval : trust);
+            people += n;
+        }
+        return people > 0 ? sum / people : 0;
+    }
+
+    /// <summary>
+    /// Why a stat is where it is heading: the average effect of each cause among the chosen people,
+    /// largest first. Effects of one cause (e.g. a policy with several effects) are added up.
+    /// </summary>
+    public static IReadOnlyList<Reason> Reasons(WorldState world, int country, Stat stat, CellSelector who)
+    {
+        var soc = world.Society;
+        var sums = new Dictionary<string, (string Label, double Sum)>();
+        double people = 0;
+        for (int i = 0; i < soc.CellsOf(country); i++)
+            if (who.Matches(i)) people += soc.People(country, i);
+        if (people <= 0) return [];
+        foreach (var m in world.Modifiers.Of(country))
+        {
+            if (m.Stat != stat) continue;
+            double strength = m.Strength(world.Day), sum = 0;
+            for (int i = 0; i < soc.CellsOf(country); i++)
+            {
+                if (!who.Matches(i) || !m.Target.Matches(i)) continue;
+                double s = CellSalience(soc, country, i, m.Issue);
+                sum += soc.People(country, i) * m.On(soc.Value(country, i, Opinion.Economy), soc.Value(country, i, Opinion.Values),
+                    soc.Value(country, i, Opinion.Authority), s) * strength;
+            }
+            sums[m.Source] = (m.LabelTr, (sums.TryGetValue(m.Source, out var old) ? old.Sum : 0) + sum);
+        }
+        return sums.Select(kv => new Reason(kv.Key, kv.Value.Label, kv.Value.Sum / people))
+            .OrderByDescending(r => Math.Abs(r.Effect)).ThenBy(r => r.Source, StringComparer.Ordinal).ToList();
+    }
+}

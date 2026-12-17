@@ -210,7 +210,7 @@ demands = { identity_rights = 0.3, foreign_policy = 0.05 }
 source = "hand estimates. Security first; young Jewish Israelis lean more religious and right-wing than their elders; Haredim rely on their own media; Arab citizens trust the government least"
 issues = ["palestinian_question"]
 issue_names = { palestinian_question = { name = "The Palestinian question", name_tr = "Filistin meselesi" } }
-base = { economy = 0.1, values = 0.1, authority = -0.15, trust = 0.3, activism = 0.7 }
+base = { economy = 0.1, values = 0.0, authority = -0.25, trust = 0.3, activism = 0.7 }
 media = { tv = 0.4, social = 0.35, print = 0.1, word = 0.15 }
 demands = { security = 0.35, economy = 0.2, freedoms = 0.1, religion_values = 0.1, corruption = 0.07, migration = 0.02, identity_rights = 0.02, foreign_policy = 0.04, palestinian_question = 0.1 }
 
