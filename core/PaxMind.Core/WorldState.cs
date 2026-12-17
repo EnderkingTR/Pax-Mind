@@ -33,6 +33,9 @@ public sealed class WorldState
     /// <summary>Everything that pushes on people's opinion, with its cause (§10.2).</summary>
     public ModifierTable Modifiers { get; }
 
+    /// <summary>What has happened lately: policies enacted and repealed...</summary>
+    public EventLog Events { get; } = new();
+
     private readonly bool[] _changed;
     private readonly List<int> _changedList = [];
 
@@ -81,6 +84,7 @@ public sealed class WorldState
         Society.HashInto(ref h);
         Politics.HashInto(ref h);
         Modifiers.HashInto(ref h);
+        Events.HashInto(ref h);
         return h.Value;
     }
 }

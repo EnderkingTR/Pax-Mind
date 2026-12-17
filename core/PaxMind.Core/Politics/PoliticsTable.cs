@@ -39,7 +39,8 @@ public static class Regime
 /// <param name="Name">Full name, or the first name alone for a monarch (shown after the title).</param>
 /// <param name="AgeAtStart">Age on the scenario start date.</param>
 /// <param name="Origin">Identity group the leader comes from, or -1.</param>
-public sealed record Leader(string Name, bool Female, int AgeAtStart, IReadOnlyList<double> Ideology, int Origin);
+/// <param name="Conviction">0..1: how much the leader acts on its own views rather than on what is popular.</param>
+public sealed record Leader(string Name, bool Female, int AgeAtStart, IReadOnlyList<double> Ideology, int Origin, double Conviction);
 
 /// <summary>
 /// Political state of every country during play: regime settings, elites and the leader.
@@ -54,6 +55,10 @@ public sealed class PoliticsTable
     private readonly bool[] _monarch;
     private readonly bool[] _has;
     private readonly bool[] _policyOn;     // country * policy count
+    private readonly int[] _policyChanged; // country * policy count: day of the last change
+
+    /// <summary>A policy cannot be switched again sooner than this (same rule for everyone).</summary>
+    public const int PolicyCooldownDays = 90;
 
     /// <summary>The starting data, including the policies every government can use.</summary>
     public PoliticsDefinition Definition { get; }
@@ -64,6 +69,8 @@ public sealed class PoliticsTable
         var map = def.Map;
         int n = map.CountryCount;
         _policyOn = new bool[n * def.Policies.Count];
+        _policyChanged = new int[n * def.Policies.Count];
+        Array.Fill(_policyChanged, -PolicyCooldownDays);
         RegimeArr = new double[n * 4];
         ElitePowerArr = new double[n * PoliticsDefinition.EliteKinds];
         EliteLoyaltyArr = new double[n * PoliticsDefinition.EliteKinds];
@@ -99,7 +106,8 @@ public sealed class PoliticsTable
         string first = firsts[rng.Next(firsts.Count)];
         string last = p.Names.Last[rng.Next(p.Names.Last.Count)];
         int age = p.LeaderMinAge + rng.Next(p.LeaderMaxAge - p.LeaderMinAge + 1);
-        return new Leader(p.Monarch ? first : $"{first} {last}", female, age, p.LeaderIdeology, p.LeaderOrigin);
+        double conviction = 0.2 + rng.Next(81) / 100.0; // 0.20..1.00, drawn last so names stay as before
+        return new Leader(p.Monarch ? first : $"{first} {last}", female, age, p.LeaderIdeology, p.LeaderOrigin, conviction);
     }
 
     public bool Has(int country) => _has[country];
@@ -128,7 +136,17 @@ public sealed class PoliticsTable
     /// <summary>True if the country has the policy (index into <see cref="PoliticsDefinition.Policies"/>) in force.</summary>
     public bool PolicyActive(int country, int policy) => _policyOn[country * Definition.Policies.Count + policy];
 
-    internal void SetPolicy(int country, int policy, bool on) => _policyOn[country * Definition.Policies.Count + policy] = on;
+    /// <summary>Day the policy last changed; negative if never.</summary>
+    public int PolicyChangedDay(int country, int policy) => _policyChanged[country * Definition.Policies.Count + policy];
+
+    /// <summary>True if the cool-down since the last change is over.</summary>
+    public bool CanChangePolicy(int country, int policy, int day) => day - PolicyChangedDay(country, policy) >= PolicyCooldownDays;
+
+    internal void SetPolicy(int country, int policy, bool on, int day)
+    {
+        _policyOn[country * Definition.Policies.Count + policy] = on;
+        _policyChanged[country * Definition.Policies.Count + policy] = day;
+    }
 
     internal void HashInto(ref StateHasher h)
     {
@@ -136,11 +154,13 @@ public sealed class PoliticsTable
         foreach (double v in ElitePowerArr) h.Add(v);
         foreach (double v in EliteLoyaltyArr) h.Add(v);
         foreach (bool on in _policyOn) h.Add(on ? 1 : 0);
+        foreach (int d in _policyChanged) h.Add(d);
         foreach (var l in _leaders)
         {
             if (l is null) { h.Add(0); continue; }
             h.Add(Rng.HashName(l.Name));
             h.Add(l.AgeAtStart);
+            h.Add(l.Conviction);
         }
     }
 }

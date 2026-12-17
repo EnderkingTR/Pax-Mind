@@ -5,6 +5,7 @@
 //     --seed N       random seed (default 1)
 //     --threads N    threads for the parallel phases (default: all cores; 1 = single thread)
 //     --chaos        give every playable country the ChaosBrain test brain
+//     --ai           give every playable country a LeaderBrain (AI leaders switching policies)
 //     --verify       run again single-threaded and compare the final state hashes
 //     --map DIR      folder with provinces.json and countries.json (default: game/assets/map)
 //     --report       print every country's public opinion at the end (approval, trust, blocs)
@@ -18,7 +19,7 @@ using PaxMind.Core.Politics;
 
 int days = 3650, threads = Environment.ProcessorCount;
 ulong seed = 1;
-bool chaos = false, verify = false, report = false;
+bool chaos = false, ai = false, verify = false, report = false;
 string? mapDir = null;
 
 for (int i = 0; i < args.Length; i++)
@@ -29,6 +30,7 @@ for (int i = 0; i < args.Length; i++)
         case "--seed": seed = ulong.Parse(args[++i], CultureInfo.InvariantCulture); break;
         case "--threads": threads = int.Parse(args[++i], CultureInfo.InvariantCulture); break;
         case "--chaos": chaos = true; break;
+        case "--ai": ai = true; break;
         case "--verify": verify = true; break;
         case "--report": report = true; break;
         case "--map": mapDir = args[++i]; break;
@@ -47,7 +49,7 @@ Console.WriteLine($"map: {map.ProvinceCount} provinces, {map.CountryCount} count
                   $"society: {society.Countries.Count()} countries, {society.Countries.Sum(c => c.Population) / 1e6:F1} M people " +
                   $"(loaded in {load.ElapsedMilliseconds} ms)");
 
-var (hash, sim) = Run(map, society, politics, seed, days, threads, chaos);
+var (hash, sim) = Run(map, society, politics, seed, days, threads, chaos, ai);
 var s = sim.Stats;
 Console.WriteLine($"simulated {days} days to {sim.World.Today:yyyy-MM-dd} with {threads} thread(s){(chaos ? ", chaos brains" : "")}");
 Console.WriteLine($"tick: avg {s.AverageMs:F3} ms, p99 {s.Percentile(0.99):F3} ms, max {s.MaxMs:F3} ms " +
@@ -71,24 +73,33 @@ if (report)
         var blocs = politics.For(c.Index)!.Blocs;
         string bl = string.Join(" ", blocs.Select((b, i) => $"{b.Key} {w.Society.MeanSupport(c.Index, i):F2}"));
         Console.WriteLine($"{c.Tag,-4} {w.Society.MeanApproval(c.Index),8:F2} {w.Society.Mean(c.Index, Opinion.Trust),6:F2}  {ids,-42} {bl}");
+        var on = politics.Policies.Where(p => w.Politics.PolicyActive(c.Index, p.Index)).Select(p => p.Key);
+        var leader = w.Politics.LeaderOf(c.Index)!;
+        Console.WriteLine($"     conviction {leader.Conviction:F2}, coalition {w.Politics.Settings(c.Index).Coalition:F2}, policies: {string.Join(", ", on)}");
     }
+    Console.WriteLine($"events: {w.Events.Total}; first ones:");
+    foreach (var e in w.Events.All.Take(25))
+        Console.WriteLine($"  day {e.Day,4} {map.Countries[e.Country].Tag} {e.Kind} {e.Subject} ({e.Motive})");
 }
 
 if (verify)
 {
-    var (single, _) = Run(map, society, politics, seed, days, 1, chaos);
+    var (single, _) = Run(map, society, politics, seed, days, 1, chaos, ai);
     bool same = single == hash;
     Console.WriteLine($"single-thread hash: {single:X16} -> {(same ? "DETERMINISTIC" : "MISMATCH")}");
     if (!same) return 1;
 }
 return 0;
 
-static (ulong Hash, Simulation Sim) Run(MapDefinition map, SocietyDefinition society, PoliticsDefinition politics, ulong seed, int days, int threads, bool chaos)
+static (ulong Hash, Simulation Sim) Run(MapDefinition map, SocietyDefinition society, PoliticsDefinition politics, ulong seed, int days, int threads, bool chaos, bool ai)
 {
     var sim = new Simulation(new WorldState(map, society, politics, seed), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads });
     if (chaos)
         foreach (var c in map.Countries)
             if (c.Playable) sim.SetBrain(c.Index, new ChaosBrain());
+    if (ai)
+        foreach (var c in map.Countries)
+            if (c.Playable) sim.SetBrain(c.Index, new LeaderBrain());
     for (int d = 0; d < days; d++) sim.Tick();
     return (sim.World.ComputeHash(), sim);
 }

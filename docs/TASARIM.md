@@ -48,6 +48,7 @@ Küçük çaplı ama stratejik ve teknik derinliği olan, 2D, gerçek dünya har
 - Her rejimin bir **kazanan koalisyonu** vardır (ordu, oligarklar, parti, seçmen...). Koalisyonun genişliği davranışı belirler.
 - Diktatörlük ve demokrasi aynı durumda farklı karar verir. Çeşitlilik rastgele kişilik özelliklerinden değil **yapıdan** gelir.
 - Kazanan koalisyon, toplum modelindeki kesimlerden oluşur (Bölüm 6). Bu ikisi aynı sistemin parçasıdır.
+- **İlk uygulama (§6.8):** Lider kararlarını koalisyonun onayına göre verir. Koalisyon ayarı geniş olan ülkede her seçmen sayılır; dar olanda liderin tabanı ağır basar.
 
 ### 4.2 Savaşın Rasyonel Açıklamaları (Fearon, 1995)
 Savaş iki taraf için de pahalıdır; normalde pazarlıkla çözülmesi gerekir. Savaş yalnızca şu durumlarda çıkar:
@@ -303,14 +304,44 @@ Politika `SetPolicy` komutuyla açılıp kapatılır; AI da aynı komutu kullan�
 
 **Arayüz:**
 - Kamuoyu sekmesinde lidere onay, gittiği hedef (ok), kimlik gruplarına göre onay, en büyük beş neden, güven, aktivizm ve oy niyeti gösterilir.
-- Sağda seçili ülkenin politikaları listelenir; tıklayınca açılır ya da kapanır.
-- Oyuncu ülkesi seçimi henüz yok; şimdilik seçili ülke adına oynanır.
+- Sağda seçili ülkenin politikaları listelenir. Oyuncu yalnızca kendi ülkesininkileri tıklayarak açıp kapatır (§6.8).
+- Değiştirilen bir politikaya 90 gün dokunulamaz. Kural oyuncu ve AI için aynıdır; liste kalan günü gösterir.
 
 **Başlangıç sonuçları (taslak veriyle):**
 - Türkiye onayı %44: Türkler %47, Kürtler %27.
 - Türkiye'de oy niyeti: ittifak %53, laik muhalefet %32, Kürt siyasi hareketi %15.
 - İran onayı %10. Mısır'da iktidar yanlıları %69.
 - Gerçek anketlerle karşılaştırılıp ayarlanmalı.
+
+### 6.8 Oyuncu Ülkesi ve AI Liderin Politika Kararları (kesinleşti ve ilk sürümü uygulandı, 2026-12-18)
+
+**Oyuncu ülkesi:**
+- Oyun duraklatılmış başlar.
+- Oyuncu haritada bir ile tıklar. Sağdaki panelde "Bu ülkeyle oyna" çıkar.
+- Seçilene kadar ve seçildikten sonra diğer bütün ülkeleri AI lider yönetir.
+- Oyuncunun ülkesinin AI'ı devreden çıkar. Ayrı bir menü ekranı yok; sanat aşamasında ana menüye taşınabilir.
+
+**AI liderin kararı (`LeaderBrain`, ayda bir):**
+1. **Koalisyon ağırlığı.** Her hücrenin ağırlığı = W · nüfus payı + (1 − W) · taban payı.
+   - W, rejimin koalisyon ayarıdır.
+   - Taban, iktidar bloğunu destekleyenlerdir. Blok yazılmamış ülkede liderin görüşüne yakın kesimler, liderin kendi kimlik grubu iki kat.
+   - Örnek: Yunanistan'da W = 0,85, lider seçmene bakar. Mısır'da W = 0,15, lider tabanına bakar.
+2. **Tahmin.** Lider, her politika için kamuoyu modelinin hedefini önümüzdeki 365 güne göre hesaplar. Sönen etkiler, bu süredeki ortalama güçleriyle sayılır. Yani lider oyuncunun gördüğü modeli kullanır, fazlasını bilmez. Algı ve yanılma ileride ayrı bir sistem olarak gelecek (§4.4).
+3. **Fayda** = koalisyon onayındaki değişim + 0,3 × güvendeki değişim + 0,5 × inanç × ideolojik uyum.
+   - İdeolojik uyum, politikanın kendi verisinden gelir: etkilerinin eğilimi liderin görüşüyle çarpılır.
+   - İnanç (0,2–1) liderle birlikte seed ile çekilir.
+4. **Karar.** En iyi seçenek 0,4 puandan fazla kazandırıyorsa uygular. Karar `SetPolicy` komutuyla gider (kural 7).
+   - Karar, gerekçesiyle olay kaydına yazılır: "destek için" ya da "inancı gereği".
+
+**Olay kaydı:** `WorldState.Events`, son 1000 olayı tutar. Arayüzde iki yerde görünür:
+- Sağ altta "Son kararlar": bütün hükümetlerin son beş kararı.
+- Yönetim sekmesinde ülkenin son kararları, gerekçesiyle.
+
+**Bilinen sınır:** Politikaların henüz maliyeti olmadığı için AI'lar birkaç ay içinde sevilen politikaların çoğunu açıyor, sonra duruyor. Farklar şimdilik rejimden ve inançtan geliyor:
+- Sosyal medya kısıtlamasını yalnızca dar koalisyonlu rejimler açıyor (Körfez, Suriye, Sana).
+- Din eğitimini geleneksel liderler açıyor.
+
+Ekonomi sistemi politikalara bütçe maliyeti getirince seçimler gerçek bir ödünleşmeye dönüşecek.
 
 ## 7. Bilgi Savaşı ve Dış Müdahale
 
@@ -550,7 +581,7 @@ Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kü
 - İlk tick'teki ısınma maliyeti hariç en kötü tick yaklaşık 0,04 ms.
 - Paralel ve tek iş parçacıklı koşular aynı durum özetini veriyor.
 
-**Testler:** `core/PaxMind.Core.Tests` (51 test). Kapsadıkları:
+**Testler:** `core/PaxMind.Core.Tests` (56 test). Kapsadıkları:
 - harita yükleme ve tarih
 - komut sırası
 - işgalin sahipliği değiştirmemesi
@@ -642,7 +673,9 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - [x] ~~Elit aktörlerin listesi ve yapısı~~: Kesinleşti (§6.6). Ülke ülke değerleri yazılacak.
 - [ ] Eğitim (tutorial) tasarımı: ilk oyunda yönlendirme ve terim başvuru sayfası (§12.1)
 - [ ] Kamuoyu modelinin sayılarının (onay formülü, kayma hızları, blok çekimi) ve politika etkilerinin gerçek anketlerle ayarlanması (§6.7)
-- [ ] Oyuncu ülkesi seçimi: şimdilik panelde seçili ülke adına politika açılıyor (§6.7)
+- [x] ~~Oyuncu ülkesi seçimi~~: Haritadan tıkla ve onayla (§6.8).
+- [ ] Politikaların maliyeti: AI şimdilik sevilen politikaların çoğunu açıyor; ekonomi sistemi gelince ödünleşme doğacak (§6.8)
+- [ ] AI liderin karar sayıları (365 günlük ufuk, 0,4 puan eşiği, inanç ağırlığı 0,5, 90 günlük bekleme) taslak; gözlemci moduyla ayarlanmalı (§6.8)
 - [ ] Siyasi yapı taslağının gözden geçirilmesi (§6.6, `tools/politics/politics_2027.toml`): rejim ayarları ve etiketleri, elitlerin gücü ve sadakati
 - [ ] İsrail'de iktidar kampı Ocak 2027 için kontrol edilmeli (seçimler Ekim 2026'ya kadar). Haritadaki gibi diğer ülkelerin durumu da çıkıştan önce güncellenmeli (§6.6).
 - [ ] Rejim ayarlarını açık bir veriye (örneğin V-Dem) dayandırmak. Önce lisansı kontrol edilmeli (§6.6).
@@ -720,3 +753,10 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - **2026-12-17:** Siyasi yapının ilk sürümü uygulandı (§6.6). 32 ülkede rejim, elitler ve kurgusal lider var; 5 ülkede siyasi bloklar. Çekirdekte `WorldState.Politics`; `WorldState` artık oyun başı çekilişleri için bir seed alıyor. Godot panelinde terimleri açıklanan "Yönetim" bölümü var. 42 test geçiyor, simülasyon deterministik.
 - **2026-12-17:** Haftalık kamuoyu sistemi ve modifier altyapısı uygulandı (§6.7). Kullanıcı dört konuda da önerilen seçeneği seçti: onay + güven + oy niyeti, hedefe doğru yavaş kayma, eksen seçicili ve süreli etkiler, ilk eylem olarak birkaç politika. 6 politika veri dosyasında. Godot panelinde onay, hedefi, nedenleri ve oy niyeti gösteriliyor. Sağdaki listeden politika açılıp kapatılabiliyor. 51 test geçiyor, simülasyon deterministik.
 - **2026-12-17:** Sol bilgi paneli sekmelere bölündü, kullanıcının isteğiyle; panel küçük ekranlarda ekranın altına taşıyordu. Başlıkta il, ülke ve nüfus her zaman görünüyor. Dört sekme var: İl, Yönetim (rejim, lider, tüm elitler güç ve sadakatiyle), Halk (yetişkinler, eğilim, öncelikler, haber), Kamuoyu (onay, nedenler, güven, oy niyeti). Metin pencereden uzunsa kaydırılıyor. Yeni sistemler kendi sekmesini alabilecek. Geliştirici argümanı `--tab=` eklendi.
+- **2026-12-18:** Oyuncu ülkesi seçimi ve politika kullanan AI liderler uygulandı (§6.8). Kullanıcı dört konuda da önerilen seçeneği seçti:
+  - Ülke haritadan tıklanıp onaylanarak seçiliyor.
+  - AI, kazanan koalisyonun onayına bakıyor (selectorate theory).
+  - Lider popülerliğin yanında kendi inancını da tartıyor.
+  - AI, kamuoyu modeliyle tam bilgiyle tahmin yapıyor; algı hatası sonraya kaldı.
+
+  Ayrıca bir politikaya değiştirildikten sonra 90 gün dokunulamıyor; kural oyuncu ve AI için aynı. Kararlar gerekçesiyle olay kaydına yazılıyor ve arayüzde görünüyor. Çalıştırıcıya `--ai`, Godot'ya `--player=` eklendi. 56 test geçiyor, simülasyon deterministik.

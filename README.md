@@ -42,7 +42,8 @@ The United States, Russia, the EU and China act from off the map.
 | Society | Every country's adults are split into cells by age × education × settlement × identity, up to 96 cells per country. Population comes from UN, World Bank and GHSL data. Starting views are hand-written: ideology on three axes, trust, activism, media habits and priorities. |
 | Political structure | Each country has regime settings, and the regime's label is derived from them. Seven kinds of elite each have a power and a loyalty. Each country has a fictional leader. Five countries have government and opposition blocs. |
 | Public opinion | Updated weekly. Approval, trust and vote intention move slowly towards their targets. Policies act through modifiers that record their source, and the interface lists the reasons. |
-| Policies | Six policies can be switched on and off. Some effects fade, and removing a benefit causes anger. |
+| Policies | Six policies can be switched on and off. Some effects fade, and removing a benefit causes anger. A changed policy is locked for 90 days. |
+| AI leaders | The player picks a country on the map; AI leaders run the rest. Once a month each leader weighs every policy by the approval of its winning coalition, which is wide in a democracy and narrow in an autocracy, and by its own convictions. It acts through the same command as the player, and its decisions appear in the news with their motive. |
 | Interface | The info panel has tabs: Province, Government, People, Opinion. The interface is in Turkish only for now. |
 
 ![Iran selected, government tab open](docs/images/government.png)
@@ -51,7 +52,7 @@ Most numbers are drafts and need calibrating against surveys. Not built yet:
 - economy
 - elections
 - diplomacy
-- real AI decisions
+- AI decisions beyond policies (diplomacy, repression, alliances)
 - saving and loading
 
 ## Architecture
@@ -80,7 +81,7 @@ Requirements:
 
 ```
 dotnet test core/PaxMind.Core.Tests
-dotnet run --project core/PaxMind.Runner -c Release -- --days 3650 --chaos --verify --report
+dotnet run --project core/PaxMind.Runner -c Release -- --days 3650 --ai --verify --report
 ```
 
 To run the game, open the `game` folder in Godot, or build it with `dotnet build game/PaxMind.csproj` and run it from the editor. The generated data in `game/assets` is checked in, so you do not need Python to play.

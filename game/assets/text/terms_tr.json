@@ -111,7 +111,19 @@
     },
     "policies": {
       "title": "Politikalar",
-      "text": "Hükümetin açıp kapatabileceği kararlar. Bir politika açıldığında kesimlerin onayı ve güveni haftalar içinde değişir. Bazılarını kaldırmak, hiç koymamaktan daha çok kızdırır. Şimdilik bir maliyetleri yok; ekonomi sistemiyle gelecek."
+      "text": "Hükümetin açıp kapatabileceği kararlar. Bir politika açıldığında kesimlerin onayı ve güveni haftalar içinde değişir. Bazılarını kaldırmak, hiç koymamaktan daha çok kızdırır. Değiştirilen bir politikaya 90 gün dokunulamaz. Şimdilik bir maliyetleri yok; ekonomi sistemiyle gelecek."
+    },
+    "conviction": {
+      "title": "İnanç",
+      "text": "Liderin kendi görüşlerine ne kadar bağlı olduğu. İnancı düşük bir lider, iktidarını taşıyan kesimlerin onayına bakarak karar verir. İnancı yüksek bir lider, biraz destek kaybetmeyi göze alıp görüşüne uyan politikayı seçebilir."
+    },
+    "decisions": {
+      "title": "Kararlar",
+      "text": "Hükümetin son politika değişiklikleri ve gerekçesi. 'Destek için': karar, liderin iktidarını taşıyan kesimlerde onayı artırmak için alındı. 'İnancı gereği': karar, desteğe rağmen liderin görüşü yüzünden alındı. Rejim ne kadar dar ise lider o kadar kendi tabanına bakar."
+    },
+    "news": {
+      "title": "Son kararlar",
+      "text": "Bölgedeki hükümetlerin son politika değişiklikleri, en yenisi üstte. Yapay zekâ liderler ayda en çok bir karar verir ve oyuncuyla aynı kurallara uyar."
     }
   }
 }

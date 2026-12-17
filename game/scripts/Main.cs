@@ -47,6 +47,9 @@ public partial class Main : Node2D
     private RichTextLabel _policies = null!;
     private PanelContainer _policyPanel = null!;
     private readonly HashSet<string> _pendingPolicies = [];
+    private RichTextLabel _news = null!;
+    private long _newsSeen = -1;
+    private int _player = -1; // the country the player runs; -1 until chosen
     private PanelContainer _tip = null!;
     private Label _tipText = null!;
     private Glossary _terms = null!;
@@ -72,6 +75,9 @@ public partial class Main : Node2D
         var politics = PoliticsDefinition.Parse(FileAccess.GetFileAsString("res://assets/politics/politics.json"), _data.Definition, _society);
         _politics = politics;
         _sim = new Simulation(new WorldState(_data.Definition, _society, politics, seed: 1), seed: 1);
+        // every country is run by an AI leader until the player takes one over (rule 7: same rules)
+        foreach (var c in _data.Definition.Countries)
+            if (c.Playable) _sim.SetBrain(c.Index, new LeaderBrain());
         _clock = new GameClock(_sim);
         AddChild(_clock);
         _clock.DaysAdvanced += OnDaysAdvanced;
@@ -118,16 +124,21 @@ public partial class Main : Node2D
         _data.Refresh(World, World.DrainChangedProvinces());
         _date.Text = FormatDate(World.Today);
         _pendingPolicies.Clear(); // commands apply at the start of a tick
-        if (_selected != 0) ShowSelection();
+        ShowSelection();
+        ShowNews();
     }
 
     private static string FormatDate(System.DateOnly d) => $"{d.Day} {Months[d.Month - 1]} {d.Year}";
+
+    /// <summary>"20 Haz", for news lines.</summary>
+    private static string ShortDate(System.DateOnly d) => $"{d.Day} {Months[d.Month - 1][..3]}";
 
     /// <summary>
     /// Development helpers, passed after "--" on the command line:
     ///   --focus=x,y,zoom   centre the camera on map pixel (x, y) at the given zoom
     ///   --select=id        select a province
     ///   --chaos            every playable country gets the ChaosBrain test brain
+    ///   --player=TAG       play as this country (skips choosing on the map)
     ///   --days=N           simulate N days at start
     ///   --tip=key          show the explanation of a glossary term (for screenshots)
     ///   --policy=TAG:key   switch a policy on for a country at start (e.g. TUR:social_media_limits)
@@ -156,6 +167,10 @@ public partial class Main : Node2D
             {
                 foreach (var c in Def.Countries)
                     if (c.Playable) _sim.SetBrain(c.Index, new ChaosBrain());
+            }
+            else if (arg.StartsWith("--player="))
+            {
+                ChoosePlayer(Def.CountryIndex(arg["--player=".Length..]));
             }
             else if (arg.StartsWith("--days="))
             {
@@ -187,6 +202,7 @@ public partial class Main : Node2D
         }
         _clock.Advance(days);
         ShowSelection();
+        ShowNews();
         if (tip is not null) ShowTip(tip);
         if (shot is null) return;
         for (int i = 0; i < 5; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
@@ -246,7 +262,7 @@ public partial class Main : Node2D
         _scroll.AddChild(_info);
 
         // policies of the selected country, right; clicking one switches it (§6.7)
-        _policyPanel = new PanelContainer { Visible = false, CustomMinimumSize = new Vector2(380, 0) };
+        _policyPanel = new PanelContainer { Visible = false, CustomMinimumSize = new Vector2(440, 0) };
         _policyPanel.AddThemeStyleboxOverride("panel", PanelStyle());
         _policyPanel.AnchorLeft = _policyPanel.AnchorRight = 1;
         _policyPanel.GrowHorizontal = Control.GrowDirection.Begin;
@@ -277,6 +293,17 @@ public partial class Main : Node2D
         _hover = new Label();
         _hover.AddThemeColorOverride("font_color", Ink);
         hoverPanel.AddChild(_hover);
+
+        // latest decisions of all governments, bottom right
+        var newsPanel = new PanelContainer { CustomMinimumSize = new Vector2(480, 0) };
+        newsPanel.AddThemeStyleboxOverride("panel", PanelStyle());
+        newsPanel.AnchorLeft = newsPanel.AnchorRight = newsPanel.AnchorTop = newsPanel.AnchorBottom = 1;
+        newsPanel.GrowHorizontal = newsPanel.GrowVertical = Control.GrowDirection.Begin;
+        newsPanel.OffsetRight = newsPanel.OffsetBottom = -16;
+        layer.AddChild(newsPanel);
+        _news = InfoLabel();
+        _news.CustomMinimumSize = new Vector2(452, 0);
+        newsPanel.AddChild(_news);
 
         // date and speed, top right
         var clockPanel = new PanelContainer();
@@ -364,7 +391,11 @@ public partial class Main : Node2D
         if (key.StartsWith("policy:"))
         {
             if (_politics.FindPolicy(key["policy:".Length..]) is not { } policy) return;
-            _tipText.Text = $"{policy.NameTr}\n\n{policy.NoteTr}\n\nAçmak ya da kapatmak için tıkla.";
+            int country = _selected == 0 ? -1 : World.Provinces.Owner(_selected);
+            string how = country == _player ? "Açmak ya da kapatmak için tıkla."
+                : _player < 0 ? "Bir ülke seçip oynamaya başlayınca onun politikalarını değiştirebilirsin."
+                : "Bu ülkeyi yapay zekâ yönetiyor.";
+            _tipText.Text = $"{policy.NameTr}\n\n{policy.NoteTr}\n\n{how}";
         }
         else if (_terms.Get(key) is { } term) _tipText.Text = $"{term.Title}\n\n{term.Text}";
         else return;
@@ -437,7 +468,8 @@ public partial class Main : Node2D
         {
             _header.Text = "Pax Mind — prototip";
             _tabRow.Visible = false;
-            _info.Text = "Sol tık: il seç\nTekerlek: yakınlaştır\nSağ tık sürükle / WASD: kaydır\nBoşluk: duraklat, 1-5: hız";
+            string start = _player < 0 ? "Oynamak istediğin ülkeye tıkla, sağdaki panelden seç.\n\n" : "";
+            _info.Text = start + "Sol tık: il seç\nTekerlek: yakınlaştır\nSağ tık sürükle / WASD: kaydır\nBoşluk: duraklat, 1-5: hız";
         }
         else
         {
@@ -464,32 +496,79 @@ public partial class Main : Node2D
         ShowPolicies();
     }
 
-    /// <summary>The selected country's policies. For now the player acts for whichever country is selected.</summary>
+    /// <summary>
+    /// The selected country's policies. The player switches only its own country's; before choosing
+    /// a country the panel offers to play the selected one.
+    /// </summary>
     private void ShowPolicies()
     {
         int country = _selected == 0 ? -1 : World.Provinces.Owner(_selected);
         _policyPanel.Visible = country >= 0 && World.Politics.Has(country) && _politics.Policies.Count > 0;
         if (!_policyPanel.Visible) return;
+        string faint = InkFaint.ToHtml(false);
         var sb = new StringBuilder();
         sb.Append(T("policies", "Politikalar")).Append(" — ").Append(Esc(CountryName(country))).Append('\n');
+        sb.Append($"[color=#{faint}]").Append(country == _player ? "senin ülken" : "yapay zekâ yönetiyor").Append("[/color]\n");
         foreach (var p in _politics.Policies)
         {
             bool on = World.Politics.PolicyActive(country, p.Index);
-            string state = _pendingPolicies.Contains(p.Key) ? "sırada" : on ? "yürürlükte" : "";
+            int wait = World.Politics.PolicyChangedDay(country, p.Index) + PoliticsTable.PolicyCooldownDays - World.Day;
+            string state = _pendingPolicies.Contains(p.Key) && country == _player ? "sırada"
+                : wait > 0 ? (on ? "yürürlükte, " : "") + $"{wait} gün değişemez"
+                : on ? "yürürlükte" : "";
             string color = on ? Ink.ToHtml(false) : InkFaint.ToHtml(false);
             sb.Append($"  [url=policy:{p.Key}][color=#{color}]{Esc(p.NameTr)}[/color][/url]");
             if (state != "") sb.Append($"  [color=#{InkFaint.ToHtml(false)}]{state}[/color]");
             sb.Append('\n');
         }
+        if (_player < 0 && Def.Countries[country].Playable)
+            sb.Append($"\n[url=play:{country}]» Bu ülkeyle oyna[/url]");
         _policies.Text = sb.ToString().TrimEnd('\n');
     }
 
+    /// <summary>The player takes over a country: its AI leader stands down, the player decides instead.</summary>
+    private void ChoosePlayer(int country)
+    {
+        if (country < 0 || !Def.Countries[country].Playable) return;
+        _player = country;
+        _sim.SetBrain(country, null);
+        ShowSelection();
+    }
+
+    /// <summary>The latest decisions of all governments, newest first, in a dry wire style.</summary>
+    private void ShowNews()
+    {
+        if (World.Events.Total == _newsSeen) return;
+        _newsSeen = World.Events.Total;
+        var sb = new StringBuilder();
+        sb.Append(T("news", "Son kararlar")).Append('\n');
+        if (World.Events.Total == 0) sb.Append($"[color=#{InkFaint.ToHtml(false)}]Henüz yok.[/color]");
+        foreach (var e in World.Events.Recent(5))
+            sb.Append($"{ShortDate(Def.StartDate.AddDays(e.Day))} · {Esc(CountryName(e.Country))}: {EventText(e)}\n");
+        _news.Text = sb.ToString().TrimEnd('\n');
+    }
+
+    private string EventText(WorldEvent e) => e.Kind switch
+    {
+        EventKind.PolicyEnacted => $"{Esc(PolicyName(e.Subject))} yürürlüğe kondu",
+        EventKind.PolicyRepealed => $"{Esc(PolicyName(e.Subject))} kaldırıldı",
+        _ => e.Subject,
+    };
+
+    private string PolicyName(string key) => _politics.FindPolicy(key)?.NameTr ?? key;
+
     private void TogglePolicy(string meta)
     {
+        if (meta.StartsWith("play:"))
+        {
+            ChoosePlayer(int.Parse(meta["play:".Length..], CultureInfo.InvariantCulture));
+            return;
+        }
         if (!meta.StartsWith("policy:") || _selected == 0) return;
         string key = meta["policy:".Length..];
         int country = World.Provinces.Owner(_selected);
-        if (_politics.FindPolicy(key) is not { } policy || _pendingPolicies.Contains(key)) return;
+        if (country != _player || _politics.FindPolicy(key) is not { } policy || _pendingPolicies.Contains(key)) return;
+        if (!World.Politics.CanChangePolicy(country, policy.Index, World.Day)) return;
         _sim.Commands.Submit(country, new SetPolicy(key, !World.Politics.PolicyActive(country, policy.Index)));
         _pendingPolicies.Add(key);
         ShowPolicies();
@@ -593,10 +672,21 @@ public partial class Main : Node2D
         var leader = pol.LeaderOf(country)!;
         int age = leader.AgeAtStart + World.Day / 365;
         sb.Append($"{T("leader", "Lider")}: {Esc(def.TitleTr)} {Esc(leader.Name)}, {age}\n");
-        sb.Append($"  {Leanings(leader.Ideology[0], leader.Ideology[1], leader.Ideology[2])}\n\n");
+        sb.Append($"  {Leanings(leader.Ideology[0], leader.Ideology[1], leader.Ideology[2])}\n");
+        sb.Append($"  {T("conviction", "inanç")}\u00A0%{Percent(leader.Conviction)}");
+        sb.Append(country == _player ? " · yönetimde sen varsın\n\n" : " · yapay zekâ yönetiyor\n\n");
         sb.Append(T("elites", "Elitler")).Append('\n');
         foreach (var k in Enum.GetValues<EliteKind>().Where(k => pol.HasElite(country, k)).OrderByDescending(k => pol.ElitePower(country, k)))
             sb.Append($"  {EliteNames[k]}: güç\u00A0%{Percent(pol.ElitePower(country, k))} · sadakat\u00A0%{Percent(pol.EliteLoyalty(country, k))}\n");
+
+        var mine = World.Events.All.Where(e => e.Country == country).Reverse().Take(5).ToList();
+        if (mine.Count == 0) return;
+        sb.Append('\n').Append(T("decisions", "Kararları")).Append('\n');
+        foreach (var e in mine)
+        {
+            string why = e.Motive switch { Motive.Support => " — destek için", Motive.Conviction => " — inancı gereği", _ => "" };
+            sb.Append($"  {FormatDate(Def.StartDate.AddDays(e.Day))}: {EventText(e)}[color=#{InkFaint.ToHtml(false)}]{why}[/color]\n");
+        }
     }
 
     /// <summary>The country's adults along each axis (the "views" of TASARIM.md §6.1) and their lasting traits (§6.2).</summary>

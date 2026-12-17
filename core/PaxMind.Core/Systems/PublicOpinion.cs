@@ -100,7 +100,7 @@ public static class PublicOpinion
     }
 
     /// <summary>The values one cell is drifting towards: base values plus every modifier on it.</summary>
-    private static void Targets(WorldState world, int country, int cell, List<Modifier> mods, ReadOnlySpan<double> strength,
+    private static void Targets(WorldState world, int country, int cell, IReadOnlyList<Modifier> mods, ReadOnlySpan<double> strength,
         out double approval, out double trust)
     {
         var soc = world.Society;
@@ -122,6 +122,27 @@ public static class PublicOpinion
 
     private static double CellSalience(SocietyTable soc, int country, int cell, int issue)
         => issue < 0 ? 1 : Salience(soc.Demand(country, cell, issue), soc.IssueCount(country));
+
+    /// <summary>
+    /// Weighted average approval and trust targets over the next <paramref name="days"/> days if the
+    /// country had these modifiers: what a leader expects from a decision. Effects count with their
+    /// average strength over the period, so a boost that fades counts for less than a lasting one.
+    /// </summary>
+    public static (double Approval, double Trust) Forecast(WorldState world, int country, ReadOnlySpan<double> weights,
+        IReadOnlyList<Modifier> mods, int day, int days)
+    {
+        var strength = new double[mods.Count];
+        for (int k = 0; k < mods.Count; k++) strength[k] = mods[k].AverageStrength(day, days);
+        double approval = 0, trust = 0;
+        for (int i = 0; i < world.Society.CellsOf(country); i++)
+        {
+            if (weights[i] <= 0) continue;
+            Targets(world, country, i, mods, strength, out double a, out double t);
+            approval += weights[i] * a;
+            trust += weights[i] * t;
+        }
+        return (approval, trust);
+    }
 
     /// <summary>Average target of a stat among some of a country's people: where the value is heading.</summary>
     public static double Target(WorldState world, int country, Stat stat, CellSelector who)

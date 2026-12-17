@@ -84,6 +84,15 @@ public sealed record Modifier(
         return Lasting + (1 - Lasting) * left;
     }
 
+    /// <summary>Average strength over <paramref name="days"/> days from <paramref name="from"/>, sampled monthly.</summary>
+    public double AverageStrength(int from, int days)
+    {
+        int samples = Math.Max(1, days / 30);
+        double sum = 0;
+        for (int k = 0; k < samples; k++) sum += Strength(from + (int)((k + 0.5) * days / samples));
+        return sum / samples;
+    }
+
     /// <summary>True once nothing of the effect is left.</summary>
     public bool Spent(int day) => Fade > 0 && Lasting <= 0 && day - StartDay >= Fade;
 
@@ -114,6 +123,8 @@ public sealed class ModifierTable
     internal void Add(int country, Modifier m) => _byCountry[country].Add(m);
 
     internal int RemoveSource(int country, string source) => _byCountry[country].RemoveAll(m => m.Source == source);
+
+    internal void Replace(int country, List<Modifier> mods) => _byCountry[country] = mods;
 
     /// <summary>Drops the modifiers that have faded out entirely.</summary>
     internal void Prune(int country, int day) => _byCountry[country].RemoveAll(m => m.Spent(day));
