@@ -12,9 +12,10 @@ public class SocietyTests
     [Fact]
     public void Cell_index_round_trips_through_its_axes()
     {
-        for (int i = 0; i < Cells.Count; i++)
-            Assert.Equal(i, Cells.Index(Cells.Age(i), Cells.EducationOf(i), Cells.SettlementOf(i)));
+        for (int i = 0; i < Cells.PerIdentity * Cells.MaxIdentities; i++)
+            Assert.Equal(i, Cells.Index(Cells.Age(i), Cells.EducationOf(i), Cells.SettlementOf(i), Cells.Identity(i)));
         Assert.Equal(23, Cells.Index(AgeBand.Over65, Education.High, Settlement.Rural));
+        Assert.Equal(24 + 23, Cells.Index(AgeBand.Over65, Education.High, Settlement.Rural, identity: 1));
     }
 
     [Fact]
@@ -48,11 +49,11 @@ public class SocietyTests
         var society = TestMap.NewWorld().Society;
         int tur = Country("TUR");
         Span<double> sums = stackalloc double[4];
-        foreach (var axis in new[] { SocietyAxis.Age, SocietyAxis.Education, SocietyAxis.Settlement })
+        foreach (var axis in Enum.GetValues<SocietyAxis>())
         {
             society.Aggregate(tur, axis, sums);
             double total = 0;
-            for (int i = 0; i < Cells.Size(axis); i++) total += sums[i];
+            for (int i = 0; i < society.AxisSize(tur, axis); i++) total += sums[i];
             Assert.Equal(society.Adults(tur), total, society.Adults(tur) * 1e-9);
         }
     }
@@ -88,6 +89,60 @@ public class SocietyTests
             return high / all;
         }
         Assert.True(Higher(AgeBand.From18To29) > Higher(AgeBand.Over65));
+    }
+
+    [Fact]
+    public void Identity_groups_are_where_the_data_puts_them()
+    {
+        var society = TestMap.NewWorld().Society;
+        var def = TestMap.Society();
+        int tur = Country("TUR"), grc = Country("GRC");
+        int kurd = def.For(tur)!.Identities.ToList().FindIndex(g => g.Key == "kurd");
+        Assert.True(kurd > 0);
+        Assert.Equal(3, society.IdentityCount(tur));
+        Assert.Equal(3 * Cells.PerIdentity, society.CellsOf(tur));
+        Assert.InRange(society.Share(tur, SocietyAxis.Identity, kurd), 0.10, 0.20);
+        Assert.True(society.ProvinceIdentityShare(Province("TUR", "Diyarbakir"), kurd) > 0.5);
+        Assert.True(society.ProvinceIdentityShare(Province("TUR", "Konya"), kurd) < 0.1);
+
+        // a country without groups has one implicit group holding everyone
+        Assert.Empty(def.For(grc)!.Identities);
+        Assert.Equal(1, society.IdentityCount(grc));
+        Assert.Equal(1.0, society.ProvinceIdentityShare(Province("GRC", "Attiki"), 0));
+
+        // every province's identity shares add up to one
+        foreach (var p in TestMap.Get().Provinces.Where(p => society.Has(p.StartOwner)))
+        {
+            double sum = 0;
+            for (int g = 0; g < society.IdentityCount(p.StartOwner); g++) sum += society.ProvinceIdentityShare(p.Id, g);
+            Assert.Equal(1.0, sum, 1e-3);
+        }
+    }
+
+    [Fact]
+    public void Identity_view_matches_the_province_shares()
+    {
+        // the group's people in the cells must equal its people across provinces (adults and children alike)
+        var society = TestMap.NewWorld().Society;
+        foreach (var def in TestMap.Society().Countries.Where(d => d.Identities.Count > 0))
+        {
+            var provinces = TestMap.Get().Provinces.Where(p => p.StartOwner == def.Country).ToList();
+            double total = provinces.Sum(p => society.ProvincePopulation(p.Id));
+            for (int g = 0; g < def.Identities.Count; g++)
+            {
+                double fromProvinces = provinces.Sum(p => society.ProvincePopulation(p.Id) * society.ProvinceIdentityShare(p.Id, g)) / total;
+                Assert.InRange(society.Share(def.Country, SocietyAxis.Identity, g), fromProvinces - 0.005, fromProvinces + 0.005);
+            }
+        }
+    }
+
+    [Fact]
+    public void Identity_shares_that_do_not_add_up_are_rejected()
+    {
+        var doc = JsonNode.Parse(TestMap.SocietyJson())!;
+        var tur = doc["countries"]!.AsArray().First(c => (string?)c!["tag"] == "TUR")!;
+        tur["provinces"]![0]![3] = 0.9;
+        Assert.Throws<InvalidDataException>(() => SocietyDefinition.Parse(doc.ToJsonString(), TestMap.Get()));
     }
 
     [Fact]

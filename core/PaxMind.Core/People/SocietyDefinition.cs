@@ -9,32 +9,37 @@ public enum Education { Low, Mid, High }
 
 public enum Settlement { Urban, Rural }
 
-public enum SocietyAxis { Age, Education, Settlement }
+public enum SocietyAxis { Age, Education, Settlement, Identity }
 
 /// <summary>
-/// The adult population of a country is split into cells: age x education x settlement
-/// (TASARIM.md §6.1). Cell index = (age * 3 + education) * 2 + settlement.
-/// Identity groups will later multiply this: identity * 24 + cell.
+/// The adult population of a country is split into cells: identity x age x education x settlement
+/// (TASARIM.md §6.1). Cell index = identity * 24 + (age * 3 + education) * 2 + settlement.
+/// A country without identity groups has one implicit group, so 24 cells; with 4 groups, 96.
 /// </summary>
 public static class Cells
 {
     public const int AgeBands = 4;
     public const int EducationLevels = 3;
     public const int Settlements = 2;
-    public const int Count = AgeBands * EducationLevels * Settlements;
+    /// <summary>Cells per identity group.</summary>
+    public const int PerIdentity = AgeBands * EducationLevels * Settlements;
+    public const int MaxIdentities = 4;
 
-    public static int Index(AgeBand age, Education education, Settlement settlement)
-        => ((int)age * EducationLevels + (int)education) * Settlements + (int)settlement;
+    public static int Index(AgeBand age, Education education, Settlement settlement, int identity = 0)
+        => identity * PerIdentity + ((int)age * EducationLevels + (int)education) * Settlements + (int)settlement;
 
-    public static AgeBand Age(int cell) => (AgeBand)(cell / (EducationLevels * Settlements));
+    public static int Identity(int cell) => cell / PerIdentity;
+    public static AgeBand Age(int cell) => (AgeBand)(cell % PerIdentity / (EducationLevels * Settlements));
     public static Education EducationOf(int cell) => (Education)(cell / Settlements % EducationLevels);
     public static Settlement SettlementOf(int cell) => (Settlement)(cell % Settlements);
 
+    /// <summary>Size of an axis that is the same for every country (not identity).</summary>
     public static int Size(SocietyAxis axis) => axis switch
     {
         SocietyAxis.Age => AgeBands,
         SocietyAxis.Education => EducationLevels,
-        _ => Settlements,
+        SocietyAxis.Settlement => Settlements,
+        _ => throw new ArgumentException("identity groups differ by country; use SocietyTable.AxisSize", nameof(axis)),
     };
 
     /// <summary>The cell's position on one axis (e.g. 0..3 for age).</summary>
@@ -42,15 +47,22 @@ public static class Cells
     {
         SocietyAxis.Age => (int)Age(cell),
         SocietyAxis.Education => (int)EducationOf(cell),
-        _ => (int)SettlementOf(cell),
+        SocietyAxis.Settlement => (int)SettlementOf(cell),
+        _ => Identity(cell),
     };
 }
+
+/// <summary>An ethnic, sectarian or legal-status group of one country (TASARIM.md §6.1).</summary>
+public sealed record IdentityGroup(string Key, string Name, string NameTr, string? Note);
 
 /// <summary>A World Bank indicator value and the year it is from.</summary>
 public readonly record struct Indicator(double Value, int Year);
 
-/// <summary>Starting population of one province, split into urban and rural people.</summary>
-public readonly record struct ProvincePopulation(int Province, double Urban, double Rural)
+/// <summary>
+/// Starting population of one province, split into urban and rural people, and the share of each
+/// identity group (empty when the country has no groups).
+/// </summary>
+public sealed record ProvincePopulation(int Province, double Urban, double Rural, IReadOnlyList<double> IdentityShares)
 {
     public double Total => Urban + Rural;
 }
@@ -61,6 +73,8 @@ public sealed record CountrySociety(
     string Source,
     double Population,
     double Children,
+    IReadOnlyList<IdentityGroup> Identities,
+    string? IdentitySource,
     IReadOnlyList<double> CellShares,
     double UrbanShare,
     IReadOnlyList<ProvincePopulation> Provinces,
@@ -71,6 +85,9 @@ public sealed record CountrySociety(
     string ProvinceSource)
 {
     public double Adults => Population - Children;
+
+    /// <summary>Number of identity groups; 1 for a country without groups.</summary>
+    public int IdentityCount => Math.Max(1, Identities.Count);
 }
 
 public sealed record DataSource(string Tag, string Name, string Licence);
@@ -111,8 +128,10 @@ public sealed class SocietyDefinition
     private sealed record MetaJson(int Year, List<SourceJson>? Attribution);
     private sealed record SourceJson(string Tag, string Name, string Licence);
     private sealed record IndicatorJson(double Value, int Year);
+    private sealed record IdentityJson(string Key, string Name, string NameTr, string? Note);
     private sealed record CountryJson(
-        string Tag, string Source, double Population, double Children, double[] Cells, double UrbanShare,
+        string Tag, string Source, double Population, double Children,
+        List<IdentityJson>? Identities, string? IdentitySource, double[] Cells, double UrbanShare,
         double[][] Provinces, Dictionary<string, double>? Demography, Dictionary<string, IndicatorJson?>? Economy,
         string? EducationSource, string? UrbanSource, string? ProvinceSource);
 
@@ -128,8 +147,12 @@ public sealed class SocietyDefinition
                 throw new InvalidDataException($"society: unknown country '{c.Tag}'");
             if (byCountry[country.Index] is not null)
                 throw new InvalidDataException($"society: {c.Tag} is listed twice");
-            if (c.Cells.Length != Cells.Count)
-                throw new InvalidDataException($"society {c.Tag}: {c.Cells.Length} cells, expected {Cells.Count}");
+            var identities = (c.Identities ?? []).Select(i => new IdentityGroup(i.Key, i.Name, i.NameTr, i.Note)).ToList();
+            if (identities.Count == 1 || identities.Count > Cells.MaxIdentities)
+                throw new InvalidDataException($"society {c.Tag}: {identities.Count} identity groups (0 or 2..{Cells.MaxIdentities})");
+            int groups = Math.Max(1, identities.Count);
+            if (c.Cells.Length != groups * Cells.PerIdentity)
+                throw new InvalidDataException($"society {c.Tag}: {c.Cells.Length} cells, expected {groups * Cells.PerIdentity}");
             double sum = c.Cells.Sum();
             if (c.Cells.Any(x => x < 0 || double.IsNaN(x)) || Math.Abs(sum - 1) > 1e-3)
                 throw new InvalidDataException($"society {c.Tag}: cell shares must be >= 0 and add up to 1 (sum {sum})");
@@ -139,14 +162,18 @@ public sealed class SocietyDefinition
             var provinces = new List<ProvincePopulation>(c.Provinces.Length);
             foreach (var row in c.Provinces)
             {
-                if (row.Length != 3)
-                    throw new InvalidDataException($"society {c.Tag}: province rows are [id, urban, rural]");
+                int expected = identities.Count == 0 ? 3 : 3 + identities.Count;
+                if (row.Length != expected)
+                    throw new InvalidDataException($"society {c.Tag}: province rows need {expected} numbers: [id, urban, rural, identity shares]");
                 int id = (int)row[0];
                 if (id < 1 || id > map.ProvinceCount || map.Province(id).StartOwner != country.Index)
                     throw new InvalidDataException($"society {c.Tag}: province {id} is not owned by {c.Tag}");
                 if (row[1] < 0 || row[2] < 0)
                     throw new InvalidDataException($"society {c.Tag}: negative population in province {id}");
-                provinces.Add(new ProvincePopulation(id, row[1], row[2]));
+                var shares = row.Skip(3).ToArray();
+                if (shares.Length > 0 && (shares.Any(x => x < 0) || Math.Abs(shares.Sum() - 1) > 1e-3))
+                    throw new InvalidDataException($"society {c.Tag}: identity shares of province {id} must be >= 0 and add up to 1");
+                provinces.Add(new ProvincePopulation(id, row[1], row[2], Array.AsReadOnly(shares)));
             }
             var listed = provinces.Select(p => p.Province).ToHashSet();
             if (listed.Count != provinces.Count)
@@ -163,7 +190,8 @@ public sealed class SocietyDefinition
                 if (v is not null) economy[k] = new Indicator(v.Value, v.Year);
 
             byCountry[country.Index] = new CountrySociety(
-                country.Index, c.Source, c.Population, c.Children, Array.AsReadOnly(c.Cells.Select(x => x / sum).ToArray()),
+                country.Index, c.Source, c.Population, c.Children, identities, c.IdentitySource,
+                Array.AsReadOnly(c.Cells.Select(x => x / sum).ToArray()),
                 c.UrbanShare, provinces, c.Demography ?? [], economy,
                 c.EducationSource ?? "", c.UrbanSource ?? "", c.ProvinceSource ?? "");
         }

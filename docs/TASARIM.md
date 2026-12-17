@@ -112,6 +112,12 @@ Her ülkenin yetişkin nüfusu, birkaç eksenin kesişimiyle tanımlanan **hücr
 
 Bir hücre örneği: "kentli, yükseköğretimli, 18–29 yaş, Kürt". Ülke başına 24 (kimliksiz) ile 96 (4 kimlik grubu) arasında hücre olur.
 
+**Kimlik grupları (taslak, 2026-12-17):** `tools/society/identity_2027.toml` dosyasına elle yazılır. 32 ülkenin 25'inde 2–4 grup var. Grubu olmayan ülkeler: Arnavutluk, Kıbrıs, KKTC, Yunanistan, Filistin, Slovenya, Transdinyester.
+- **Grup türleri:** Etnik (Türkiye'de Kürtler), mezhepsel (Lübnan), yasal statü (Körfez'de yabancı işçiler), göçmen (Türkiye ve Ürdün'de Suriyeliler) ya da bölgesel (Yemen'de Kuzeyliler ve Güneyliler). Ülkenin siyasetinde hangi çizgi belirleyiciyse o seçilir.
+- **Nasıl yazılır:** Her grup için il payları yazılır. Ulusal pay il nüfuslarından çıkar, ayrıca yazılmaz. İlk grup diğerlerinden artan payı alır. Modellenmeyen küçük gruplar ona sayılır.
+- **Kaynak:** Sayım olan yerde sayım kullanılır (Bosna 2013, Kuzey Makedonya 2021, Sırbistan 2022, Karadağ 2023, Moldova 2024, Bulgaristan ve Romanya 2021, Hırvatistan 2021). Diğer yerlerde yaygın tahminler kullanılır. Her ülkenin kaynak notu dosyada.
+- **Varsayım:** Bir grubun yaş ve eğitim dağılımı, aynı yerleşim türünde ülke ortalamasıyla aynı kabul edilir. Gruplar arasında yalnızca kent/kır farkı var. Örneğin Körfez'deki yabancı işçilerin genç ve erkek ağırlıklı olması henüz modelde yok.
+
 **Hücre + görünüm:** Oyuncu hücreleri tek tek görmez. Arayüz hücreleri tek bir eksen boyunca toplayarak gösterir ("Gençler %38 onay", "Kırsal %61", "Kürtler %29"). Hesaplar hücre düzeyinde yapılır, böylece aynı kurallar tüm ülkelere veriyle uyar. Elle adlandırılmış toplumsal bloklar ("kentli seküler orta sınıf") kullanılmaz.
 
 Kesimler **ülke seviyesinde** tutulur, il seviyesinde çoğaltılmaz. Her hücrenin hangi illerde ne oranda yaşadığını gösteren bir **bölgesel dağılım** vektörü vardır. Bölgesel huzursuzluk ve seçim haritaları bu vektörden hesaplanır.
@@ -422,7 +428,7 @@ Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kü
     - her oynanabilir ülke var mı,
     - iller doğru ülkenin mi,
     - il toplamları ülke nüfusunu tutuyor mu.
-  - `WorldState.Society` (`SocietyTable`), değişen nüfusu düz dizilerde tutuyor: ülke başına 24 hücre, çocuk sayısı, il başına kentli ve kırsal nüfus.
+  - `WorldState.Society` (`SocietyTable`), değişen nüfusu düz dizilerde tutuyor: ülke başına 24–96 hücre (kimlik grubu başına 24), çocuk sayısı, il başına kentli ve kırsal nüfus ve kimlik payları.
   - `Aggregate` hücreleri tek bir eksende topluyor (§6.1'deki "görünüm"). Arayüz yalnızca bunu kullanıyor.
   - Toplum durumu durum özetine (`ComputeHash`) dahil.
   - Godot'da bir il seçilince ilin nüfusu ve kentli oranı, ayrıca ülkenin yaş, eğitim ve yerleşim görünümü gösteriliyor.
@@ -436,7 +442,7 @@ Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kü
 - İlk tick'teki ısınma maliyeti hariç en kötü tick yaklaşık 0,04 ms.
 - Paralel ve tek iş parçacıklı koşular aynı durum özetini veriyor.
 
-**Testler:** `core/PaxMind.Core.Tests` (21 test). Kapsadıkları:
+**Testler:** `core/PaxMind.Core.Tests` (24 test). Kapsadıkları:
 - harita yükleme ve tarih
 - komut sırası
 - işgalin sahipliği değiştirmemesi
@@ -450,12 +456,12 @@ Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kü
   - görünümlerin yetişkin sayısını vermesi
   - kentli oranının veriyle tutması
   - akla yatkınlık (örneğin gençlerin daha eğitimli olması)
+  - kimlik gruplarının il paylarıyla ve ulusal paylarla tutması
   - bozuk verinin reddedilmesi
 
 **Henüz yok, sıradakiler:**
 - Modifier altyapısı (kaynağı kayıtlı etkiler, §10.2). İlk gerçek sistemle birlikte gelecek.
 - Toplum modelinin devamı:
-  - kimlik grupları (elle, §6.1)
   - ideoloji, güven ve talepler (elle, §6.2)
   - ilk gerçek sistem: haftalık kamuoyu
 - Kayıt ve yükleme.
@@ -513,7 +519,11 @@ Savaş operasyonel seviyede tutulur: bölgeler arası hareket eden ordular, ikma
 - [ ] Ulusa sesleniş yapısının ayrıntıları (Bölüm 8)
 - [x] ~~Veri lisansları: BM nüfus verisi, World Values Survey~~: Çözüldü (§6.1.1). BM CC BY 3.0 IGO; WVS ticari kullanıma kapalı, kullanılmıyor.
 - [ ] Elit aktörlerin listesi ve yapısı (ordu, güvenlik, iş dünyası, din adamları; §6.1, §4.1)
-- [ ] Hangi ülkelerde hangi kimlik grupları var (en fazla 4 grup; §6.1)
+- [ ] Kimlik grupları taslağının gözden geçirilmesi (§6.1, `tools/society/identity_2027.toml`). Tartışmalı kararlar:
+  - Suriyeliler Türkiye'de ayrı bir grup, Aleviler (Türkiye) ise grup değil.
+  - Irak'ta Türkmenler ve İran'da Araplar beşinci grup sınırına takılıyor.
+  - Lübnan'da Suriyeli mülteciler Sünni payını büyütüyor.
+- [ ] Kimlik gruplarının yaş ve eğitim farkları. Şu an grup içi dağılım ülke ortalaması; Körfez'deki yabancı işçiler gibi belirgin durumlar için grup başına düzeltme gerekebilir (§6.1).
 - [ ] Nüfus ızgarasını WorldPop'a geçirmek. Sunucusu 2026-12-17'de erişilemiyordu (§6.1.1, `tools/society/README.md`).
 - [ ] Natural Earth'te bazı il sınırları gerçek idari sınırdan dar. Örneğin Bağdat'ın sınırı yalnızca şehri kapsıyor ve banliyöleri komşu illere düşüyor. Daha iyi sınır verisiyle düzeltilmeli (§9.3).
 - [ ] Oyunda kaynaklar (credits) ekranı: geoBoundaries ilçe verisi CC BY 3.0 IGO, atıf zorunlu (§9.3)
@@ -555,3 +565,4 @@ Savaş operasyonel seviyede tutulur: bölgeler arası hareket eden ordular, ikma
   - **Eğitim:** Kosova, Katar, Umman ve Suriye için elle tahmin.
   - **Bekleyen:** WorldPop'a geçiş (sunucusu erişilemiyordu).
 - **2026-12-17:** Toplum verisi çekirdekte (§10.5). `WorldState.Society` ülke başına 24 hücreyi, çocuk sayısını ve il nüfuslarını tutuyor. Arayüz hücreleri yalnızca eksen görünümleriyle gösteriyor. Ad alanı `PaxMind.Core.People`; `Society` adı `WorldState` özelliğiyle karışmasın diye seçildi.
+- **2026-12-17:** Kimlik grupları eklendi, taslak olarak (§6.1). 32 ülkenin 25'inde 2–4 grup var. Gruplar il paylarıyla `identity_2027.toml` dosyasına elle yazılıyor. Sayım olan Balkan ülkelerinde sayımdan, diğerlerinde yaygın tahminlerden alındı. Çekirdekte hücre sayısı artık ülkeye göre değişiyor (grup başına 24). İllerin kimlik payları bölgesel dağılımın parçası. Godot il ve ülke için kimlik dağılımını gösteriyor.

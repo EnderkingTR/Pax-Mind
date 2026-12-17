@@ -58,8 +58,9 @@ Her ülke için:
 | `education` | Her yaş grubu için düşük, orta ve yüksek eğitim payları |
 | `education_source` | Eğitim verisinin kaynağı |
 | `urban_share`, `urban_source` | Kentli nüfusun payı ve kaynağı |
-| `cells` | Yetişkinlerin 24 hücreye dağılımı. Sıra: `(yaş * 3 + eğitim) * 2 + yerleşim` |
-| `provinces` | Her il için `[il kimliği, kentli nüfus, kırsal nüfus]` |
+| `identities`, `identity_source` | Kimlik grupları (anahtar, İngilizce ve Türkçe ad) ve kaynak notu. Grubu olmayan ülkede boş |
+| `cells` | Yetişkinlerin hücrelere dağılımı, grup başına 24 hücre. Sıra: `kimlik * 24 + (yaş * 3 + eğitim) * 2 + yerleşim` |
+| `provinces` | Her il için `[il kimliği, kentli nüfus, kırsal nüfus]`, gruplu ülkelerde ardından her grubun il içindeki payı |
 | `province_source` | İl dağılımının kaynağı: ızgara, kalibrasyon, elle düzeltme |
 | `demography` | BM göstergeleri: doğum, ölüm, göç, yaşam süresi, medyan yaş |
 | `economy` | Dünya Bankası göstergeleri, değer ve yılıyla. Veri yoksa `null` |
@@ -71,4 +72,5 @@ Her ülke için:
   - Natural Earth il sınırları. Örneğin Bağdat'ın sınırı yalnızca şehri kapsıyor; banliyöleri komşu illere düşüyor.
   - Daha iyi kaynak WorldPop (CC BY 4.0). İl toplamlarını resmi sayımlara oturtarak hesaplıyor ve 2027 yılı için hazır veri sunuyor. Ama dosya sunucusu (data.worldpop.org) 2026-12-17'de bu ağdan bağlantıyı kesiyordu. Sunucuya erişilebilince ızgara kaynağı değiştirilmeli.
 - **Eğitim illere göre değişmiyor.** Yalnızca kent/kır farkı var.
+- **Kimlik grupları taslak.** `identity_2027.toml` dosyasında elle yazılı il paylarından geliyor. Bir grubun yaş ve eğitim dağılımı, aynı yerleşim türünde ülke ortalamasıyla aynı kabul ediliyor.
 - **İsrail illeri biraz fazla çıkıyor.** İsrail'in BM nüfusu Doğu Kudüs ve Golan'ı da içeriyor ve bu nüfus İsrail'in kendi illerine dağıtılıyor.

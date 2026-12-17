@@ -1,0 +1,211 @@
+# Identity groups per country (TASARIM.md §6.1). build.py reads this file.
+#
+# DRAFT, to be reviewed. Shares are rounded hand estimates from the latest censuses where they
+# exist and from common estimates elsewhere. Ethnic and sectarian statistics are contested in
+# many of these countries; each country says what its numbers rest on.
+#
+# Format, per country:
+#   source  = where the numbers come from
+#   groups  = up to 4 groups. The FIRST group takes whatever the others leave in each province
+#             (it also holds the small groups not modelled, see notes).
+#             Every other group gives its share of the population per province in `provinces`,
+#             and `elsewhere` for provinces not listed (default 0).
+# Province names are the names on our map (game/assets/map/provinces.json). National shares are
+# not written down: they follow from province shares and province populations.
+# Countries not listed have one group (no identity split): ALB, CYP, CYN, GRC, PSE, SVN, TRN.
+
+[TUR]
+source = "hand estimates; Kurdish shares after KONDA surveys, Syrian figures after Turkish migration authority statistics (temporary protection, late 2025)"
+groups = [
+  { key = "turk", name = "Turks", name_tr = "Türkler" },
+  { key = "kurd", name = "Kurds", name_tr = "Kürtler", elsewhere = 0.03, provinces = { Hakkari = 0.88, Sirnak = 0.85, Diyarbakir = 0.8, Agri = 0.8, Batman = 0.75, Van = 0.75, Bitlis = 0.7, Mus = 0.7, "Bingöl" = 0.7, Tunceli = 0.7, Siirt = 0.65, Mardin = 0.6, Sanliurfa = 0.45, Adiyaman = 0.45, "Iğdir" = 0.35, Elazig = 0.25, Kars = 0.25, Ardahan = 0.2, Malatya = 0.2, Mersin = 0.15, Istanbul = 0.12, Adana = 0.12, Erzurum = 0.1, "K. Maras" = 0.1, Gaziantep = 0.08, Izmir = 0.08, Kocaeli = 0.06, Ankara = 0.05 } },
+  { key = "syrian", name = "Syrians", name_tr = "Suriyeliler", elsewhere = 0.005, provinces = { Kilis = 0.3, Gaziantep = 0.18, Sanliurfa = 0.13, Mersin = 0.1, Hatay = 0.09, Adana = 0.07, Mardin = 0.06, "K. Maras" = 0.05, Osmaniye = 0.05, Bursa = 0.04, Konya = 0.04, Kayseri = 0.04, Istanbul = 0.03, Izmir = 0.03, Ankara = 0.015 } },
+]
+
+[IRQ]
+source = "hand estimates; no census by sect or ethnicity (2024 census did not ask). Salah ad-Din is low because our map puts Baghdad's northern suburbs in it"
+groups = [
+  { key = "shia_arab", name = "Shia Arabs", name_tr = "Şii Araplar", note = "also holds Turkmen, Christians, Yazidis and others" },
+  { key = "sunni_arab", name = "Sunni Arabs", name_tr = "Sünni Araplar", elsewhere = 0.01, provinces = { "Al-Anbar" = 0.97, Haditha = 0.98, "Al-Rutba" = 0.98, "An Nukhayb" = 0.95, "Sala ad-Din" = 0.6, Ninawa = 0.55, Diyala = 0.4, "At-Ta'mim" = 0.3, Baghdad = 0.22, Babil = 0.08, "Al-Basrah" = 0.05, Wasit = 0.03, Arbil = 0.03, Dihok = 0.02, "As-Sulaymaniyah" = 0.01 } },
+  { key = "kurd", name = "Kurds", name_tr = "Kürtler", provinces = { "As-Sulaymaniyah" = 0.97, Arbil = 0.92, Dihok = 0.9, "At-Ta'mim" = 0.4, Ninawa = 0.25, Diyala = 0.12, "Sala ad-Din" = 0.03, Baghdad = 0.02 } },
+]
+
+[SYR]
+source = "hand estimates; no census since 2004, large displacement since 2011"
+groups = [
+  { key = "sunni_arab", name = "Sunni Arabs", name_tr = "Sünni Araplar", note = "also holds Christians, Ismailis, Turkmen and others" },
+  { key = "alawite", name = "Alawites", name_tr = "Aleviler (Nusayri)", elsewhere = 0.01, provinces = { Tartus = 0.75, Lattakia = 0.6, "Homs (Hims)" = 0.2, Hamah = 0.15, Damascus = 0.05 } },
+  { key = "kurd", name = "Kurds", name_tr = "Kürtler", elsewhere = 0.005, provinces = { "Hasaka (Al Haksa)" = 0.5, Aleppo = 0.12, "Ar Raqqah" = 0.08, Damascus = 0.03 } },
+  { key = "druze", name = "Druze", name_tr = "Dürziler", provinces = { "As Suwayda'" = 0.9, "Golan Heights" = 0.5, Quneitra = 0.1, Damascus = 0.03, Idlib = 0.01 } },
+]
+
+[LBN]
+source = "hand estimates; no census since 1932. Shares are of all residents, so Syrian refugees (mostly Sunni) raise the Sunni figure"
+groups = [
+  { key = "shia", name = "Shia", name_tr = "Şiiler" },
+  { key = "sunni", name = "Sunni", name_tr = "Sünniler", provinces = { "North Lebanon" = 0.75, Beqaa = 0.3, "Beirut and Mount Lebanon" = 0.22, "South Lebanon" = 0.2, "An Nabatiyah" = 0.05 } },
+  { key = "christian", name = "Christians", name_tr = "Hristiyanlar", provinces = { "Beirut and Mount Lebanon" = 0.45, "North Lebanon" = 0.23, Beqaa = 0.2, "South Lebanon" = 0.12, "An Nabatiyah" = 0.1 } },
+  { key = "druze", name = "Druze", name_tr = "Dürziler", provinces = { "Beirut and Mount Lebanon" = 0.1, Beqaa = 0.03, "An Nabatiyah" = 0.03, "South Lebanon" = 0.01 } },
+]
+
+[IRN]
+source = "hand estimates; Iran publishes no ethnic statistics. Arabs (Khuzestan, ~2%) are not modelled for want of a fifth group"
+groups = [
+  { key = "persian", name = "Persians", name_tr = "Farslar", note = "also holds Lurs, Gilaks, Mazandaranis, Arabs, Turkmen" },
+  { key = "azeri", name = "Azerbaijanis", name_tr = "Azeriler", elsewhere = 0.03, provinces = { Ardebil = 0.95, "East Azarbaijan" = 0.92, Zanjan = 0.85, "West Azarbaijan" = 0.6, Qazvin = 0.3, Hamadan = 0.25, Tehran = 0.2, Alborz = 0.2, Qom = 0.15, Markazi = 0.1 } },
+  { key = "kurd", name = "Kurds", name_tr = "Kürtler", provinces = { Kordestan = 0.95, Kermanshah = 0.75, Ilam = 0.6, "West Azarbaijan" = 0.35, "North Khorasan" = 0.3, Hamadan = 0.05, Lorestan = 0.05, Tehran = 0.05, Alborz = 0.05, "Razavi Khorasan" = 0.03 } },
+  { key = "baloch", name = "Baloch", name_tr = "Beluciler", provinces = { Saravan = 0.9, Iranshahr = 0.85, Chabahar = 0.85, "Sistan and Baluchestan" = 0.6, Hormozgan = 0.08, Zabol = 0.05, Jiroft = 0.05, Bam = 0.03 } },
+]
+
+[BIH]
+source = "2013 census by area, rounded"
+groups = [
+  { key = "bosniak", name = "Bosniaks", name_tr = "Boşnaklar" },
+  { key = "serb", name = "Serbs", name_tr = "Sırplar", elsewhere = 0.02, provinces = { Trebinje = 0.92, "Banja Luka" = 0.9, "Foča" = 0.9, "Sarajevo-romanija" = 0.9, Bijeljina = 0.82, Doboj = 0.75, Vlasenica = 0.7, "Brčko Distrikt" = 0.35, "West Bosnia" = 0.2, Sarajevo = 0.03, "Herzegovina-Neretva" = 0.03 } },
+  { key = "croat", name = "Croats", name_tr = "Hırvatlar", elsewhere = 0.02, provinces = { "West Herzegovina" = 0.98, Posavina = 0.77, "West Bosnia" = 0.77, "Herzegovina-Neretva" = 0.53, "Central Bosnia" = 0.4, "Brčko Distrikt" = 0.2, "Zenica-Doboj" = 0.11, Doboj = 0.05, Tuzla = 0.05, Sarajevo = 0.05 } },
+]
+
+[MKD]
+source = "2021 census by region, rounded"
+groups = [
+  { key = "macedonian", name = "Macedonians", name_tr = "Makedonlar", note = "also holds Turks, Roma, Serbs and others" },
+  { key = "albanian", name = "Albanians", name_tr = "Arnavutlar", elsewhere = 0.01, provinces = { Polog = 0.72, Southwestern = 0.3, Northeastern = 0.3, Skopje = 0.3, "Greater Skopje" = 0.25, Pelagonia = 0.05 } },
+]
+
+[SRB]
+source = "2022 census by district, rounded (Serbia without Kosovo)"
+groups = [
+  { key = "serb", name = "Serbs", name_tr = "Sırplar" },
+  { key = "hungarian", name = "Hungarians", name_tr = "Macarlar", provinces = { "Severno-Banatski" = 0.44, "Severno-Backi" = 0.38, "Zapadno-Backi" = 0.1, "Srednje-Banatski" = 0.1, "Južno-Backi" = 0.08, "Južno-Banatski" = 0.03 } },
+  { key = "bosniak", name = "Bosniaks", name_tr = "Boşnaklar", provinces = { "Raški" = 0.4, Zlatiborski = 0.1 } },
+  { key = "albanian", name = "Albanians", name_tr = "Arnavutlar", provinces = { Pcinjski = 0.2, Jablanicki = 0.02 } },
+]
+
+[MNE]
+source = "2023 census by region, rounded"
+groups = [
+  { key = "montenegrin", name = "Montenegrins", name_tr = "Karadağlılar" },
+  { key = "serb", name = "Serbs", name_tr = "Sırplar", provinces = { North = 0.4, Coast = 0.35, Central = 0.28 } },
+  { key = "bosniak", name = "Bosniaks", name_tr = "Boşnaklar", provinces = { North = 0.3, Central = 0.02, Coast = 0.01 } },
+  { key = "albanian", name = "Albanians", name_tr = "Arnavutlar", provinces = { Coast = 0.1, Central = 0.07, North = 0.02 } },
+]
+
+[MDA]
+source = "2024 census by region, rounded (Moldova without Transnistria)"
+groups = [
+  { key = "moldovan", name = "Moldovans", name_tr = "Moldovalılar", note = "including those who call themselves Romanian; also holds Bulgarians and others" },
+  { key = "gagauz", name = "Gagauz", name_tr = "Gagavuzlar", provinces = { Gagauzia = 0.82, South = 0.03 } },
+  { key = "russian_speaking", name = "Russians and Ukrainians", name_tr = "Rus ve Ukraynalı", elsewhere = 0.03, provinces = { "Chişinău" = 0.15, North = 0.12, Gagauzia = 0.08, South = 0.05 } },
+]
+
+[KOS]
+source = "hand estimates; Serbs largely boycotted the 2024 census"
+groups = [
+  { key = "albanian", name = "Albanians", name_tr = "Arnavutlar" },
+  { key = "serb", name = "Serbs", name_tr = "Sırplar", provinces = { "Kosovska Mitrovica" = 0.3, Gnjilane = 0.08, Pristina = 0.02, "Peć" = 0.02, "Uroševac" = 0.02, Prizren = 0.01 } },
+]
+
+[BGR]
+source = "2021 census by province, rounded; Roma are undercounted in censuses, raised somewhat"
+groups = [
+  { key = "bulgarian", name = "Bulgarians", name_tr = "Bulgarlar", note = "including Pomaks" },
+  { key = "turk", name = "Turks", name_tr = "Türkler", elsewhere = 0.01, provinces = { Kardzhali = 0.65, Razgrad = 0.45, Targovishte = 0.35, Silistra = 0.3, Shumen = 0.27, Burgas = 0.1, Dobrich = 0.1, Ruse = 0.1, Haskovo = 0.1, Smolyan = 0.03 } },
+  { key = "roma", name = "Roma", name_tr = "Romanlar", elsewhere = 0.04, provinces = { Sliven = 0.12, Montana = 0.1, Yambol = 0.07, Pazardzhik = 0.07, Vidin = 0.07, "Stara Zagora" = 0.07, Lovech = 0.05 } },
+]
+
+[ROU]
+source = "2021 census by county, rounded; Roma raised somewhat for undercount"
+groups = [
+  { key = "romanian", name = "Romanians", name_tr = "Romenler" },
+  { key = "hungarian", name = "Hungarians", name_tr = "Macarlar", provinces = { Harghita = 0.85, Covasna = 0.72, Mures = 0.33, "Satu Mare" = 0.3, Bihor = 0.22, Salaj = 0.2, Cluj = 0.13, Arad = 0.07, Maramures = 0.07, Brasov = 0.07, "Bistrita-Nasaud" = 0.05, Alba = 0.04, Timis = 0.03 } },
+  { key = "roma", name = "Roma", name_tr = "Romanlar", elsewhere = 0.03, provinces = { Mures = 0.09, Calarasi = 0.07, Salaj = 0.06, Bihor = 0.06 } },
+]
+
+[HRV]
+source = "2021 census by county, rounded"
+groups = [
+  { key = "croat", name = "Croats", name_tr = "Hırvatlar" },
+  { key = "serb", name = "Serbs", name_tr = "Sırplar", elsewhere = 0.02, provinces = { "Vukovarsko-Srijemska" = 0.14, "Licko-Senjska" = 0.12, "Šibensko-Kninska" = 0.1, "Sisacko-Moslavacka" = 0.1, Karlovacka = 0.1, "Osjecko-Baranjska" = 0.07, Zadarska = 0.06 } },
+]
+
+[ISR]
+source = "hand estimates after Israeli Central Bureau of Statistics district figures; Haredi share after Israel Democracy Institute estimates"
+groups = [
+  { key = "jewish", name = "Jews (non-Haredi)", name_tr = "Yahudiler" },
+  { key = "haredi", name = "Haredim", name_tr = "Haredi", elsewhere = 0.05, provinces = { Jerusalem = 0.35, "Tel Aviv" = 0.12, HaMerkaz = 0.12, HaDarom = 0.07 } },
+  { key = "arab", name = "Arab citizens", name_tr = "Arap vatandaşlar", provinces = { HaZafon = 0.53, Haifa = 0.27, HaDarom = 0.2, Jerusalem = 0.1, HaMerkaz = 0.09, "Tel Aviv" = 0.02 } },
+]
+
+[JOR]
+source = "hand estimates; Jordan publishes no origin statistics. Syrians after UNHCR registration"
+groups = [
+  { key = "east_bank", name = "East Bank Jordanians", name_tr = "Ürdünlüler" },
+  { key = "palestinian", name = "Jordanians of Palestinian origin", name_tr = "Filistin kökenli", elsewhere = 0.1, provinces = { Zarqa = 0.6, Amman = 0.55, Balqa = 0.4, Irbid = 0.35, Madaba = 0.3, Jarash = 0.25 } },
+  { key = "syrian", name = "Syrians", name_tr = "Suriyeliler", elsewhere = 0.02, provinces = { Mafraq = 0.2, Irbid = 0.1, Amman = 0.05, Zarqa = 0.05 } },
+]
+
+[EGY]
+source = "hand estimates; Coptic share is contested (5-15%), ~9% used"
+groups = [
+  { key = "muslim", name = "Muslims", name_tr = "Müslümanlar" },
+  { key = "copt", name = "Copts", name_tr = "Kıptiler", elsewhere = 0.06, provinces = { "Al Minya" = 0.22, Asyut = 0.22, Suhaj = 0.14, Qina = 0.12, "Al Qahirah" = 0.12, "Bani Suwayf" = 0.08, "Al Jizah" = 0.07, "Al Iskandariyah" = 0.05 } },
+]
+
+[SAU]
+source = "2022 census for non-Saudis (~42%); Shia citizen shares are hand estimates (~10-12% of citizens)"
+groups = [
+  { key = "sunni_citizen", name = "Sunni citizens", name_tr = "Sünni vatandaş" },
+  { key = "shia_citizen", name = "Shia citizens", name_tr = "Şii vatandaş", elsewhere = 0.005, provinces = { "Al Ahsa" = 0.45, Najran = 0.35, "Ash Sharqiyah" = 0.3, "Al Madinah" = 0.03, "Ar Riyad" = 0.01, Jeddah = 0.01 } },
+  { key = "expat", name = "Foreign workers", name_tr = "Yabancı işçi", elsewhere = 0.3, provinces = { Jeddah = 0.55, "Ar Riyad" = 0.5, Makkah = 0.45, "Ash Sharqiyah" = 0.45, "Al Madinah" = 0.35 } },
+]
+
+[KWT]
+source = "PACI figures for non-Kuwaitis (~68%); Shia citizens hand estimate (~30% of citizens)"
+groups = [
+  { key = "sunni_citizen", name = "Sunni citizens", name_tr = "Sünni vatandaş" },
+  { key = "shia_citizen", name = "Shia citizens", name_tr = "Şii vatandaş", elsewhere = 0.1 },
+  { key = "expat", name = "Foreign workers", name_tr = "Yabancı işçi", elsewhere = 0.68, provinces = { "Kuwait City" = 0.7, "Al Jahrah" = 0.5 } },
+]
+
+[BHR]
+source = "census for non-Bahrainis (~52%); Shia majority among citizens is a hand estimate (~60%)"
+groups = [
+  { key = "sunni_citizen", name = "Sunni citizens", name_tr = "Sünni vatandaş" },
+  { key = "shia_citizen", name = "Shia citizens", name_tr = "Şii vatandaş", elsewhere = 0.29 },
+  { key = "expat", name = "Foreign workers", name_tr = "Yabancı işçi", elsewhere = 0.52 },
+]
+
+[QAT]
+source = "hand estimate: citizens ~12% of residents"
+groups = [
+  { key = "citizen", name = "Citizens", name_tr = "Vatandaşlar" },
+  { key = "expat", name = "Foreign workers", name_tr = "Yabancı işçi", elsewhere = 0.87 },
+]
+
+[ARE]
+source = "hand estimates: citizens ~11% of residents, more in the northern emirates and Al Ain"
+groups = [
+  { key = "citizen", name = "Citizens", name_tr = "Vatandaşlar" },
+  { key = "expat", name = "Foreign workers", name_tr = "Yabancı işçi", elsewhere = 0.88, provinces = { Dubay = 0.92, Sharjah = 0.88, Ajman = 0.88, "Abu Dhabi" = 0.85, "Al Dhafra" = 0.8, "Umm Al Qaywayn" = 0.8, "Al Ain" = 0.75, "Ras Al Khaymah" = 0.75, Fujayrah = 0.75 } },
+]
+
+[OMN]
+source = "NCSI figures for expatriates (~40%), by governorate rounded"
+groups = [
+  { key = "citizen", name = "Citizens", name_tr = "Vatandaşlar" },
+  { key = "expat", name = "Foreign workers", name_tr = "Yabancı işçi", elsewhere = 0.3, provinces = { Muscat = 0.6, "Al Wusta" = 0.5, Dhofar = 0.4 } },
+]
+
+[YEM]
+source = "hand estimates; the north-south divide is the main political line in government-held areas"
+groups = [
+  { key = "southern", name = "Southerners", name_tr = "Güneyliler" },
+  { key = "northern", name = "Northerners", name_tr = "Kuzeyliler", elsewhere = 0.05, provinces = { "Ta`izz" = 0.97, "Ma'rib" = 0.9, "Al Abr" = 0.1 } },
+]
+
+[SNA]
+source = "hand estimates; Zaydi and Shafi'i shares by governorate"
+groups = [
+  { key = "zaydi", name = "Zaydis", name_tr = "Zeydiler" },
+  { key = "shafii", name = "Shafi'is", name_tr = "Şafiiler", elsewhere = 0.1, provinces = { "Al Hudaydah" = 0.9, Ibb = 0.85, Raymah = 0.7, "Al Bayda'" = 0.6, Hajjah = 0.35, "Amanat Al Asimah" = 0.3, "Al Mahwit" = 0.3, Dhamar = 0.25, Amran = 0.05, "Sa`dah" = 0.02 } },
+]

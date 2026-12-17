@@ -248,8 +248,40 @@ def cell_table(age_pop: np.ndarray, edu: np.ndarray, urban_share: float, cfg: di
     return cells / cells.sum()
 
 
+MAX_IDENTITIES = 4
+
+
+def identity_split(tag: str, cfg: dict | None, ids: list[int], names: dict[int, str]) -> tuple[list[dict], np.ndarray]:
+    """Identity groups of a country and each province's shares, [province][group] (rows sum to 1).
+    The first group takes what the others leave."""
+    if cfg is None:
+        return [], np.ones((len(ids), 1))
+    groups = cfg["groups"]
+    if not 2 <= len(groups) <= MAX_IDENTITIES:
+        raise BuildError(f"identity {tag}: needs 2..{MAX_IDENTITIES} groups")
+    if "source" not in cfg:
+        raise BuildError(f"identity {tag}: needs a source")
+    known = {names[i] for i in ids}
+    shares = np.zeros((len(ids), len(groups)))
+    for g, group in enumerate(groups[1:], start=1):
+        table = group.get("provinces", {})
+        unknown = set(table) - known
+        if unknown:
+            raise BuildError(f"identity {tag}/{group['key']}: unknown provinces {sorted(unknown)}")
+        for row, pid_ in enumerate(ids):
+            shares[row, g] = table.get(names[pid_], group.get("elsewhere", 0.0))
+    others = shares[:, 1:].sum(axis=1)
+    if (others > 1.0 + 1e-9).any():
+        bad = [names[ids[r]] for r in np.nonzero(others > 1.0 + 1e-9)[0]]
+        raise BuildError(f"identity {tag}: groups add up to more than 100% in {bad}")
+    shares[:, 0] = 1.0 - others
+    meta = [{k: grp[k] for k in ("key", "name", "name_tr", "note") if k in grp} for grp in groups]
+    return meta, shares
+
+
 def main() -> int:
     sc = tomllib.loads((HERE / "society_2027.toml").read_text(encoding="utf-8"))
+    identity_cfg = tomllib.loads((HERE / "identity_2027.toml").read_text(encoding="utf-8"))
     year = int(sc["year"])
     edu_cfg = sc["education"]
     overrides = edu_cfg.get("override", {})
@@ -372,8 +404,12 @@ def main() -> int:
     print("densest grid cells:", ", ".join(
         f"{provinces[pid[i] - 1]['key'] if pid[i] else '-'} {values[i] / 1e3:.0f}k" for i in top))
 
+    unknown_tags = set(identity_cfg) - set(playable)
+    if unknown_tags:
+        raise BuildError(f"identity_2027.toml: unknown countries {sorted(unknown_tags)}")
     out_countries = []
     rows = []
+    id_lines = []
     for tag in playable:
         code = source[tag]
         ids = owned.get(tag, [])
@@ -412,8 +448,27 @@ def main() -> int:
         edu = education_by_age(ages, low25, high25, edu_cfg)
         cells = cell_table(age_pop, edu, urban_share, sc["urban"])
 
-        prov_rows = [[pid_, round(float(g_urban[pid_])), round(float(g_total[pid_] - g_urban[pid_]))]
-                     for pid_ in sorted(ids)]
+        # identity: each group's urban and rural people follow its province shares; within a
+        # settlement type, groups are assumed to have the country's age and education mix
+        sorted_ids = sorted(ids)
+        id_meta, id_shares = identity_split(tag, identity_cfg.get(tag), sorted_ids,
+                                            {p["id"]: p["name"] for p in provinces})
+        urb = g_urban[sorted_ids]
+        rur = g_total[sorted_ids] - urb
+        by_settlement = np.stack([urb @ id_shares, rur @ id_shares], axis=1)   # [group][urban, rural]
+        totals = by_settlement.sum(axis=0)
+        frac = np.divide(by_settlement, totals, out=np.zeros_like(by_settlement), where=totals > 0)
+        full_cells = frac[:, None, None, :] * cells[None, :, :, :]               # [group][age][edu][settlement]
+
+        prov_rows = []
+        for row, pid_ in enumerate(sorted_ids):
+            r = [pid_, round(float(urb[row])), round(float(rur[row]))]
+            if id_meta:
+                r += [round(float(x), 4) for x in id_shares[row]]
+            prov_rows.append(r)
+        if id_meta:
+            nat = by_settlement.sum(axis=1) / by_settlement.sum()
+            id_lines.append(f"{tag}: " + ", ".join(f"{m['key']} {100 * x:.1f}%" for m, x in zip(id_meta, nat)))
 
         economy = {}
         for ind in ("NY.GDP.PCAP.PP.CD", "NY.GDP.MKTP.CD", "SL.UEM.TOTL.ZS", "SL.UEM.1524.ZS",
@@ -436,7 +491,9 @@ def main() -> int:
                 "GHSL GHS-POP 2020 grid",
                 calibrated.get(tag),
                 ", ".join(f"{k} by hand" for k in prov_override if k.startswith(tag + ":")) or None] if x),
-            "cells": [round(float(x), 5) for x in cells.ravel()],
+            "identities": id_meta,
+            "identity_source": identity_cfg[tag]["source"] if tag in identity_cfg else None,
+            "cells": [round(float(x), 6) for x in full_cells.ravel()],
             "provinces": prov_rows,
             "demography": demography[code],
             "economy": economy,
@@ -451,7 +508,9 @@ def main() -> int:
             "scenario": meta["scenario"],
             "year": year,
             "axes": sc["axes"],
-            "cell_order": "age-major: index = (age * 3 + education) * 2 + settlement",
+            "cell_order": "identity-major: index = identity * 24 + (age * 3 + education) * 2 + settlement; "
+                          "countries without identities have one implicit group",
+            "province_row": "[id, urban, rural] or, with identities, [id, urban, rural, share of each identity]",
             "attribution": ATTRIBUTION,
             "economy_labels": {k: v["label"] for k, v in json.loads(WDI.read_text(encoding="utf-8")).items()},
             "demography_labels": WPP_DEMOGRAPHY,
@@ -465,6 +524,9 @@ def main() -> int:
         wbs = "  -  " if wbu is None else f"{wbu:5.0f}"
         print(f"{t:4} {pm:7.2f} {u:5.0f} {wbs} {l25:6.0f} {h25:5.0f} {h18:5.0f} {h65:5.0f} {ratio:7.2f}")
     print(f"total {sum(r[1] for r in rows):.1f} M people in {len(rows)} countries")
+    print("identity, national shares:")
+    for line in id_lines:
+        print("  " + line)
     return 0
 
 
