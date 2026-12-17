@@ -24,3 +24,7 @@ Thumbs.db
 .vs/
 .vscode/
 .idea/
+
+# Downloaded raw society data (re-downloaded by tools/society/download.py)
+tools/society/data/raw/
+tools/society/out/

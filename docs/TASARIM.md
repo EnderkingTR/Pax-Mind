@@ -104,18 +104,58 @@ Civ tarzı çoklu zafer koşulları **uygun değil**. Bunun yerine:
 Bir devletin varlığının temeli millettir. Millet tek bir blok değil, birbirinden farklı düşünen **kesimlerden** oluşur.
 
 ### 6.1 Kesimler (Segments)
-Her ülkenin nüfusu, birkaç eksenin kesişimiyle tanımlanan kesimlere bölünür. Taslak eksenler:
-- **Yaş grubu:** 15–29, 30–44, 45–64, 65+
-- **Eğitim:** düşük, orta, yüksek
-- **Yerleşim:** kentsel, kırsal
-- **Kimlik grubu** (yalnızca anlamlı olduğu ülkelerde): etnik veya mezhepsel (örneğin Irak'ta Sünni, Şii, Kürt)
+Her ülkenin yetişkin nüfusu, birkaç eksenin kesişimiyle tanımlanan **hücrelere** bölünür. Eksenler (kesinleşti, 2026-12-17):
+- **Yaş grubu:** 18–29, 30–44, 45–64, 65+. 18 yaş altı kesim sayılmaz; demografide bağımlı nüfus olarak tutulur.
+- **Eğitim:** düşük (ilkokul veya altı), orta (ortaöğretim), yüksek (yükseköğretim)
+- **Yerleşim:** kentsel, kırsal. Kentli oranı her ülkenin ulusal tanımından gelir (Dünya Bankası); kentli nüfusun nerede yaşadığı nüfus yoğunluğuyla belirlenir (§6.1.1).
+- **Kimlik grubu** (yalnızca anlamlı olduğu ülkelerde, en fazla 4 grup): etnik veya mezhepsel (örneğin Irak'ta Şii Arap, Sünni Arap, Kürt)
 
-Ülke başına yaklaşık 24–100 kesim olur. Kesimler **ülke seviyesinde** tutulur, il seviyesinde çoğaltılmaz. Her kesimin hangi illerde ne oranda yaşadığını gösteren bir **bölgesel dağılım** vektörü vardır. Bölgesel huzursuzluk ve seçim haritaları bu vektörden hesaplanır.
+Bir hücre örneği: "kentli, yükseköğretimli, 18–29 yaş, Kürt". Ülke başına 24 (kimliksiz) ile 96 (4 kimlik grubu) arasında hücre olur.
+
+**Hücre + görünüm:** Oyuncu hücreleri tek tek görmez. Arayüz hücreleri tek bir eksen boyunca toplayarak gösterir ("Gençler %38 onay", "Kırsal %61", "Kürtler %29"). Hesaplar hücre düzeyinde yapılır, böylece aynı kurallar tüm ülkelere veriyle uyar. Elle adlandırılmış toplumsal bloklar ("kentli seküler orta sınıf") kullanılmaz.
+
+Kesimler **ülke seviyesinde** tutulur, il seviyesinde çoğaltılmaz. Her hücrenin hangi illerde ne oranda yaşadığını gösteren bir **bölgesel dağılım** vektörü vardır. Bölgesel huzursuzluk ve seçim haritaları bu vektörden hesaplanır.
+
+**Kitle ve elit ayrımı:** Hücreler halkı temsil eder. Ordu, güvenlik servisleri, iş dünyası ve din adamları gibi kazanan koalisyon aktörleri (§4.1) hücre değildir; ayrı ve küçük bir listede tutulacaktır (henüz tasarlanmadı).
+
+### 6.1.1 Veri Kaynakları (kesinleşti, 2026-12-17)
+Sert sayılar lisansı ticari kullanıma uygun açık verilerden, `tools/` altındaki bir Python pipeline'ı ile üretilir:
+
+| Veri | Kaynak | Lisans |
+|---|---|---|
+| Nüfus, yaş yapısı, doğum, ölüm | BM World Population Prospects 2024 | CC BY 3.0 IGO |
+| Eğitim düzeyi, gelir, işsizlik, internet kullanımı | Dünya Bankası WDI | CC BY 4.0 |
+| Kentli nüfus oranı (ulusal tanım) | Dünya Bankası WDI | CC BY 4.0 |
+| Nüfusun ülke içinde nerede yaşadığı (1 km ızgara, 2020) | GHSL GHS-POP, AB JRC | CC BY 4.0 |
+| Izgaranın çok saptığı ülkelerde il payları | Ulusal nüfus sayımları (şimdilik yalnızca İran 2016) | Resmi istatistik, yalnızca toplamlar |
+
+Pipeline `tools/society/` altında. Nasıl çalıştığı ve bilinen sorunları README.md'de anlatılıyor.
+
+- **Hücrelerin ortak dağılımı tahmin edilir.** Kaynaklar eksenleri ayrı ayrı veriyor: yaş yapısı, 25 yaş üstünün eğitimi, kentli oranı.
+  - 25+ eğitim toplamı yaş gruplarına sabit bir eğimle dağıtılır (gençler daha eğitimli).
+  - Her yaş × eğitim grubuna sabit oranlarla kentli payı verilir (eğitimliler ve gençler daha kentli).
+  - Her ülke için tek bir kaydırma çözülür, böylece toplamlar veriyle tutar.
+  - Eğimler ve oranlar `tools/society/society_2027.toml` dosyasında duruyor.
+- **İl nüfusları ızgaradan gelir.** Izgara, ülkenin BM toplamına ölçeklenir. Çok saptığı yerlerde resmi sayımla kalibre edilir ya da tek tek elle düzeltilir; her düzeltmenin kaynak notu vardır. Kalibre edilmeyen ülkelerde il nüfusları ±%10–25 sapabilir.
+- **GHSL'nin kendi kentleşme sınıfları kullanılmıyor.** Mısır'ı %86 kentli sayıyorlar (ulusal tanım %43), çünkü Nil Deltası köyleri kasaba kadar yoğun. Oysa bu köyler oyunda kırsal kesime girmeli.
+- **İdeoloji, güven, talepler ve kimlik grupları** veri dosyalarına elle yazılır. Yayımlanmış anket raporları okunarak ayarlanır ama ham anket verisi oyuna girmez. Her değerin yanına kısa bir kaynak notu konur.
+- **Kullanılmayanlar:**
+  - World Values Survey: ticari kullanım yasak.
+  - Arab Barometer: ticari kullanım koşulu belirsiz.
+  - Wittgenstein Centre ve Barro-Lee: veri lisansı açık değil.
+  - EPR etnik veri seti: lisans bulunamadı.
+  - Bunlar ancak okunup yorumlanabilir.
+- **WorldPop** (CC BY 4.0) ızgara için daha iyi bir kaynak. İl toplamlarını resmi sayımlara oturtuyor ve 2027 için hazır veri sunuyor. Ancak 2026-12-17'de dosya sunucusuna erişilemedi. Erişilebilince ızgara kaynağı değiştirilecek.
 
 ### 6.2 Bir Kesimin Taşıdığı Veriler
 - **Büyüklük** ve demografik değişim (doğum, ölüm, göç, yaşlanma, eğitim)
 - **Maddi durum:** gelir, işsizlik, refah
-- **Değerler:** birkaç eksenli bir ideoloji vektörü (taslak: ekonomik sol/sağ, muhafazakâr/liberal, milliyetçi/küreselci, otoriter/özgürlükçü)
+- **Değerler:** 3 eksenli bir ideoloji vektörü (kesinleşti):
+  - **Ekonomi:** devletçi ↔ piyasacı
+  - **Değerler:** dindar-geleneksel ↔ seküler-liberal
+  - **Otorite:** düzen-otoriter ↔ özgürlükçü
+
+  Milliyetçilik ayrı bir eksen değildir. Kimlik gruplarıyla ve kesimlerin diğer ülkelere bakışıyla ifade edilir.
 - **Hükümete güven** ve **liderin onay oranı**
 - **Medya alışkanlıkları:** televizyon, sosyal medya, basılı medya, ağızdan ağıza. Gençler sosyal medyada, yaşlılar televizyonda.
 - **Talepler:** bu kesimin en çok önemsediği konular (ekonomi, güvenlik, özgürlükler, din, göç...)
@@ -442,9 +482,13 @@ Savaş operasyonel seviyede tutulur: bölgeler arası hareket eden ordular, ikma
 - [ ] Prototip ülke listesinin onayı (§9.1)
 - [ ] Haritanın doğrulanabilen en son duruma göre kontrolü, Aşama 1'in başında: Güney Lübnan hattı, Yemen cephesi, Kuzey Suriye'deki Türk askerî varlığı, Süveyda, Rusya'nın Suriye'deki üsleri
 - [ ] Kesin kaynak listesi (Bölüm 11)
-- [ ] Kesim eksenlerinin kesinleşmesi (Bölüm 6.1) ve ideoloji vektörünün boyutları
+- [x] ~~Kesim eksenlerinin kesinleşmesi (Bölüm 6.1) ve ideoloji vektörünün boyutları~~: Kesinleşti (§6.1, §6.2).
 - [ ] Ulusa sesleniş yapısının ayrıntıları (Bölüm 8)
-- [ ] Veri lisansları: BM nüfus verisi, World Values Survey
+- [x] ~~Veri lisansları: BM nüfus verisi, World Values Survey~~: Çözüldü (§6.1.1). BM CC BY 3.0 IGO; WVS ticari kullanıma kapalı, kullanılmıyor.
+- [ ] Elit aktörlerin listesi ve yapısı (ordu, güvenlik, iş dünyası, din adamları; §6.1, §4.1)
+- [ ] Hangi ülkelerde hangi kimlik grupları var (en fazla 4 grup; §6.1)
+- [ ] Nüfus ızgarasını WorldPop'a geçirmek. Sunucusu 2026-12-17'de erişilemiyordu (§6.1.1, `tools/society/README.md`).
+- [ ] Natural Earth'te bazı il sınırları gerçek idari sınırdan dar. Örneğin Bağdat'ın sınırı yalnızca şehri kapsıyor ve banliyöleri komşu illere düşüyor. Daha iyi sınır verisiyle düzeltilmeli (§9.3).
 - [ ] Oyunda kaynaklar (credits) ekranı: geoBoundaries ilçe verisi CC BY 3.0 IGO, atıf zorunlu (§9.3)
 - [ ] Suudi Arabistan, İran, Umman ve BAE'de il içi sınırlar yapay (merkezler arası çizgi). Lisansı uygun gerçek ilçe verisi bulunursa değiştirilmeli (§9.3)
 - [ ] Sanat stili kesinleşmesi
@@ -472,3 +516,14 @@ Savaş operasyonel seviyede tutulur: bölgeler arası hareket eden ordular, ikma
 
 - **2026-12-17:** 60 bin km²'den büyük 28 il bölündü (453 → 528 il). Karma yöntem seçildi: lisansı uygun ilçe verisi olan ülkelerde gerçek ilçe sınırları, diğerlerinde merkezler arası çizgi. OpenStreetMap kaynaklı, paylaşımlı-aynı lisans şartlı veri ticari sürüm riski nedeniyle kullanılmadı. GitHub deposu: EnderkingTR/Pax-Mind.
 - **2026-12-17:** Aşama 2 başladı. Simülasyon çekirdeğinin iskeleti yazıldı (§10.5): `core/` altında saf C# kütüphane, arayüzsüz çalıştırıcı ve testler. Godot artık harita verisini çekirdekten okuyor; tarih ve hız kontrolü var. Pikselli sınırların pürüzsüzleştirilmesi sanat tasarımı aşamasına bırakıldı (§9.3).
+- **2026-12-17:** Toplum modelinin temeli kesinleşti (§6.1, §6.1.1, §6.2).
+  - **Kesimler:** Yaş (4) × eğitim (3) × yerleşim (2) × kimlik (en fazla 4) hücreleri. Arayüz bu hücreleri tek eksende toplayarak gösterir (hücre + görünüm). Elle adlandırılmış bloklar kullanılmaz.
+  - **İdeoloji:** 3 eksen: ekonomi, değerler, otorite.
+  - **Veri:** Sert sayılar açık lisanslı kaynaklardan gelir (BM WPP, Dünya Bankası WDI, GHSL). İdeoloji, güven ve talepler elle yazılır. WVS ve Arab Barometer lisans nedeniyle kullanılmıyor.
+- **2026-12-17:** Toplum verisi pipeline'ı çalışıyor (`tools/society/`, çıktı `game/assets/society/society.json`). 32 ülke, 583 milyon kişi.
+  - **Kentli oranı:** Ülkenin ulusal tanımından alınıyor (Dünya Bankası). GHSL sınıfları Mısır'ı %86 kentli saydığı için reddedildi. Kentli nüfusun yeri yoğunluk sıralamasıyla belirleniyor.
+  - **Izgara:** GHSL'nin 2020 sürümü seçildi; 2025 sürümü resmi rakamlara daha uzak çıktı.
+  - **İran:** Izgara çok saptığı için (Fars %70 fazla) il payları 2016 sayımına kalibre edildi.
+  - **Elle düzeltme:** Kına ve Dihok, kaynak notlarıyla.
+  - **Eğitim:** Kosova, Katar, Umman ve Suriye için elle tahmin.
+  - **Bekleyen:** WorldPop'a geçiş (sunucusu erişilemiyordu).

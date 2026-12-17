@@ -1,0 +1,97 @@
+# Society data decisions for the 2027 scenario. build.py reads this file.
+# Hard numbers come from open data (see download.py). Everything here is either a mapping or an
+# assumption we chose; each assumption says why. Tune values here, never in the code.
+
+year = 2027  # WPP medium-variant projection year used for population and age structure
+
+# Game countries whose population is counted inside another source location.
+# Their share of the source total is their share of the GHSL population grid.
+# Countries not listed use their own tag for both WPP (ISO3) and the World Bank.
+[source]
+KOS = "XKX"   # Kosovo: WPP and World Bank both use XKX
+CYN = "CYP"   # Northern Cyprus: WPP's Cyprus covers the whole island
+TRN = "MDA"   # Transnistria: WPP's Moldova includes the left bank
+SNA = "YEM"   # Sanaa Authority: WPP's Yemen covers the whole country
+
+[axes]
+age = ["18-29", "30-44", "45-64", "65+"]
+education = ["low", "mid", "high"]   # low: below lower secondary; mid: lower secondary or more; high: tertiary
+settlement = ["urban", "rural"]
+
+[urban]
+# How many people are urban comes from each country's national definition (World Bank urban
+# population %). GHSL's own degree-of-urbanisation classes were tried first and rejected: they call
+# Egypt 86% urban (national: 43%) because Nile Delta villages are as dense as towns, and the game's
+# "rural" segment should include them. Where the urban people live comes from the GHSL grid: cells
+# are ranked by the population within a square around them, densest first, until the national
+# share is reached.
+neighbourhood_km = 5   # side of that square, in grid cells (1 km)
+
+# Odds of living in a city, relative, as log-odds offsets. Solved per country so the total matches GHSL.
+# More educated and younger people are more urban everywhere in the region.
+education_offset = [-0.5, 0.0, 0.9]   # low, mid, high
+age_offset = [0.15, 0.1, 0.0, -0.2]   # 18-29, 30-44, 45-64, 65+
+
+[education]
+# The World Bank gives attainment for the whole 25+ population only. Younger cohorts are more educated;
+# these log-odds offsets per age band spread the total over ages, and a per-country shift is solved so
+# that the 25+ average matches the data. 18-29 counts current students as "high".
+high_age_offset = [0.45, 0.55, 0.0, -0.9]
+low_age_offset = [-1.0, -0.6, 0.0, 0.9]
+min_year = 2010   # older World Bank values are not used
+
+# Countries without usable World Bank attainment data. Shares of the 25+ population, in percent.
+# Each value needs a note saying where it comes from.
+[education.override]
+# A country may override only one of the two values; the other then comes from the World Bank.
+# These are hand estimates, to be checked against national statistics offices when time allows.
+XKX = { low = 20, high = 18, note = "no World Bank data; hand estimate between Albania and North Macedonia" }
+QAT = { high = 28, note = "no World Bank tertiary figure; hand estimate, 25+ includes a large low-skilled migrant workforce" }
+OMN = { high = 22, note = "World Bank tertiary figure is from 2008 (14%); raised for the cohorts enrolled since (gross enrolment ~42%)" }
+SYR = { low = 60, high = 10, note = "World Bank figures are pre-war 2009 (low 66%, high 6%); adjusted for younger cohorts entering 25+" }
+
+[calibration.IRN]
+# The GHSL grid is far off in Iran (Fars +70%, Razavi Khorasan +40%, Kurdistan -25% against the census).
+# Official census figures fix the share of each province; the grid only spreads people inside it.
+# Groups list our provinces that together make one official province (we split some, see mapgen).
+source = "Statistical Centre of Iran, 2016 census"
+groups = [
+  { provinces = ["Tehran"], population = 13_267_637 },
+  { provinces = ["Razavi Khorasan", "Sabzevar", "Torbat-e Heydarieh", "Gonabad"], population = 6_434_501 },
+  { provinces = ["Esfahan", "Kashan", "Na'in"], population = 5_120_850 },
+  { provinces = ["Fars", "Abadeh", "Darab", "Larestan"], population = 4_851_274 },
+  { provinces = ["Khuzestan", "Dezful", "Abadan"], population = 4_710_509 },
+  { provinces = ["East Azarbaijan"], population = 3_909_652 },
+  { provinces = ["Mazandaran"], population = 3_283_582 },
+  { provinces = ["West Azarbaijan"], population = 3_265_219 },
+  { provinces = ["Kerman", "Sirjan", "Bam", "Jiroft"], population = 3_164_718 },
+  { provinces = ["Sistan and Baluchestan", "Zabol", "Iranshahr", "Chabahar", "Saravan"], population = 2_775_014 },
+  { provinces = ["Alborz"], population = 2_712_400 },
+  { provinces = ["Gilan"], population = 2_530_696 },
+  { provinces = ["Kermanshah"], population = 1_952_434 },
+  { provinces = ["Golestan"], population = 1_868_819 },
+  { provinces = ["Hormozgan"], population = 1_776_415 },
+  { provinces = ["Lorestan"], population = 1_760_649 },
+  { provinces = ["Hamadan"], population = 1_738_234 },
+  { provinces = ["Kordestan"], population = 1_603_011 },
+  { provinces = ["Markazi"], population = 1_429_475 },
+  { provinces = ["Qom"], population = 1_292_283 },
+  { provinces = ["Qazvin"], population = 1_273_761 },
+  { provinces = ["Ardebil"], population = 1_270_420 },
+  { provinces = ["Bushehr"], population = 1_163_400 },
+  { provinces = ["Yazd", "Bafq", "Tabas"], population = 1_138_533 },
+  { provinces = ["Zanjan"], population = 1_057_461 },
+  { provinces = ["Chahar Mahall and Bakhtiari"], population = 947_763 },
+  { provinces = ["North Khorasan"], population = 863_092 },
+  { provinces = ["South Khorasan", "Qaen", "Nehbandan"], population = 768_898 },
+  { provinces = ["Kohgiluyeh and Buyer Ahmad"], population = 713_052 },
+  { provinces = ["Semnan", "Shahrud"], population = 702_360 },
+  { provinces = ["Ilam"], population = 580_158 },
+]
+
+[province.override]
+# Single provinces where the grid is clearly wrong. Population in the scenario year; the rest of the
+# country shares what is left. Keys are province keys from game/assets/map/provinces.json.
+# Hand estimates from national statistics; check again when better data (e.g. WorldPop) is available.
+"EGY:Qina" = { population = 5_400_000, note = "GHSL has a false dense cluster at Luxor (one 1 km cell holds over 250k people). CAPMAS 2023: Qena ~3.7 M + Luxor ~1.4 M; Luxor is merged into Qina on our map. Scaled to 2027" }
+"IRQ:Dihok" = { population = 1_650_000, note = "GHSL gives about twice the official figure (Zakho and Duhok clusters inflated). Iraq 2024 census: Duhok ~1.6 M" }

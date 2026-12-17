@@ -31,17 +31,23 @@ Tartışmalı bölgeler politikası kararlaştırıldı (`docs/TARTISMALI_BOLGEL
 
 **Aşama 1 (harita prototipi) ilk sürümü çalışıyor** (TASARIM.md §9.3). Kapsam: Balkanlar, Orta Doğu, Mısır ve Moldova (33 ülke, §9.1). ABD, Rusya, AB ve Çin harita dışı güçler olarak sade bir AI ile yer alacak (§9.2). Bilinen eksikler §9.3'te listeli.
 
-**Aşama 2 (simülasyon çekirdeği) başladı** (TASARIM.md §10.5). İskelet hazır: tick döngüsü, komut kuyruğu, sistem hattı, AI arayüzü, arayüzsüz çalıştırıcı, testler, Godot'da tarih ve hız kontrolü. Henüz gerçek mekanik yok. Sıradaki iş toplum modeli; önce kesim eksenleri ve veri kaynakları kararlaştırılacak.
+**Aşama 2 (simülasyon çekirdeği) başladı** (TASARIM.md §10.5). İskelet hazır: tick döngüsü, komut kuyruğu, sistem hattı, AI arayüzü, arayüzsüz çalıştırıcı, testler, Godot'da tarih ve hız kontrolü. Henüz gerçek mekanik yok. Toplum modelinin temeli kesinleşti (TASARIM.md §6.1, §6.1.1, §6.2):
+- **Hücreler:** yaş × eğitim × yerleşim × kimlik. Arayüz hücreleri tek eksende toplayarak gösterir.
+- **İdeoloji:** 3 eksen.
+- **Veri:** Sert sayılar açık verilerden gelir (BM, Dünya Bankası, GHSL). İdeoloji, güven ve talepler elle yazılır.
+
+Toplum verisi pipeline'ı çalışıyor (`tools/society/`, çıktı `game/assets/society/society.json`). Sıradaki iş kesimlerin çekirdekte tutulması: veriyi okuyan tanım ve hücre dizileri.
 
 ## Proje Yapısı
 
 - `docs/` — tasarım (TASARIM.md) ve tartışmalı bölgeler (TARTISMALI_BOLGELER.md)
 - `tools/mapgen/` — harita pipeline'ı (Python). Kararlar `scenario_2027.toml` dosyasında, nasıl çalıştırılacağı README.md'de.
+- `tools/society/` — toplum verisi pipeline'ı (Python, mapgen'in sanal ortamını kullanır). Varsayımlar `society_2027.toml` dosyasında, açıklama README.md'de.
 - `game/` — Godot 4.8 C# projesi
   - `scripts/Main.cs` — giriş noktası
   - `scripts/Map/` — harita verisi ve kamera
   - `shaders/map.gdshader` — harita çizimi
-  - `assets/map/` — pipeline çıktısı; elle düzenlenmez
+  - `assets/map/`, `assets/society/` — pipeline çıktıları; elle düzenlenmez
 - `core/` — saf C# simülasyon çekirdeği (Godot'ya bağımlı değil)
   - `PaxMind.Core/` — çekirdek kütüphane: `Simulation`, `WorldState`, komutlar, sistemler, AI arayüzü
   - `PaxMind.Runner/` — arayüzsüz çalıştırıcı (performans ve determinizm)
@@ -53,6 +59,7 @@ Tartışmalı bölgeler politikası kararlaştırıldı (`docs/TARTISMALI_BOLGEL
 ## Komutlar
 
 - **Haritayı yeniden üretmek:** `tools/mapgen` içinde `.venv/Scripts/python.exe build.py`
+- **Toplum verisini yeniden üretmek:** `tools/society` içinde `../mapgen/.venv/Scripts/python.exe build.py` (ilk sefer önce `download.py`). Harita değişirse bu da yeniden çalıştırılır.
 - **C# derlemek:** `game` içinde `dotnet build PaxMind.csproj`
 - **Testler:** kökte `dotnet test core/PaxMind.Core.Tests`
 - **Arayüzsüz çalıştırıcı:** kökte `dotnet run --project core/PaxMind.Runner -c Release -- --days 3650 --chaos --verify`
