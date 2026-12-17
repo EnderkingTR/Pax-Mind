@@ -1,0 +1,132 @@
+# Pax Mind
+
+A 2D grand strategy game set in the present-day world, on real borders. It is about politics, not conquest. Leaders have to keep the groups that hold them in power on their side, and they have to manage a society split by age, education, settlement and identity. Computer-controlled countries are meant to act like real leaders: they bargain before they fight, and they weigh what a decision costs them at home.
+
+"Pax Mind" is a working title. The game is in early development; there is no release and no store page.
+
+Türkçe özet [aşağıda](#türkçe).
+
+![Turkey selected, public opinion tab open, two policies in force](docs/images/opinion.png)
+
+## Design
+
+- **Politics before war.** Domestic politics, information and influence come first. Armies come later and stay abstract.
+- **The AI is built on models, not scripts.** The models are:
+  - Selectorate theory: every ruler depends on a winning coalition.
+  - Fearon's bargaining model: war happens when information is uncertain, a promise cannot be trusted, or a stake cannot be divided.
+  - Coalition contracts.
+  - Memory and perception.
+
+  The game contains no language model.
+- **Same rules for everyone.** AI countries face the same society, opinion and elite pressures as the player. They get no bonuses and no exceptions.
+- **Everything is explained.** Every effect on public opinion is stored with its cause. The interface can always answer "why did approval among the young fall?"
+- **No living leaders.** Leaders and parties are fictional. Leaders' names are drawn when a game starts; parties are described by their politics.
+- **Easy to learn, hard to master.** Few systems, deep interaction. Every term in the interface explains itself on hover.
+
+The full design document is in Turkish: [docs/TASARIM.md](docs/TASARIM.md). The rules for disputed territories are in [docs/TARTISMALI_BOLGELER.md](docs/TARTISMALI_BOLGELER.md).
+
+## Prototype scope
+
+The first map covers 32 playable countries in the Balkans, the Middle East, Egypt and Moldova, from Slovenia to Yemen. It includes de facto states such as Northern Cyprus, Transnistria and the Sanaa government.
+- The scenario starts on 1 January 2027.
+- The map shows who actually controls each area.
+- Claims are kept in a separate layer, and occupation does not change ownership.
+
+The United States, Russia, the EU and China act from off the map.
+
+## What works now
+
+| Part | State |
+|---|---|
+| Map | 528 playable provinces from open boundary data. Occupation and power centres are shown. |
+| Society | Every country's adults are split into cells by age × education × settlement × identity, up to 96 cells per country. Population comes from UN, World Bank and GHSL data. Starting views are hand-written: ideology on three axes, trust, activism, media habits and priorities. |
+| Political structure | Each country has regime settings, and the regime's label is derived from them. Seven kinds of elite each have a power and a loyalty. Each country has a fictional leader. Five countries have government and opposition blocs. |
+| Public opinion | Updated weekly. Approval, trust and vote intention move slowly towards their targets. Policies act through modifiers that record their source, and the interface lists the reasons. |
+| Policies | Six policies can be switched on and off. Some effects fade, and removing a benefit causes anger. |
+| Interface | The info panel has tabs: Province, Government, People, Opinion. The interface is in Turkish only for now. |
+
+![Iran selected, government tab open](docs/images/government.png)
+
+Most numbers are drafts and need calibrating against surveys. Not built yet:
+- economy
+- elections
+- diplomacy
+- real AI decisions
+- saving and loading
+
+## Architecture
+
+```
+core/       Simulation core, plain C# (.NET 10), no engine dependency
+  PaxMind.Core         world state, commands, systems, society, politics, modifiers
+  PaxMind.Runner       headless runner: performance and determinism checks
+  PaxMind.Core.Tests   xUnit tests
+game/       Godot 4.8 (.NET) project: map rendering and interface only
+tools/      Python data pipelines: map, society, politics
+docs/       Design document and decisions (Turkish)
+```
+
+- **Deterministic and tick-based.** One tick is one day. Every action, from the player or the AI, enters through a command queue. Countries are computed in parallel from an unchanging snapshot, and commands are applied in a fixed order. A run with many threads and a run with one thread produce the same state hash.
+- **Systems run at their own pace.** Public opinion is weekly. Countries are spread over the days of the week, so the load is not concentrated on one day.
+- **Content is data.** Countries, opinions, regimes and policies are written in TOML. Python scripts check them and convert them to JSON; the core reads the JSON.
+- **Performance is measured all the time.** Ten simulated years with every country active average 0.3 ms per day. The budget for the whole world is 5 ms.
+
+## Building
+
+Requirements:
+- .NET 10 SDK
+- Godot 4.8 with .NET support (the "mono" build)
+- Python 3.14, only to rebuild the data
+
+```
+dotnet test core/PaxMind.Core.Tests
+dotnet run --project core/PaxMind.Runner -c Release -- --days 3650 --chaos --verify --report
+```
+
+To run the game, open the `game` folder in Godot, or build it with `dotnet build game/PaxMind.csproj` and run it from the editor. The generated data in `game/assets` is checked in, so you do not need Python to play.
+
+To rebuild the data, see the README in each folder under `tools/` (`mapgen`, `society`, `politics`). Run them in that order.
+
+## Data sources
+
+Only sources that allow commercial use are used. Each one is credited in the generated data, and will be credited on an in-game sources screen.
+
+| Data | Source | Licence |
+|---|---|---|
+| Country and province borders, cities | Natural Earth | Public domain |
+| District borders: Egypt, Yemen, Iraq, Syria | geoBoundaries gbOpen | CC BY 3.0 IGO |
+| District borders: Jordan | geoBoundaries gbOpen | Public domain |
+| Population by single year of age, 2027 | UN World Population Prospects 2024 | CC BY 3.0 IGO |
+| Education, urban share, economy | World Bank WDI | CC BY 4.0 |
+| Population grid | GHSL GHS-POP, EU Joint Research Centre | CC BY 4.0 |
+
+Identity groups, opinions, regimes and policies are hand-written estimates with source notes. They are not survey data.
+
+## Licence
+
+No licence has been chosen yet. All rights are reserved by the author.
+
+---
+
+## Türkçe
+
+Pax Mind, günümüz dünyasında ve gerçek sınırlar üzerinde geçen 2D bir büyük strateji oyunu. Odak fetih değil, siyaset:
+- toplumun kesimleri: yaş, eğitim, yerleşim, kimlik
+- iktidarı ayakta tutan elitler
+- kamuoyu
+- bilgi savaşı
+- ulusa sesleniş
+
+Bilgisayarın yönettiği ülkeler gerçek liderler gibi davranacak. Önce pazarlık yapacaklar ve her kararın iç siyasetteki bedelini hesaba katacaklar. Oyunun içinde dil modeli yok; yapay zekâ siyaset bilimi modellerine dayanıyor. Yaşayan liderlerin adları ve yüzleri kullanılmıyor.
+
+Oyun erken geliştirme aşamasında. İlk harita Balkanlar, Orta Doğu, Mısır ve Moldova'yı kapsıyor (32 ülke); senaryo 1 Ocak 2027'de başlıyor.
+
+Şu an çalışanlar:
+- harita
+- toplum modeli
+- siyasi yapı
+- haftalık kamuoyu
+- açılıp kapatılabilen politikalar
+- sekmeli bilgi paneli
+
+Tasarım belgesi: [docs/TASARIM.md](docs/TASARIM.md).
