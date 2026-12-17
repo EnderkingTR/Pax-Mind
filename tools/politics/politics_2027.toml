@@ -1,0 +1,404 @@
+# Political structure of every playable country on 1 January 2027 (TASARIM.md §6.6).
+# build.py checks this file and writes game/assets/politics/politics.json.
+#
+# DRAFT, to be reviewed. All numbers are hand estimates.
+#
+# regime     0..1 settings; the label ("demokrasi", "rekabetçi otoriter"...) is derived from them in the core
+#   elections  how free and fair elections are
+#   press      press freedom
+#   courts     independence of the courts
+#   coalition  width of the winning coalition (Selectorate theory, §4.1): 1 = the voters, 0 = a few families
+# monarch    hereditary ruler; the leader is shown as "<title> <first name>"
+# elites     [power, loyalty], both 0..1. Kinds: army, security, business, clergy, party, tribes, unions.
+#            A kind that is not listed has no political weight in that country.
+# leader     ideology = [economy, values, authority] on the scales of §6.2 (-1..1); age = [min, max];
+#            origin = identity group key (optional). Name and age are drawn with the game seed.
+# names      a name set below; female = chance that the leader is a woman
+# blocs      political camps (§6.6): role = government or opposition; ideology as above;
+#            appeal = identity groups the camp speaks to. Written for 5 countries so far.
+#
+# Rule 5: no living real leader. Name sets leave out the first names of the leaders in office
+# so that a drawn name cannot be read as one of them.
+
+# ---- name sets --------------------------------------------------------------------------------
+
+[names.turkish]
+male = ["Kemal", "Ahmet", "Mehmet", "Hasan", "Murat", "Selim", "Orhan", "Kadir", "Nihat", "Sinan", "Erdal", "Cengiz", "Tuncay", "Yusuf", "Haluk"]
+female = ["Ayşe", "Zeynep", "Nermin", "Gülay", "Selma", "Filiz"]
+last = ["Aydın", "Kaya", "Yıldırım", "Şahin", "Arslan", "Doğan", "Kurt", "Öztürk", "Çelik", "Polat", "Akın", "Karaca", "Tekin", "Ünal", "Erdem"]
+
+[names.persian]
+male = ["Hamid", "Rıza", "Hasan", "Mahmud", "Cevad", "Saîd", "Hüsrev", "Feridun", "Behzad", "Kazım", "Mehdi", "Ruhullah"]
+female = ["Zehra", "Meryem", "Fatıma"]
+last = ["Tehrani", "Hosseini", "Rezaei", "Moradi", "Karimi", "Jafari", "Rahimi", "Kazemi", "Sadeghi", "Ahmadi", "Najafi", "Shirazi"]
+
+[names.arabic]
+male = ["Halid", "Ömer", "Faysal", "Sami", "Tarık", "Nasır", "Yusuf", "Kerim", "Adil", "Fuad", "Cemal", "Rıfat", "Seyfeddin", "Bekir", "Mansur"]
+female = ["Leyla", "Nadia", "Samira", "Huda"]
+last = ["Haddad", "Mansur", "Halil", "Nasrallah", "Kabbani", "Saleh", "Hatib", "Azzam", "Darwiş", "Kassem", "Rahman", "Tamimi", "Şakir", "Yasin", "Ubeydi"]
+
+[names.greek]
+male = ["Yorgos", "Dimitris", "Kostas", "Yannis", "Panayotis", "Vasilis", "Stavros", "Andreas", "Thanos", "Christos", "Petros", "Michalis"]
+female = ["Eleni", "Maria", "Katerina", "Sofia", "Dora"]
+last = ["Papadopoulos", "Georgiou", "Konstantinou", "Nikolaidis", "Ioannou", "Vlachos", "Antoniou", "Pappas", "Makris", "Dimitriou", "Karalis", "Stavrou"]
+
+[names.hebrew]
+male = ["David", "Moshe", "Avraham", "Yosef", "Eitan", "Amir", "Ehud", "Ariel", "Shaul", "Uri", "Dov", "Ronen"]
+female = ["Miriam", "Tamar", "Yael", "Orly"]
+last = ["Cohen", "Levi", "Mizrahi", "Peretz", "Biton", "Friedman", "Avraham", "Dahan", "Katz", "Shapira", "Ben-David", "Golan"]
+
+[names.serbian]
+male = ["Dragan", "Milan", "Nenad", "Goran", "Dejan", "Miloš", "Vladan", "Zoran", "Branko", "Nikola", "Stefan", "Bojan"]
+female = ["Jelena", "Marija", "Ivana", "Snežana"]
+last = ["Petrović", "Jovanović", "Nikolić", "Marković", "Đorđević", "Stojanović", "Ilić", "Pavlović", "Popović", "Simić", "Kostić", "Radović"]
+
+[names.croatian]
+male = ["Ivan", "Tomislav", "Damir", "Davor", "Krešimir", "Marko", "Josip", "Ante", "Stjepan", "Darko", "Hrvoje", "Mario"]
+female = ["Ana", "Marija", "Ivana", "Vesna"]
+last = ["Horvat", "Kovačević", "Babić", "Marić", "Jurić", "Novak", "Knežević", "Vuković", "Matić", "Tomić", "Perić", "Pavić"]
+
+[names.bosniak]
+male = ["Haris", "Emir", "Adnan", "Mirsad", "Nermin", "Senad", "Kenan", "Edin", "Džemal", "Amir", "Fuad", "Elvir"]
+female = ["Amra", "Lejla", "Selma", "Azra"]
+last = ["Hodžić", "Hadžić", "Delić", "Begić", "Mehmedović", "Kovač", "Hasanović", "Osmanović", "Mujić", "Salihović", "Karić", "Ibrahimović"]
+
+[names.montenegrin]
+male = ["Milo", "Dragan", "Vladimir", "Nebojša", "Predrag", "Željko", "Miodrag", "Duško", "Branislav", "Veselin"]
+female = ["Milica", "Jovana", "Dragana"]
+last = ["Vujović", "Đukanović", "Radulović", "Bulatović", "Vuković", "Popović", "Lukić", "Šćekić", "Kaluđerović", "Raičević"]
+
+[names.macedonian]
+male = ["Zoran", "Nikola", "Branko", "Dimitar", "Goran", "Aleksandar", "Ljupčo", "Vlado", "Igor", "Kiril", "Stevo"]
+female = ["Biljana", "Elena", "Radmila", "Teuta"]
+last = ["Trajkovski", "Nikolovski", "Stojanovski", "Petrovski", "Dimitrievski", "Georgievski", "Ristovski", "Jovanovski", "Angelovski", "Kostovski"]
+
+[names.bulgarian]
+male = ["Georgi", "Ivan", "Dimitar", "Nikolay", "Petar", "Stefan", "Hristo", "Plamen", "Boyko", "Krasimir", "Todor"]
+female = ["Maria", "Elena", "Kristina", "Daniela", "Iliana"]
+last = ["Ivanov", "Georgiev", "Dimitrov", "Petrov", "Nikolov", "Stoyanov", "Todorov", "Angelov", "Kolev", "Iliev", "Marinov"]
+
+[names.romanian]
+male = ["Andrei", "Mihai", "Ion", "Victor", "Cristian", "Florin", "Adrian", "Sorin", "Vasile", "Gheorghe", "Radu", "Dorin"]
+female = ["Ioana", "Elena", "Ana", "Natalia", "Cristina"]
+last = ["Popescu", "Ionescu", "Rusu", "Ciobanu", "Munteanu", "Lupu", "Moraru", "Stan", "Dumitrescu", "Răileanu", "Cojocaru", "Ungureanu"]
+
+[names.albanian]
+male = ["Arben", "Ilir", "Fatmir", "Agron", "Besnik", "Dritan", "Ramiz", "Shpëtim", "Gëzim", "Luan", "Valon", "Artan"]
+female = ["Mimoza", "Arta", "Drita", "Blerta", "Elira"]
+last = ["Hoxha", "Krasniqi", "Berisha", "Gashi", "Shala", "Leka", "Dervishi", "Kelmendi", "Morina", "Zeneli", "Bytyqi", "Shehu"]
+
+[names.slovene]
+male = ["Janez", "Marko", "Matej", "Borut", "Aleš", "Gregor", "Tomaž", "Andrej", "Primož", "Jure"]
+female = ["Mojca", "Tanja", "Alenka", "Urška", "Maja"]
+last = ["Novak", "Horvat", "Kovačič", "Krajnc", "Zupančič", "Potočnik", "Mlakar", "Kos", "Vidmar", "Golob"]
+
+[names.russian]
+male = ["Igor", "Sergey", "Oleg", "Andrey", "Yevgeny", "Pavel", "Dmitry", "Nikolay", "Viktor", "Anatoly"]
+female = ["Galina", "Olga"]
+last = ["Ivanov", "Smirnov", "Kuznetsov", "Popov", "Volkov", "Kozlov", "Novikov", "Morozov", "Lebedev", "Sokolov"]
+
+# ---- countries with blocs ---------------------------------------------------------------------
+
+[TUR]
+source = "hand estimates. Presidential system since 2018; ruling party and the security services at the centre; army weaker than before 2016"
+title = { name = "President", name_tr = "Cumhurbaşkanı" }
+regime = { elections = 0.45, press = 0.2, courts = 0.2, coalition = 0.4 }
+elites = { army = [0.35, 0.7], security = [0.6, 0.85], business = [0.5, 0.6], clergy = [0.3, 0.8], party = [0.8, 0.85], unions = [0.1, 0.4] }
+leader = { ideology = [-0.1, -0.5, -0.6], age = [55, 74], origin = "turk" }
+names = "turkish"
+female = 0.05
+blocs = [
+  { key = "gov", name = "Conservative-nationalist alliance", name_tr = "Muhafazakâr-milliyetçi ittifak", role = "government", ideology = [-0.05, -0.5, -0.6] },
+  { key = "secular", name = "Secular opposition", name_tr = "Laik muhalefet", role = "opposition", ideology = [-0.3, 0.5, 0.3] },
+  { key = "kurdish", name = "Kurdish political movement", name_tr = "Kürt siyasi hareketi", role = "opposition", ideology = [-0.4, 0.2, 0.5], appeal = ["kurd"] },
+]
+
+[IRN]
+source = "hand estimates. Clerical rule with the Revolutionary Guards as the strongest armed body; elections screened by the Guardian Council"
+title = { name = "Supreme Leader", name_tr = "Dinî Lider" }
+regime = { elections = 0.15, press = 0.1, courts = 0.1, coalition = 0.1 }
+elites = { army = [0.4, 0.6], security = [0.9, 0.85], business = [0.4, 0.5], clergy = [0.8, 0.8], unions = [0.1, 0.2] }
+leader = { ideology = [-0.4, -0.9, -0.9], age = [60, 85], origin = "persian" }
+names = "persian"
+blocs = [
+  { key = "principlists", name = "Principlists", name_tr = "Muhafazakâr ilkeciler", role = "government", ideology = [-0.3, -0.8, -0.7] },
+  { key = "reformists", name = "Reformists", name_tr = "Reformcular", role = "opposition", ideology = [0.0, -0.1, 0.2] },
+]
+
+[EGY]
+source = "hand estimates. The army at the centre of the state and the economy; parliament dominated by pro-government parties; Islamists banned"
+title = { name = "President", name_tr = "Cumhurbaşkanı" }
+regime = { elections = 0.15, press = 0.15, courts = 0.2, coalition = 0.15 }
+elites = { army = [0.95, 0.85], security = [0.7, 0.85], business = [0.4, 0.6], clergy = [0.35, 0.75], party = [0.2, 0.8], tribes = [0.15, 0.7], unions = [0.05, 0.5] }
+leader = { ideology = [-0.3, -0.3, -0.8], age = [60, 75], origin = "muslim" }
+names = "arabic"
+blocs = [
+  { key = "gov", name = "Pro-government parties", name_tr = "Hükümet yanlısı partiler", role = "government", ideology = [-0.2, -0.3, -0.7] },
+  { key = "civil", name = "Civil opposition", name_tr = "Sivil muhalefet", role = "opposition", ideology = [-0.2, 0.2, 0.5] },
+]
+
+[GRC]
+source = "hand estimates. Parliamentary democracy; centre-right government with a fragmented left opposition and a rising nationalist right"
+title = { name = "Prime Minister", name_tr = "Başbakan" }
+regime = { elections = 0.9, press = 0.55, courts = 0.65, coalition = 0.85 }
+elites = { army = [0.15, 0.8], security = [0.2, 0.8], business = [0.45, 0.7], clergy = [0.3, 0.7], party = [0.5, 0.75], unions = [0.35, 0.3] }
+leader = { ideology = [0.3, -0.1, -0.1], age = [45, 68], origin = "greek" }
+names = "greek"
+female = 0.15
+blocs = [
+  { key = "centre_right", name = "Centre right", name_tr = "Merkez sağ", role = "government", ideology = [0.35, -0.1, -0.1] },
+  { key = "left", name = "Left", name_tr = "Sol", role = "opposition", ideology = [-0.5, 0.5, 0.4] },
+  { key = "nationalist", name = "Nationalist right", name_tr = "Milliyetçi sağ", role = "opposition", ideology = [0.0, -0.6, -0.5] },
+]
+
+[ISR]
+source = "hand estimates. Parliamentary democracy for its citizens; elections due by October 2026, so the governing camp in January 2027 is to be checked"
+title = { name = "Prime Minister", name_tr = "Başbakan" }
+regime = { elections = 0.8, press = 0.6, courts = 0.6, coalition = 0.6 }
+elites = { army = [0.6, 0.75], security = [0.5, 0.7], business = [0.45, 0.6], clergy = [0.45, 0.7], party = [0.5, 0.75], unions = [0.3, 0.4] }
+leader = { ideology = [0.4, -0.3, -0.4], age = [50, 76], origin = "jewish" }
+names = "hebrew"
+female = 0.1
+blocs = [
+  { key = "right", name = "Right-religious camp", name_tr = "Sağ-dindar kamp", role = "government", ideology = [0.4, -0.5, -0.5], appeal = ["haredi"] },
+  { key = "centre_left", name = "Centre-left opposition", name_tr = "Merkez-sol muhalefet", role = "opposition", ideology = [0.1, 0.5, 0.3] },
+  { key = "arab", name = "Arab parties", name_tr = "Arap partileri", role = "opposition", ideology = [-0.2, -0.2, 0.3], appeal = ["arab"] },
+]
+
+# ---- other countries (no blocs yet) -----------------------------------------------------------
+
+[ALB]
+source = "hand estimates. Parliamentary system with one dominant party"
+title = { name = "Prime Minister", name_tr = "Başbakan" }
+regime = { elections = 0.65, press = 0.4, courts = 0.4, coalition = 0.6 }
+elites = { army = [0.1, 0.8], security = [0.3, 0.75], business = [0.5, 0.6], clergy = [0.05, 0.5], party = [0.7, 0.8], unions = [0.1, 0.4] }
+leader = { ideology = [0.0, 0.2, -0.1], age = [45, 68] }
+names = "albanian"
+female = 0.2
+
+[BIH]
+source = "hand estimates. Dayton system: three-member presidency, ethnic parties, a high representative"
+title = { name = "Chair of the Presidency", name_tr = "Başkanlık Konseyi Başkanı" }
+regime = { elections = 0.6, press = 0.45, courts = 0.4, coalition = 0.6 }
+elites = { army = [0.1, 0.7], security = [0.3, 0.6], business = [0.4, 0.6], clergy = [0.3, 0.7], party = [0.75, 0.7], unions = [0.1, 0.3] }
+leader = { ideology = [-0.1, -0.2, -0.2], age = [45, 70], origin = "bosniak" }
+names = "bosniak"
+female = 0.1
+
+[BGR]
+source = "hand estimates. Parliamentary democracy with frequent elections and strong business interests"
+title = { name = "Prime Minister", name_tr = "Başbakan" }
+regime = { elections = 0.75, press = 0.45, courts = 0.4, coalition = 0.7 }
+elites = { army = [0.15, 0.8], security = [0.3, 0.7], business = [0.55, 0.55], clergy = [0.15, 0.6], party = [0.55, 0.6], unions = [0.2, 0.4] }
+leader = { ideology = [0.1, 0.0, -0.1], age = [45, 68] }
+names = "bulgarian"
+female = 0.2
+
+[HRV]
+source = "hand estimates. Parliamentary democracy; centre-right government; the Church has weight"
+title = { name = "Prime Minister", name_tr = "Başbakan" }
+regime = { elections = 0.85, press = 0.55, courts = 0.5, coalition = 0.8 }
+elites = { army = [0.15, 0.8], security = [0.25, 0.8], business = [0.45, 0.65], clergy = [0.35, 0.75], party = [0.6, 0.8], unions = [0.25, 0.4] }
+leader = { ideology = [0.2, -0.3, -0.1], age = [45, 68], origin = "croat" }
+names = "croatian"
+female = 0.15
+
+[KOS]
+source = "hand estimates. Parliamentary system; Serb-majority north outside government control in practice"
+title = { name = "Prime Minister", name_tr = "Başbakan" }
+regime = { elections = 0.75, press = 0.5, courts = 0.45, coalition = 0.7 }
+elites = { army = [0.1, 0.85], security = [0.25, 0.8], business = [0.35, 0.6], clergy = [0.1, 0.6], party = [0.65, 0.75], unions = [0.1, 0.4] }
+leader = { ideology = [-0.2, 0.0, 0.0], age = [40, 65], origin = "albanian" }
+names = "albanian"
+female = 0.25
+
+[MKD]
+source = "hand estimates. Parliamentary democracy; nationalist government with an Albanian partner"
+title = { name = "Prime Minister", name_tr = "Başbakan" }
+regime = { elections = 0.75, press = 0.45, courts = 0.4, coalition = 0.7 }
+elites = { army = [0.1, 0.8], security = [0.3, 0.75], business = [0.4, 0.6], clergy = [0.2, 0.6], party = [0.65, 0.75], unions = [0.15, 0.4] }
+leader = { ideology = [0.1, -0.2, -0.2], age = [40, 65], origin = "macedonian" }
+names = "macedonian"
+female = 0.2
+
+[MDA]
+source = "hand estimates. Pro-EU government; oligarchic money and the Moscow-linked Church as counterweights"
+title = { name = "President", name_tr = "Cumhurbaşkanı" }
+regime = { elections = 0.8, press = 0.5, courts = 0.4, coalition = 0.7 }
+elites = { army = [0.1, 0.8], security = [0.3, 0.7], business = [0.5, 0.5], clergy = [0.25, 0.5], party = [0.6, 0.75], unions = [0.1, 0.4] }
+leader = { ideology = [0.2, 0.3, 0.3], age = [45, 65], origin = "moldovan" }
+names = "romanian"
+female = 0.4
+
+[TRN]
+source = "hand estimates. De facto state run by its security services and one business group, under Russian protection"
+title = { name = "President", name_tr = "Başkan" }
+regime = { elections = 0.2, press = 0.15, courts = 0.1, coalition = 0.2 }
+elites = { army = [0.4, 0.8], security = [0.6, 0.85], business = [0.85, 0.8], clergy = [0.1, 0.6], party = [0.3, 0.8], unions = [0.05, 0.5] }
+leader = { ideology = [-0.2, -0.1, -0.6], age = [50, 70] }
+names = "russian"
+
+[MNE]
+source = "hand estimates. Parliamentary democracy; pro-EU parties and pro-Serbian parties share power; the Serbian Orthodox Church has weight"
+title = { name = "Prime Minister", name_tr = "Başbakan" }
+regime = { elections = 0.75, press = 0.5, courts = 0.45, coalition = 0.7 }
+elites = { army = [0.1, 0.8], security = [0.3, 0.7], business = [0.4, 0.6], clergy = [0.45, 0.5], party = [0.6, 0.7], unions = [0.15, 0.4] }
+leader = { ideology = [0.1, 0.1, 0.0], age = [38, 65], origin = "montenegrin" }
+names = "montenegrin"
+female = 0.15
+
+[ROU]
+source = "hand estimates. Semi-presidential democracy; strong intelligence services"
+title = { name = "President", name_tr = "Cumhurbaşkanı" }
+regime = { elections = 0.85, press = 0.55, courts = 0.55, coalition = 0.8 }
+elites = { army = [0.2, 0.8], security = [0.45, 0.8], business = [0.4, 0.65], clergy = [0.35, 0.7], party = [0.55, 0.7], unions = [0.2, 0.4] }
+leader = { ideology = [0.2, 0.1, 0.0], age = [45, 68], origin = "romanian" }
+names = "romanian"
+female = 0.15
+
+[SRB]
+source = "hand estimates. Competitive authoritarian: dominant ruling party, captured media, mass student protests since 2024"
+title = { name = "President", name_tr = "Cumhurbaşkanı" }
+regime = { elections = 0.5, press = 0.25, courts = 0.25, coalition = 0.45 }
+elites = { army = [0.3, 0.8], security = [0.55, 0.85], business = [0.5, 0.7], clergy = [0.35, 0.7], party = [0.8, 0.85], unions = [0.15, 0.4] }
+leader = { ideology = [-0.1, -0.3, -0.6], age = [50, 70], origin = "serb" }
+names = "serbian"
+female = 0.1
+
+[SVN]
+source = "hand estimates. Parliamentary democracy"
+title = { name = "Prime Minister", name_tr = "Başbakan" }
+regime = { elections = 0.95, press = 0.7, courts = 0.7, coalition = 0.85 }
+elites = { army = [0.1, 0.8], security = [0.15, 0.8], business = [0.4, 0.65], clergy = [0.2, 0.6], party = [0.5, 0.7], unions = [0.4, 0.4] }
+leader = { ideology = [-0.1, 0.4, 0.3], age = [42, 66] }
+names = "slovene"
+female = 0.35
+
+[CYP]
+source = "hand estimates. Presidential democracy; the Church of Cyprus and business have weight"
+title = { name = "President", name_tr = "Cumhurbaşkanı" }
+regime = { elections = 0.9, press = 0.65, courts = 0.65, coalition = 0.8 }
+elites = { army = [0.2, 0.8], security = [0.2, 0.8], business = [0.55, 0.65], clergy = [0.4, 0.7], party = [0.55, 0.7], unions = [0.35, 0.4] }
+leader = { ideology = [0.2, -0.1, 0.0], age = [48, 70], origin = "greek_cypriot" }
+names = "greek"
+female = 0.15
+
+[CYN]
+source = "hand estimates. Parliamentary system with a directly elected president; Turkey's weight felt through the army and the budget"
+title = { name = "President", name_tr = "Cumhurbaşkanı" }
+regime = { elections = 0.7, press = 0.5, courts = 0.45, coalition = 0.6 }
+elites = { army = [0.45, 0.8], security = [0.3, 0.8], business = [0.45, 0.6], clergy = [0.05, 0.5], party = [0.55, 0.7], unions = [0.3, 0.3] }
+leader = { ideology = [-0.1, 0.3, 0.1], age = [50, 72], origin = "turkish_cypriot" }
+names = "turkish"
+female = 0.1
+
+[IRQ]
+source = "hand estimates. Sectarian power-sharing; armed factions and the Najaf clergy outside government control"
+title = { name = "Prime Minister", name_tr = "Başbakan" }
+regime = { elections = 0.5, press = 0.35, courts = 0.3, coalition = 0.35 }
+elites = { army = [0.4, 0.6], security = [0.6, 0.6], business = [0.35, 0.5], clergy = [0.65, 0.5], party = [0.7, 0.65], tribes = [0.5, 0.6], unions = [0.05, 0.3] }
+leader = { ideology = [-0.3, -0.5, -0.3], age = [48, 70], origin = "shia_arab" }
+names = "arabic"
+
+[SYR]
+source = "hand estimates. Transitional government since December 2024, built on the former rebel forces"
+title = { name = "President", name_tr = "Cumhurbaşkanı" }
+regime = { elections = 0.1, press = 0.2, courts = 0.1, coalition = 0.15 }
+elites = { army = [0.7, 0.75], security = [0.7, 0.8], business = [0.3, 0.5], clergy = [0.4, 0.7], tribes = [0.45, 0.55], unions = [0.05, 0.4] }
+leader = { ideology = [0.1, -0.6, -0.7], age = [40, 62], origin = "sunni_arab" }
+names = "arabic"
+
+[LBN]
+source = "hand estimates. Confessional power-sharing; Hezbollah weakened since 2024; the army as the one national institution"
+title = { name = "President", name_tr = "Cumhurbaşkanı" }
+regime = { elections = 0.6, press = 0.5, courts = 0.3, coalition = 0.4 }
+elites = { army = [0.45, 0.8], security = [0.4, 0.6], business = [0.55, 0.5], clergy = [0.55, 0.6], party = [0.8, 0.5], tribes = [0.25, 0.5], unions = [0.1, 0.3] }
+leader = { ideology = [0.1, -0.1, -0.2], age = [55, 72], origin = "christian" }
+names = "arabic"
+
+[JOR]
+source = "hand estimates. Monarchy with a limited parliament; East Bank tribes and the security services as the base"
+title = { name = "King", name_tr = "Kral" }
+monarch = true
+regime = { elections = 0.35, press = 0.3, courts = 0.35, coalition = 0.2 }
+elites = { army = [0.7, 0.9], security = [0.8, 0.9], business = [0.4, 0.7], clergy = [0.2, 0.8], party = [0.15, 0.7], tribes = [0.65, 0.85], unions = [0.1, 0.5] }
+leader = { ideology = [-0.1, -0.3, -0.5], age = [35, 70], origin = "east_bank" }
+names = "arabic"
+
+[PSE]
+source = "hand estimates. Palestinian Authority in the West Bank; no elections since 2006"
+title = { name = "President", name_tr = "Cumhurbaşkanı" }
+regime = { elections = 0.1, press = 0.3, courts = 0.2, coalition = 0.3 }
+elites = { security = [0.7, 0.7], business = [0.3, 0.5], clergy = [0.25, 0.4], party = [0.6, 0.6], tribes = [0.35, 0.5], unions = [0.15, 0.4] }
+leader = { ideology = [-0.1, -0.2, -0.4], age = [55, 85] }
+names = "arabic"
+
+[YEM]
+source = "hand estimates. Presidential Leadership Council: a coalition of armed factions, northern and southern"
+title = { name = "Chair of the Presidential Council", name_tr = "Başkanlık Konseyi Başkanı" }
+regime = { elections = 0.1, press = 0.2, courts = 0.1, coalition = 0.2 }
+elites = { army = [0.6, 0.5], security = [0.5, 0.5], business = [0.25, 0.5], clergy = [0.2, 0.5], party = [0.35, 0.5], tribes = [0.7, 0.5] }
+leader = { ideology = [-0.1, -0.4, -0.6], age = [50, 75], origin = "northern" }
+names = "arabic"
+
+[SNA]
+source = "hand estimates. Ansar Allah (Houthi) rule in Sana'a; armed movement with a Zaydi religious core"
+title = { name = "Head of the Supreme Political Council", name_tr = "Yüksek Siyasi Konsey Başkanı" }
+regime = { elections = 0.05, press = 0.05, courts = 0.05, coalition = 0.1 }
+elites = { army = [0.7, 0.9], security = [0.85, 0.9], business = [0.2, 0.6], clergy = [0.6, 0.85], party = [0.7, 0.9], tribes = [0.6, 0.6] }
+leader = { ideology = [-0.4, -0.8, -0.9], age = [40, 65], origin = "zaydi" }
+names = "arabic"
+
+[SAU]
+source = "hand estimates. Absolute monarchy; power concentrated in the royal court and the security services"
+title = { name = "King", name_tr = "Kral" }
+monarch = true
+regime = { elections = 0.0, press = 0.1, courts = 0.1, coalition = 0.05 }
+elites = { army = [0.4, 0.8], security = [0.8, 0.9], business = [0.5, 0.8], clergy = [0.4, 0.75], tribes = [0.5, 0.85] }
+leader = { ideology = [-0.1, -0.4, -0.9], age = [40, 90], origin = "sunni_citizen" }
+names = "arabic"
+
+[KWT]
+source = "hand estimates. Monarchy; parliament suspended since 2024"
+title = { name = "Emir", name_tr = "Emir" }
+monarch = true
+regime = { elections = 0.15, press = 0.3, courts = 0.35, coalition = 0.1 }
+elites = { army = [0.3, 0.85], security = [0.6, 0.85], business = [0.55, 0.75], clergy = [0.2, 0.7], tribes = [0.55, 0.7], unions = [0.05, 0.5] }
+leader = { ideology = [-0.2, -0.3, -0.6], age = [60, 88], origin = "sunni_citizen" }
+names = "arabic"
+
+[QAT]
+source = "hand estimates. Absolute monarchy with a small citizen body and large state wealth"
+title = { name = "Emir", name_tr = "Emir" }
+monarch = true
+regime = { elections = 0.05, press = 0.2, courts = 0.2, coalition = 0.05 }
+elites = { army = [0.3, 0.9], security = [0.5, 0.9], business = [0.5, 0.85], clergy = [0.2, 0.8], tribes = [0.6, 0.85] }
+leader = { ideology = [-0.2, -0.4, -0.8], age = [38, 75] }
+names = "arabic"
+
+[ARE]
+source = "hand estimates. Federation of absolute monarchies; strong security state"
+title = { name = "President", name_tr = "Devlet Başkanı" }
+monarch = true
+regime = { elections = 0.05, press = 0.1, courts = 0.15, coalition = 0.05 }
+elites = { army = [0.4, 0.9], security = [0.8, 0.9], business = [0.6, 0.85], clergy = [0.2, 0.8], tribes = [0.55, 0.9] }
+leader = { ideology = [0.3, -0.2, -0.8], age = [45, 80] }
+names = "arabic"
+
+[OMN]
+source = "hand estimates. Absolute monarchy with a consultative council"
+title = { name = "Sultan", name_tr = "Sultan" }
+monarch = true
+regime = { elections = 0.15, press = 0.2, courts = 0.2, coalition = 0.05 }
+elites = { army = [0.5, 0.9], security = [0.7, 0.9], business = [0.45, 0.8], clergy = [0.25, 0.8], tribes = [0.55, 0.85] }
+leader = { ideology = [-0.1, -0.3, -0.7], age = [45, 80] }
+names = "arabic"
+
+[BHR]
+source = "hand estimates. Sunni monarchy over a Shia majority of citizens; opposition banned since 2011"
+title = { name = "King", name_tr = "Kral" }
+monarch = true
+regime = { elections = 0.15, press = 0.1, courts = 0.1, coalition = 0.05 }
+elites = { army = [0.5, 0.9], security = [0.8, 0.9], business = [0.45, 0.8], clergy = [0.3, 0.6], tribes = [0.5, 0.85] }
+leader = { ideology = [0.0, -0.3, -0.9], age = [45, 85], origin = "sunni_citizen" }
+names = "arabic"

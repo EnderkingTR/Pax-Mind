@@ -1,0 +1,164 @@
+using System.Text.Json;
+using PaxMind.Core.Map;
+using PaxMind.Core.People;
+
+namespace PaxMind.Core.Politics;
+
+/// <summary>Groups that can hold up or bring down a ruler (TASARIM.md §6.6, §4.1).</summary>
+public enum EliteKind { Army, Security, Business, Clergy, Party, Tribes, Unions }
+
+public enum BlocRole { Government, Opposition }
+
+/// <summary>
+/// How a country is ruled, as four 0..1 settings (§6.6). Labels such as "democracy" are derived
+/// from these by <see cref="Regime.Label"/>; the settings can move during play.
+/// </summary>
+/// <param name="Elections">How free and fair elections are.</param>
+/// <param name="Press">Press freedom.</param>
+/// <param name="Courts">Independence of the courts.</param>
+/// <param name="Coalition">Width of the winning coalition: 1 = the voters, 0 = a few families.</param>
+public readonly record struct RegimeSettings(double Elections, double Press, double Courts, double Coalition);
+
+/// <summary>A political camp: government or opposition (§6.6). Names describe, never copy real parties.</summary>
+/// <param name="Ideology">Economy, values, authority on the scales of §6.2 (-1..1).</param>
+/// <param name="Appeal">Identity groups (indices into the country's groups) the camp speaks to.</param>
+public sealed record Bloc(string Key, string Name, string NameTr, BlocRole Role, IReadOnlyList<double> Ideology, IReadOnlyList<int> Appeal);
+
+public sealed record NameSet(IReadOnlyList<string> Male, IReadOnlyList<string> Female, IReadOnlyList<string> Last);
+
+/// <summary>Starting political structure of one country.</summary>
+/// <param name="ElitePower">Per <see cref="EliteKind"/>: power 0..1, or a negative number when the kind has no weight there.</param>
+/// <param name="LeaderOrigin">Identity group the leader comes from, or -1.</param>
+public sealed record CountryPolitics(
+    int Country,
+    string Source,
+    string Title,
+    string TitleTr,
+    bool Monarch,
+    RegimeSettings Regime,
+    IReadOnlyList<double> ElitePower,
+    IReadOnlyList<double> EliteLoyalty,
+    IReadOnlyList<double> LeaderIdeology,
+    int LeaderMinAge,
+    int LeaderMaxAge,
+    int LeaderOrigin,
+    NameSet Names,
+    double FemaleChance,
+    IReadOnlyList<Bloc> Blocs);
+
+/// <summary>
+/// Starting political structure of every playable country (game/assets/politics/politics.json).
+/// Read-only; what changes during play lives in <see cref="PoliticsTable"/>.
+/// </summary>
+public sealed class PoliticsDefinition
+{
+    public const int EliteKinds = 7;
+
+    public MapDefinition Map { get; }
+    private readonly CountryPolitics?[] _byCountry;
+
+    private PoliticsDefinition(MapDefinition map, CountryPolitics?[] byCountry)
+    {
+        Map = map;
+        _byCountry = byCountry;
+    }
+
+    public CountryPolitics? For(int country) => _byCountry[country];
+
+    public IEnumerable<CountryPolitics> Countries => _byCountry.OfType<CountryPolitics>();
+
+    // ---- loading -------------------------------------------------------------------------
+
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+        PropertyNameCaseInsensitive = true,
+    };
+
+    private sealed record FileJson(Dictionary<string, NameSetJson> Names, List<CountryJson> Countries);
+    private sealed record NameSetJson(List<string> Male, List<string>? Female, List<string> Last);
+    private sealed record EliteJson(double Power, double Loyalty);
+    private sealed record LeaderJson(double[] Ideology, int[] Age, string? Origin);
+    private sealed record BlocJson(string Key, string Name, string NameTr, string Role, double[] Ideology, List<string>? Appeal);
+    private sealed record CountryJson(
+        string Tag, string Source, string Title, string TitleTr, bool Monarch,
+        Dictionary<string, double> Regime, Dictionary<string, EliteJson> Elites, LeaderJson Leader,
+        string Names, double Female, List<BlocJson>? Blocs);
+
+    /// <summary>Parses politics.json and checks it against the map and the society (identity groups).</summary>
+    public static PoliticsDefinition Parse(string json, MapDefinition map, SocietyDefinition society)
+    {
+        if (!ReferenceEquals(society.Map, map))
+            throw new ArgumentException("the society data was loaded for a different map", nameof(society));
+        var file = JsonSerializer.Deserialize<FileJson>(json, Json) ?? throw new InvalidDataException("politics.json is empty");
+        var byCountry = new CountryPolitics?[map.CountryCount];
+
+        foreach (var c in file.Countries)
+        {
+            if (!map.TryGetCountry(c.Tag, out var country))
+                throw new InvalidDataException($"politics: unknown country '{c.Tag}'");
+            if (byCountry[country.Index] is not null)
+                throw new InvalidDataException($"politics: {c.Tag} is listed twice");
+            var groups = society.For(country.Index)?.Identities
+                ?? throw new InvalidDataException($"politics {c.Tag}: the country has no society");
+            int Group(string key)
+            {
+                int i = groups.ToList().FindIndex(g => g.Key == key);
+                return i >= 0 ? i : throw new InvalidDataException($"politics {c.Tag}: unknown identity group '{key}'");
+            }
+            double Unit(string what, double v, double lo = 0, double hi = 1)
+                => v >= lo && v <= hi ? v : throw new InvalidDataException($"politics {c.Tag}: {what} {v} outside {lo}..{hi}");
+            IReadOnlyList<double> Ideology(string what, double[] v)
+                => v.Length == 3 ? v.Select(x => Unit(what, x, -1, 1)).ToArray() : throw new InvalidDataException($"politics {c.Tag}: {what} needs 3 values");
+
+            double R(string k) => c.Regime.TryGetValue(k, out var v) ? Unit($"regime {k}", v)
+                : throw new InvalidDataException($"politics {c.Tag}: regime has no '{k}'");
+            var regime = new RegimeSettings(R("elections"), R("press"), R("courts"), R("coalition"));
+
+            var power = Enumerable.Repeat(-1.0, EliteKinds).ToArray();
+            var loyalty = new double[EliteKinds];
+            foreach (var (key, e) in c.Elites)
+            {
+                if (!Enum.TryParse<EliteKind>(key, ignoreCase: true, out var kind))
+                    throw new InvalidDataException($"politics {c.Tag}: unknown elite '{key}'");
+                power[(int)kind] = Unit($"{key} power", e.Power);
+                loyalty[(int)kind] = Unit($"{key} loyalty", e.Loyalty);
+            }
+            if (power.All(p => p < 0)) throw new InvalidDataException($"politics {c.Tag}: no elites");
+
+            if (c.Leader.Age.Length != 2 || c.Leader.Age[0] > c.Leader.Age[1] || c.Leader.Age[0] < 18)
+                throw new InvalidDataException($"politics {c.Tag}: bad leader age range");
+            if (!file.Names.TryGetValue(c.Names, out var names) || names.Male.Count == 0 || names.Last.Count == 0)
+                throw new InvalidDataException($"politics {c.Tag}: unknown or empty name set '{c.Names}'");
+
+            var blocs = (c.Blocs ?? []).Select(b => new Bloc(
+                b.Key, b.Name, b.NameTr,
+                b.Role switch
+                {
+                    "government" => BlocRole.Government,
+                    "opposition" => BlocRole.Opposition,
+                    _ => throw new InvalidDataException($"politics {c.Tag}: bloc {b.Key} has unknown role '{b.Role}'"),
+                },
+                Ideology($"bloc {b.Key}", b.Ideology),
+                (b.Appeal ?? []).Select(Group).ToArray())).ToList();
+            if (blocs.Count > 0 && blocs.Count(b => b.Role == BlocRole.Government) != 1)
+                throw new InvalidDataException($"politics {c.Tag}: needs exactly one government bloc");
+
+            byCountry[country.Index] = new CountryPolitics(
+                country.Index, c.Source, c.Title, c.TitleTr, c.Monarch, regime,
+                Array.AsReadOnly(power), Array.AsReadOnly(loyalty),
+                Ideology("leader ideology", c.Leader.Ideology), c.Leader.Age[0], c.Leader.Age[1],
+                c.Leader.Origin is null ? -1 : Group(c.Leader.Origin),
+                new NameSet(names.Male, names.Female ?? [], names.Last),
+                Unit("female", c.Female), blocs);
+        }
+
+        foreach (var c in map.Countries)
+            if (c.Playable && byCountry[c.Index] is null)
+                throw new InvalidDataException($"politics: playable country {c.Tag} is missing");
+        return new PoliticsDefinition(map, byCountry);
+    }
+
+    public static PoliticsDefinition Load(string path, MapDefinition map, SocietyDefinition society)
+        => Parse(File.ReadAllText(path), map, society);
+}

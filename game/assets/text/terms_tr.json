@@ -72,6 +72,30 @@
     "media": {
       "title": "Haber kaynakları",
       "text": "Halkın haberi nereden aldığı. Çevre: aile, komşu, cami, kahvehane; ağızdan ağıza. Bir mesaj yalnızca ulaştığı kanaldan etkiler."
+    },
+    "government": {
+      "title": "Yönetim",
+      "text": "Ülkeyi kimin, hangi kurallarla yönettiği: rejim, lider, iktidarı ayakta tutan elitler ve siyasi bloklar."
+    },
+    "regime": {
+      "title": "Rejim",
+      "text": "Rejimin adı alttaki dört ayardan çıkar. Ayarlar oyun içinde değişebilir.\n\nDemokrasi: seçim, basın ve yargı serbest.\nKusurlu demokrasi: seçim serbest, kurumlar zayıf.\nRekabetçi otoriter: seçim var ama eşit değil.\nKapalı otoriter: anlamlı seçim yok.\nAskerî, teokratik otoriter: ordu ya da din kurumu ağır basıyor.\nMonarşi: hükümdarın yetkisi seçimlerin ağırlığına göre anayasal, sınırlı ya da mutlak."
+    },
+    "regime_settings": {
+      "title": "Rejim ayarları",
+      "text": "Seçim: seçimlerin serbestliği ve adilliği. Basın: basın özgürlüğü. Yargı: mahkemelerin bağımsızlığı. Koalisyon: iktidarı ayakta tutanların genişliği; %100 seçmen çoğunluğu, %0 birkaç aile."
+    },
+    "leader": {
+      "title": "Lider",
+      "text": "Ülkenin başındaki kişi. Kurgusaldır; adı her yeni oyunda yeniden belirlenir. Altındaki satır liderin kendi siyasi eğilimidir; halkınkiyle aynı olmak zorunda değildir."
+    },
+    "elites": {
+      "title": "Elitler",
+      "text": "İktidarı ayakta tutan ya da devirebilecek güçlü gruplar: ordu, güvenlik servisleri, iş dünyası, din kurumu, iktidar partisi, aşiretler ve aileler, sendikalar. Yüzde, grubun siyasi gücüdür. En güçlü üçü gösterilir."
+    },
+    "blocs": {
+      "title": "Siyasi bloklar",
+      "text": "İktidar ve muhalefet kampları. Her bloğun bir ideolojisi ve hitap ettiği kesimler vardır. Adlar tanımlayıcıdır; gerçek partiler değildir."
     }
   }
 }

@@ -8,6 +8,7 @@ using PaxMind.Core;
 using PaxMind.Core.Ai;
 using PaxMind.Core.Map;
 using PaxMind.Core.People;
+using PaxMind.Core.Politics;
 using PaxMind.Map;
 using PaxMind.Sim;
 using PaxMind.Ui;
@@ -29,6 +30,7 @@ public partial class Main : Node2D
     private MapData _data = null!;
     private Simulation _sim = null!;
     private SocietyDefinition _society = null!;
+    private PoliticsDefinition _politics = null!;
     private GameClock _clock = null!;
     private Sprite2D _map = null!;
     private ShaderMaterial _material = null!;
@@ -50,7 +52,9 @@ public partial class Main : Node2D
     {
         _data = MapData.Load("res://assets/map");
         _society = SocietyDefinition.Parse(FileAccess.GetFileAsString("res://assets/society/society.json"), _data.Definition);
-        _sim = new Simulation(new WorldState(_data.Definition, _society), seed: 1);
+        var politics = PoliticsDefinition.Parse(FileAccess.GetFileAsString("res://assets/politics/politics.json"), _data.Definition, _society);
+        _politics = politics;
+        _sim = new Simulation(new WorldState(_data.Definition, _society, politics, seed: 1), seed: 1);
         _clock = new GameClock(_sim);
         AddChild(_clock);
         _clock.DaysAdvanced += OnDaysAdvanced;
@@ -381,6 +385,7 @@ public partial class Main : Node2D
     {
         var people = World.Society;
         sb.Append($"\n\n{Esc(CountryName(country))}: {People(people.Population(country))}\n");
+        if (World.Politics.Has(country)) DescribeGovernment(sb, country);
         string View(SocietyAxis axis, string[] labels)
         {
             Span<double> sums = stackalloc double[people.AxisSize(country, axis)];
@@ -401,6 +406,63 @@ public partial class Main : Node2D
         DescribeOpinion(sb, country);
     }
 
+    private static readonly Dictionary<RegimeLabel, string> RegimeNames = new()
+    {
+        [RegimeLabel.Democracy] = "demokrasi",
+        [RegimeLabel.FlawedDemocracy] = "kusurlu demokrasi",
+        [RegimeLabel.CompetitiveAuthoritarian] = "rekabetçi otoriter",
+        [RegimeLabel.ClosedAuthoritarian] = "kapalı otoriter",
+        [RegimeLabel.MilitaryAuthoritarian] = "askerî otoriter",
+        [RegimeLabel.TheocraticAuthoritarian] = "teokratik otoriter",
+        [RegimeLabel.ConstitutionalMonarchy] = "anayasal monarşi",
+        [RegimeLabel.LimitedMonarchy] = "sınırlı monarşi",
+        [RegimeLabel.AbsoluteMonarchy] = "mutlak monarşi",
+    };
+
+    private static readonly Dictionary<EliteKind, string> EliteNames = new()
+    {
+        [EliteKind.Army] = "ordu",
+        [EliteKind.Security] = "güvenlik",
+        [EliteKind.Business] = "iş dünyası",
+        [EliteKind.Clergy] = "din kurumu",
+        [EliteKind.Party] = "iktidar partisi",
+        [EliteKind.Tribes] = "aşiretler",
+        [EliteKind.Unions] = "sendikalar",
+    };
+
+    /// <summary>Regime, leader, elites and blocs (TASARIM.md §6.6).</summary>
+    private void DescribeGovernment(StringBuilder sb, int country)
+    {
+        var pol = World.Politics;
+        var def = _politics.For(country)!;
+        var r = pol.Settings(country);
+        sb.Append(T("government", "Yönetim")).Append('\n');
+        sb.Append($"  {T("regime", "Rejim")}: {RegimeNames[pol.Label(country)]}\n");
+        sb.Append($"    {T("regime_settings", "seçim")}\u00A0%{Percent(r.Elections)} · basın\u00A0%{Percent(r.Press)}");
+        sb.Append($" · yargı\u00A0%{Percent(r.Courts)} · koalisyon\u00A0%{Percent(r.Coalition)}\n");
+        var leader = pol.LeaderOf(country)!;
+        int age = leader.AgeAtStart + World.Day / 365;
+        sb.Append($"  {T("leader", "Lider")}: {Esc(def.TitleTr)} {Esc(leader.Name)}, {age}\n");
+        sb.Append($"    {Leanings(leader.Ideology[0], leader.Ideology[1], leader.Ideology[2])}\n");
+        var elites = Enum.GetValues<EliteKind>().Where(k => pol.HasElite(country, k))
+            .OrderByDescending(k => pol.ElitePower(country, k)).Take(3)
+            .Select(k => $"{EliteNames[k]}\u00A0%{Percent(pol.ElitePower(country, k))}");
+        sb.Append($"  {T("elites", "Elitler")}: {string.Join(" · ", elites)}\n");
+        if (def.Blocs.Count > 0)
+        {
+            var blocs = def.Blocs.Select(b => b.Role == BlocRole.Government ? $"{Esc(b.NameTr)} (iktidar)" : Esc(b.NameTr));
+            sb.Append($"  {T("blocs", "Bloklar")}: {string.Join(" · ", blocs)}\n");
+        }
+        sb.Append('\n');
+    }
+
+    /// <summary>Three ideology axes in words, each explaining its own axis.</summary>
+    private string Leanings(double economy, double values, double authority)
+        => string.Join(" · ",
+            T("economy", Lean(economy, "devletçi", "piyasacı", "ekonomide")),
+            T("values", Lean(values, "geleneksel", "seküler", "değerlerde")),
+            T("authority", Lean(authority, "otoriter", "özgürlükçü", "otoritede")));
+
     /// <summary>The country's starting opinions (TASARIM.md §6.2), averaged over its adults.</summary>
     private void DescribeOpinion(StringBuilder sb, int country)
     {
@@ -419,10 +481,8 @@ public partial class Main : Node2D
             sb.Append("  ").Append(T("group_trust", "Güven")).Append(": ").Append(string.Join(" · ", parts)).Append('\n');
         }
         // each lean explains its own axis
-        sb.Append("  Eğilim: ").Append(string.Join(" · ",
-            T("economy", Lean(people.Mean(country, Opinion.Economy), "devletçi", "piyasacı", "ekonomide")),
-            T("values", Lean(people.Mean(country, Opinion.Values), "geleneksel", "seküler", "değerlerde")),
-            T("authority", Lean(people.Mean(country, Opinion.Authority), "otoriter", "özgürlükçü", "otoritede")))).Append('\n');
+        sb.Append("  Eğilim: ").Append(Leanings(people.Mean(country, Opinion.Economy),
+            people.Mean(country, Opinion.Values), people.Mean(country, Opinion.Authority))).Append('\n');
 
         var weights = new double[people.IssueCount(country)];
         people.Demands(country, weights);

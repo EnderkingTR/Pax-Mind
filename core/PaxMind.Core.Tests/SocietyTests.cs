@@ -244,7 +244,7 @@ public class SocietyTests
         var otherMap = MapDefinition.Parse(
             File.ReadAllText(Path.Combine(AssetsMap(), "provinces.json")),
             File.ReadAllText(Path.Combine(AssetsMap(), "countries.json")));
-        Assert.Throws<ArgumentException>(() => new WorldState(otherMap, TestMap.Society()));
+        Assert.Throws<ArgumentException>(() => new WorldState(otherMap, TestMap.Society(), TestMap.Politics(), 1));
     }
 
     private static string AssetsMap()

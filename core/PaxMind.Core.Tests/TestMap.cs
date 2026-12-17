@@ -1,5 +1,6 @@
 using PaxMind.Core.Map;
 using PaxMind.Core.People;
+using PaxMind.Core.Politics;
 
 namespace PaxMind.Core.Tests;
 
@@ -13,12 +14,19 @@ public static class TestMap
 
     public static MapDefinition Get() => Map.Value;
 
+    private static readonly Lazy<PoliticsDefinition> PoliticsDef =
+        new(() => PoliticsDefinition.Load(Path.Combine(Assets.Value, "politics", "politics.json"), Map.Value, SocietyDef.Value));
+
     public static SocietyDefinition Society() => SocietyDef.Value;
+
+    public static PoliticsDefinition Politics() => PoliticsDef.Value;
+
+    public static string PoliticsJson() => File.ReadAllText(Path.Combine(Assets.Value, "politics", "politics.json"));
 
     public static string SocietyJson() => File.ReadAllText(Path.Combine(Assets.Value, "society", "society.json"));
 
     /// <summary>A fresh world in its starting state.</summary>
-    public static WorldState NewWorld() => new(Map.Value, SocietyDef.Value);
+    public static WorldState NewWorld(ulong seed = 1) => new(Map.Value, SocietyDef.Value, PoliticsDef.Value, seed);
 
     private static string FindAssets()
     {

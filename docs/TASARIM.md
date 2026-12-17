@@ -221,7 +221,7 @@ Güç merkezleri **aynı halkın desteği için yarışır**. Aynı kesimler, bi
 
 **Kapsam uyarısı:** İlk sürümde yalnızca Filistin (Filistin Yönetimi ve Hamas) tam olarak modellenir. Diğer güç merkezleri sade bir özerk bölge olarak başlar.
 
-### 6.6 Siyasi Yapı (kesinleşti, 2026-12-17; henüz uygulanmadı)
+### 6.6 Siyasi Yapı (kesinleşti, 2026-12-17; ilk sürüm uygulandı)
 
 Her ülkenin bir rejimi, bir lideri, bir kazanan koalisyonu (§4.1) ve siyasi blokları vardır.
 
@@ -247,6 +247,18 @@ Her ülkenin bir rejimi, bir lideri, bir kazanan koalisyonu (§4.1) ve siyasi bl
   - Her bloğun ideolojik konumu ve hitap ettiği kesimler vardır.
   - Adlar tanımlayıcıdır, örneğin "muhafazakâr iktidar" ya da "laik muhalefet". Gerçek parti adları kullanılmaz.
   - Ayrıntılı parti sistemi sonraya kalır.
+
+**İlk sürüm (2026-12-17, değerler taslak):** `tools/politics/politics_2027.toml` dosyasına elle yazılır. `tools/politics/build.py` dosyayı denetler ve `game/assets/politics/politics.json` dosyasını yazar.
+- **32 ülkenin hepsinde:** rejim ayarları, elitler (güç ve sadakat), lider özellikleri (makam, yaş aralığı, ideoloji, kökeni) ve ad listesi.
+- **Bloklar:** Şimdilik yalnızca 5 ülkede var (Türkiye, İran, Mısır, Yunanistan, İsrail).
+- **Lider:** Adı ve yaşı oyun başında seed ile çekilir. Ad listeleri, görevdeki liderlerin adlarını içermez.
+- **Monarşiler:** Hükümdar "Kral Yusuf" gibi makam ve adla gösterilir. Hanedan adları kullanılmaz.
+- **Rejim etiketi kuralları (çekirdekte):**
+  - Monarşi: seçim ≥ %60 anayasal, ≥ %30 sınırlı, altı mutlak.
+  - Seçim < %50 ve din kurumu gücü ≥ %70: teokratik otoriter.
+  - Seçim < %30 ve ordu gücü ≥ %90: askerî otoriter.
+  - Seçim ≥ %80, basın ve yargı ≥ %55: demokrasi.
+  - Seçim ≥ %60: kusurlu demokrasi; ≥ %30: rekabetçi otoriter; altı: kapalı otoriter.
 
 ## 7. Bilgi Savaşı ve Dış Müdahale
 
@@ -486,7 +498,7 @@ Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kü
 - İlk tick'teki ısınma maliyeti hariç en kötü tick yaklaşık 0,04 ms.
 - Paralel ve tek iş parçacıklı koşular aynı durum özetini veriyor.
 
-**Testler:** `core/PaxMind.Core.Tests` (27 test). Kapsadıkları:
+**Testler:** `core/PaxMind.Core.Tests` (42 test). Kapsadıkları:
 - harita yükleme ve tarih
 - komut sırası
 - işgalin sahipliği değiştirmemesi
@@ -502,12 +514,13 @@ Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kü
   - akla yatkınlık (örneğin gençlerin daha eğitimli olması)
   - kimlik gruplarının il paylarıyla ve ulusal paylarla tutması
   - görüşlerin aralıkta kalması, ağırlıkların toplamının 1 olması, veriyle uyumu (örneğin Kürtlerin güveninin daha düşük olması, İsrail'deki yaş istisnası)
+  - siyaset: her ülkede rejim, elit ve lider olması, rejim etiketleri, liderlerin seed'le aynı/farklı çekilmesi, blokların kimlik gruplarına bağlanması, bozuk verinin reddedilmesi
   - bozuk verinin reddedilmesi
 
 **Henüz yok, sıradakiler:**
 - Modifier altyapısı (kaynağı kayıtlı etkiler, §10.2). İlk gerçek sistemle birlikte gelecek.
 - Toplum modelinin devamı:
-  - kalan 27 ülkenin görüş değerleri (§6.2)
+  - kalan 27 ülkenin görüş değerleri (§6.2) ve siyasi blokları (§6.6)
   - ilk gerçek sistem: haftalık kamuoyu
 - Kayıt ve yükleme.
 - Simülasyonu ayrı bir iş parçacığında çalıştırmak. Şu an Godot'nun ana iş parçacığında çalışıyor; tick'ler yeterince kısa.
@@ -576,6 +589,9 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - [x] ~~Veri lisansları: BM nüfus verisi, World Values Survey~~: Çözüldü (§6.1.1). BM CC BY 3.0 IGO; WVS ticari kullanıma kapalı, kullanılmıyor.
 - [x] ~~Elit aktörlerin listesi ve yapısı~~: Kesinleşti (§6.6). Ülke ülke değerleri yazılacak.
 - [ ] Eğitim (tutorial) tasarımı: ilk oyunda yönlendirme ve terim başvuru sayfası (§12.1)
+- [ ] Siyasi yapı taslağının gözden geçirilmesi (§6.6, `tools/politics/politics_2027.toml`): rejim ayarları ve etiketleri, elitlerin gücü ve sadakati
+- [ ] İsrail'de iktidar kampı Ocak 2027 için kontrol edilmeli (seçimler Ekim 2026'ya kadar). Haritadaki gibi diğer ülkelerin durumu da çıkıştan önce güncellenmeli (§6.6).
+- [ ] Rejim ayarlarını açık bir veriye (örneğin V-Dem) dayandırmak. Önce lisansı kontrol edilmeli (§6.6).
 - [ ] Görüş değerleri taslağının gözden geçirilmesi: ortak farklar ve 5 ülke (§6.2, `tools/society/opinion_2027.toml`). Örneğin Türkiye'de Suriyelilerin hükümete güveni Türklerden biraz yüksek çıkıyor.
 - [ ] Kalan 27 ülkenin görüş değerleri. Şimdilik bölge varsayılanı kullanılıyor; bu ülkelerde kimlik grupları arasında görüş farkı yok (§6.2).
 - [ ] Grupların yaş yapısı farklı olmadığı için İsrail'de Haredi ve Arap nüfusunun gençliği, gençlerin görüşlerine kendiliğinden yansımıyor. Şimdilik yaş istisnasıyla karşılanıyor (§6.1, §6.2).
@@ -646,3 +662,5 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
   - Lider: kurgusal ad ve birkaç özellik.
   - Partiler: gerçek parti adı yerine tanımlayıcı adlı iktidar ve muhalefet blokları.
   Uygulama sıradaki iş.
+- **2026-12-17:** Değişmez Kural 5 (gerçek lider yok) kullanıcının onayıyla yerinde kaldı. Oyuncunun veri dosyalarıyla adları kendisinin değiştirebilmesi (mod) bir seçenek olarak not edildi.
+- **2026-12-17:** Siyasi yapının ilk sürümü uygulandı (§6.6). 32 ülkede rejim, elitler ve kurgusal lider var; 5 ülkede siyasi bloklar. Çekirdekte `WorldState.Politics`; `WorldState` artık oyun başı çekilişleri için bir seed alıyor. Godot panelinde terimleri açıklanan "Yönetim" bölümü var. 42 test geçiyor, simülasyon deterministik.

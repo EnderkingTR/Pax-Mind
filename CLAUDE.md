@@ -36,19 +36,20 @@ Tartışmalı bölgeler politikası kararlaştırıldı (`docs/TARTISMALI_BOLGEL
 - **İdeoloji:** 3 eksen.
 - **Veri:** Sert sayılar açık verilerden gelir (BM, Dünya Bankası, GHSL). İdeoloji, güven ve talepler elle yazılır.
 
-Toplum verisi pipeline'ı çalışıyor (`tools/society/`, çıktı `game/assets/society/society.json`). Çekirdek bu veriyi okuyor: `WorldState.Society` hücreleri ve il nüfuslarını tutuyor, Godot seçili ilin ve ülkenin nüfus görünümlerini gösteriyor. Kimlik grupları taslak olarak eklendi (`tools/society/identity_2027.toml`, 28 ülkede 2–4 grup; kullanıcı gözden geçirecek). Kesimlerin başlangıç görüşleri (ideoloji, güven, aktivizm, medya, talepler) eklendi (`tools/society/opinion_2027.toml`): ortak farklar + ülke istisnası; 5 ülke kendi değerleriyle (TUR, IRN, EGY, GRC, ISR), kalan 27 ülke bölge varsayılanında. Siyasi yapının biçimi kesinleşti (TASARIM.md §6.6): rejim ayarları ve türetilen etiket, 7 elit türü ve seçmen blokları, kurgusal lider, iktidar ve muhalefet blokları. Sıradaki iş bunun uygulanması, ardından ilk gerçek sistem olan haftalık kamuoyu, modifier altyapısıyla. Arayüzdeki her terim açıklanır (§12.1).
+Toplum verisi pipeline'ı çalışıyor (`tools/society/`, çıktı `game/assets/society/society.json`). Çekirdek bu veriyi okuyor: `WorldState.Society` hücreleri ve il nüfuslarını tutuyor, Godot seçili ilin ve ülkenin nüfus görünümlerini gösteriyor. Kimlik grupları taslak olarak eklendi (`tools/society/identity_2027.toml`, 28 ülkede 2–4 grup; kullanıcı gözden geçirecek). Kesimlerin başlangıç görüşleri (ideoloji, güven, aktivizm, medya, talepler) eklendi (`tools/society/opinion_2027.toml`): ortak farklar + ülke istisnası; 5 ülke kendi değerleriyle (TUR, IRN, EGY, GRC, ISR), kalan 27 ülke bölge varsayılanında. Siyasi yapının ilk sürümü çalışıyor (TASARIM.md §6.6, `tools/politics/politics_2027.toml` → `game/assets/politics/politics.json`, çekirdekte `WorldState.Politics`): 32 ülkede rejim ayarları ve türetilen etiket, 7 elit türü, seed ile çekilen kurgusal lider; iktidar ve muhalefet blokları şimdilik 5 ülkede. Sıradaki iş ilk gerçek sistem olan haftalık kamuoyu, modifier altyapısıyla. Arayüzdeki her terim açıklanır (§12.1).
 
 ## Proje Yapısı
 
 - `docs/` — tasarım (TASARIM.md) ve tartışmalı bölgeler (TARTISMALI_BOLGELER.md)
 - `tools/mapgen/` — harita pipeline'ı (Python). Kararlar `scenario_2027.toml` dosyasında, nasıl çalıştırılacağı README.md'de.
+- `tools/politics/` — siyasi yapı verisi (elle yazılır; `build.py` denetleyip JSON'a çevirir)
 - `tools/society/` — toplum verisi pipeline'ı (Python, mapgen'in sanal ortamını kullanır). Varsayımlar `society_2027.toml`, kimlik grupları `identity_2027.toml`, görüşler `opinion_2027.toml` dosyasında, açıklama README.md'de.
 - `game/` — Godot 4.8 C# projesi
   - `scripts/Main.cs` — giriş noktası
   - `scripts/Map/` — harita verisi ve kamera
   - `shaders/map.gdshader` — harita çizimi
   - `scripts/Ui/Glossary.cs` — terim açıklamaları (ipucu kutusu)
-  - `assets/map/`, `assets/society/` — pipeline çıktıları; elle düzenlenmez
+  - `assets/map/`, `assets/society/`, `assets/politics/` — pipeline çıktıları; elle düzenlenmez
   - `assets/text/` — arayüz metinleri (terim açıklamaları); elle yazılır
 - `core/` — saf C# simülasyon çekirdeği (Godot'ya bağımlı değil)
   - `PaxMind.Core/` — çekirdek kütüphane: `Simulation`, `WorldState`, komutlar, sistemler, AI arayüzü, toplum (`People/`)
@@ -62,6 +63,7 @@ Toplum verisi pipeline'ı çalışıyor (`tools/society/`, çıktı `game/assets
 
 - **Haritayı yeniden üretmek:** `tools/mapgen` içinde `.venv/Scripts/python.exe build.py`
 - **Toplum verisini yeniden üretmek:** `tools/society` içinde `../mapgen/.venv/Scripts/python.exe build.py` (ilk sefer önce `download.py`). Harita değişirse bu da yeniden çalıştırılır.
+- **Siyaset verisini yeniden üretmek:** `tools/politics` içinde `../mapgen/.venv/Scripts/python.exe build.py` (toplum verisinden sonra; kimlik grubu anahtarlarını oradan denetler).
 - **C# derlemek:** `game` içinde `dotnet build PaxMind.csproj`
 - **Testler:** kökte `dotnet test core/PaxMind.Core.Tests`
 - **Arayüzsüz çalıştırıcı:** kökte `dotnet run --project core/PaxMind.Runner -c Release -- --days 3650 --chaos --verify`

@@ -1,0 +1,2444 @@
+{
+ "meta": {
+  "scenario": "2027",
+  "regime": "0..1: elections, press, courts, coalition",
+  "elites": [
+   "army",
+   "security",
+   "business",
+   "clergy",
+   "party",
+   "tribes",
+   "unions"
+  ]
+ },
+ "names": {
+  "turkish": {
+   "male": [
+    "Kemal",
+    "Ahmet",
+    "Mehmet",
+    "Hasan",
+    "Murat",
+    "Selim",
+    "Orhan",
+    "Kadir",
+    "Nihat",
+    "Sinan",
+    "Erdal",
+    "Cengiz",
+    "Tuncay",
+    "Yusuf",
+    "Haluk"
+   ],
+   "female": [
+    "Ayşe",
+    "Zeynep",
+    "Nermin",
+    "Gülay",
+    "Selma",
+    "Filiz"
+   ],
+   "last": [
+    "Aydın",
+    "Kaya",
+    "Yıldırım",
+    "Şahin",
+    "Arslan",
+    "Doğan",
+    "Kurt",
+    "Öztürk",
+    "Çelik",
+    "Polat",
+    "Akın",
+    "Karaca",
+    "Tekin",
+    "Ünal",
+    "Erdem"
+   ]
+  },
+  "persian": {
+   "male": [
+    "Hamid",
+    "Rıza",
+    "Hasan",
+    "Mahmud",
+    "Cevad",
+    "Saîd",
+    "Hüsrev",
+    "Feridun",
+    "Behzad",
+    "Kazım",
+    "Mehdi",
+    "Ruhullah"
+   ],
+   "female": [
+    "Zehra",
+    "Meryem",
+    "Fatıma"
+   ],
+   "last": [
+    "Tehrani",
+    "Hosseini",
+    "Rezaei",
+    "Moradi",
+    "Karimi",
+    "Jafari",
+    "Rahimi",
+    "Kazemi",
+    "Sadeghi",
+    "Ahmadi",
+    "Najafi",
+    "Shirazi"
+   ]
+  },
+  "arabic": {
+   "male": [
+    "Halid",
+    "Ömer",
+    "Faysal",
+    "Sami",
+    "Tarık",
+    "Nasır",
+    "Yusuf",
+    "Kerim",
+    "Adil",
+    "Fuad",
+    "Cemal",
+    "Rıfat",
+    "Seyfeddin",
+    "Bekir",
+    "Mansur"
+   ],
+   "female": [
+    "Leyla",
+    "Nadia",
+    "Samira",
+    "Huda"
+   ],
+   "last": [
+    "Haddad",
+    "Mansur",
+    "Halil",
+    "Nasrallah",
+    "Kabbani",
+    "Saleh",
+    "Hatib",
+    "Azzam",
+    "Darwiş",
+    "Kassem",
+    "Rahman",
+    "Tamimi",
+    "Şakir",
+    "Yasin",
+    "Ubeydi"
+   ]
+  },
+  "greek": {
+   "male": [
+    "Yorgos",
+    "Dimitris",
+    "Kostas",
+    "Yannis",
+    "Panayotis",
+    "Vasilis",
+    "Stavros",
+    "Andreas",
+    "Thanos",
+    "Christos",
+    "Petros",
+    "Michalis"
+   ],
+   "female": [
+    "Eleni",
+    "Maria",
+    "Katerina",
+    "Sofia",
+    "Dora"
+   ],
+   "last": [
+    "Papadopoulos",
+    "Georgiou",
+    "Konstantinou",
+    "Nikolaidis",
+    "Ioannou",
+    "Vlachos",
+    "Antoniou",
+    "Pappas",
+    "Makris",
+    "Dimitriou",
+    "Karalis",
+    "Stavrou"
+   ]
+  },
+  "hebrew": {
+   "male": [
+    "David",
+    "Moshe",
+    "Avraham",
+    "Yosef",
+    "Eitan",
+    "Amir",
+    "Ehud",
+    "Ariel",
+    "Shaul",
+    "Uri",
+    "Dov",
+    "Ronen"
+   ],
+   "female": [
+    "Miriam",
+    "Tamar",
+    "Yael",
+    "Orly"
+   ],
+   "last": [
+    "Cohen",
+    "Levi",
+    "Mizrahi",
+    "Peretz",
+    "Biton",
+    "Friedman",
+    "Avraham",
+    "Dahan",
+    "Katz",
+    "Shapira",
+    "Ben-David",
+    "Golan"
+   ]
+  },
+  "serbian": {
+   "male": [
+    "Dragan",
+    "Milan",
+    "Nenad",
+    "Goran",
+    "Dejan",
+    "Miloš",
+    "Vladan",
+    "Zoran",
+    "Branko",
+    "Nikola",
+    "Stefan",
+    "Bojan"
+   ],
+   "female": [
+    "Jelena",
+    "Marija",
+    "Ivana",
+    "Snežana"
+   ],
+   "last": [
+    "Petrović",
+    "Jovanović",
+    "Nikolić",
+    "Marković",
+    "Đorđević",
+    "Stojanović",
+    "Ilić",
+    "Pavlović",
+    "Popović",
+    "Simić",
+    "Kostić",
+    "Radović"
+   ]
+  },
+  "croatian": {
+   "male": [
+    "Ivan",
+    "Tomislav",
+    "Damir",
+    "Davor",
+    "Krešimir",
+    "Marko",
+    "Josip",
+    "Ante",
+    "Stjepan",
+    "Darko",
+    "Hrvoje",
+    "Mario"
+   ],
+   "female": [
+    "Ana",
+    "Marija",
+    "Ivana",
+    "Vesna"
+   ],
+   "last": [
+    "Horvat",
+    "Kovačević",
+    "Babić",
+    "Marić",
+    "Jurić",
+    "Novak",
+    "Knežević",
+    "Vuković",
+    "Matić",
+    "Tomić",
+    "Perić",
+    "Pavić"
+   ]
+  },
+  "bosniak": {
+   "male": [
+    "Haris",
+    "Emir",
+    "Adnan",
+    "Mirsad",
+    "Nermin",
+    "Senad",
+    "Kenan",
+    "Edin",
+    "Džemal",
+    "Amir",
+    "Fuad",
+    "Elvir"
+   ],
+   "female": [
+    "Amra",
+    "Lejla",
+    "Selma",
+    "Azra"
+   ],
+   "last": [
+    "Hodžić",
+    "Hadžić",
+    "Delić",
+    "Begić",
+    "Mehmedović",
+    "Kovač",
+    "Hasanović",
+    "Osmanović",
+    "Mujić",
+    "Salihović",
+    "Karić",
+    "Ibrahimović"
+   ]
+  },
+  "montenegrin": {
+   "male": [
+    "Milo",
+    "Dragan",
+    "Vladimir",
+    "Nebojša",
+    "Predrag",
+    "Željko",
+    "Miodrag",
+    "Duško",
+    "Branislav",
+    "Veselin"
+   ],
+   "female": [
+    "Milica",
+    "Jovana",
+    "Dragana"
+   ],
+   "last": [
+    "Vujović",
+    "Đukanović",
+    "Radulović",
+    "Bulatović",
+    "Vuković",
+    "Popović",
+    "Lukić",
+    "Šćekić",
+    "Kaluđerović",
+    "Raičević"
+   ]
+  },
+  "macedonian": {
+   "male": [
+    "Zoran",
+    "Nikola",
+    "Branko",
+    "Dimitar",
+    "Goran",
+    "Aleksandar",
+    "Ljupčo",
+    "Vlado",
+    "Igor",
+    "Kiril",
+    "Stevo"
+   ],
+   "female": [
+    "Biljana",
+    "Elena",
+    "Radmila",
+    "Teuta"
+   ],
+   "last": [
+    "Trajkovski",
+    "Nikolovski",
+    "Stojanovski",
+    "Petrovski",
+    "Dimitrievski",
+    "Georgievski",
+    "Ristovski",
+    "Jovanovski",
+    "Angelovski",
+    "Kostovski"
+   ]
+  },
+  "bulgarian": {
+   "male": [
+    "Georgi",
+    "Ivan",
+    "Dimitar",
+    "Nikolay",
+    "Petar",
+    "Stefan",
+    "Hristo",
+    "Plamen",
+    "Boyko",
+    "Krasimir",
+    "Todor"
+   ],
+   "female": [
+    "Maria",
+    "Elena",
+    "Kristina",
+    "Daniela",
+    "Iliana"
+   ],
+   "last": [
+    "Ivanov",
+    "Georgiev",
+    "Dimitrov",
+    "Petrov",
+    "Nikolov",
+    "Stoyanov",
+    "Todorov",
+    "Angelov",
+    "Kolev",
+    "Iliev",
+    "Marinov"
+   ]
+  },
+  "romanian": {
+   "male": [
+    "Andrei",
+    "Mihai",
+    "Ion",
+    "Victor",
+    "Cristian",
+    "Florin",
+    "Adrian",
+    "Sorin",
+    "Vasile",
+    "Gheorghe",
+    "Radu",
+    "Dorin"
+   ],
+   "female": [
+    "Ioana",
+    "Elena",
+    "Ana",
+    "Natalia",
+    "Cristina"
+   ],
+   "last": [
+    "Popescu",
+    "Ionescu",
+    "Rusu",
+    "Ciobanu",
+    "Munteanu",
+    "Lupu",
+    "Moraru",
+    "Stan",
+    "Dumitrescu",
+    "Răileanu",
+    "Cojocaru",
+    "Ungureanu"
+   ]
+  },
+  "albanian": {
+   "male": [
+    "Arben",
+    "Ilir",
+    "Fatmir",
+    "Agron",
+    "Besnik",
+    "Dritan",
+    "Ramiz",
+    "Shpëtim",
+    "Gëzim",
+    "Luan",
+    "Valon",
+    "Artan"
+   ],
+   "female": [
+    "Mimoza",
+    "Arta",
+    "Drita",
+    "Blerta",
+    "Elira"
+   ],
+   "last": [
+    "Hoxha",
+    "Krasniqi",
+    "Berisha",
+    "Gashi",
+    "Shala",
+    "Leka",
+    "Dervishi",
+    "Kelmendi",
+    "Morina",
+    "Zeneli",
+    "Bytyqi",
+    "Shehu"
+   ]
+  },
+  "slovene": {
+   "male": [
+    "Janez",
+    "Marko",
+    "Matej",
+    "Borut",
+    "Aleš",
+    "Gregor",
+    "Tomaž",
+    "Andrej",
+    "Primož",
+    "Jure"
+   ],
+   "female": [
+    "Mojca",
+    "Tanja",
+    "Alenka",
+    "Urška",
+    "Maja"
+   ],
+   "last": [
+    "Novak",
+    "Horvat",
+    "Kovačič",
+    "Krajnc",
+    "Zupančič",
+    "Potočnik",
+    "Mlakar",
+    "Kos",
+    "Vidmar",
+    "Golob"
+   ]
+  },
+  "russian": {
+   "male": [
+    "Igor",
+    "Sergey",
+    "Oleg",
+    "Andrey",
+    "Yevgeny",
+    "Pavel",
+    "Dmitry",
+    "Nikolay",
+    "Viktor",
+    "Anatoly"
+   ],
+   "female": [
+    "Galina",
+    "Olga"
+   ],
+   "last": [
+    "Ivanov",
+    "Smirnov",
+    "Kuznetsov",
+    "Popov",
+    "Volkov",
+    "Kozlov",
+    "Novikov",
+    "Morozov",
+    "Lebedev",
+    "Sokolov"
+   ]
+  }
+ },
+ "countries": [
+  {
+   "tag": "ALB",
+   "source": "hand estimates. Parliamentary system with one dominant party",
+   "title": "Prime Minister",
+   "title_tr": "Başbakan",
+   "monarch": false,
+   "regime": {
+    "elections": 0.65,
+    "press": 0.4,
+    "courts": 0.4,
+    "coalition": 0.6
+   },
+   "elites": {
+    "army": {
+     "power": 0.1,
+     "loyalty": 0.8
+    },
+    "security": {
+     "power": 0.3,
+     "loyalty": 0.75
+    },
+    "business": {
+     "power": 0.5,
+     "loyalty": 0.6
+    },
+    "clergy": {
+     "power": 0.05,
+     "loyalty": 0.5
+    },
+    "party": {
+     "power": 0.7,
+     "loyalty": 0.8
+    },
+    "unions": {
+     "power": 0.1,
+     "loyalty": 0.4
+    }
+   },
+   "leader": {
+    "ideology": [
+     0.0,
+     0.2,
+     -0.1
+    ],
+    "age": [
+     45,
+     68
+    ],
+    "origin": null
+   },
+   "names": "albanian",
+   "female": 0.2,
+   "blocs": []
+  },
+  {
+   "tag": "ARE",
+   "source": "hand estimates. Federation of absolute monarchies; strong security state",
+   "title": "President",
+   "title_tr": "Devlet Başkanı",
+   "monarch": true,
+   "regime": {
+    "elections": 0.05,
+    "press": 0.1,
+    "courts": 0.15,
+    "coalition": 0.05
+   },
+   "elites": {
+    "army": {
+     "power": 0.4,
+     "loyalty": 0.9
+    },
+    "security": {
+     "power": 0.8,
+     "loyalty": 0.9
+    },
+    "business": {
+     "power": 0.6,
+     "loyalty": 0.85
+    },
+    "clergy": {
+     "power": 0.2,
+     "loyalty": 0.8
+    },
+    "tribes": {
+     "power": 0.55,
+     "loyalty": 0.9
+    }
+   },
+   "leader": {
+    "ideology": [
+     0.3,
+     -0.2,
+     -0.8
+    ],
+    "age": [
+     45,
+     80
+    ],
+    "origin": null
+   },
+   "names": "arabic",
+   "female": 0.0,
+   "blocs": []
+  },
+  {
+   "tag": "BGR",
+   "source": "hand estimates. Parliamentary democracy with frequent elections and strong business interests",
+   "title": "Prime Minister",
+   "title_tr": "Başbakan",
+   "monarch": false,
+   "regime": {
+    "elections": 0.75,
+    "press": 0.45,
+    "courts": 0.4,
+    "coalition": 0.7
+   },
+   "elites": {
+    "army": {
+     "power": 0.15,
+     "loyalty": 0.8
+    },
+    "security": {
+     "power": 0.3,
+     "loyalty": 0.7
+    },
+    "business": {
+     "power": 0.55,
+     "loyalty": 0.55
+    },
+    "clergy": {
+     "power": 0.15,
+     "loyalty": 0.6
+    },
+    "party": {
+     "power": 0.55,
+     "loyalty": 0.6
+    },
+    "unions": {
+     "power": 0.2,
+     "loyalty": 0.4
+    }
+   },
+   "leader": {
+    "ideology": [
+     0.1,
+     0.0,
+     -0.1
+    ],
+    "age": [
+     45,
+     68
+    ],
+    "origin": null
+   },
+   "names": "bulgarian",
+   "female": 0.2,
+   "blocs": []
+  },
+  {
+   "tag": "BHR",
+   "source": "hand estimates. Sunni monarchy over a Shia majority of citizens; opposition banned since 2011",
+   "title": "King",
+   "title_tr": "Kral",
+   "monarch": true,
+   "regime": {
+    "elections": 0.15,
+    "press": 0.1,
+    "courts": 0.1,
+    "coalition": 0.05
+   },
+   "elites": {
+    "army": {
+     "power": 0.5,
+     "loyalty": 0.9
+    },
+    "security": {
+     "power": 0.8,
+     "loyalty": 0.9
+    },
+    "business": {
+     "power": 0.45,
+     "loyalty": 0.8
+    },
+    "clergy": {
+     "power": 0.3,
+     "loyalty": 0.6
+    },
+    "tribes": {
+     "power": 0.5,
+     "loyalty": 0.85
+    }
+   },
+   "leader": {
+    "ideology": [
+     0.0,
+     -0.3,
+     -0.9
+    ],
+    "age": [
+     45,
+     85
+    ],
+    "origin": "sunni_citizen"
+   },
+   "names": "arabic",
+   "female": 0.0,
+   "blocs": []
+  },
+  {
+   "tag": "BIH",
+   "source": "hand estimates. Dayton system: three-member presidency, ethnic parties, a high representative",
+   "title": "Chair of the Presidency",
+   "title_tr": "Başkanlık Konseyi Başkanı",
+   "monarch": false,
+   "regime": {
+    "elections": 0.6,
+    "press": 0.45,
+    "courts": 0.4,
+    "coalition": 0.6
+   },
+   "elites": {
+    "army": {
+     "power": 0.1,
+     "loyalty": 0.7
+    },
+    "security": {
+     "power": 0.3,
+     "loyalty": 0.6
+    },
+    "business": {
+     "power": 0.4,
+     "loyalty": 0.6
+    },
+    "clergy": {
+     "power": 0.3,
+     "loyalty": 0.7
+    },
+    "party": {
+     "power": 0.75,
+     "loyalty": 0.7
+    },
+    "unions": {
+     "power": 0.1,
+     "loyalty": 0.3
+    }
+   },
+   "leader": {
+    "ideology": [
+     -0.1,
+     -0.2,
+     -0.2
+    ],
+    "age": [
+     45,
+     70
+    ],
+    "origin": "bosniak"
+   },
+   "names": "bosniak",
+   "female": 0.1,
+   "blocs": []
+  },
+  {
+   "tag": "CYN",
+   "source": "hand estimates. Parliamentary system with a directly elected president; Turkey's weight felt through the army and the budget",
+   "title": "President",
+   "title_tr": "Cumhurbaşkanı",
+   "monarch": false,
+   "regime": {
+    "elections": 0.7,
+    "press": 0.5,
+    "courts": 0.45,
+    "coalition": 0.6
+   },
+   "elites": {
+    "army": {
+     "power": 0.45,
+     "loyalty": 0.8
+    },
+    "security": {
+     "power": 0.3,
+     "loyalty": 0.8
+    },
+    "business": {
+     "power": 0.45,
+     "loyalty": 0.6
+    },
+    "clergy": {
+     "power": 0.05,
+     "loyalty": 0.5
+    },
+    "party": {
+     "power": 0.55,
+     "loyalty": 0.7
+    },
+    "unions": {
+     "power": 0.3,
+     "loyalty": 0.3
+    }
+   },
+   "leader": {
+    "ideology": [
+     -0.1,
+     0.3,
+     0.1
+    ],
+    "age": [
+     50,
+     72
+    ],
+    "origin": "turkish_cypriot"
+   },
+   "names": "turkish",
+   "female": 0.1,
+   "blocs": []
+  },
+  {
+   "tag": "CYP",
+   "source": "hand estimates. Presidential democracy; the Church of Cyprus and business have weight",
+   "title": "President",
+   "title_tr": "Cumhurbaşkanı",
+   "monarch": false,
+   "regime": {
+    "elections": 0.9,
+    "press": 0.65,
+    "courts": 0.65,
+    "coalition": 0.8
+   },
+   "elites": {
+    "army": {
+     "power": 0.2,
+     "loyalty": 0.8
+    },
+    "security": {
+     "power": 0.2,
+     "loyalty": 0.8
+    },
+    "business": {
+     "power": 0.55,
+     "loyalty": 0.65
+    },
+    "clergy": {
+     "power": 0.4,
+     "loyalty": 0.7
+    },
+    "party": {
+     "power": 0.55,
+     "loyalty": 0.7
+    },
+    "unions": {
+     "power": 0.35,
+     "loyalty": 0.4
+    }
+   },
+   "leader": {
+    "ideology": [
+     0.2,
+     -0.1,
+     0.0
+    ],
+    "age": [
+     48,
+     70
+    ],
+    "origin": "greek_cypriot"
+   },
+   "names": "greek",
+   "female": 0.15,
+   "blocs": []
+  },
+  {
+   "tag": "EGY",
+   "source": "hand estimates. The army at the centre of the state and the economy; parliament dominated by pro-government parties; Islamists banned",
+   "title": "President",
+   "title_tr": "Cumhurbaşkanı",
+   "monarch": false,
+   "regime": {
+    "elections": 0.15,
+    "press": 0.15,
+    "courts": 0.2,
+    "coalition": 0.15
+   },
+   "elites": {
+    "army": {
+     "power": 0.95,
+     "loyalty": 0.85
+    },
+    "security": {
+     "power": 0.7,
+     "loyalty": 0.85
+    },
+    "business": {
+     "power": 0.4,
+     "loyalty": 0.6
+    },
+    "clergy": {
+     "power": 0.35,
+     "loyalty": 0.75
+    },
+    "party": {
+     "power": 0.2,
+     "loyalty": 0.8
+    },
+    "tribes": {
+     "power": 0.15,
+     "loyalty": 0.7
+    },
+    "unions": {
+     "power": 0.05,
+     "loyalty": 0.5
+    }
+   },
+   "leader": {
+    "ideology": [
+     -0.3,
+     -0.3,
+     -0.8
+    ],
+    "age": [
+     60,
+     75
+    ],
+    "origin": "muslim"
+   },
+   "names": "arabic",
+   "female": 0.0,
+   "blocs": [
+    {
+     "key": "gov",
+     "name": "Pro-government parties",
+     "name_tr": "Hükümet yanlısı partiler",
+     "role": "government",
+     "ideology": [
+      -0.2,
+      -0.3,
+      -0.7
+     ],
+     "appeal": []
+    },
+    {
+     "key": "civil",
+     "name": "Civil opposition",
+     "name_tr": "Sivil muhalefet",
+     "role": "opposition",
+     "ideology": [
+      -0.2,
+      0.2,
+      0.5
+     ],
+     "appeal": []
+    }
+   ]
+  },
+  {
+   "tag": "GRC",
+   "source": "hand estimates. Parliamentary democracy; centre-right government with a fragmented left opposition and a rising nationalist right",
+   "title": "Prime Minister",
+   "title_tr": "Başbakan",
+   "monarch": false,
+   "regime": {
+    "elections": 0.9,
+    "press": 0.55,
+    "courts": 0.65,
+    "coalition": 0.85
+   },
+   "elites": {
+    "army": {
+     "power": 0.15,
+     "loyalty": 0.8
+    },
+    "security": {
+     "power": 0.2,
+     "loyalty": 0.8
+    },
+    "business": {
+     "power": 0.45,
+     "loyalty": 0.7
+    },
+    "clergy": {
+     "power": 0.3,
+     "loyalty": 0.7
+    },
+    "party": {
+     "power": 0.5,
+     "loyalty": 0.75
+    },
+    "unions": {
+     "power": 0.35,
+     "loyalty": 0.3
+    }
+   },
+   "leader": {
+    "ideology": [
+     0.3,
+     -0.1,
+     -0.1
+    ],
+    "age": [
+     45,
+     68
+    ],
+    "origin": "greek"
+   },
+   "names": "greek",
+   "female": 0.15,
+   "blocs": [
+    {
+     "key": "centre_right",
+     "name": "Centre right",
+     "name_tr": "Merkez sağ",
+     "role": "government",
+     "ideology": [
+      0.35,
+      -0.1,
+      -0.1
+     ],
+     "appeal": []
+    },
+    {
+     "key": "left",
+     "name": "Left",
+     "name_tr": "Sol",
+     "role": "opposition",
+     "ideology": [
+      -0.5,
+      0.5,
+      0.4
+     ],
+     "appeal": []
+    },
+    {
+     "key": "nationalist",
+     "name": "Nationalist right",
+     "name_tr": "Milliyetçi sağ",
+     "role": "opposition",
+     "ideology": [
+      0.0,
+      -0.6,
+      -0.5
+     ],
+     "appeal": []
+    }
+   ]
+  },
+  {
+   "tag": "HRV",
+   "source": "hand estimates. Parliamentary democracy; centre-right government; the Church has weight",
+   "title": "Prime Minister",
+   "title_tr": "Başbakan",
+   "monarch": false,
+   "regime": {
+    "elections": 0.85,
+    "press": 0.55,
+    "courts": 0.5,
+    "coalition": 0.8
+   },
+   "elites": {
+    "army": {
+     "power": 0.15,
+     "loyalty": 0.8
+    },
+    "security": {
+     "power": 0.25,
+     "loyalty": 0.8
+    },
+    "business": {
+     "power": 0.45,
+     "loyalty": 0.65
+    },
+    "clergy": {
+     "power": 0.35,
+     "loyalty": 0.75
+    },
+    "party": {
+     "power": 0.6,
+     "loyalty": 0.8
+    },
+    "unions": {
+     "power": 0.25,
+     "loyalty": 0.4
+    }
+   },
+   "leader": {
+    "ideology": [
+     0.2,
+     -0.3,
+     -0.1
+    ],
+    "age": [
+     45,
+     68
+    ],
+    "origin": "croat"
+   },
+   "names": "croatian",
+   "female": 0.15,
+   "blocs": []
+  },
+  {
+   "tag": "IRN",
+   "source": "hand estimates. Clerical rule with the Revolutionary Guards as the strongest armed body; elections screened by the Guardian Council",
+   "title": "Supreme Leader",
+   "title_tr": "Dinî Lider",
+   "monarch": false,
+   "regime": {
+    "elections": 0.15,
+    "press": 0.1,
+    "courts": 0.1,
+    "coalition": 0.1
+   },
+   "elites": {
+    "army": {
+     "power": 0.4,
+     "loyalty": 0.6
+    },
+    "security": {
+     "power": 0.9,
+     "loyalty": 0.85
+    },
+    "business": {
+     "power": 0.4,
+     "loyalty": 0.5
+    },
+    "clergy": {
+     "power": 0.8,
+     "loyalty": 0.8
+    },
+    "unions": {
+     "power": 0.1,
+     "loyalty": 0.2
+    }
+   },
+   "leader": {
+    "ideology": [
+     -0.4,
+     -0.9,
+     -0.9
+    ],
+    "age": [
+     60,
+     85
+    ],
+    "origin": "persian"
+   },
+   "names": "persian",
+   "female": 0.0,
+   "blocs": [
+    {
+     "key": "principlists",
+     "name": "Principlists",
+     "name_tr": "Muhafazakâr ilkeciler",
+     "role": "government",
+     "ideology": [
+      -0.3,
+      -0.8,
+      -0.7
+     ],
+     "appeal": []
+    },
+    {
+     "key": "reformists",
+     "name": "Reformists",
+     "name_tr": "Reformcular",
+     "role": "opposition",
+     "ideology": [
+      0.0,
+      -0.1,
+      0.2
+     ],
+     "appeal": []
+    }
+   ]
+  },
+  {
+   "tag": "IRQ",
+   "source": "hand estimates. Sectarian power-sharing; armed factions and the Najaf clergy outside government control",
+   "title": "Prime Minister",
+   "title_tr": "Başbakan",
+   "monarch": false,
+   "regime": {
+    "elections": 0.5,
+    "press": 0.35,
+    "courts": 0.3,
+    "coalition": 0.35
+   },
+   "elites": {
+    "army": {
+     "power": 0.4,
+     "loyalty": 0.6
+    },
+    "security": {
+     "power": 0.6,
+     "loyalty": 0.6
+    },
+    "business": {
+     "power": 0.35,
+     "loyalty": 0.5
+    },
+    "clergy": {
+     "power": 0.65,
+     "loyalty": 0.5
+    },
+    "party": {
+     "power": 0.7,
+     "loyalty": 0.65
+    },
+    "tribes": {
+     "power": 0.5,
+     "loyalty": 0.6
+    },
+    "unions": {
+     "power": 0.05,
+     "loyalty": 0.3
+    }
+   },
+   "leader": {
+    "ideology": [
+     -0.3,
+     -0.5,
+     -0.3
+    ],
+    "age": [
+     48,
+     70
+    ],
+    "origin": "shia_arab"
+   },
+   "names": "arabic",
+   "female": 0.0,
+   "blocs": []
+  },
+  {
+   "tag": "ISR",
+   "source": "hand estimates. Parliamentary democracy for its citizens; elections due by October 2026, so the governing camp in January 2027 is to be checked",
+   "title": "Prime Minister",
+   "title_tr": "Başbakan",
+   "monarch": false,
+   "regime": {
+    "elections": 0.8,
+    "press": 0.6,
+    "courts": 0.6,
+    "coalition": 0.6
+   },
+   "elites": {
+    "army": {
+     "power": 0.6,
+     "loyalty": 0.75
+    },
+    "security": {
+     "power": 0.5,
+     "loyalty": 0.7
+    },
+    "business": {
+     "power": 0.45,
+     "loyalty": 0.6
+    },
+    "clergy": {
+     "power": 0.45,
+     "loyalty": 0.7
+    },
+    "party": {
+     "power": 0.5,
+     "loyalty": 0.75
+    },
+    "unions": {
+     "power": 0.3,
+     "loyalty": 0.4
+    }
+   },
+   "leader": {
+    "ideology": [
+     0.4,
+     -0.3,
+     -0.4
+    ],
+    "age": [
+     50,
+     76
+    ],
+    "origin": "jewish"
+   },
+   "names": "hebrew",
+   "female": 0.1,
+   "blocs": [
+    {
+     "key": "right",
+     "name": "Right-religious camp",
+     "name_tr": "Sağ-dindar kamp",
+     "role": "government",
+     "ideology": [
+      0.4,
+      -0.5,
+      -0.5
+     ],
+     "appeal": [
+      "haredi"
+     ]
+    },
+    {
+     "key": "centre_left",
+     "name": "Centre-left opposition",
+     "name_tr": "Merkez-sol muhalefet",
+     "role": "opposition",
+     "ideology": [
+      0.1,
+      0.5,
+      0.3
+     ],
+     "appeal": []
+    },
+    {
+     "key": "arab",
+     "name": "Arab parties",
+     "name_tr": "Arap partileri",
+     "role": "opposition",
+     "ideology": [
+      -0.2,
+      -0.2,
+      0.3
+     ],
+     "appeal": [
+      "arab"
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "JOR",
+   "source": "hand estimates. Monarchy with a limited parliament; East Bank tribes and the security services as the base",
+   "title": "King",
+   "title_tr": "Kral",
+   "monarch": true,
+   "regime": {
+    "elections": 0.35,
+    "press": 0.3,
+    "courts": 0.35,
+    "coalition": 0.2
+   },
+   "elites": {
+    "army": {
+     "power": 0.7,
+     "loyalty": 0.9
+    },
+    "security": {
+     "power": 0.8,
+     "loyalty": 0.9
+    },
+    "business": {
+     "power": 0.4,
+     "loyalty": 0.7
+    },
+    "clergy": {
+     "power": 0.2,
+     "loyalty": 0.8
+    },
+    "party": {
+     "power": 0.15,
+     "loyalty": 0.7
+    },
+    "tribes": {
+     "power": 0.65,
+     "loyalty": 0.85
+    },
+    "unions": {
+     "power": 0.1,
+     "loyalty": 0.5
+    }
+   },
+   "leader": {
+    "ideology": [
+     -0.1,
+     -0.3,
+     -0.5
+    ],
+    "age": [
+     35,
+     70
+    ],
+    "origin": "east_bank"
+   },
+   "names": "arabic",
+   "female": 0.0,
+   "blocs": []
+  },
+  {
+   "tag": "KOS",
+   "source": "hand estimates. Parliamentary system; Serb-majority north outside government control in practice",
+   "title": "Prime Minister",
+   "title_tr": "Başbakan",
+   "monarch": false,
+   "regime": {
+    "elections": 0.75,
+    "press": 0.5,
+    "courts": 0.45,
+    "coalition": 0.7
+   },
+   "elites": {
+    "army": {
+     "power": 0.1,
+     "loyalty": 0.85
+    },
+    "security": {
+     "power": 0.25,
+     "loyalty": 0.8
+    },
+    "business": {
+     "power": 0.35,
+     "loyalty": 0.6
+    },
+    "clergy": {
+     "power": 0.1,
+     "loyalty": 0.6
+    },
+    "party": {
+     "power": 0.65,
+     "loyalty": 0.75
+    },
+    "unions": {
+     "power": 0.1,
+     "loyalty": 0.4
+    }
+   },
+   "leader": {
+    "ideology": [
+     -0.2,
+     0.0,
+     0.0
+    ],
+    "age": [
+     40,
+     65
+    ],
+    "origin": "albanian"
+   },
+   "names": "albanian",
+   "female": 0.25,
+   "blocs": []
+  },
+  {
+   "tag": "KWT",
+   "source": "hand estimates. Monarchy; parliament suspended since 2024",
+   "title": "Emir",
+   "title_tr": "Emir",
+   "monarch": true,
+   "regime": {
+    "elections": 0.15,
+    "press": 0.3,
+    "courts": 0.35,
+    "coalition": 0.1
+   },
+   "elites": {
+    "army": {
+     "power": 0.3,
+     "loyalty": 0.85
+    },
+    "security": {
+     "power": 0.6,
+     "loyalty": 0.85
+    },
+    "business": {
+     "power": 0.55,
+     "loyalty": 0.75
+    },
+    "clergy": {
+     "power": 0.2,
+     "loyalty": 0.7
+    },
+    "tribes": {
+     "power": 0.55,
+     "loyalty": 0.7
+    },
+    "unions": {
+     "power": 0.05,
+     "loyalty": 0.5
+    }
+   },
+   "leader": {
+    "ideology": [
+     -0.2,
+     -0.3,
+     -0.6
+    ],
+    "age": [
+     60,
+     88
+    ],
+    "origin": "sunni_citizen"
+   },
+   "names": "arabic",
+   "female": 0.0,
+   "blocs": []
+  },
+  {
+   "tag": "LBN",
+   "source": "hand estimates. Confessional power-sharing; Hezbollah weakened since 2024; the army as the one national institution",
+   "title": "President",
+   "title_tr": "Cumhurbaşkanı",
+   "monarch": false,
+   "regime": {
+    "elections": 0.6,
+    "press": 0.5,
+    "courts": 0.3,
+    "coalition": 0.4
+   },
+   "elites": {
+    "army": {
+     "power": 0.45,
+     "loyalty": 0.8
+    },
+    "security": {
+     "power": 0.4,
+     "loyalty": 0.6
+    },
+    "business": {
+     "power": 0.55,
+     "loyalty": 0.5
+    },
+    "clergy": {
+     "power": 0.55,
+     "loyalty": 0.6
+    },
+    "party": {
+     "power": 0.8,
+     "loyalty": 0.5
+    },
+    "tribes": {
+     "power": 0.25,
+     "loyalty": 0.5
+    },
+    "unions": {
+     "power": 0.1,
+     "loyalty": 0.3
+    }
+   },
+   "leader": {
+    "ideology": [
+     0.1,
+     -0.1,
+     -0.2
+    ],
+    "age": [
+     55,
+     72
+    ],
+    "origin": "christian"
+   },
+   "names": "arabic",
+   "female": 0.0,
+   "blocs": []
+  },
+  {
+   "tag": "MDA",
+   "source": "hand estimates. Pro-EU government; oligarchic money and the Moscow-linked Church as counterweights",
+   "title": "President",
+   "title_tr": "Cumhurbaşkanı",
+   "monarch": false,
+   "regime": {
+    "elections": 0.8,
+    "press": 0.5,
+    "courts": 0.4,
+    "coalition": 0.7
+   },
+   "elites": {
+    "army": {
+     "power": 0.1,
+     "loyalty": 0.8
+    },
+    "security": {
+     "power": 0.3,
+     "loyalty": 0.7
+    },
+    "business": {
+     "power": 0.5,
+     "loyalty": 0.5
+    },
+    "clergy": {
+     "power": 0.25,
+     "loyalty": 0.5
+    },
+    "party": {
+     "power": 0.6,
+     "loyalty": 0.75
+    },
+    "unions": {
+     "power": 0.1,
+     "loyalty": 0.4
+    }
+   },
+   "leader": {
+    "ideology": [
+     0.2,
+     0.3,
+     0.3
+    ],
+    "age": [
+     45,
+     65
+    ],
+    "origin": "moldovan"
+   },
+   "names": "romanian",
+   "female": 0.4,
+   "blocs": []
+  },
+  {
+   "tag": "MKD",
+   "source": "hand estimates. Parliamentary democracy; nationalist government with an Albanian partner",
+   "title": "Prime Minister",
+   "title_tr": "Başbakan",
+   "monarch": false,
+   "regime": {
+    "elections": 0.75,
+    "press": 0.45,
+    "courts": 0.4,
+    "coalition": 0.7
+   },
+   "elites": {
+    "army": {
+     "power": 0.1,
+     "loyalty": 0.8
+    },
+    "security": {
+     "power": 0.3,
+     "loyalty": 0.75
+    },
+    "business": {
+     "power": 0.4,
+     "loyalty": 0.6
+    },
+    "clergy": {
+     "power": 0.2,
+     "loyalty": 0.6
+    },
+    "party": {
+     "power": 0.65,
+     "loyalty": 0.75
+    },
+    "unions": {
+     "power": 0.15,
+     "loyalty": 0.4
+    }
+   },
+   "leader": {
+    "ideology": [
+     0.1,
+     -0.2,
+     -0.2
+    ],
+    "age": [
+     40,
+     65
+    ],
+    "origin": "macedonian"
+   },
+   "names": "macedonian",
+   "female": 0.2,
+   "blocs": []
+  },
+  {
+   "tag": "MNE",
+   "source": "hand estimates. Parliamentary democracy; pro-EU parties and pro-Serbian parties share power; the Serbian Orthodox Church has weight",
+   "title": "Prime Minister",
+   "title_tr": "Başbakan",
+   "monarch": false,
+   "regime": {
+    "elections": 0.75,
+    "press": 0.5,
+    "courts": 0.45,
+    "coalition": 0.7
+   },
+   "elites": {
+    "army": {
+     "power": 0.1,
+     "loyalty": 0.8
+    },
+    "security": {
+     "power": 0.3,
+     "loyalty": 0.7
+    },
+    "business": {
+     "power": 0.4,
+     "loyalty": 0.6
+    },
+    "clergy": {
+     "power": 0.45,
+     "loyalty": 0.5
+    },
+    "party": {
+     "power": 0.6,
+     "loyalty": 0.7
+    },
+    "unions": {
+     "power": 0.15,
+     "loyalty": 0.4
+    }
+   },
+   "leader": {
+    "ideology": [
+     0.1,
+     0.1,
+     0.0
+    ],
+    "age": [
+     38,
+     65
+    ],
+    "origin": "montenegrin"
+   },
+   "names": "montenegrin",
+   "female": 0.15,
+   "blocs": []
+  },
+  {
+   "tag": "OMN",
+   "source": "hand estimates. Absolute monarchy with a consultative council",
+   "title": "Sultan",
+   "title_tr": "Sultan",
+   "monarch": true,
+   "regime": {
+    "elections": 0.15,
+    "press": 0.2,
+    "courts": 0.2,
+    "coalition": 0.05
+   },
+   "elites": {
+    "army": {
+     "power": 0.5,
+     "loyalty": 0.9
+    },
+    "security": {
+     "power": 0.7,
+     "loyalty": 0.9
+    },
+    "business": {
+     "power": 0.45,
+     "loyalty": 0.8
+    },
+    "clergy": {
+     "power": 0.25,
+     "loyalty": 0.8
+    },
+    "tribes": {
+     "power": 0.55,
+     "loyalty": 0.85
+    }
+   },
+   "leader": {
+    "ideology": [
+     -0.1,
+     -0.3,
+     -0.7
+    ],
+    "age": [
+     45,
+     80
+    ],
+    "origin": null
+   },
+   "names": "arabic",
+   "female": 0.0,
+   "blocs": []
+  },
+  {
+   "tag": "PSE",
+   "source": "hand estimates. Palestinian Authority in the West Bank; no elections since 2006",
+   "title": "President",
+   "title_tr": "Cumhurbaşkanı",
+   "monarch": false,
+   "regime": {
+    "elections": 0.1,
+    "press": 0.3,
+    "courts": 0.2,
+    "coalition": 0.3
+   },
+   "elites": {
+    "security": {
+     "power": 0.7,
+     "loyalty": 0.7
+    },
+    "business": {
+     "power": 0.3,
+     "loyalty": 0.5
+    },
+    "clergy": {
+     "power": 0.25,
+     "loyalty": 0.4
+    },
+    "party": {
+     "power": 0.6,
+     "loyalty": 0.6
+    },
+    "tribes": {
+     "power": 0.35,
+     "loyalty": 0.5
+    },
+    "unions": {
+     "power": 0.15,
+     "loyalty": 0.4
+    }
+   },
+   "leader": {
+    "ideology": [
+     -0.1,
+     -0.2,
+     -0.4
+    ],
+    "age": [
+     55,
+     85
+    ],
+    "origin": null
+   },
+   "names": "arabic",
+   "female": 0.0,
+   "blocs": []
+  },
+  {
+   "tag": "QAT",
+   "source": "hand estimates. Absolute monarchy with a small citizen body and large state wealth",
+   "title": "Emir",
+   "title_tr": "Emir",
+   "monarch": true,
+   "regime": {
+    "elections": 0.05,
+    "press": 0.2,
+    "courts": 0.2,
+    "coalition": 0.05
+   },
+   "elites": {
+    "army": {
+     "power": 0.3,
+     "loyalty": 0.9
+    },
+    "security": {
+     "power": 0.5,
+     "loyalty": 0.9
+    },
+    "business": {
+     "power": 0.5,
+     "loyalty": 0.85
+    },
+    "clergy": {
+     "power": 0.2,
+     "loyalty": 0.8
+    },
+    "tribes": {
+     "power": 0.6,
+     "loyalty": 0.85
+    }
+   },
+   "leader": {
+    "ideology": [
+     -0.2,
+     -0.4,
+     -0.8
+    ],
+    "age": [
+     38,
+     75
+    ],
+    "origin": null
+   },
+   "names": "arabic",
+   "female": 0.0,
+   "blocs": []
+  },
+  {
+   "tag": "ROU",
+   "source": "hand estimates. Semi-presidential democracy; strong intelligence services",
+   "title": "President",
+   "title_tr": "Cumhurbaşkanı",
+   "monarch": false,
+   "regime": {
+    "elections": 0.85,
+    "press": 0.55,
+    "courts": 0.55,
+    "coalition": 0.8
+   },
+   "elites": {
+    "army": {
+     "power": 0.2,
+     "loyalty": 0.8
+    },
+    "security": {
+     "power": 0.45,
+     "loyalty": 0.8
+    },
+    "business": {
+     "power": 0.4,
+     "loyalty": 0.65
+    },
+    "clergy": {
+     "power": 0.35,
+     "loyalty": 0.7
+    },
+    "party": {
+     "power": 0.55,
+     "loyalty": 0.7
+    },
+    "unions": {
+     "power": 0.2,
+     "loyalty": 0.4
+    }
+   },
+   "leader": {
+    "ideology": [
+     0.2,
+     0.1,
+     0.0
+    ],
+    "age": [
+     45,
+     68
+    ],
+    "origin": "romanian"
+   },
+   "names": "romanian",
+   "female": 0.15,
+   "blocs": []
+  },
+  {
+   "tag": "SAU",
+   "source": "hand estimates. Absolute monarchy; power concentrated in the royal court and the security services",
+   "title": "King",
+   "title_tr": "Kral",
+   "monarch": true,
+   "regime": {
+    "elections": 0.0,
+    "press": 0.1,
+    "courts": 0.1,
+    "coalition": 0.05
+   },
+   "elites": {
+    "army": {
+     "power": 0.4,
+     "loyalty": 0.8
+    },
+    "security": {
+     "power": 0.8,
+     "loyalty": 0.9
+    },
+    "business": {
+     "power": 0.5,
+     "loyalty": 0.8
+    },
+    "clergy": {
+     "power": 0.4,
+     "loyalty": 0.75
+    },
+    "tribes": {
+     "power": 0.5,
+     "loyalty": 0.85
+    }
+   },
+   "leader": {
+    "ideology": [
+     -0.1,
+     -0.4,
+     -0.9
+    ],
+    "age": [
+     40,
+     90
+    ],
+    "origin": "sunni_citizen"
+   },
+   "names": "arabic",
+   "female": 0.0,
+   "blocs": []
+  },
+  {
+   "tag": "SNA",
+   "source": "hand estimates. Ansar Allah (Houthi) rule in Sana'a; armed movement with a Zaydi religious core",
+   "title": "Head of the Supreme Political Council",
+   "title_tr": "Yüksek Siyasi Konsey Başkanı",
+   "monarch": false,
+   "regime": {
+    "elections": 0.05,
+    "press": 0.05,
+    "courts": 0.05,
+    "coalition": 0.1
+   },
+   "elites": {
+    "army": {
+     "power": 0.7,
+     "loyalty": 0.9
+    },
+    "security": {
+     "power": 0.85,
+     "loyalty": 0.9
+    },
+    "business": {
+     "power": 0.2,
+     "loyalty": 0.6
+    },
+    "clergy": {
+     "power": 0.6,
+     "loyalty": 0.85
+    },
+    "party": {
+     "power": 0.7,
+     "loyalty": 0.9
+    },
+    "tribes": {
+     "power": 0.6,
+     "loyalty": 0.6
+    }
+   },
+   "leader": {
+    "ideology": [
+     -0.4,
+     -0.8,
+     -0.9
+    ],
+    "age": [
+     40,
+     65
+    ],
+    "origin": "zaydi"
+   },
+   "names": "arabic",
+   "female": 0.0,
+   "blocs": []
+  },
+  {
+   "tag": "SRB",
+   "source": "hand estimates. Competitive authoritarian: dominant ruling party, captured media, mass student protests since 2024",
+   "title": "President",
+   "title_tr": "Cumhurbaşkanı",
+   "monarch": false,
+   "regime": {
+    "elections": 0.5,
+    "press": 0.25,
+    "courts": 0.25,
+    "coalition": 0.45
+   },
+   "elites": {
+    "army": {
+     "power": 0.3,
+     "loyalty": 0.8
+    },
+    "security": {
+     "power": 0.55,
+     "loyalty": 0.85
+    },
+    "business": {
+     "power": 0.5,
+     "loyalty": 0.7
+    },
+    "clergy": {
+     "power": 0.35,
+     "loyalty": 0.7
+    },
+    "party": {
+     "power": 0.8,
+     "loyalty": 0.85
+    },
+    "unions": {
+     "power": 0.15,
+     "loyalty": 0.4
+    }
+   },
+   "leader": {
+    "ideology": [
+     -0.1,
+     -0.3,
+     -0.6
+    ],
+    "age": [
+     50,
+     70
+    ],
+    "origin": "serb"
+   },
+   "names": "serbian",
+   "female": 0.1,
+   "blocs": []
+  },
+  {
+   "tag": "SVN",
+   "source": "hand estimates. Parliamentary democracy",
+   "title": "Prime Minister",
+   "title_tr": "Başbakan",
+   "monarch": false,
+   "regime": {
+    "elections": 0.95,
+    "press": 0.7,
+    "courts": 0.7,
+    "coalition": 0.85
+   },
+   "elites": {
+    "army": {
+     "power": 0.1,
+     "loyalty": 0.8
+    },
+    "security": {
+     "power": 0.15,
+     "loyalty": 0.8
+    },
+    "business": {
+     "power": 0.4,
+     "loyalty": 0.65
+    },
+    "clergy": {
+     "power": 0.2,
+     "loyalty": 0.6
+    },
+    "party": {
+     "power": 0.5,
+     "loyalty": 0.7
+    },
+    "unions": {
+     "power": 0.4,
+     "loyalty": 0.4
+    }
+   },
+   "leader": {
+    "ideology": [
+     -0.1,
+     0.4,
+     0.3
+    ],
+    "age": [
+     42,
+     66
+    ],
+    "origin": null
+   },
+   "names": "slovene",
+   "female": 0.35,
+   "blocs": []
+  },
+  {
+   "tag": "SYR",
+   "source": "hand estimates. Transitional government since December 2024, built on the former rebel forces",
+   "title": "President",
+   "title_tr": "Cumhurbaşkanı",
+   "monarch": false,
+   "regime": {
+    "elections": 0.1,
+    "press": 0.2,
+    "courts": 0.1,
+    "coalition": 0.15
+   },
+   "elites": {
+    "army": {
+     "power": 0.7,
+     "loyalty": 0.75
+    },
+    "security": {
+     "power": 0.7,
+     "loyalty": 0.8
+    },
+    "business": {
+     "power": 0.3,
+     "loyalty": 0.5
+    },
+    "clergy": {
+     "power": 0.4,
+     "loyalty": 0.7
+    },
+    "tribes": {
+     "power": 0.45,
+     "loyalty": 0.55
+    },
+    "unions": {
+     "power": 0.05,
+     "loyalty": 0.4
+    }
+   },
+   "leader": {
+    "ideology": [
+     0.1,
+     -0.6,
+     -0.7
+    ],
+    "age": [
+     40,
+     62
+    ],
+    "origin": "sunni_arab"
+   },
+   "names": "arabic",
+   "female": 0.0,
+   "blocs": []
+  },
+  {
+   "tag": "TRN",
+   "source": "hand estimates. De facto state run by its security services and one business group, under Russian protection",
+   "title": "President",
+   "title_tr": "Başkan",
+   "monarch": false,
+   "regime": {
+    "elections": 0.2,
+    "press": 0.15,
+    "courts": 0.1,
+    "coalition": 0.2
+   },
+   "elites": {
+    "army": {
+     "power": 0.4,
+     "loyalty": 0.8
+    },
+    "security": {
+     "power": 0.6,
+     "loyalty": 0.85
+    },
+    "business": {
+     "power": 0.85,
+     "loyalty": 0.8
+    },
+    "clergy": {
+     "power": 0.1,
+     "loyalty": 0.6
+    },
+    "party": {
+     "power": 0.3,
+     "loyalty": 0.8
+    },
+    "unions": {
+     "power": 0.05,
+     "loyalty": 0.5
+    }
+   },
+   "leader": {
+    "ideology": [
+     -0.2,
+     -0.1,
+     -0.6
+    ],
+    "age": [
+     50,
+     70
+    ],
+    "origin": null
+   },
+   "names": "russian",
+   "female": 0.0,
+   "blocs": []
+  },
+  {
+   "tag": "TUR",
+   "source": "hand estimates. Presidential system since 2018; ruling party and the security services at the centre; army weaker than before 2016",
+   "title": "President",
+   "title_tr": "Cumhurbaşkanı",
+   "monarch": false,
+   "regime": {
+    "elections": 0.45,
+    "press": 0.2,
+    "courts": 0.2,
+    "coalition": 0.4
+   },
+   "elites": {
+    "army": {
+     "power": 0.35,
+     "loyalty": 0.7
+    },
+    "security": {
+     "power": 0.6,
+     "loyalty": 0.85
+    },
+    "business": {
+     "power": 0.5,
+     "loyalty": 0.6
+    },
+    "clergy": {
+     "power": 0.3,
+     "loyalty": 0.8
+    },
+    "party": {
+     "power": 0.8,
+     "loyalty": 0.85
+    },
+    "unions": {
+     "power": 0.1,
+     "loyalty": 0.4
+    }
+   },
+   "leader": {
+    "ideology": [
+     -0.1,
+     -0.5,
+     -0.6
+    ],
+    "age": [
+     55,
+     74
+    ],
+    "origin": "turk"
+   },
+   "names": "turkish",
+   "female": 0.05,
+   "blocs": [
+    {
+     "key": "gov",
+     "name": "Conservative-nationalist alliance",
+     "name_tr": "Muhafazakâr-milliyetçi ittifak",
+     "role": "government",
+     "ideology": [
+      -0.05,
+      -0.5,
+      -0.6
+     ],
+     "appeal": []
+    },
+    {
+     "key": "secular",
+     "name": "Secular opposition",
+     "name_tr": "Laik muhalefet",
+     "role": "opposition",
+     "ideology": [
+      -0.3,
+      0.5,
+      0.3
+     ],
+     "appeal": []
+    },
+    {
+     "key": "kurdish",
+     "name": "Kurdish political movement",
+     "name_tr": "Kürt siyasi hareketi",
+     "role": "opposition",
+     "ideology": [
+      -0.4,
+      0.2,
+      0.5
+     ],
+     "appeal": [
+      "kurd"
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "YEM",
+   "source": "hand estimates. Presidential Leadership Council: a coalition of armed factions, northern and southern",
+   "title": "Chair of the Presidential Council",
+   "title_tr": "Başkanlık Konseyi Başkanı",
+   "monarch": false,
+   "regime": {
+    "elections": 0.1,
+    "press": 0.2,
+    "courts": 0.1,
+    "coalition": 0.2
+   },
+   "elites": {
+    "army": {
+     "power": 0.6,
+     "loyalty": 0.5
+    },
+    "security": {
+     "power": 0.5,
+     "loyalty": 0.5
+    },
+    "business": {
+     "power": 0.25,
+     "loyalty": 0.5
+    },
+    "clergy": {
+     "power": 0.2,
+     "loyalty": 0.5
+    },
+    "party": {
+     "power": 0.35,
+     "loyalty": 0.5
+    },
+    "tribes": {
+     "power": 0.7,
+     "loyalty": 0.5
+    }
+   },
+   "leader": {
+    "ideology": [
+     -0.1,
+     -0.4,
+     -0.6
+    ],
+    "age": [
+     50,
+     75
+    ],
+    "origin": "northern"
+   },
+   "names": "arabic",
+   "female": 0.0,
+   "blocs": []
+  }
+ ]
+}

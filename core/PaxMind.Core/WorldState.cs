@@ -1,5 +1,6 @@
 using PaxMind.Core.Map;
 using PaxMind.Core.People;
+using PaxMind.Core.Politics;
 
 namespace PaxMind.Core;
 
@@ -24,16 +25,23 @@ public sealed class WorldState
     /// <summary>The people of every country, split into cells (TASARIM.md §6.1).</summary>
     public SocietyTable Society { get; }
 
+    /// <summary>Regimes, elites and leaders (TASARIM.md §6.6).</summary>
+    public PoliticsTable Politics { get; }
+
     private readonly bool[] _changed;
     private readonly List<int> _changedList = [];
 
-    public WorldState(MapDefinition map, SocietyDefinition society)
+    /// <param name="seed">Draws what the data leaves open at game start, such as the leaders' names.</param>
+    public WorldState(MapDefinition map, SocietyDefinition society, PoliticsDefinition politics, ulong seed)
     {
         if (!ReferenceEquals(society.Map, map))
             throw new ArgumentException("the society data was loaded for a different map", nameof(society));
+        if (!ReferenceEquals(politics.Map, map))
+            throw new ArgumentException("the politics data was loaded for a different map", nameof(politics));
         Map = map;
         Provinces = new ProvinceTable(map, this);
         Society = new SocietyTable(society);
+        Politics = new PoliticsTable(politics, seed);
         _changed = new bool[map.ProvinceCount + 1];
     }
 
@@ -63,6 +71,7 @@ public sealed class WorldState
         h.Add(Day);
         Provinces.HashInto(ref h);
         Society.HashInto(ref h);
+        Politics.HashInto(ref h);
         return h.Value;
     }
 }

@@ -13,6 +13,7 @@ using PaxMind.Core;
 using PaxMind.Core.Ai;
 using PaxMind.Core.Map;
 using PaxMind.Core.People;
+using PaxMind.Core.Politics;
 
 int days = 3650, threads = Environment.ProcessorCount;
 ulong seed = 1;
@@ -39,11 +40,12 @@ mapDir ??= FindMapFolder();
 var load = Stopwatch.StartNew();
 var map = MapDefinition.Load(mapDir);
 var society = SocietyDefinition.Load(Path.Combine(mapDir, "..", "society", "society.json"), map);
+var politics = PoliticsDefinition.Load(Path.Combine(mapDir, "..", "politics", "politics.json"), map, society);
 Console.WriteLine($"map: {map.ProvinceCount} provinces, {map.CountryCount} countries, start {map.StartDate:yyyy-MM-dd}; " +
                   $"society: {society.Countries.Count()} countries, {society.Countries.Sum(c => c.Population) / 1e6:F1} M people " +
                   $"(loaded in {load.ElapsedMilliseconds} ms)");
 
-var (hash, sim) = Run(map, society, seed, days, threads, chaos);
+var (hash, sim) = Run(map, society, politics, seed, days, threads, chaos);
 var s = sim.Stats;
 Console.WriteLine($"simulated {days} days to {sim.World.Today:yyyy-MM-dd} with {threads} thread(s){(chaos ? ", chaos brains" : "")}");
 Console.WriteLine($"tick: avg {s.AverageMs:F3} ms, p99 {s.Percentile(0.99):F3} ms, max {s.MaxMs:F3} ms " +
@@ -55,16 +57,16 @@ Console.WriteLine($"state hash: {hash:X16}");
 
 if (verify)
 {
-    var (single, _) = Run(map, society, seed, days, 1, chaos);
+    var (single, _) = Run(map, society, politics, seed, days, 1, chaos);
     bool same = single == hash;
     Console.WriteLine($"single-thread hash: {single:X16} -> {(same ? "DETERMINISTIC" : "MISMATCH")}");
     if (!same) return 1;
 }
 return 0;
 
-static (ulong Hash, Simulation Sim) Run(MapDefinition map, SocietyDefinition society, ulong seed, int days, int threads, bool chaos)
+static (ulong Hash, Simulation Sim) Run(MapDefinition map, SocietyDefinition society, PoliticsDefinition politics, ulong seed, int days, int threads, bool chaos)
 {
-    var sim = new Simulation(new WorldState(map, society), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads });
+    var sim = new Simulation(new WorldState(map, society, politics, seed), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads });
     if (chaos)
         foreach (var c in map.Countries)
             if (c.Playable) sim.SetBrain(c.Index, new ChaosBrain());
