@@ -1,42 +1,62 @@
-using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using Godot;
+using PaxMind.Core;
+using PaxMind.Core.Ai;
+using PaxMind.Core.Map;
 using PaxMind.Map;
+using PaxMind.Sim;
 
 namespace PaxMind;
 
 /// <summary>
-/// Phase 1 map prototype: draws the province map, lets the player pan, zoom,
-/// hover and click provinces, and shows what is known about the selected one.
+/// Entry point. Loads the map, creates the simulation and the clock that drives it, draws the
+/// province map and a minimal UI: date and speed controls on top, province info on the left.
 /// </summary>
 public partial class Main : Node2D
 {
     private static readonly Color Paper = new("#efe9dc");
     private static readonly Color Ink = new("#3b3a36");
+    private static readonly Color InkFaint = new("#8a867c");
+    private static readonly string[] Months =
+        ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 
     private MapData _data = null!;
+    private Simulation _sim = null!;
+    private GameClock _clock = null!;
     private Sprite2D _map = null!;
     private ShaderMaterial _material = null!;
     private Label _info = null!;
     private Label _hover = null!;
+    private Label _date = null!;
+    private Button _pause = null!;
+    private readonly Button[] _speedButtons = new Button[6];
     private int _selected;
     private int _hovered;
+
+    private MapDefinition Def => _data.Definition;
+    private WorldState World => _sim.World;
 
     public override void _Ready()
     {
         _data = MapData.Load("res://assets/map");
+        _sim = new Simulation(new WorldState(_data.Definition), seed: 1);
+        _clock = new GameClock(_sim);
+        AddChild(_clock);
+        _clock.DaysAdvanced += OnDaysAdvanced;
+        _clock.StateChanged += UpdateClockUi;
 
+        _data.RefreshAll(World);
         _material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/map.gdshader") };
-        var idTexture = _data.CreateIdTexture();
-        _material.SetShaderParameter("id_map", idTexture);
-        _material.SetShaderParameter("lut_color", _data.CreateColorLut());
-        _material.SetShaderParameter("lut_info", _data.CreateInfoLut());
-        _material.SetShaderParameter("country_colors", _data.CreateCountryColorTexture());
+        _material.SetShaderParameter("id_map", _data.IdTexture);
+        _material.SetShaderParameter("lut_color", _data.ColorLut);
+        _material.SetShaderParameter("lut_info", _data.InfoLut);
+        _material.SetShaderParameter("country_colors", _data.CountryColors);
         _material.SetShaderParameter("map_size", new Vector2(_data.Width, _data.Height));
 
         _map = new Sprite2D
         {
-            Texture = idTexture,
+            Texture = _data.IdTexture,
             Centered = false,
             TextureFilter = TextureFilterEnum.Nearest,
             Material = _material,
@@ -57,51 +77,72 @@ public partial class Main : Node2D
         camera.MakeCurrent();
 
         BuildUi();
+        UpdateClockUi();
         ShowSelection();
         HandleDebugArgs(camera);
     }
+
+    private void OnDaysAdvanced()
+    {
+        _data.Refresh(World, World.DrainChangedProvinces());
+        _date.Text = FormatDate(World.Today);
+        if (_selected != 0) ShowSelection();
+    }
+
+    private static string FormatDate(System.DateOnly d) => $"{d.Day} {Months[d.Month - 1]} {d.Year}";
 
     /// <summary>
     /// Development helpers, passed after "--" on the command line:
     ///   --focus=x,y,zoom   centre the camera on map pixel (x, y) at the given zoom
     ///   --select=id        select a province
+    ///   --chaos            every playable country gets the ChaosBrain test brain
+    ///   --days=N           simulate N days at start
     ///   --shot=path.png    save a screenshot after a few frames and quit
     /// </summary>
     private async void HandleDebugArgs(MapCamera camera)
     {
         string? shot = null;
+        int days = 0;
         foreach (string arg in OS.GetCmdlineUserArgs())
         {
             if (arg.StartsWith("--focus="))
             {
                 var v = arg["--focus=".Length..].Split(',');
-                camera.Position = new Vector2(float.Parse(v[0], System.Globalization.CultureInfo.InvariantCulture),
-                                              float.Parse(v[1], System.Globalization.CultureInfo.InvariantCulture));
-                float z = float.Parse(v[2], System.Globalization.CultureInfo.InvariantCulture);
+                camera.Position = new Vector2(float.Parse(v[0], CultureInfo.InvariantCulture), float.Parse(v[1], CultureInfo.InvariantCulture));
+                float z = float.Parse(v[2], CultureInfo.InvariantCulture);
                 camera.Zoom = new Vector2(z, z);
             }
             else if (arg.StartsWith("--select="))
             {
-                _selected = int.Parse(arg["--select=".Length..]);
+                _selected = int.Parse(arg["--select=".Length..], CultureInfo.InvariantCulture);
                 _material.SetShaderParameter("selected_id", _selected);
-                ShowSelection();
+            }
+            else if (arg == "--chaos")
+            {
+                foreach (var c in Def.Countries)
+                    if (c.Playable) _sim.SetBrain(c.Index, new ChaosBrain());
+            }
+            else if (arg.StartsWith("--days="))
+            {
+                days = int.Parse(arg["--days=".Length..], CultureInfo.InvariantCulture);
             }
             else if (arg.StartsWith("--shot="))
             {
                 shot = arg["--shot=".Length..];
             }
         }
+        _clock.Advance(days);
+        ShowSelection();
         if (shot is null) return;
         for (int i = 0; i < 5; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         GetViewport().GetTexture().GetImage().SavePng(shot);
         GetTree().Quit();
     }
 
-    private void BuildUi()
-    {
-        var layer = new CanvasLayer();
-        AddChild(layer);
+    // ---- UI ------------------------------------------------------------------------------
 
+    private StyleBoxFlat PanelStyle()
+    {
         var style = new StyleBoxFlat
         {
             BgColor = new Color(Paper, 0.94f),
@@ -109,16 +150,25 @@ public partial class Main : Node2D
             ContentMarginLeft = 14, ContentMarginRight = 14, ContentMarginTop = 10, ContentMarginBottom = 10,
         };
         style.SetBorderWidthAll(1);
+        return style;
+    }
 
+    private void BuildUi()
+    {
+        var layer = new CanvasLayer();
+        AddChild(layer);
+
+        // province info, top left
         var panel = new PanelContainer { Position = new Vector2(16, 16), CustomMinimumSize = new Vector2(360, 0) };
-        panel.AddThemeStyleboxOverride("panel", style);
+        panel.AddThemeStyleboxOverride("panel", PanelStyle());
         layer.AddChild(panel);
         _info = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
         _info.AddThemeColorOverride("font_color", Ink);
         panel.AddChild(_info);
 
+        // hover line, bottom left
         var hoverPanel = new PanelContainer { Visible = false };
-        hoverPanel.AddThemeStyleboxOverride("panel", style);
+        hoverPanel.AddThemeStyleboxOverride("panel", PanelStyle());
         hoverPanel.AnchorTop = hoverPanel.AnchorBottom = 1;
         hoverPanel.OffsetLeft = 16;
         hoverPanel.OffsetTop = -52;
@@ -126,6 +176,57 @@ public partial class Main : Node2D
         _hover = new Label();
         _hover.AddThemeColorOverride("font_color", Ink);
         hoverPanel.AddChild(_hover);
+
+        // date and speed, top right
+        var clockPanel = new PanelContainer();
+        clockPanel.AddThemeStyleboxOverride("panel", PanelStyle());
+        clockPanel.AnchorLeft = clockPanel.AnchorRight = 1;
+        clockPanel.GrowHorizontal = Control.GrowDirection.Begin;
+        clockPanel.OffsetRight = -16;
+        clockPanel.OffsetTop = 16;
+        layer.AddChild(clockPanel);
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 6);
+        clockPanel.AddChild(row);
+
+        _date = new Label { Text = FormatDate(World.Today), CustomMinimumSize = new Vector2(150, 0) };
+        _date.AddThemeColorOverride("font_color", Ink);
+        row.AddChild(_date);
+
+        _pause = ClockButton("II", () => _clock.SetPaused(!_clock.Paused));
+        _pause.TooltipText = "Duraklat / devam (Boşluk)";
+        row.AddChild(_pause);
+        for (int s = 1; s <= 5; s++)
+        {
+            int speed = s;
+            _speedButtons[s] = ClockButton(s.ToString(CultureInfo.InvariantCulture), () =>
+            {
+                _clock.SetSpeed(speed);
+                if (_clock.Paused) _clock.SetPaused(false);
+            });
+            _speedButtons[s].TooltipText = $"Hız {s} ({s} tuşu)";
+            row.AddChild(_speedButtons[s]);
+        }
+    }
+
+    private Button ClockButton(string text, System.Action onPressed)
+    {
+        var b = new Button { Text = text, Flat = true, FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(28, 0) };
+        b.Pressed += onPressed;
+        return b;
+    }
+
+    private void UpdateClockUi()
+    {
+        _pause.Text = _clock.Paused ? "▶" : "II";
+        _pause.AddThemeColorOverride("font_color", Ink);
+        for (int s = 1; s <= 5; s++)
+        {
+            var color = s <= _clock.Speed ? Ink : InkFaint;
+            _speedButtons[s].AddThemeColorOverride("font_color", color);
+            _speedButtons[s].AddThemeColorOverride("font_hover_color", Ink);
+        }
+        _date.AddThemeColorOverride("font_color", _clock.Paused ? InkFaint : Ink);
     }
 
     public override void _UnhandledInput(InputEvent e)
@@ -143,7 +244,7 @@ public partial class Main : Node2D
                 {
                     _hovered = id;
                     _material.SetShaderParameter("hover_id", id);
-                    _hover.Text = id == 0 ? "Deniz" : Describe(_data.Provinces[id], brief: true);
+                    _hover.Text = id == 0 ? "Deniz" : $"{Def.Province(id).Name} — {CountryName(World.Provinces.Owner(id))}";
                     ((Control)_hover.GetParent()).Visible = true;
                 }
                 break;
@@ -156,48 +257,48 @@ public partial class Main : Node2D
         return _data.IdAt(Mathf.FloorToInt(local.X), Mathf.FloorToInt(local.Y));
     }
 
+    private string CountryName(int country) => country < 0 ? "—" : Def.Countries[country].DisplayName;
+
     private void ShowSelection()
     {
         _info.Text = _selected == 0
-            ? "Pax Mind — harita prototipi\n\nSol tık: il seç\nTekerlek: yakınlaştır\nSağ tık sürükle / WASD: kaydır"
-            : Describe(_data.Provinces[_selected], brief: false);
+            ? "Pax Mind — prototip\n\nSol tık: il seç\nTekerlek: yakınlaştır\nSağ tık sürükle / WASD: kaydır\nBoşluk: duraklat, 1-5: hız"
+            : Describe(_selected);
     }
 
-    private string CountryName(string tag)
-        => _data.CountryByTag.TryGetValue(tag, out var c) ? c.DisplayName : tag;
-
-    private string Describe(ProvinceInfo p, bool brief)
+    private string Describe(int id)
     {
-        if (brief) return $"{p.Name} — {CountryName(p.Owner)}";
-
+        var p = Def.Province(id);
+        var state = World.Provinces;
+        int owner = state.Owner(id);
         var sb = new StringBuilder();
         sb.Append(p.Name).Append('\n');
-        var owner = _data.CountryByTag.GetValueOrDefault(p.Owner);
-        string kind = owner?.Kind switch
+        string kind = Def.Countries[owner].Kind switch
         {
-            "defacto" => " (tanınmamış fiili devlet)",
-            "offmap" => " (harita dışı)",
+            CountryKind.DeFacto => " (tanınmamış fiili devlet)",
+            CountryKind.OffMap => " (harita dışı)",
             _ => "",
         };
-        sb.Append($"{CountryName(p.Owner)}{kind}").Append('\n');
-        sb.Append('\n');
-        sb.Append($"Alan: {p.AreaKm2:N0} km²").Append('\n');
-        if (p.Playable) sb.Append($"Komşu il: {p.Neighbors.Length}").Append('\n');
-        if (p.Occupier is not null)
+        sb.Append(CountryName(owner)).Append(kind).Append("\n\n");
+        sb.Append($"Alan: {p.AreaKm2:N0} km²\n");
+        if (p.Playable) sb.Append($"Komşu il: {p.Neighbors.Length}\n");
+        int occupier = state.Occupier(id);
+        if (occupier != MapDefinition.None)
         {
-            sb.Append($"İşgal: {CountryName(p.Occupier)}, %{p.OccupiedShare * 100:0}").Append('\n');
-            if (p.OccupationNote is not null) sb.Append($"  {p.OccupationNote}").Append('\n');
+            sb.Append($"İşgal: {CountryName(occupier)}, %{state.OccupiedShare(id) * 100:0}\n");
+            // the note describes the starting situation only
+            if (p.OccupationNote is not null && occupier == p.StartOccupier) sb.Append($"  {p.OccupationNote}\n");
         }
-        if (p.PowerCenter is not null && _data.PowerCenters.TryGetValue(p.PowerCenter, out var pc))
+        if (p.PowerCenter != MapDefinition.None)
         {
+            var pc = Def.PowerCenters[p.PowerCenter];
             string level = pc.Level switch
             {
-                "semi_independent" => "yarı bağımsız rakip",
-                "strong_autonomy" => "güçlü özerk",
-                "weak_autonomy" => "zayıf özerk",
-                _ => pc.Level,
+                PowerCenterLevel.SemiIndependent => "yarı bağımsız rakip",
+                PowerCenterLevel.StrongAutonomy => "güçlü özerk",
+                _ => "zayıf özerk",
             };
-            sb.Append($"Güç merkezi: {pc.Name} ({level})").Append('\n');
+            sb.Append($"Güç merkezi: {pc.Name} ({level})\n");
         }
         sb.Append($"İl kimliği: {p.Id}");
         return sb.ToString();

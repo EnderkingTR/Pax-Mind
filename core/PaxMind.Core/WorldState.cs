@@ -1,0 +1,141 @@
+using PaxMind.Core.Map;
+
+namespace PaxMind.Core;
+
+/// <summary>
+/// Everything that changes during play. Data is kept in flat arrays (structure of arrays)
+/// indexed by province id or country index, so hot loops stay cache friendly.
+///
+/// Only commands and systems inside the core change it. Everyone else (UI, AI brains)
+/// reads it through the public getters.
+/// </summary>
+public sealed class WorldState
+{
+    public MapDefinition Map { get; }
+
+    /// <summary>Days since the scenario start. Day 0 is the start date.</summary>
+    public int Day { get; internal set; }
+
+    public DateOnly Today => Map.StartDate.AddDays(Day);
+
+    public ProvinceTable Provinces { get; }
+
+    private readonly bool[] _changed;
+    private readonly List<int> _changedList = [];
+
+    public WorldState(MapDefinition map)
+    {
+        Map = map;
+        Provinces = new ProvinceTable(map, this);
+        _changed = new bool[map.ProvinceCount + 1];
+    }
+
+    internal void MarkChanged(int provinceId)
+    {
+        if (_changed[provinceId]) return;
+        _changed[provinceId] = true;
+        _changedList.Add(provinceId);
+    }
+
+    /// <summary>
+    /// Province ids whose state changed since the last call. The view uses it to redraw only
+    /// what changed. Must not be called while a tick is running.
+    /// </summary>
+    public int[] DrainChangedProvinces()
+    {
+        var result = _changedList.ToArray();
+        foreach (int id in _changedList) _changed[id] = false;
+        _changedList.Clear();
+        return result;
+    }
+
+    /// <summary>Hash of the whole simulated state, for determinism checks (FNV-1a, 64 bit).</summary>
+    public ulong ComputeHash()
+    {
+        var h = new StateHasher();
+        h.Add(Day);
+        Provinces.HashInto(ref h);
+        return h.Value;
+    }
+}
+
+/// <summary>Province state, indexed by province id (slot 0 is the sea and unused).</summary>
+public sealed class ProvinceTable
+{
+    private readonly WorldState _world;
+    internal readonly int[] OwnerArr;
+    internal readonly int[] ControllerArr;
+    internal readonly int[] OccupierArr;
+    internal readonly float[] OccupiedShareArr;
+
+    internal ProvinceTable(MapDefinition map, WorldState world)
+    {
+        _world = world;
+        int n = map.ProvinceCount + 1;
+        OwnerArr = new int[n];
+        ControllerArr = new int[n];
+        OccupierArr = new int[n];
+        OccupiedShareArr = new float[n];
+        OwnerArr[0] = ControllerArr[0] = OccupierArr[0] = MapDefinition.None;
+        foreach (var p in map.Provinces)
+        {
+            OwnerArr[p.Id] = p.StartOwner;
+            ControllerArr[p.Id] = p.StartController;
+            OccupierArr[p.Id] = p.StartOccupier;
+            OccupiedShareArr[p.Id] = p.StartOccupiedShare;
+        }
+    }
+
+    public int Count => OwnerArr.Length - 1;
+
+    /// <summary>Country the province legally belongs to. Occupation never changes it.</summary>
+    public int Owner(int id) => OwnerArr[id];
+
+    /// <summary>Country in military control of the whole province.</summary>
+    public int Controller(int id) => ControllerArr[id];
+
+    /// <summary>Country holding part of the province, or <see cref="MapDefinition.None"/>.</summary>
+    public int Occupier(int id) => OccupierArr[id];
+
+    /// <summary>Share of the province held by <see cref="Occupier"/> (0..1).</summary>
+    public float OccupiedShare(int id) => OccupiedShareArr[id];
+
+    internal void SetControl(int id, int controller)
+    {
+        ControllerArr[id] = controller;
+        bool foreign = controller != OwnerArr[id];
+        OccupierArr[id] = foreign ? controller : MapDefinition.None;
+        OccupiedShareArr[id] = foreign ? 1f : 0f;
+        _world.MarkChanged(id);
+    }
+
+    internal void HashInto(ref StateHasher h)
+    {
+        for (int i = 1; i < OwnerArr.Length; i++)
+        {
+            h.Add(OwnerArr[i]);
+            h.Add(ControllerArr[i]);
+            h.Add(OccupierArr[i]);
+            h.Add(OccupiedShareArr[i]);
+        }
+    }
+}
+
+internal struct StateHasher
+{
+    public ulong Value;
+
+    public StateHasher() => Value = 0xCBF29CE484222325UL;
+
+    public void Add(int v) => Add((ulong)(uint)v);
+    public void Add(float v) => Add((ulong)BitConverter.SingleToUInt32Bits(v));
+
+    public void Add(ulong v)
+    {
+        for (int i = 0; i < 8; i++)
+        {
+            Value ^= (byte)(v >> (8 * i));
+            Value *= 0x100000001B3UL;
+        }
+    }
+}

@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/core/">
+    <Project Path="core/PaxMind.Core.Tests/PaxMind.Core.Tests.csproj" />
+    <Project Path="core/PaxMind.Core/PaxMind.Core.csproj" />
+    <Project Path="core/PaxMind.Runner/PaxMind.Runner.csproj" />
+  </Folder>
+</Solution>

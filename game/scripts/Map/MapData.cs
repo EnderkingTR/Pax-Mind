@@ -3,118 +3,70 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using Godot;
+using PaxMind.Core;
+using PaxMind.Core.Map;
 using FileAccess = Godot.FileAccess;
 
 namespace PaxMind.Map;
 
-public sealed class ProvinceInfo
-{
-    public int Id { get; init; }
-    public string Key { get; init; } = "";
-    public string Name { get; init; } = "";
-    public string Owner { get; init; } = "";
-    public string Controller { get; init; } = "";
-    public string? Occupier { get; init; }
-    public float OccupiedShare { get; init; }
-    public string? OccupationNote { get; init; }
-    public string? PowerCenter { get; init; }
-    public bool Playable { get; init; }
-    [JsonPropertyName("area_km2")] public float AreaKm2 { get; init; }
-    public int Pixels { get; init; }
-    public float[] Center { get; init; } = [];
-    public int[] Neighbors { get; init; } = [];
-}
-
-public sealed class CountryInfo
-{
-    public string Tag { get; init; } = "";
-    public string Name { get; init; } = "";
-    public string? NameTr { get; init; }
-    public string Kind { get; init; } = "";
-    public bool Playable { get; init; }
-    public string Color { get; init; } = "#cccccc";
-
-    public string DisplayName => NameTr ?? Name;
-}
-
-public sealed class PowerCenterInfo
-{
-    public string Key { get; init; } = "";
-    public string Name { get; init; } = "";
-    public string Country { get; init; } = "";
-    public string Level { get; init; } = "";
-}
-
 /// <summary>
-/// Map data produced by tools/mapgen/build.py: the province id raster, provinces and countries.
+/// View side of the map: the province id raster and the lookup textures the shader reads.
+/// Province and country data come from the core's <see cref="MapDefinition"/>; what changes
+/// during play (owner, occupation) is read from <see cref="WorldState"/>.
+///
+/// Lookup textures are 256x256, one texel per province id. Country indices are stored + 1,
+/// so 0 means "none".
 /// </summary>
 public sealed class MapData
 {
-    public int Width { get; private init; }
-    public int Height { get; private init; }
-    public ushort[] Ids { get; private init; } = [];
-    public byte[] RawIds { get; private init; } = [];
-    public Dictionary<int, ProvinceInfo> Provinces { get; } = new();
-    public List<CountryInfo> Countries { get; private init; } = [];
-    public Dictionary<string, CountryInfo> CountryByTag { get; } = new();
-    public Dictionary<string, int> CountryIndex { get; } = new();   // 1-based, 0 = none
-    public Dictionary<string, PowerCenterInfo> PowerCenters { get; } = new();
+    public MapDefinition Definition { get; }
+    public int Width { get; }
+    public int Height { get; }
+    public ImageTexture IdTexture { get; }
+    public ImageTexture ColorLut { get; }
+    public ImageTexture InfoLut { get; }
+    public ImageTexture CountryColors { get; }
 
-    private sealed class ProvinceFile
+    private readonly ushort[] _ids;
+    private readonly Image _colorImage;
+    private readonly Image _infoImage;
+    private readonly Color[] _countryColor;
+
+    private MapData(MapDefinition definition, int width, int height, byte[] raw)
     {
-        public MetaInfo Meta { get; init; } = new();
-        public List<ProvinceInfo> Provinces { get; init; } = [];
+        if (definition.ProvinceCount > 65535 || definition.CountryCount > 254)
+            throw new InvalidDataException("lookup textures hold at most 65535 provinces and 254 countries");
+        Definition = definition;
+        Width = width;
+        Height = height;
+        _ids = MemoryMarshal.Cast<byte, ushort>(raw).ToArray();
+        IdTexture = ImageTexture.CreateFromImage(Image.CreateFromData(width, height, false, Image.Format.Rg8, raw));
+
+        _countryColor = new Color[definition.CountryCount];
+        var countryImage = Image.CreateEmpty(256, 1, false, Image.Format.Rgba8);
+        foreach (var c in definition.Countries)
+        {
+            _countryColor[c.Index] = new Color(c.Color);
+            countryImage.SetPixel(c.Index + 1, 0, _countryColor[c.Index]);
+        }
+        CountryColors = ImageTexture.CreateFromImage(countryImage);
+
+        _colorImage = Image.CreateEmpty(256, 256, false, Image.Format.Rgba8);
+        _infoImage = Image.CreateEmpty(256, 256, false, Image.Format.Rgba8);
+        ColorLut = ImageTexture.CreateFromImage(_colorImage);
+        InfoLut = ImageTexture.CreateFromImage(_infoImage);
     }
-
-    private sealed class MetaInfo
-    {
-        public int Width { get; init; }
-        public int Height { get; init; }
-        public List<PowerCenterInfo> PowerCenters { get; init; } = [];
-    }
-
-    private sealed class CountryFile
-    {
-        public List<CountryInfo> Countries { get; init; } = [];
-    }
-
-    private static readonly JsonSerializerOptions Json = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
-        PropertyNameCaseInsensitive = true,
-    };
 
     public static MapData Load(string dir)
     {
+        var definition = MapDefinition.Parse(
+            FileAccess.GetFileAsString($"{dir}/provinces.json"),
+            FileAccess.GetFileAsString($"{dir}/countries.json"));
         var (width, height, raw) = ReadIdMap($"{dir}/provinces.idmap");
-        var provinceFile = JsonSerializer.Deserialize<ProvinceFile>(FileAccess.GetFileAsString($"{dir}/provinces.json"), Json)
-            ?? throw new InvalidDataException("provinces.json is empty");
-        var countryFile = JsonSerializer.Deserialize<CountryFile>(FileAccess.GetFileAsString($"{dir}/countries.json"), Json)
-            ?? throw new InvalidDataException("countries.json is empty");
-        if (provinceFile.Meta.Width != width || provinceFile.Meta.Height != height)
+        if (width != definition.Width || height != definition.Height)
             throw new InvalidDataException("provinces.json does not match provinces.idmap");
-        if (countryFile.Countries.Count > 254)
-            throw new InvalidDataException("lookup textures hold at most 254 countries");
-
-        var data = new MapData
-        {
-            Width = width,
-            Height = height,
-            RawIds = raw,
-            Ids = MemoryMarshal.Cast<byte, ushort>(raw).ToArray(),
-            Countries = countryFile.Countries,
-        };
-        foreach (var p in provinceFile.Provinces) data.Provinces[p.Id] = p;
-        for (int i = 0; i < data.Countries.Count; i++)
-        {
-            data.CountryByTag[data.Countries[i].Tag] = data.Countries[i];
-            data.CountryIndex[data.Countries[i].Tag] = i + 1;
-        }
-        foreach (var pc in provinceFile.Meta.PowerCenters) data.PowerCenters[pc.Key] = pc;
-        return data;
+        return new MapData(definition, width, height, raw);
     }
 
     private static (int Width, int Height, byte[] Raw) ReadIdMap(string path)
@@ -137,41 +89,32 @@ public sealed class MapData
 
     /// <summary>Province id at a map pixel, or 0 for sea and outside the map.</summary>
     public int IdAt(int x, int y)
-        => x < 0 || y < 0 || x >= Width || y >= Height ? 0 : Ids[y * Width + x];
+        => x < 0 || y < 0 || x >= Width || y >= Height ? 0 : _ids[y * Width + x];
 
-    public ImageTexture CreateIdTexture()
-        => ImageTexture.CreateFromImage(Image.CreateFromData(Width, Height, false, Image.Format.Rg8, RawIds));
-
-    /// <summary>Political map mode: fill colour per province = owner's colour.</summary>
-    public ImageTexture CreateColorLut()
+    /// <summary>Rewrites the lookup entries of every province (political map mode).</summary>
+    public void RefreshAll(WorldState world)
     {
-        var img = Image.CreateEmpty(256, 256, false, Image.Format.Rgba8);
-        foreach (var p in Provinces.Values)
-        {
-            var c = CountryByTag.TryGetValue(p.Owner, out var country) ? new Color(country.Color) : new Color("#d6d1c4");
-            img.SetPixel(p.Id % 256, p.Id / 256, c);
-        }
-        return ImageTexture.CreateFromImage(img);
+        for (int id = 1; id <= Definition.ProvinceCount; id++) WriteProvince(world, id);
+        ColorLut.Update(_colorImage);
+        InfoLut.Update(_infoImage);
     }
 
-    public ImageTexture CreateInfoLut()
+    /// <summary>Rewrites the lookup entries of the given provinces only.</summary>
+    public void Refresh(WorldState world, IReadOnlyCollection<int> provinces)
     {
-        var img = Image.CreateEmpty(256, 256, false, Image.Format.Rgba8);
-        foreach (var p in Provinces.Values)
-        {
-            int owner = CountryIndex.GetValueOrDefault(p.Owner);
-            int occupier = p.Occupier is null ? 0 : CountryIndex.GetValueOrDefault(p.Occupier);
-            float flags = (p.Playable ? 1 : 0) / 255f;
-            img.SetPixel(p.Id % 256, p.Id / 256, new Color(owner / 255f, occupier / 255f, p.OccupiedShare, flags));
-        }
-        return ImageTexture.CreateFromImage(img);
+        if (provinces.Count == 0) return;
+        foreach (int id in provinces) WriteProvince(world, id);
+        ColorLut.Update(_colorImage);
+        InfoLut.Update(_infoImage);
     }
 
-    public ImageTexture CreateCountryColorTexture()
+    private void WriteProvince(WorldState world, int id)
     {
-        var img = Image.CreateEmpty(256, 1, false, Image.Format.Rgba8);
-        foreach (var (tag, index) in CountryIndex)
-            img.SetPixel(index, 0, new Color(CountryByTag[tag].Color));
-        return ImageTexture.CreateFromImage(img);
+        var p = world.Provinces;
+        int owner = p.Owner(id), occupier = p.Occupier(id);
+        int x = id % 256, y = id / 256;
+        _colorImage.SetPixel(x, y, _countryColor[owner]);
+        float flags = (Definition.Province(id).Playable ? 1 : 0) / 255f;
+        _infoImage.SetPixel(x, y, new Color((owner + 1) / 255f, (occupier + 1) / 255f, p.OccupiedShare(id), flags));
     }
 }

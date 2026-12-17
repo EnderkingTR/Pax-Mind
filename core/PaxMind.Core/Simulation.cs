@@ -1,0 +1,172 @@
+using System.Diagnostics;
+using PaxMind.Core.Ai;
+using PaxMind.Core.Commands;
+using PaxMind.Core.Systems;
+
+namespace PaxMind.Core;
+
+public sealed record SimulationOptions
+{
+    /// <summary>Run the per-country phases on several threads. Results are identical either way.</summary>
+    public bool Parallel { get; init; } = true;
+
+    public int MaxThreads { get; init; } = Environment.ProcessorCount;
+
+    /// <summary>Keep every applied or rejected command (for tests, replays and debugging).</summary>
+    public bool KeepJournal { get; init; }
+}
+
+/// <summary>
+/// The simulation core. One tick is one day and runs in strict phases:
+///   1. Commands (sequential): everything submitted since the last tick, in issuer then sequence order.
+///   2. Systems  (parallel per country): each system that is due for that country today.
+///   3. AI       (parallel per country): brains read the world and write commands to their own
+///               buffer; the buffers reach the queue in country order and apply next tick.
+/// Within a phase nobody writes what another thread reads, so the world itself is the
+/// unchanging snapshot, and the result never depends on thread count or timing.
+/// Nothing here knows about real time: the view decides how fast to call <see cref="Tick"/>.
+/// </summary>
+public sealed class Simulation
+{
+    public WorldState World { get; }
+    public ulong Seed { get; }
+    public CommandQueue Commands { get; } = new();
+    public TickStats Stats { get; } = new();
+
+    private readonly SimulationOptions _options;
+    private readonly ParallelOptions _parallel;
+    private readonly List<(ISystem System, ulong Salt)> _systems = [];
+    private readonly ICountryBrain?[] _brains;
+    private readonly CommandBuffer[] _buffers;
+    private readonly List<CommandRecord> _journal = [];
+    private readonly Action<int> _systemPhase, _aiPhase;
+
+    public Simulation(WorldState world, ulong seed, SimulationOptions? options = null)
+    {
+        World = world;
+        Seed = seed;
+        _options = options ?? new SimulationOptions();
+        _parallel = new ParallelOptions { MaxDegreeOfParallelism = _options.Parallel ? Math.Max(1, _options.MaxThreads) : 1 };
+        int n = world.Map.CountryCount;
+        _brains = new ICountryBrain?[n];
+        _buffers = new CommandBuffer[n];
+        for (int c = 0; c < n; c++) _buffers[c] = new CommandBuffer();
+        _systemPhase = SystemPhase;
+        _aiPhase = AiPhase;
+    }
+
+    /// <summary>Applied and rejected commands, oldest first (only with <see cref="SimulationOptions.KeepJournal"/>).</summary>
+    public IReadOnlyList<CommandRecord> Journal => _journal;
+
+    /// <summary>Adds a system to the end of the pipeline.</summary>
+    public void AddSystem(ISystem system)
+    {
+        if (_systems.Any(s => s.System.Name == system.Name))
+            throw new ArgumentException($"system '{system.Name}' already added");
+        _systems.Add((system, Rng.HashName(system.Name)));
+    }
+
+    /// <summary>Puts a country under AI control, or takes it away (null) for the player.</summary>
+    public void SetBrain(int country, ICountryBrain? brain) => _brains[country] = brain;
+
+    /// <summary>Simulates one day.</summary>
+    public void Tick()
+    {
+        long t0 = Stopwatch.GetTimestamp();
+        ApplyCommands();
+        long t1 = Stopwatch.GetTimestamp();
+        if (_systems.Count > 0) RunPerCountry(_systemPhase);
+        long t2 = Stopwatch.GetTimestamp();
+        RunPerCountry(_aiPhase);
+        CollectAiCommands();
+        long t3 = Stopwatch.GetTimestamp();
+        World.Day++;
+        Stats.Record(t1 - t0, t2 - t1, t3 - t2);
+    }
+
+    private void ApplyCommands()
+    {
+        foreach (var e in Commands.Drain())
+        {
+            var ctx = new CommandContext(e.Issuer, World.Day, Seed, e.Sequence);
+            var result = e.Command.Apply(World, ctx);
+            if (result.Accepted) Stats.CommandsAccepted++;
+            else Stats.CommandsRejected++;
+            if (_options.KeepJournal) _journal.Add(new CommandRecord(World.Day, e.Issuer, e.Sequence, e.Command, result));
+        }
+    }
+
+    private void RunPerCountry(Action<int> phase)
+    {
+        int n = World.Map.CountryCount;
+        if (_options.Parallel) Parallel.For(0, n, _parallel, phase);
+        else for (int c = 0; c < n; c++) phase(c);
+    }
+
+    private void SystemPhase(int country)
+    {
+        foreach (var (system, salt) in _systems)
+        {
+            if (!system.Schedule.IsDue(World.Day, country, salt)) continue;
+            system.Update(World, new SystemContext(World.Day, Seed, salt), country);
+        }
+    }
+
+    private void AiPhase(int country)
+    {
+        var brain = _brains[country];
+        if (brain is null || !brain.Schedule.IsDue(World.Day, country, 0xB4A1)) return;
+        brain.Think(World, new BrainContext(country, World.Day, Seed), _buffers[country]);
+    }
+
+    private void CollectAiCommands()
+    {
+        for (int c = 0; c < _buffers.Length; c++)
+        {
+            var items = _buffers[c].Items;
+            foreach (var cmd in items) Commands.Submit(c, cmd);
+            items.Clear();
+        }
+    }
+}
+
+/// <summary>Timing of the ticks so far, for the runner and an in-game debug overlay.</summary>
+public sealed class TickStats
+{
+    private static readonly double MsPerTick = 1000.0 / Stopwatch.Frequency;
+
+    public long Ticks { get; private set; }
+    public long CommandsAccepted { get; internal set; }
+    public long CommandsRejected { get; internal set; }
+    public double LastMs { get; private set; }
+    public double MaxMs { get; private set; }
+    public double TotalMs { get; private set; }
+    public double CommandMs { get; private set; }
+    public double SystemMs { get; private set; }
+    public double AiMs { get; private set; }
+    public double AverageMs => Ticks == 0 ? 0 : TotalMs / Ticks;
+
+    private readonly List<double> _samples = [];
+
+    internal void Record(long commands, long systems, long ai)
+    {
+        double c = commands * MsPerTick, s = systems * MsPerTick, a = ai * MsPerTick;
+        LastMs = c + s + a;
+        MaxMs = Math.Max(MaxMs, LastMs);
+        TotalMs += LastMs;
+        CommandMs += c;
+        SystemMs += s;
+        AiMs += a;
+        Ticks++;
+        _samples.Add(LastMs);
+    }
+
+    /// <summary>Tick time below which the given share of ticks fell (0.99 = p99).</summary>
+    public double Percentile(double p)
+    {
+        if (_samples.Count == 0) return 0;
+        var sorted = _samples.ToArray();
+        Array.Sort(sorted);
+        return sorted[Math.Min(sorted.Length - 1, (int)(p * sorted.Length))];
+    }
+}

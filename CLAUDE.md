@@ -31,6 +31,8 @@ Tartışmalı bölgeler politikası kararlaştırıldı (`docs/TARTISMALI_BOLGEL
 
 **Aşama 1 (harita prototipi) ilk sürümü çalışıyor** (TASARIM.md §9.3). Kapsam: Balkanlar, Orta Doğu, Mısır ve Moldova (33 ülke, §9.1). ABD, Rusya, AB ve Çin harita dışı güçler olarak sade bir AI ile yer alacak (§9.2). Bilinen eksikler §9.3'te listeli.
 
+**Aşama 2 (simülasyon çekirdeği) başladı** (TASARIM.md §10.5). İskelet hazır: tick döngüsü, komut kuyruğu, sistem hattı, AI arayüzü, arayüzsüz çalıştırıcı, testler, Godot'da tarih ve hız kontrolü. Henüz gerçek mekanik yok. Sıradaki iş toplum modeli; önce kesim eksenleri ve veri kaynakları kararlaştırılacak.
+
 ## Proje Yapısı
 
 - `docs/` — tasarım (TASARIM.md) ve tartışmalı bölgeler (TARTISMALI_BOLGELER.md)
@@ -40,13 +42,21 @@ Tartışmalı bölgeler politikası kararlaştırıldı (`docs/TARTISMALI_BOLGEL
   - `scripts/Map/` — harita verisi ve kamera
   - `shaders/map.gdshader` — harita çizimi
   - `assets/map/` — pipeline çıktısı; elle düzenlenmez
+- `core/` — saf C# simülasyon çekirdeği (Godot'ya bağımlı değil)
+  - `PaxMind.Core/` — çekirdek kütüphane: `Simulation`, `WorldState`, komutlar, sistemler, AI arayüzü
+  - `PaxMind.Runner/` — arayüzsüz çalıştırıcı (performans ve determinizm)
+  - `PaxMind.Core.Tests/` — xUnit testleri
+- `game/scripts/Sim/GameClock.cs` — simülasyonu gerçek zamanda süren saat (duraklat, hız)
+- `PaxMind.slnx` — çekirdek, çalıştırıcı ve testlerin çözümü
 - `spikes/PerfSpike/` — atılabilir performans denemesi
 
 ## Komutlar
 
 - **Haritayı yeniden üretmek:** `tools/mapgen` içinde `.venv/Scripts/python.exe build.py`
 - **C# derlemek:** `game` içinde `dotnet build PaxMind.csproj`
-- **Oyunu çalıştırıp ekran görüntüsü almak:** `game` içinde `<godot_console.exe> --path . -- --focus=x,y,zoom --select=id --shot=yol.png`
+- **Testler:** kökte `dotnet test core/PaxMind.Core.Tests`
+- **Arayüzsüz çalıştırıcı:** kökte `dotnet run --project core/PaxMind.Runner -c Release -- --days 3650 --chaos --verify`
+- **Oyunu çalıştırıp ekran görüntüsü almak:** `game` içinde `<godot_console.exe> --path . -- --focus=x,y,zoom --select=id --chaos --days=N --shot=yol.png`
 
 ## Ortam
 

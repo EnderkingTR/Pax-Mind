@@ -1,0 +1,79 @@
+﻿// Headless runner: runs the simulation without any UI, measures tick times and checks determinism.
+//
+//   dotnet run --project core/PaxMind.Runner -c Release -- [options]
+//     --days N       days to simulate (default 3650)
+//     --seed N       random seed (default 1)
+//     --threads N    threads for the parallel phases (default: all cores; 1 = single thread)
+//     --chaos        give every playable country the ChaosBrain test brain
+//     --verify       run again single-threaded and compare the final state hashes
+//     --map DIR      folder with provinces.json and countries.json (default: game/assets/map)
+using System.Diagnostics;
+using System.Globalization;
+using PaxMind.Core;
+using PaxMind.Core.Ai;
+using PaxMind.Core.Map;
+
+int days = 3650, threads = Environment.ProcessorCount;
+ulong seed = 1;
+bool chaos = false, verify = false;
+string? mapDir = null;
+
+for (int i = 0; i < args.Length; i++)
+{
+    switch (args[i])
+    {
+        case "--days": days = int.Parse(args[++i], CultureInfo.InvariantCulture); break;
+        case "--seed": seed = ulong.Parse(args[++i], CultureInfo.InvariantCulture); break;
+        case "--threads": threads = int.Parse(args[++i], CultureInfo.InvariantCulture); break;
+        case "--chaos": chaos = true; break;
+        case "--verify": verify = true; break;
+        case "--map": mapDir = args[++i]; break;
+        default:
+            Console.Error.WriteLine($"unknown option {args[i]}");
+            return 2;
+    }
+}
+
+mapDir ??= FindMapFolder();
+var load = Stopwatch.StartNew();
+var map = MapDefinition.Load(mapDir);
+Console.WriteLine($"map: {map.ProvinceCount} provinces, {map.CountryCount} countries, start {map.StartDate:yyyy-MM-dd} (loaded in {load.ElapsedMilliseconds} ms)");
+
+var (hash, sim) = Run(map, seed, days, threads, chaos);
+var s = sim.Stats;
+Console.WriteLine($"simulated {days} days to {sim.World.Today:yyyy-MM-dd} with {threads} thread(s){(chaos ? ", chaos brains" : "")}");
+Console.WriteLine($"tick: avg {s.AverageMs:F3} ms, p99 {s.Percentile(0.99):F3} ms, max {s.MaxMs:F3} ms " +
+                  $"(commands {s.CommandMs / s.Ticks:F3}, systems {s.SystemMs / s.Ticks:F3}, ai {s.AiMs / s.Ticks:F3})");
+Console.WriteLine($"one game year: {s.AverageMs * 365 / 1000:F2} s");
+Console.WriteLine($"commands: {s.CommandsAccepted} accepted, {s.CommandsRejected} rejected");
+Console.WriteLine($"memory: {GC.GetTotalMemory(false) / 1e6:F1} MB");
+Console.WriteLine($"state hash: {hash:X16}");
+
+if (verify)
+{
+    var (single, _) = Run(map, seed, days, 1, chaos);
+    bool same = single == hash;
+    Console.WriteLine($"single-thread hash: {single:X16} -> {(same ? "DETERMINISTIC" : "MISMATCH")}");
+    if (!same) return 1;
+}
+return 0;
+
+static (ulong Hash, Simulation Sim) Run(MapDefinition map, ulong seed, int days, int threads, bool chaos)
+{
+    var sim = new Simulation(new WorldState(map), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads });
+    if (chaos)
+        foreach (var c in map.Countries)
+            if (c.Playable) sim.SetBrain(c.Index, new ChaosBrain());
+    for (int d = 0; d < days; d++) sim.Tick();
+    return (sim.World.ComputeHash(), sim);
+}
+
+static string FindMapFolder()
+{
+    for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+    {
+        string candidate = Path.Combine(dir.FullName, "game", "assets", "map");
+        if (File.Exists(Path.Combine(candidate, "provinces.json"))) return candidate;
+    }
+    throw new DirectoryNotFoundException("game/assets/map not found; pass --map");
+}

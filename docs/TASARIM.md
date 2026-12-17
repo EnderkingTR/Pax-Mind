@@ -282,6 +282,10 @@ Toplam 33 ülke. Macaristan ve Ukrayna gibi sınır komşuları harita kenarınd
 - **Bazı veriler doğrulanmalı:** Yemen cephesi valilik düzeyinde ve yaklaşık. İşgal oranları da tahmini. Doğrulanacaklar Açık Sorular'da.
 - **Deniz bölgeleri ve deniz komşulukları yok.** Kıbrıs, Bahreyn ve adalar şimdilik kara yoluyla bağlı değil.
 - **Sanat yönetimi uygulanmadı.** Renk paleti geçici, yumuşak ve baskı tarzı. Kâğıt dokusu ve tipografi sonra gelecek.
+- **Sınırlar yakınlaşınca pikselli görünüyor.** Gerçek dünyadaki gibi pürüzsüz çizilmeli. Birebir aynı olması şart değil ama iyi olur. Sanat tasarımı aşamasında yapılacak. İki seçenek var:
+  - Pipeline sınırları vektör çizgi olarak da dışa aktarır, Godot bunları çizgi olarak çizer. Sınırlar her yakınlaşmada keskin kalır; gerçek veriye en sadık seçenek budur.
+  - Shader'da kimlik haritası yumuşatılır: işaretli mesafe alanı ya da daha yüksek çözünürlüklü kimlik haritası kullanılır.
+  - Tıklama ve il kimliği raster olarak kalabilir; değişen yalnızca görüntü.
 - **Dışa aktarım ayarı eksik.** `.idmap` ve `.json` dosyaları için Godot dışa aktarım filtresi eklenmeli.
 
 ## 10. Teknik Mimari
@@ -351,6 +355,45 @@ Dünya: 200 ülke, ~8.600 kesim (stres: 19.200), ~4.500 il, ~2.900 ilişki, 1.20
 - **Farklı bilgisayarlar arası determinizm test edilmedi.** Kayan noktalı sayılar farklı işlemcilerde farklı sonuç verebilir. Çok oyunculu mod veya bilgisayarlar arası paylaşılan tekrar (replay) gerekirse sabit noktalı sayılara geçilmesi gerekebilir.
 - Şu anki iş yükünde paralel çalışmanın kazancı küçük, çünkü iş parçacığı yönetim maliyeti işin kendisine yakın. AI ağırlaştıkça kazanç artacak.
 
+### 10.5 Simülasyon Çekirdeği: İskelet (Aşama 2, 2026-12-17)
+
+Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kütüphane olarak kullanıyor.
+
+**Parçalar:**
+- **`MapDefinition`:** Oyun boyunca değişmeyen veri: iller, ülkeler, komşuluklar, güç merkezleri. Harita pipeline'ının JSON çıktısından okunuyor ve yüklenirken tutarlılığı denetleniyor (örneğin komşulukların karşılıklı olması).
+- **`WorldState`:** Oyun sırasında değişen her şey. İl ve ülke dizileri halinde tutuluyor (§10.3, kural 7). Şimdilik yalnızca il sahibi, kontrol eden ve işgal bilgisi var. Değişen iller işaretleniyor, böylece Godot yalnızca onları yeniden boyuyor. `ComputeHash()` tüm durumun özetini çıkarıyor.
+- **Komutlar:** Oyuncunun ve AI'ın her eylemi bir `Command`.
+  - Komut, uygulanacağı anda, herkes için aynı kurallarla denetleniyor (kural 7); reddedilen komut hiçbir şeyi değiştirmiyor.
+  - Gönderilen komutlar bir sonraki tick'in başında uygulanıyor. Sıra: önce gönderen ülke, sonra gönderiliş sırası.
+  - İstenirse her komutun sonucu bir günlüğe yazılıyor (tekrar oynatma ve hata ayıklama için).
+- **Sistemler (`ISystem`):** Her mekanik ayrı bir sistem ve kendi hızında çalışıyor (`Schedule`: günlük, haftalık, aylık, yıllık).
+  - Ülkeler döngüye kademeli dağıtılıyor (§10.3, kural 3).
+  - Bir sistem yalnızca o anda işlediği ülkenin verisini değiştirebiliyor. Bu sayede ülkeler paralel işlenebiliyor.
+- **AI (`ICountryBrain`):** Dünyayı yalnızca okuyor ve oyuncu gibi komut yazıyor. Farklı günlerde düşünüyor, paralel çalışıyor; komutlar ülke sırasıyla kuyruğa giriyor.
+- **Tick sırası:** komutlar (sıralı) → sistemler (ülke başına paralel) → AI (ülke başına paralel) → gün ilerler.
+- **Rastgelelik:** Her kullanım kendi akışını (seed, gün, sahip, amaç) dörtlüsünden türetiyor. Bu yüzden iş parçacıklarının zamanlaması sonucu değiştirmiyor.
+- **Gerçek zaman çekirdekte yok.** Godot'daki `GameClock` saniyede kaç gün simüle edileceğine karar veriyor.
+  - Hızlar saniyede 1, 3, 7, 15 ve 40 gün.
+  - Kare başına en fazla 8 gün simüle ediliyor; böylece ağır bir gün kare hızını düşürmüyor.
+  - Sıra tabanlı mod ileride aynı `Tick()` çağrısını "turu bitir" ile N kez yapacak.
+
+**Test amaçlı parçalar:**
+- `DebugSetController`: bir ilin kontrolünü bir ülkeye veren geliştirici komutu.
+- `ChaosBrain`: rastgele komşu il kapan bir test beyni. Gerçek AI değil; çalıştırıcı ve testlerin komut akışı üretmesi için var.
+
+**Ölçüm** (10 yıl, ChaosBrain, i5-14450HX):
+- Ortalama tick 0,016 ms. Gerçek sistem olmadığı için bu henüz bir taban değer.
+- İlk tick'teki ısınma maliyeti hariç en kötü tick yaklaşık 0,04 ms.
+- Paralel ve tek iş parçacıklı koşular aynı durum özetini veriyor.
+
+**Testler:** `core/PaxMind.Core.Tests` (12 test). Kapsadıkları: harita yükleme, tarih, komut sırası, işgalin sahipliği değiştirmemesi, reddedilen komutun bir şey değiştirmemesi, kademelendirme, paralel ve tek iş parçacıklı koşuların aynı sonucu vermesi, farklı seed'lerin farklı tarih üretmesi.
+
+**Henüz yok, sıradakiler:**
+- Modifier altyapısı (kaynağı kayıtlı etkiler, §10.2). İlk gerçek sistemle birlikte gelecek.
+- Toplum modeli: önce kesim eksenleri (§6.1) ve veri kaynakları kararlaştırılacak.
+- Kayıt ve yükleme.
+- Simülasyonu ayrı bir iş parçacığında çalıştırmak. Şu an Godot'nun ana iş parçacığında çalışıyor; tick'ler yeterince kısa.
+
 ## 11. Kaynak ve Sistem Sadeliği (taslak)
 
 En fazla 3–4 ana kaynak. Örnek aday listesi, kesin değil:
@@ -376,7 +419,7 @@ Savaş operasyonel seviyede tutulur: bölgeler arası hareket eden ordular, ikma
 | **0. Tasarım** | Temel prensipler, kaynak sistemi, bu doküman | Kesinleşmiş tasarım dokümanı |
 | **0.5. Performans denemesi ✅** | Tüm dünya ölçeğinde sahte veriyle (200 ülke, kesimler, AI döngüsü iskeleti) headless C# benchmark | Tamamlandı, bkz. Bölüm 10.4 |
 | **1. Harita prototipi 🟡** | Balkanlar, Orta Doğu, Mısır ve Moldova; Natural Earth'ten Godot'ya pipeline | İlk sürüm çalışıyor (§9.3). Doğrulama ve iyileştirmeler bekliyor. |
-| **2. Simülasyon çekirdeği** | Toplum modeli (kesimler, kamuoyu), basit ekonomi, soyut ordular, diplomasi ve sözleşmeler | Arayüzsüz çalışan simülasyon |
+| **2. Simülasyon çekirdeği 🟡** | Toplum modeli (kesimler, kamuoyu), basit ekonomi, soyut ordular, diplomasi ve sözleşmeler | Arayüzsüz çalışan simülasyon |
 | **3. AI v1** | Pazarlık, kazanan koalisyon, hafıza ve algı | Gözlemci modu: AI'ları izleyip "mantıklı mı?" diye sormak |
 | **4. Oynanabilir dilim** | Oyuncu arayüzü, ulusa sesleniş, istihbarat ve diplomasi ekranları | Arkadaşlarla playtest |
 | **5. Genişleme** | Bilgi savaşı, tüm dünya, sanat, ses | Steam "Coming Soon" sayfası, wishlist |
@@ -428,3 +471,4 @@ Savaş operasyonel seviyede tutulur: bölgeler arası hareket eden ordular, ikma
   - Kısmi işgaller şimdilik il bölünerek değil, oranla gösteriliyor.
 
 - **2026-12-17:** 60 bin km²'den büyük 28 il bölündü (453 → 528 il). Karma yöntem seçildi: lisansı uygun ilçe verisi olan ülkelerde gerçek ilçe sınırları, diğerlerinde merkezler arası çizgi. OpenStreetMap kaynaklı, paylaşımlı-aynı lisans şartlı veri ticari sürüm riski nedeniyle kullanılmadı. GitHub deposu: EnderkingTR/Pax-Mind.
+- **2026-12-17:** Aşama 2 başladı. Simülasyon çekirdeğinin iskeleti yazıldı (§10.5): `core/` altında saf C# kütüphane, arayüzsüz çalıştırıcı ve testler. Godot artık harita verisini çekirdekten okuyor; tarih ve hız kontrolü var. Pikselli sınırların pürüzsüzleştirilmesi sanat tasarımı aşamasına bırakıldı (§9.3).

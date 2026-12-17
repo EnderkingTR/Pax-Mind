@@ -5,4 +5,8 @@
     <Nullable>enable</Nullable>
     <RootNamespace>PaxMind</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- The simulation core is a plain .NET library with no Godot dependency. -->
+    <ProjectReference Include="../core/PaxMind.Core/PaxMind.Core.csproj" />
+  </ItemGroup>
 </Project>
