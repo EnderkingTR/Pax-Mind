@@ -1,0 +1,378 @@
+"""Builds the Pax Mind province map from Natural Earth + scenario_2027.toml.
+
+Usage (from tools/mapgen):  .venv/Scripts/python.exe build.py
+
+Outputs, in game/assets/map/:
+  provinces.idmap  binary: b"PXID", u32 version, u32 width, u32 height, u32 raw_length,
+                   then zlib-compressed width*height little-endian u16 province ids (0 = sea)
+  provinces.json   map metadata and the province list
+  countries.json   country list (playable, de facto, off-map)
+And tools/mapgen/out/preview.png, a country-coloured preview for a quick look.
+"""
+from __future__ import annotations
+
+import json
+import math
+import struct
+import sys
+import tomllib
+import zlib
+from pathlib import Path
+
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+from PIL import Image
+from rasterio import features
+from rasterio.transform import from_origin
+from shapely.geometry import box
+from shapely.ops import unary_union
+
+HERE = Path(__file__).parent
+RAW = HERE / "data" / "raw"
+OUT_GAME = HERE.parent.parent / "game" / "assets" / "map"
+OUT_DEBUG = HERE / "out"
+EQUAL_AREA = 6933  # for km2
+
+# Muted, print-like palette (no neon). Neighbouring countries get different colours.
+PALETTE = ["#C8B48E", "#A9B892", "#D3A28F", "#9EB0C2", "#C9A1A6",
+           "#D6C27A", "#8FAEA6", "#B7A58C", "#BFC79A", "#D9B69A"]
+OFFMAP_COLOR = "#D6D1C4"
+
+
+class BuildError(Exception):
+    pass
+
+
+def load(layer: str) -> gpd.GeoDataFrame:
+    return gpd.read_file(RAW / layer / f"{layer}.shp")
+
+
+def require_all(wanted, found, what: str):
+    missing = sorted(set(wanted) - set(found))
+    if missing:
+        raise BuildError(f"{what}: not found in data: {missing}")
+
+
+def fill_missing_regions(rows: gpd.GeoDataFrame, mask: pd.Series) -> None:
+    """Gives units without a NE region the region of the neighbour they share the longest border with."""
+    for _ in range(20):
+        todo = rows.index[mask & rows["region"].isna()]
+        if len(todo) == 0:
+            return
+        known = rows[mask & rows["region"].notna()]
+        changed = False
+        for i in todo:
+            g = rows.at[i, "geometry"]
+            best, best_len = None, 0.0
+            for j, other in known.iterrows():
+                shared = g.boundary.intersection(other.geometry.boundary).length if g.touches(other.geometry) or g.intersects(other.geometry) else 0.0
+                if shared > best_len:
+                    best, best_len = other["region"], shared
+            if best is not None:
+                rows.at[i, "region"] = best
+                changed = True
+        if not changed:
+            break
+    left = rows.loc[mask & rows["region"].isna(), "ne_name"].tolist()
+    if left:
+        raise BuildError(f"could not assign a region to: {left}")
+
+
+def main() -> int:
+    sc = tomllib.loads((HERE / "scenario_2027.toml").read_text(encoding="utf-8"))
+    m = sc["map"]
+    a0 = load("ne_10m_admin_0_countries")
+    a1 = load("ne_10m_admin_1_states_provinces")
+    dz = load("ne_10m_admin_0_disputed_areas")
+
+    countries = {c["tag"]: c for c in sc["countries"]}
+    ne_to_tag = {ne: c["tag"] for c in sc["countries"] for ne in c["ne"]}
+
+    # ---- 1. base units from admin-1
+    base = a1[a1.adm0_a3.isin(list(ne_to_tag))]
+    rows = gpd.GeoDataFrame({
+        "tag": base["adm0_a3"].map(ne_to_tag).values,
+        "ne_name": base["name"].fillna(base["name_alt"]).fillna("?").values,
+        "region": base["region"].values,
+        "geometry": base.geometry.values,
+    }, crs=base.crs)
+    rows["region"] = rows["region"].where(rows["region"].notna() & (rows["region"] != ""), None)
+    rows["group"] = rows["ne_name"]
+    rows["controller"] = None
+    rows["occupied_share"] = 0.0
+
+    # ---- 2. carve disputed areas out into their own provinces
+    carved = []
+    for cv in sc.get("carve", []):
+        require_all(cv["disputed_names"], dz["NAME"], f"carve {cv['name']}")
+        g = unary_union(dz[dz["NAME"].isin(cv["disputed_names"])].geometry.values)
+        rows["geometry"] = rows.geometry.difference(g)
+        carved.append({"tag": cv["owner"], "ne_name": cv["name"], "region": None, "group": cv["name"],
+                       "controller": cv["controller"], "occupied_share": float(cv["occupied_share"]), "geometry": g})
+    rows = rows[~rows.geometry.is_empty].copy()
+
+    # ---- 3. breakaway regions (at least half of a unit inside the area -> new owner)
+    for br in sc.get("breakaway", []):
+        sel = dz[(dz["NAME"] == br["disputed"]["name"]) & (dz["TYPE"] == br["disputed"]["type"])]
+        if sel.empty:
+            raise BuildError(f"breakaway area not found: {br['disputed']}")
+        area = gpd.GeoSeries([unary_union(sel.geometry.values)], crs=dz.crs).to_crs(EQUAL_AREA).iloc[0]
+        mask = rows["tag"] == br["from"]
+        eq = rows.loc[mask].to_crs(EQUAL_AREA)
+        share = eq.geometry.intersection(area).area / eq.geometry.area
+        moved = share[share >= 0.5].index
+        rows.loc[moved, "tag"] = br["to"]
+        print(f"breakaway {br['from']} -> {br['to']}: {sorted(rows.loc[moved, 'ne_name'])}")
+
+    # ---- 4. reassign by name (de facto control)
+    for ra in sc.get("reassign", []):
+        mask = (rows["tag"] == ra["from"]) & rows["ne_name"].isin(ra["provinces"])
+        require_all(ra["provinces"], rows.loc[mask, "ne_name"], f"reassign {ra['from']}->{ra['to']}")
+        rows.loc[mask, "tag"] = ra["to"]
+
+    # ---- 5. grouping
+    groups_cfg = sc.get("groups", {})
+    for tag, c in countries.items():
+        mask = rows["tag"] == tag
+        if c["merge"] == "all":
+            rows.loc[mask, "group"] = c["name"]
+        elif c["merge"] == "region":
+            fill_missing_regions(rows, mask)
+            rows.loc[mask, "group"] = rows.loc[mask, "region"]
+        for gname, names in groups_cfg.get(tag, {}).items():
+            gm = mask & rows["ne_name"].isin(names)
+            require_all(names, rows.loc[gm, "ne_name"], f"group {tag}/{gname}")
+            rows.loc[gm, "group"] = gname
+
+    if carved:
+        rows = pd.concat([rows, gpd.GeoDataFrame(carved, crs=rows.crs)], ignore_index=True)
+
+    prov = rows.dissolve(by=["tag", "group"], aggfunc={"controller": "first", "occupied_share": "max"}).reset_index()
+    prov = prov.rename(columns={"group": "name"})
+    prov["playable"] = True
+    prov["controller"] = prov["controller"].where(prov["controller"].notna(), prov["tag"])
+
+    # ---- 6. partial occupations and power centres
+    def find(country: str, name: str) -> int:
+        hit = prov.index[(prov["tag"] == country) & (prov["name"] == name)]
+        if len(hit) != 1:
+            raise BuildError(f"province not found: {country}/{name}")
+        return hit[0]
+
+    prov["occupier"] = None
+    prov["occupation_note"] = None
+    for oc in sc.get("occupation", []):
+        i = find(oc["country"], oc["province"])
+        prov.at[i, "occupier"] = oc["occupier"]
+        prov.at[i, "occupied_share"] = float(oc["share"])
+        prov.at[i, "occupation_note"] = oc.get("note")
+    full = prov["controller"] != prov["tag"]
+    prov.loc[full, "occupier"] = prov.loc[full, "controller"]
+
+    prov["power_center"] = None
+    power_centers = []
+    for pc in sc.get("power_center", []):
+        for name in pc["provinces"]:
+            prov.at[find(pc["country"], name), "power_center"] = pc["key"]
+        power_centers.append({k: pc[k] for k in ("key", "name", "country", "level")})
+
+    # ---- 7. off-map context land and dependencies
+    bbox_ll = box(m["lon_min"], m["lat_min"], m["lon_max"], m["lat_max"])
+    deps = sc.get("dependencies", {})
+    used = set(ne_to_tag) | set(deps)
+    off = a0[~a0["ADM0_A3"].isin(list(used)) & a0.intersects(bbox_ll)]
+    off_rows = gpd.GeoDataFrame({
+        "tag": off["ADM0_A3"].values, "name": off["NAME"].values, "geometry": off.geometry.values}, crs=a0.crs)
+    off_rows["playable"] = False
+    dep_src = a0[a0["ADM0_A3"].isin(list(deps))]
+    dep_rows = gpd.GeoDataFrame({
+        "tag": [deps[c]["owner"] for c in dep_src["ADM0_A3"]],
+        "name": [deps[c]["name"] for c in dep_src["ADM0_A3"]],
+        "geometry": dep_src.geometry.values}, crs=a0.crs)
+    dep_rows["playable"] = False
+    for df in (off_rows, dep_rows):
+        df["controller"] = df["tag"]
+        df["occupied_share"] = 0.0
+        df["occupier"] = None
+        df["occupation_note"] = None
+        df["power_center"] = None
+
+    allp = pd.concat([prov, dep_rows, off_rows], ignore_index=True)
+    allp = gpd.GeoDataFrame(allp, crs=a0.crs)
+    allp["geometry"] = allp.geometry.intersection(bbox_ll)
+    allp = allp[~allp.geometry.is_empty].copy()
+    allp["area_km2"] = allp.to_crs(EQUAL_AREA).geometry.area / 1e6
+
+    # stable ids: playable first, then the rest; sorted by tag and name
+    allp = allp.sort_values(by=["playable", "tag", "name"], ascending=[False, True, True]).reset_index(drop=True)
+    allp["id"] = np.arange(1, len(allp) + 1)
+    if allp["id"].max() > 65535:
+        raise BuildError("too many provinces for u16 ids")
+
+    # ---- 8. project and rasterise
+    proj = allp.to_crs(m["projection"])
+    frame = gpd.GeoSeries([bbox_ll.segmentize(0.25)], crs=a0.crs).to_crs(m["projection"]).iloc[0]
+    xmin, ymin, xmax, ymax = frame.bounds
+    width = int(m["width"])
+    px = (xmax - xmin) / width
+    height = int(math.ceil((ymax - ymin) / px))
+    transform = from_origin(xmin, ymax, px, px)
+
+    order = list(proj[~proj["playable"]].itertuples()) + list(proj[proj["playable"]].itertuples())
+    shapes = [(r.geometry, int(r.id)) for r in order]
+    ids = features.rasterize(shapes, out_shape=(height, width), transform=transform, fill=0, dtype="uint16")
+
+    # tiny provinces must still own pixels
+    counts = np.bincount(ids.ravel(), minlength=int(allp["id"].max()) + 1)
+    for r in proj.itertuples():
+        if counts[r.id] == 0:
+            mask = features.rasterize([(r.geometry, 1)], out_shape=(height, width), transform=transform,
+                                      fill=0, dtype="uint8", all_touched=True).astype(bool)
+            ids[mask] = r.id
+            print(f"note: {r.tag}/{r.name} needed all_touched rasterisation ({mask.sum()} px)")
+    counts = np.bincount(ids.ravel(), minlength=int(allp["id"].max()) + 1)
+    lost = [f"{r.tag}/{r.name}" for r in proj.itertuples() if counts[r.id] == 0]
+    if lost:
+        raise BuildError(f"provinces without pixels: {lost}")
+
+    # ---- 9. adjacency and label positions from the raster
+    def pairs(a, b):
+        mask = (a != b) & (a > 0) & (b > 0)
+        p = np.stack([a[mask], b[mask]], axis=1)
+        p.sort(axis=1)
+        return p
+
+    adj = np.unique(np.concatenate([pairs(ids[:, :-1], ids[:, 1:]), pairs(ids[:-1, :], ids[1:, :])]), axis=0)
+    neighbours: dict[int, set[int]] = {}
+    for a, b in adj:
+        neighbours.setdefault(int(a), set()).add(int(b))
+        neighbours.setdefault(int(b), set()).add(int(a))
+
+    yy, xx = np.indices(ids.shape)
+    flat = ids.ravel()
+    cx = np.bincount(flat, weights=xx.ravel(), minlength=len(counts)) / np.maximum(counts, 1)
+    cy = np.bincount(flat, weights=yy.ravel(), minlength=len(counts)) / np.maximum(counts, 1)
+
+    # ---- 10. countries and colours
+    # "Near" countries (touching, or across a narrow sea up to ~180 km) must not share a colour.
+    tags_by_id = dict(zip(allp["id"], allp["tag"]))
+    tag_index = {t: i for i, t in enumerate(sorted(set(allp["tag"])))}
+    id_to_tagidx = np.zeros(len(counts), dtype=np.int32) - 1
+    for pid, t in tags_by_id.items():
+        if t in countries:
+            id_to_tagidx[pid] = tag_index[t]
+    coarse = id_to_tagidx[ids[::4, ::4]]
+    near_pairs = set()
+    for s in range(1, 31):
+        for a, b in ((coarse[:, :-s], coarse[:, s:]), (coarse[:-s, :], coarse[s:, :])):
+            mask = (a != b) & (a >= 0) & (b >= 0)
+            if mask.any():
+                near_pairs.update(map(tuple, np.unique(np.stack([a[mask], b[mask]], 1), axis=0)))
+    idx_to_tag = {i: t for t, i in tag_index.items()}
+    country_adj: dict[str, set[str]] = {}
+    for a, b in near_pairs:
+        ta, tb = idx_to_tag[int(a)], idx_to_tag[int(b)]
+        country_adj.setdefault(ta, set()).add(tb)
+        country_adj.setdefault(tb, set()).add(ta)
+    colors: dict[str, str] = {}
+    used_count = {c: 0 for c in PALETTE}
+    playable_tags = sorted(countries, key=lambda t: (-len(country_adj.get(t, ())), t))
+    for t in playable_tags:
+        taken = {colors.get(n) for n in country_adj.get(t, ())}
+        free = [c for c in PALETTE if c not in taken] or PALETTE
+        pick = min(free, key=lambda c: (used_count[c], PALETTE.index(c)))  # balance the palette
+        colors[t] = pick
+        used_count[pick] += 1
+
+    country_list = []
+    for t in sorted(countries):
+        c = countries[t]
+        country_list.append({"tag": t, "name": c["name"], "name_tr": c["name_tr"], "kind": c["kind"],
+                             "playable": True, "color": colors[t]})
+    for t, name in sorted(set(zip(allp.loc[~allp["playable"], "tag"], allp.loc[~allp["playable"], "name"]))):
+        if t in countries or any(cl["tag"] == t for cl in country_list):
+            continue
+        country_list.append({"tag": t, "name": "United Kingdom" if t == "GBR" else name, "name_tr": None,
+                             "kind": "offmap", "playable": False, "color": OFFMAP_COLOR})
+
+    # ---- 11. write outputs
+    OUT_GAME.mkdir(parents=True, exist_ok=True)
+    OUT_DEBUG.mkdir(parents=True, exist_ok=True)
+
+    raw = ids.astype("<u2").tobytes()
+    packed = zlib.compress(raw, 9)
+    with open(OUT_GAME / "provinces.idmap", "wb") as f:
+        f.write(b"PXID")
+        f.write(struct.pack("<IIII", 1, width, height, len(raw)))
+        f.write(packed)
+
+    def clean(v):
+        return None if v is None or (isinstance(v, float) and math.isnan(v)) else v
+
+    provinces_out = []
+    for r in allp.itertuples():
+        provinces_out.append({
+            "id": int(r.id),
+            "key": f"{r.tag}:{r.name}",
+            "name": r.name,
+            "owner": r.tag,
+            "controller": r.controller,
+            "occupier": clean(r.occupier),
+            "occupied_share": round(float(r.occupied_share), 3),
+            "occupation_note": clean(r.occupation_note),
+            "power_center": clean(r.power_center),
+            "playable": bool(r.playable),
+            "area_km2": round(float(r.area_km2), 1),
+            "pixels": int(counts[r.id]),
+            "center": [round(float(cx[r.id]), 1), round(float(cy[r.id]), 1)],
+            "neighbors": sorted(neighbours.get(int(r.id), set())),
+        })
+
+    meta = {
+        "scenario": "2027-01-01",
+        "width": width, "height": height,
+        "projection": m["projection"],
+        "transform": [transform.a, transform.b, transform.c, transform.d, transform.e, transform.f],
+        "source": "Natural Earth 10m (public domain), with Pax Mind scenario edits",
+        "power_centers": power_centers,
+    }
+    (OUT_GAME / "provinces.json").write_text(
+        json.dumps({"meta": meta, "provinces": provinces_out}, ensure_ascii=False, indent=1), encoding="utf-8")
+    (OUT_GAME / "countries.json").write_text(
+        json.dumps({"countries": country_list}, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    # preview
+    lut = np.zeros((len(counts), 3), dtype=np.uint8)
+    lut[0] = (201, 214, 216)
+    color_of = {cl["tag"]: cl["color"] for cl in country_list}
+    for r in allp.itertuples():
+        h = color_of.get(r.tag, OFFMAP_COLOR).lstrip("#")
+        lut[r.id] = tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+    img = lut[ids]
+    border = np.zeros(ids.shape, dtype=bool)
+    border[:, 1:] |= ids[:, 1:] != ids[:, :-1]
+    border[1:, :] |= ids[1:, :] != ids[:-1, :]
+    img[border] = (img[border] * 0.6).astype(np.uint8)
+    Image.fromarray(img).save(OUT_DEBUG / "preview.png")
+
+    # summary
+    n_play = int(allp["playable"].sum())
+    print(f"map {width}x{height}, {px / 1000:.2f} km/px, {n_play} playable provinces, {len(allp) - n_play} other")
+    print(f"idmap {len(packed) / 1e6:.2f} MB compressed ({len(raw) / 1e6:.1f} MB raw)")
+    small = allp[allp["playable"]].nsmallest(5, "area_km2")[["tag", "name", "area_km2"]]
+    large = allp[allp["playable"]].nlargest(5, "area_km2")[["tag", "name", "area_km2"]]
+    print("smallest:", [(t, n, round(a)) for t, n, a in small.itertuples(index=False)])
+    print("largest :", [(t, n, round(a)) for t, n, a in large.itertuples(index=False)])
+    per = allp[allp["playable"]].groupby("tag").size().to_dict()
+    print("per country:", per)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    try:
+        sys.exit(main())
+    except BuildError as e:
+        print(f"BUILD ERROR: {e}", file=sys.stderr)
+        sys.exit(1)

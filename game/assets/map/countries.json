@@ -1,0 +1,572 @@
+{
+ "countries": [
+  {
+   "tag": "ALB",
+   "name": "Albania",
+   "name_tr": "Arnavutluk",
+   "kind": "state",
+   "playable": true,
+   "color": "#D6C27A"
+  },
+  {
+   "tag": "ARE",
+   "name": "United Arab Emirates",
+   "name_tr": "Birleşik Arap Emirlikleri",
+   "kind": "state",
+   "playable": true,
+   "color": "#9EB0C2"
+  },
+  {
+   "tag": "BGR",
+   "name": "Bulgaria",
+   "name_tr": "Bulgaristan",
+   "kind": "state",
+   "playable": true,
+   "color": "#8FAEA6"
+  },
+  {
+   "tag": "BHR",
+   "name": "Bahrain",
+   "name_tr": "Bahreyn",
+   "kind": "state",
+   "playable": true,
+   "color": "#8FAEA6"
+  },
+  {
+   "tag": "BIH",
+   "name": "Bosnia and Herzegovina",
+   "name_tr": "Bosna-Hersek",
+   "kind": "state",
+   "playable": true,
+   "color": "#B7A58C"
+  },
+  {
+   "tag": "CYN",
+   "name": "Northern Cyprus",
+   "name_tr": "KKTC",
+   "kind": "defacto",
+   "playable": true,
+   "color": "#C8B48E"
+  },
+  {
+   "tag": "CYP",
+   "name": "Cyprus",
+   "name_tr": "Kıbrıs",
+   "kind": "state",
+   "playable": true,
+   "color": "#A9B892"
+  },
+  {
+   "tag": "EGY",
+   "name": "Egypt",
+   "name_tr": "Mısır",
+   "kind": "state",
+   "playable": true,
+   "color": "#D9B69A"
+  },
+  {
+   "tag": "GRC",
+   "name": "Greece",
+   "name_tr": "Yunanistan",
+   "kind": "state",
+   "playable": true,
+   "color": "#D9B69A"
+  },
+  {
+   "tag": "HRV",
+   "name": "Croatia",
+   "name_tr": "Hırvatistan",
+   "kind": "state",
+   "playable": true,
+   "color": "#C8B48E"
+  },
+  {
+   "tag": "IRN",
+   "name": "Iran",
+   "name_tr": "İran",
+   "kind": "state",
+   "playable": true,
+   "color": "#A9B892"
+  },
+  {
+   "tag": "IRQ",
+   "name": "Iraq",
+   "name_tr": "Irak",
+   "kind": "state",
+   "playable": true,
+   "color": "#9EB0C2"
+  },
+  {
+   "tag": "ISR",
+   "name": "Israel",
+   "name_tr": "İsrail",
+   "kind": "state",
+   "playable": true,
+   "color": "#C9A1A6"
+  },
+  {
+   "tag": "JOR",
+   "name": "Jordan",
+   "name_tr": "Ürdün",
+   "kind": "state",
+   "playable": true,
+   "color": "#BFC79A"
+  },
+  {
+   "tag": "KOS",
+   "name": "Kosovo",
+   "name_tr": "Kosova",
+   "kind": "state",
+   "playable": true,
+   "color": "#9EB0C2"
+  },
+  {
+   "tag": "KWT",
+   "name": "Kuwait",
+   "name_tr": "Kuveyt",
+   "kind": "state",
+   "playable": true,
+   "color": "#C9A1A6"
+  },
+  {
+   "tag": "LBN",
+   "name": "Lebanon",
+   "name_tr": "Lübnan",
+   "kind": "state",
+   "playable": true,
+   "color": "#B7A58C"
+  },
+  {
+   "tag": "MDA",
+   "name": "Moldova",
+   "name_tr": "Moldova",
+   "kind": "state",
+   "playable": true,
+   "color": "#B7A58C"
+  },
+  {
+   "tag": "MKD",
+   "name": "North Macedonia",
+   "name_tr": "Kuzey Makedonya",
+   "kind": "state",
+   "playable": true,
+   "color": "#D3A28F"
+  },
+  {
+   "tag": "MNE",
+   "name": "Montenegro",
+   "name_tr": "Karadağ",
+   "kind": "state",
+   "playable": true,
+   "color": "#8FAEA6"
+  },
+  {
+   "tag": "OMN",
+   "name": "Oman",
+   "name_tr": "Umman",
+   "kind": "state",
+   "playable": true,
+   "color": "#D3A28F"
+  },
+  {
+   "tag": "PSE",
+   "name": "Palestine",
+   "name_tr": "Filistin",
+   "kind": "state",
+   "playable": true,
+   "color": "#D6C27A"
+  },
+  {
+   "tag": "QAT",
+   "name": "Qatar",
+   "name_tr": "Katar",
+   "kind": "state",
+   "playable": true,
+   "color": "#BFC79A"
+  },
+  {
+   "tag": "ROU",
+   "name": "Romania",
+   "name_tr": "Romanya",
+   "kind": "state",
+   "playable": true,
+   "color": "#BFC79A"
+  },
+  {
+   "tag": "SAU",
+   "name": "Saudi Arabia",
+   "name_tr": "Suudi Arabistan",
+   "kind": "state",
+   "playable": true,
+   "color": "#C8B48E"
+  },
+  {
+   "tag": "SNA",
+   "name": "Sanaa Authority",
+   "name_tr": "Sana Yönetimi",
+   "kind": "defacto",
+   "playable": true,
+   "color": "#D9B69A"
+  },
+  {
+   "tag": "SRB",
+   "name": "Serbia",
+   "name_tr": "Sırbistan",
+   "kind": "state",
+   "playable": true,
+   "color": "#A9B892"
+  },
+  {
+   "tag": "SVN",
+   "name": "Slovenia",
+   "name_tr": "Slovenya",
+   "kind": "state",
+   "playable": true,
+   "color": "#A9B892"
+  },
+  {
+   "tag": "SYR",
+   "name": "Syria",
+   "name_tr": "Suriye",
+   "kind": "state",
+   "playable": true,
+   "color": "#D3A28F"
+  },
+  {
+   "tag": "TRN",
+   "name": "Transnistria",
+   "name_tr": "Transdinyester",
+   "kind": "defacto",
+   "playable": true,
+   "color": "#C8B48E"
+  },
+  {
+   "tag": "TUR",
+   "name": "Turkey",
+   "name_tr": "Türkiye",
+   "kind": "state",
+   "playable": true,
+   "color": "#C9A1A6"
+  },
+  {
+   "tag": "YEM",
+   "name": "Yemen",
+   "name_tr": "Yemen",
+   "kind": "state",
+   "playable": true,
+   "color": "#D6C27A"
+  },
+  {
+   "tag": "AFG",
+   "name": "Afghanistan",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "ARM",
+   "name": "Armenia",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "AUT",
+   "name": "Austria",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "AZE",
+   "name": "Azerbaijan",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "BRT",
+   "name": "Bir Tawil",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "CAF",
+   "name": "Central African Rep.",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "CMR",
+   "name": "Cameroon",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "CNM",
+   "name": "Cyprus U.N. Buffer Zone",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "CZE",
+   "name": "Czechia",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "DEU",
+   "name": "Germany",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "DJI",
+   "name": "Djibouti",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "DZA",
+   "name": "Algeria",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "ERI",
+   "name": "Eritrea",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "ETH",
+   "name": "Ethiopia",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "GBR",
+   "name": "United Kingdom",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "GEO",
+   "name": "Georgia",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "HUN",
+   "name": "Hungary",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "ITA",
+   "name": "Italy",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "KAB",
+   "name": "Baikonur",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "KAZ",
+   "name": "Kazakhstan",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "LBY",
+   "name": "Libya",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "MLT",
+   "name": "Malta",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "NER",
+   "name": "Niger",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "NGA",
+   "name": "Nigeria",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "PAK",
+   "name": "Pakistan",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "POL",
+   "name": "Poland",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "RUS",
+   "name": "Russia",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "SDN",
+   "name": "Sudan",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "SDS",
+   "name": "S. Sudan",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "SMR",
+   "name": "San Marino",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "SOL",
+   "name": "Somaliland",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "SOM",
+   "name": "Somalia",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "SVK",
+   "name": "Slovakia",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "TCD",
+   "name": "Chad",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "TKM",
+   "name": "Turkmenistan",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "TUN",
+   "name": "Tunisia",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "UKR",
+   "name": "Ukraine",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "UZB",
+   "name": "Uzbekistan",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "VAT",
+   "name": "Vatican",
+   "name_tr": null,
+   "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  }
+ ]
+}

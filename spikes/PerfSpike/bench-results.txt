@@ -1,0 +1,63 @@
+CPU threads: 16, .NET 9.0.11, Server GC: False
+
+--- parallel, staggered, lookahead 12 months, 10 years
+world: 200 countries, 8616 segments, 4496 provinces, 2913 relations, 1200 armies
+world generation: 13 ms, world memory: 5.2 MB
+tick ms  avg 0.272 | p50 0.266 | p95 0.404 | p99 0.459 | max 1.059
+phases ms/tick  apply 0.007 | local 0.091 | relations 0.013 | ai 0.160
+speed: 3680 days/s, 0.10 s per game year
+ai: 24332 deliberations, 60180 commands applied (16.5/day)
+    SetPolicy 8362, Speech 9703, Propaganda 7255, TradeDeal 534, Threaten 33743, Concede 558, DeclareWar 25
+    sanity: mean approval 0.88, mean stability 0.95, wars 25
+gc: gen0 3, gen1 1, gen2 0, allocated 9.6 KB/tick
+non-finite values: 0
+
+--- single thread, staggered, lookahead 12 months, 5 years
+world: 200 countries, 8616 segments, 4496 provinces, 2913 relations, 1200 armies
+world generation: 5 ms, world memory: 5.2 MB
+tick ms  avg 0.489 | p50 0.481 | p95 0.621 | p99 0.787 | max 0.975
+phases ms/tick  apply 0.002 | local 0.231 | relations 0.003 | ai 0.252
+speed: 2044 days/s, 0.18 s per game year
+ai: 12166 deliberations, 40405 commands applied (22.1/day)
+    SetPolicy 7965, Speech 6927, Propaganda 5066, TradeDeal 534, Threaten 19461, Concede 429, DeclareWar 23
+    sanity: mean approval 0.88, mean stability 0.95, wars 23
+gc: gen0 0, gen1 0, gen2 0, allocated 0.1 KB/tick
+non-finite values: 0
+
+--- parallel, not staggered, lookahead 12 months, 5 years
+world: 200 countries, 8616 segments, 4496 provinces, 2913 relations, 1200 armies
+world generation: 5 ms, world memory: 5.2 MB
+tick ms  avg 0.113 | p50 0.023 | p95 0.389 | p99 1.431 | max 1.998
+phases ms/tick  apply 0.002 | local 0.055 | relations 0.007 | ai 0.049
+speed: 8866 days/s, 0.04 s per game year
+ai: 12200 deliberations, 40128 commands applied (22.0/day)
+    SetPolicy 7956, Speech 6945, Propaganda 5038, TradeDeal 485, Threaten 19273, Concede 406, DeclareWar 25
+    sanity: mean approval 0.88, mean stability 0.95, wars 25
+gc: gen0 1, gen1 0, gen2 0, allocated 9.6 KB/tick
+non-finite values: 0
+
+--- parallel, staggered, lookahead 24 months, 5 years
+world: 200 countries, 19200 segments, 4496 provinces, 3019 relations, 1200 armies
+world generation: 16 ms, world memory: 13.5 MB
+tick ms  avg 0.446 | p50 0.440 | p95 0.559 | p99 0.609 | max 1.165
+phases ms/tick  apply 0.004 | local 0.182 | relations 0.007 | ai 0.253
+speed: 2242 days/s, 0.16 s per game year
+ai: 12166 deliberations, 39234 commands applied (21.5/day)
+    SetPolicy 8254, Speech 6266, Propaganda 5525, TradeDeal 522, Threaten 18179, Concede 476, DeclareWar 12
+    sanity: mean approval 0.89, mean stability 0.95, wars 12
+gc: gen0 2, gen1 1, gen2 0, allocated 10.5 KB/tick
+non-finite values: 0
+
+==================== SUMMARY ====================
+Scenario                                                               avg     p99     max   days/s  s/year
+A. World, parallel, staggered (target setup)                         0.272   0.459   1.059     3680    0.10
+B. World, single thread, staggered (weak CPU proxy)                  0.489   0.787   0.975     2044    0.18
+C. World, parallel, NOT staggered (everything on the same day)       0.113   1.431   1.998     8866    0.04
+D. Stress: 96 segments in every country, 24-month AI lookahead       0.446   0.609   1.165     2242    0.16
+(tick times in ms)
+
+==================== DETERMINISM ====================
+parallel run 1 : 55C84769DCEE1BD7
+parallel run 2 : 55C84769DCEE1BD7
+single thread  : 55C84769DCEE1BD7
+OK: identical after 730 days

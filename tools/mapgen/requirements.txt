@@ -1,0 +1,8 @@
+# Map pipeline: Natural Earth -> province ID map and province data for Godot
+geopandas
+shapely
+pyogrio
+pyproj
+numpy
+pillow
+rasterio

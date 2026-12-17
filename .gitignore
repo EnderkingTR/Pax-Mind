@@ -1,0 +1,26 @@
+# .NET
+bin/
+obj/
+*.user
+
+# Godot
+.godot/
+*.import.tmp
+export/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Downloaded raw map data (re-downloaded by tools/mapgen/download.py)
+tools/mapgen/data/raw/
+tools/mapgen/out/
+
+# OS / editors
+*.lnk
+Thumbs.db
+.DS_Store
+.vs/
+.vscode/
+.idea/

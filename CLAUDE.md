@@ -1,0 +1,60 @@
+# Pax Mind
+
+2D, günümüz dünyasında geçen, gerçek sınırlara sadık bir büyük strateji oyunu. Ayırt edici özelliği, gerçek liderler gibi davranan AI'lar. Odak fetih değil, siyaset: toplumun kesimleri (yaş, eğitim, yerleşim, kimlik), iç politika, bilgi savaşı ve ulusa sesleniş. "Pax Mind" geçici bir isim.
+
+**Tam tasarım ve kararlar:** `docs/TASARIM.md`. Her yeni kararda bu dosyanın "Karar Günlüğü" ve "Açık Sorular" bölümlerini güncelle.
+
+## Değişmez Kurallar
+
+1. **"AI ile yapılmış" görünmemeli. Bu kritik.** AI ile üretilmiş görsel yok, jenerik "epic" metin yok, neon veya mor gradyan yok. Metinler kısa ve kuru, diplomatik telgraf üslubunda.
+2. **Oyunun içinde LLM yok.** AI kurallara ve modellere dayalı: Selectorate theory, Fearon'un pazarlık modeli, koalisyon sözleşmeleri, hafıza ve algı.
+3. **Simülasyon deterministik ve tick tabanlı.** Gerçek saate bağlı değil. Tüm eylemler komut kuyruğundan girer. Duraklatılabilir gerçek zaman ve ileride eklenecek sıra tabanlı mod aynı çekirdeği kullanır.
+4. **Çekirdek motordan bağımsız, saf C#.** Godot 4 yalnızca görüntüleme ve arayüz katmanı. Çekirdek, arayüzsüz modda AI'a-karşı-AI testleri koşturabilmeli.
+5. **Yaşayan gerçek liderlerin isim ve yüzleri kullanılmaz.**
+6. **Öğrenmesi kolay, ustalaşması zor.** Az sistem, derin etkileşim. Yeni bir mekanik eklemeden önce mevcut sistemlerle çözülüp çözülemeyeceği sorulur.
+7. **AI ülkeler oyuncuyla aynı kurallara tabidir.** Hile ya da kural esnetme yok.
+8. **Performans baştan tasarlanır** (TASARIM.md §10.3). Kesimler ülke seviyesinde tutulur. Sistemler farklı hızlarda güncellenir. AI düşünmesi günlere yayılır. Her ülke yalnızca ilgili ülkeleri değerlendirir. Paralel hesaplama değişmez bir anlık görüntü üzerinden yapılır, komutlar sabit sırayla uygulanır. Performans headless runner ile sürekli ölçülür.
+9. **Esnek altyapı:** Yeni mekanik, sistem hattına eklenen yeni bir sistemdir. Tüm etkiler kaynağıyla birlikte modifier olarak kaydedilir, böylece açıklanabilir. İçerik koda değil veri dosyalarına yazılır.
+
+## Kullanıcı ve Çalışma Şekli
+
+- Kullanıcı bilgisayar mühendisliği öğrencisi. Altyapısı var ama kodu tek başına yazacak seviyede değil. **Kodu Claude yazar.** Kullanıcı yönlendirir, inceler ve kararları verir. Kod ve kararlar kısa gerekçelerle açıklanmalı.
+- Zamanı kısıtlı (okul ve iş). Okulun olmadığı günlerde çalışılır. İşler oturum başına bitirilebilir parçalara bölünmeli.
+- İletişim dili Türkçe. Kod, tanımlayıcılar ve commit mesajları İngilizce.
+- Steam sayfası, kullanıcının diğer oyunu gelir getirdikten sonra açılacak. Bu yakın vadeli bir hedef değil.
+
+## Mevcut Aşama
+
+**Aşama 0.5 tamamlandı** (performans denemesi, `spikes/PerfSpike/`, sonuçlar TASARIM.md §10.4: tüm dünya ortalama tick 0,27 ms, bütçe 5 ms, determinizm doğrulandı). Deneme kodu atılabilir; gerçek çekirdeğe kopyalanmaz, dersleri taşınır.
+
+Tartışmalı bölgeler politikası kararlaştırıldı (`docs/TARTISMALI_BOLGELER.md`). Başlangıç tarihi 1 Ocak 2027. Haritada fiili kontrol gösterilir, talepler ayrı katmanda tutulur, işgal sahipliği değiştirmez. Yer adları oyuncunun ülkesine göre değişir.
+
+**Aşama 1 (harita prototipi) ilk sürümü çalışıyor** (TASARIM.md §9.3). Kapsam: Balkanlar, Orta Doğu, Mısır ve Moldova (33 ülke, §9.1). ABD, Rusya, AB ve Çin harita dışı güçler olarak sade bir AI ile yer alacak (§9.2). Bilinen eksikler §9.3'te listeli.
+
+## Proje Yapısı
+
+- `docs/` — tasarım (TASARIM.md) ve tartışmalı bölgeler (TARTISMALI_BOLGELER.md)
+- `tools/mapgen/` — harita pipeline'ı (Python). Kararlar `scenario_2027.toml` dosyasında, nasıl çalıştırılacağı README.md'de.
+- `game/` — Godot 4.8 C# projesi
+  - `scripts/Main.cs` — giriş noktası
+  - `scripts/Map/` — harita verisi ve kamera
+  - `shaders/map.gdshader` — harita çizimi
+  - `assets/map/` — pipeline çıktısı; elle düzenlenmez
+- `spikes/PerfSpike/` — atılabilir performans denemesi
+
+## Komutlar
+
+- **Haritayı yeniden üretmek:** `tools/mapgen` içinde `.venv/Scripts/python.exe build.py`
+- **C# derlemek:** `game` içinde `dotnet build PaxMind.csproj`
+- **Oyunu çalıştırıp ekran görüntüsü almak:** `game` içinde `<godot_console.exe> --path . -- --focus=x,y,zoom --select=id --shot=yol.png`
+
+## Ortam
+
+- Windows 11, Intel i5-14450HX (16 iş parçacığı).
+- **Godot 4.8 .NET (Mono)**, winget ile kuruldu:
+  `C:\Users\nadir\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine.Mono_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.8-stable_mono_win64\`
+  (Komut satırı için `..._console.exe`.) Steam sürümü .NET desteklemediği için kullanılmadı.
+- **.NET 10 SDK zorunlu** (Godot 4.8 bunu istiyor). .NET 9 SDK da kurulu.
+- Godot C# projeleri `Godot.NET.Sdk/4.8.0` ve `net10.0` hedefiyle derleniyor. Godot `.csproj` dosyasını kendisi oluşturmayabilir; gerekirse elle yazılır.
+- **Python 3.14.** Harita pipeline'ının sanal ortamı `tools/mapgen/.venv` içinde: geopandas, shapely, pyogrio, pyproj, numpy, pillow, rasterio. Paket listesi `tools/mapgen/requirements.txt`.
+- Git deposu: https://github.com/EnderkingTR/Pax-Mind (ana dal `main`).

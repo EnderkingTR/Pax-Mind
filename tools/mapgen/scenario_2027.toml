@@ -1,0 +1,218 @@
+# Pax Mind — başlangıç haritası senaryosu (1 Ocak 2027)
+#
+# Kaynak: Natural Earth 10m (public domain), admin-0 ve admin-1 katmanları.
+# Bu dosya, ham veriye uygulanan kararları tutar. Kurallar: docs/TARTISMALI_BOLGELER.md
+#   - Toprak = fiili kontrol (K1)
+#   - İşgal sahipliği değiştirmez, "controller" ve "occupied_share" ile gösterilir (K4)
+#   - Kısmi kontrol şimdilik il bölünerek değil, işgal oranıyla gösterilir (K8 sonraya kaldı)
+# "VERIFY" etiketli satırlar Aşama 1 sonunda son kez kontrol edilecek.
+
+# ---------------------------------------------------------------------------
+# Oynanabilir ülkeler (TOML kuralı gereği en üstte; tablo başlıklarından önce).
+#   ne     : Natural Earth ADM0_A3 kodları (illeri buradan alınır)
+#   merge  : "none" (NE illeri olduğu gibi), "region" (NE region alanına göre birleştir),
+#            "all" (tek il)
+#   groups : elle gruplama. Grup adı -> NE il adları. Listede olmayan iller ayrı kalır.
+#   kind   : "state" (tanınan devlet), "defacto" (tanınmamış fiili devlet)
+# ---------------------------------------------------------------------------
+countries = [
+  { tag = "SVN", name = "Slovenia",               name_tr = "Slovenya",               ne = ["SVN"], merge = "region", kind = "state" },
+  { tag = "HRV", name = "Croatia",                name_tr = "Hırvatistan",            ne = ["HRV"], merge = "none",   kind = "state" },
+  { tag = "BIH", name = "Bosnia and Herzegovina", name_tr = "Bosna-Hersek",           ne = ["BIH"], merge = "none",   kind = "state" },
+  { tag = "SRB", name = "Serbia",                 name_tr = "Sırbistan",              ne = ["SRB"], merge = "none",   kind = "state" },
+  { tag = "MNE", name = "Montenegro",             name_tr = "Karadağ",                ne = ["MNE"], merge = "none",   kind = "state" },
+  { tag = "KOS", name = "Kosovo",                 name_tr = "Kosova",                 ne = ["KOS"], merge = "region", kind = "state" },
+  { tag = "ALB", name = "Albania",                name_tr = "Arnavutluk",             ne = ["ALB"], merge = "none",   kind = "state" },
+  { tag = "MKD", name = "North Macedonia",        name_tr = "Kuzey Makedonya",        ne = ["MKD"], merge = "region", kind = "state" },
+  { tag = "BGR", name = "Bulgaria",               name_tr = "Bulgaristan",            ne = ["BGR"], merge = "none",   kind = "state" },
+  { tag = "ROU", name = "Romania",                name_tr = "Romanya",                ne = ["ROU"], merge = "none",   kind = "state" },
+  { tag = "GRC", name = "Greece",                 name_tr = "Yunanistan",             ne = ["GRC"], merge = "none",   kind = "state" },
+  { tag = "MDA", name = "Moldova",                name_tr = "Moldova",                ne = ["MDA"], merge = "none",   kind = "state" },
+  { tag = "TRN", name = "Transnistria",           name_tr = "Transdinyester",         ne = [],      merge = "all",    kind = "defacto" },
+  { tag = "TUR", name = "Turkey",                 name_tr = "Türkiye",                ne = ["TUR"], merge = "none",   kind = "state" },
+  { tag = "CYP", name = "Cyprus",                 name_tr = "Kıbrıs",                 ne = ["CYP"], merge = "none",   kind = "state" },
+  { tag = "CYN", name = "Northern Cyprus",        name_tr = "KKTC",                   ne = ["CYN"], merge = "none",   kind = "defacto" },
+  { tag = "SYR", name = "Syria",                  name_tr = "Suriye",                 ne = ["SYR"], merge = "none",   kind = "state" },
+  { tag = "LBN", name = "Lebanon",                name_tr = "Lübnan",                 ne = ["LBN"], merge = "none",   kind = "state" },
+  { tag = "ISR", name = "Israel",                 name_tr = "İsrail",                 ne = ["ISR"], merge = "none",   kind = "state" },
+  { tag = "PSE", name = "Palestine",              name_tr = "Filistin",               ne = ["PSX"], merge = "none",   kind = "state" },
+  { tag = "JOR", name = "Jordan",                 name_tr = "Ürdün",                  ne = ["JOR"], merge = "none",   kind = "state" },
+  { tag = "IRQ", name = "Iraq",                   name_tr = "Irak",                   ne = ["IRQ"], merge = "none",   kind = "state" },
+  { tag = "IRN", name = "Iran",                   name_tr = "İran",                   ne = ["IRN"], merge = "none",   kind = "state" },
+  { tag = "SAU", name = "Saudi Arabia",           name_tr = "Suudi Arabistan",        ne = ["SAU"], merge = "none",   kind = "state" },
+  { tag = "KWT", name = "Kuwait",                 name_tr = "Kuveyt",                 ne = ["KWT"], merge = "none",   kind = "state" },
+  { tag = "BHR", name = "Bahrain",                name_tr = "Bahreyn",                ne = ["BHR"], merge = "all",    kind = "state" },
+  { tag = "QAT", name = "Qatar",                  name_tr = "Katar",                  ne = ["QAT"], merge = "all",    kind = "state" },
+  { tag = "ARE", name = "United Arab Emirates",   name_tr = "Birleşik Arap Emirlikleri", ne = ["ARE"], merge = "none", kind = "state" },
+  { tag = "OMN", name = "Oman",                   name_tr = "Umman",                  ne = ["OMN"], merge = "none",   kind = "state" },
+  { tag = "YEM", name = "Yemen",                  name_tr = "Yemen",                  ne = ["YEM"], merge = "none",   kind = "state" },
+  { tag = "SNA", name = "Sanaa Authority",        name_tr = "Sana Yönetimi",          ne = [],      merge = "none",   kind = "defacto" },
+  { tag = "EGY", name = "Egypt",                  name_tr = "Mısır",                  ne = ["EGY"], merge = "none",   kind = "state" },
+]
+
+[map]
+lon_min = 11.0
+lon_max = 65.0
+lat_min = 10.0
+lat_max = 50.5
+width = 4096
+# Lambert Conformal Conic: bölge için az bozulmalı, düz bir 2D harita
+projection = "+proj=lcc +lat_1=22 +lat_2=44 +lat_0=30 +lon_0=38 +datum=WGS84 +units=m +no_defs"
+
+# Elle gruplamalar (çok küçük birimleri birleştirmek için)
+[groups.MNE]
+"Coast" = ["Bar", "Budva", "Herceg Novi", "Kotor", "Tivat", "Ulcinj"]
+"Central" = ["Cetinje", "Danilovgrad", "Nikšic", "Podgorica"]
+"North" = ["Andrijevica", "Berane", "Bijelo Polje", "Kolašin", "Mojkovac", "Plav", "Pljevlja", "Plužine", "Rožaje", "Šavnik", "Žabljak"]
+
+[groups.MDA]
+"North" = ["Briceni", "Donduseni", "Drochia", "Edineţ", "Floreşti", "Făleşti", "Glodeni", "Ocniţa", "Rîşcani", "Soroca", "Sîngerei", "Bălţi"]
+"Centre" = ["Anenii Noi", "Călărași", "Criuleni", "Hîncesti", "Ialoveni", "Nisporeni", "Orhei", "Rezina", "Străşeni", "Teleneşti", "Ungheni", "Şoldăneşti"]
+"South" = ["Basarabeasca", "Cahul", "Cantemir", "Causeni", "Cimişlia", "Leova", "Taraclia", "Ștefan Vodă"]
+"Chişinău" = ["Chişinău"]
+"Gagauzia" = ["Comrat"]
+
+[groups.KWT]
+"Al Jahrah" = ["Al Jahrah"]
+"Kuwait City" = ["Al Ahmadi", "Al Asimah", "Al Farwaniyah", "Hawalli", "Mubarak Al-Kabeer"]
+
+[groups.GRC]
+"Kentriki Makedonia" = ["Kentriki Makedonia", "Ayion Oros"]
+
+[groups.SYR]
+"Quneitra" = ["Quneitra", "UNDOF"]
+"Damascus" = ["Damascus", "Rif Dimashq"]
+
+# Tıklanamayacak kadar küçük şehir birimleri komşularına katılır
+[groups.LBN]
+"Beirut and Mount Lebanon" = ["Beirut", "Mount Lebanon"]
+
+[groups.EGY]
+"Qina" = ["Qina", "Luxor"]
+
+# ---------------------------------------------------------------------------
+# Ayrılıkçı bölgeler: NE "disputed areas" katmanındaki bir alanın en az yarısı
+# içinde kalan iller yeni ülkeye geçer.
+# ---------------------------------------------------------------------------
+[[breakaway]]
+from = "MDA"
+disputed = { name = "Moldova", type = "Breakaway" }
+to = "TRN"
+
+# ---------------------------------------------------------------------------
+# İsimle ülke değiştiren iller (fiili kontrol).
+# Yemen: Husi (Sana yönetimi) kontrolündeki valilikler. VERIFY: Ta`izz, Al Dali', Ma'rib cepheleri.
+# ---------------------------------------------------------------------------
+[[reassign]]
+from = "YEM"
+to = "SNA"
+provinces = ["Amanat Al Asimah", "Sana'a", "Sa`dah", "Amran", "Hajjah", "Al Hudaydah", "Al Mahwit", "Raymah", "Dhamar", "Ibb", "Al Bayda'", "Al Jawf"]
+
+# ---------------------------------------------------------------------------
+# Kesip ayrı il yapılan alanlar (NE disputed katmanından).
+# Kesilen alan diğer illerden çıkarılır, yeni bir il olur.
+# ---------------------------------------------------------------------------
+[[carve]]
+name = "Golan Heights"
+disputed_names = ["Golan Heights", "Shebaa Farms"]
+owner = "SYR"
+controller = "ISR"
+occupied_share = 1.0
+
+[[carve]]
+name = "East Jerusalem"
+disputed_names = ["East Jerusalem", "Mount Scopus", "No Man's Land (Jerusalem)", "No Man's Land (Fort Latrun)"]
+owner = "PSE"
+controller = "ISR"
+occupied_share = 1.0
+
+# ---------------------------------------------------------------------------
+# Kısmi işgaller: il sahibinde kalır, bir kısmı başka bir ülkenin kontrolündedir.
+# ---------------------------------------------------------------------------
+[[occupation]]
+country = "PSE"
+province = "Gaza Strip"
+occupier = "ISR"
+share = 0.70
+note = "Sarı Hat'ın doğusu. Aralık 2026 tahmini %60-70."
+
+[[occupation]]
+country = "PSE"
+province = "West Bank"
+occupier = "ISR"
+share = 0.60
+note = "C bölgesi (yaklaşık %60)."
+
+[[occupation]]
+country = "SYR"
+province = "Quneitra"
+occupier = "ISR"
+share = 0.50
+note = "Aralık 2024'ten beri İsrail tampon bölgesi. VERIFY"
+
+[[occupation]]
+country = "LBN"
+province = "South Lebanon"
+occupier = "ISR"
+share = 0.30
+note = "2026 güvenlik bölgesi (~620 km2, iki valilik). VERIFY"
+
+[[occupation]]
+country = "LBN"
+province = "An Nabatiyah"
+occupier = "ISR"
+share = 0.30
+note = "2026 güvenlik bölgesi. VERIFY"
+
+# ---------------------------------------------------------------------------
+# Güç merkezleri (TASARIM.md §6.5). Harita aşamasında yalnızca il etiketi.
+# level: weak_autonomy | strong_autonomy | semi_independent
+# ---------------------------------------------------------------------------
+[[power_center]]
+key = "HAMAS"
+name = "Hamas"
+country = "PSE"
+level = "semi_independent"
+provinces = ["Gaza Strip"]
+
+[[power_center]]
+key = "KRG"
+name = "Kurdistan Regional Government"
+country = "IRQ"
+level = "strong_autonomy"
+provinces = ["Arbil", "Dihok", "As-Sulaymaniyah"]
+
+[[power_center]]
+key = "RS"
+name = "Republika Srpska"
+country = "BIH"
+level = "strong_autonomy"
+provinces = ["Banja Luka", "Bijeljina", "Doboj", "Foča", "Posavina", "Sarajevo-romanija", "Trebinje", "Vlasenica"]
+
+[[power_center]]
+key = "GAG"
+name = "Gagauzia"
+country = "MDA"
+level = "strong_autonomy"
+provinces = ["Gagauzia"]
+
+[[power_center]]
+key = "NES"
+name = "Northeast Syria Kurdish forces"
+country = "SYR"
+level = "weak_autonomy"
+provinces = ["Hasaka (Al Haksa)"]
+
+[[power_center]]
+key = "SUW"
+name = "Suwayda"
+country = "SYR"
+level = "weak_autonomy"
+provinces = ["As Suwayda'"]
+
+# ---------------------------------------------------------------------------
+# Harita dışı ama haritada görünen küçük birimler
+# ---------------------------------------------------------------------------
+[dependencies]
+WSB = { owner = "GBR", name = "Akrotiri" }
+ESB = { owner = "GBR", name = "Dhekelia" }
