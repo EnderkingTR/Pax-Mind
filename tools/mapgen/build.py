@@ -25,8 +25,9 @@ import pandas as pd
 from PIL import Image
 from rasterio import features
 from rasterio.transform import from_origin
-from shapely.geometry import box
-from shapely.ops import unary_union
+from shapely import voronoi_polygons
+from shapely.geometry import MultiPoint, Point, box
+from shapely.ops import nearest_points, unary_union
 
 HERE = Path(__file__).parent
 RAW = HERE / "data" / "raw"
@@ -77,6 +78,99 @@ def fill_missing_regions(rows: gpd.GeoDataFrame, mask: pd.Series) -> None:
     left = rows.loc[mask & rows["region"].isna(), "ne_name"].tolist()
     if left:
         raise BuildError(f"could not assign a region to: {left}")
+
+
+def polygons(g):
+    """The polygons of a (multi)polygon or collection, ignoring lines and points."""
+    if g.is_empty:
+        return []
+    if g.geom_type == "Polygon":
+        return [g]
+    if hasattr(g, "geoms"):
+        return [p for part in g.geoms for p in polygons(part)]
+    return []
+
+
+def attach(piece, parts: dict, skip: str | None = None) -> str:
+    """Name of the part a loose piece belongs to: the one it shares the longest border with, else the nearest."""
+    best, best_len = None, 0.0
+    for name, g in parts.items():
+        if name == skip:
+            continue
+        shared = piece.boundary.intersection(g.buffer(1.0)).length
+        if shared > best_len:
+            best, best_len = name, shared
+    if best is None:
+        best = min((n for n in parts if n != skip), key=lambda n: piece.distance(parts[n]))
+    return best
+
+
+def split_geometry(P, seeds: list[tuple[str, Point]], adm2: gpd.GeoDataFrame | None, label: str) -> dict:
+    """Splits province P (projected) into one part per seed.
+
+    With district (ADM2) data, every district goes whole to the nearest seed, so the new borders are
+    real district borders; only a district that contains two or more seeds is cut between them.
+    Without it, P is cut between the seeds (Voronoi).
+    """
+    names = [n for n, _ in seeds]
+    if len(set(names)) != len(names):
+        raise BuildError(f"split {label}: duplicate part names")
+    for k, (n, p) in enumerate(seeds):
+        if P.contains(p):
+            continue
+        # coastal towns can fall just offshore on the generalised Natural Earth coast
+        if P.distance(p) > 20_000:
+            raise BuildError(f"split {label}: seed '{n}' is outside the province")
+        seeds[k] = (n, nearest_points(P.buffer(-1_000), p)[0])
+
+    if adm2 is not None:
+        cand = adm2[adm2.intersects(P)]
+        inter = cand.geometry.intersection(P)
+        share = inter.area / cand.geometry.area
+        cells = [g for g, s in zip(inter, share) if s >= 0.5 and not g.is_empty]
+        if not cells:
+            raise BuildError(f"split {label}: no districts found")
+    else:
+        cells = [P]
+
+    pieces: dict[str, list] = {n: [] for n in names}
+    for cell in cells:
+        inside = [k for k, (_, p) in enumerate(seeds) if cell.contains(p)]
+        if len(inside) == 1:
+            pieces[names[inside[0]]].append(cell)
+        elif len(inside) >= 2:
+            pts = [seeds[k][1] for k in inside]
+            vor = voronoi_polygons(MultiPoint(pts), extend_to=cell.envelope.buffer(1e6))
+            for v in vor.geoms:
+                k = next(k for k in inside if v.contains(seeds[k][1]))
+                pieces[names[k]].append(v.intersection(cell))
+        else:
+            rp = cell.representative_point()
+            pieces[min(names, key=lambda n: rp.distance(dict(seeds)[n]))].append(cell)
+
+    empty = [n for n, v in pieces.items() if not v]
+    if empty:
+        raise BuildError(f"split {label}: parts without land: {empty}")
+    parts = {n: unary_union(v) for n, v in pieces.items()}
+
+    # land of P that no district covered (data sets never match exactly), and small stray pieces of a
+    # part that touch another part, go to the part they share the longest border with.
+    # Large pieces and islands stay (a seed can sit on an island, e.g. Abu Dhabi city).
+    loose = polygons(P.difference(unary_union(list(parts.values()))))
+    for n in names:
+        polys = polygons(parts[n])
+        total = sum(p.area for p in polys)
+        main = max(polys, key=lambda p: p.area)
+        others = [g.buffer(1.0) for o, g in parts.items() if o != n]
+        keep = []
+        for p in polys:
+            stray = p is not main and p.area < 0.25 * total and any(p.intersects(g) for g in others)
+            (loose if stray else keep).append(p)
+        parts[n] = unary_union(keep)
+    for p in sorted(loose, key=lambda g: -g.area):
+        target = attach(p, parts)
+        parts[target] = unary_union([parts[target], p])
+    return parts
 
 
 def main() -> int:
@@ -153,13 +247,52 @@ def main() -> int:
     prov["playable"] = True
     prov["controller"] = prov["controller"].where(prov["controller"].notna(), prov["tag"])
 
-    # ---- 6. partial occupations and power centres
     def find(country: str, name: str) -> int:
         hit = prov.index[(prov["tag"] == country) & (prov["name"] == name)]
         if len(hit) != 1:
             raise BuildError(f"province not found: {country}/{name}")
         return hit[0]
 
+    # ---- 5b. split very large provinces
+    attribution = []
+    adm2_cache: dict[str, gpd.GeoDataFrame | None] = {}
+
+    def adm2_for(tag: str) -> gpd.GeoDataFrame | None:
+        if tag not in adm2_cache:
+            path = RAW / "geoboundaries" / f"{tag}-ADM2.geojson"
+            adm2_cache[tag] = gpd.read_file(path).to_crs(m["projection"]) if path.exists() else None
+            if path.exists():
+                info = json.loads(path.with_name(f"{tag}-ADM2.meta.json").read_text(encoding="utf-8"))
+                attribution.append(f"{tag} districts: geoBoundaries ({info['boundarySource']}), "
+                                   f"{info['boundaryLicense']}")
+        return adm2_cache[tag]
+
+    split_rows, split_done = [], []
+    for sp in sc.get("split", []):
+        label = f"{sp['country']}/{sp['province']}"
+        i = find(sp["country"], sp["province"])
+        P = gpd.GeoSeries([prov.at[i, "geometry"]], crs=prov.crs).to_crs(m["projection"]).iloc[0]
+        pts = gpd.GeoSeries([Point(s["at"]) for s in sp["parts"]], crs=prov.crs).to_crs(m["projection"])
+        seeds = [(s["name"], p) for s, p in zip(sp["parts"], pts)]
+        adm2 = adm2_for(sp["country"])
+        parts = split_geometry(P, seeds, adm2, label)
+        back = gpd.GeoSeries(list(parts.values()), crs=m["projection"]).to_crs(prov.crs).make_valid()
+        for name, g in zip(parts, back):
+            row = prov.loc[i].to_dict()
+            row.update(name=name, geometry=g)
+            split_rows.append(row)
+        split_done.append(i)
+        how = "districts" if adm2 is not None else "between towns"
+        print(f"split {label} -> {len(parts)} parts ({how})")
+    if split_rows:
+        prov = pd.concat([prov.drop(index=split_done), gpd.GeoDataFrame(split_rows, crs=prov.crs)],
+                         ignore_index=True)
+        prov = gpd.GeoDataFrame(prov, crs=a1.crs)
+    dup = prov[prov.duplicated(["tag", "name"], keep=False)]
+    if not dup.empty:
+        raise BuildError(f"duplicate province names: {sorted(set(zip(dup['tag'], dup['name'])))}")
+
+    # ---- 6. partial occupations and power centres
     prov["occupier"] = None
     prov["occupation_note"] = None
     for oc in sc.get("occupation", []):
@@ -335,6 +468,7 @@ def main() -> int:
         "projection": m["projection"],
         "transform": [transform.a, transform.b, transform.c, transform.d, transform.e, transform.f],
         "source": "Natural Earth 10m (public domain), with Pax Mind scenario edits",
+        "attribution": attribution,
         "power_centers": power_centers,
     }
     (OUT_GAME / "provinces.json").write_text(

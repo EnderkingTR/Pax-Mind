@@ -13,6 +13,12 @@
    2519399.8210438853
   ],
   "source": "Natural Earth 10m (public domain), with Pax Mind scenario edits",
+  "attribution": [
+   "EGY districts: geoBoundaries (OCHA ROMENA/HDX, Central Agency for Public Mobilization and Statistics (CAPMAS)), Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+   "YEM districts: geoBoundaries (Central Statistical Organization (CSO), OCHA Yemen), Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+   "IRQ districts: geoBoundaries (Iraq Central Statistics Office, OCHA Iraq), Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+   "SYR districts: geoBoundaries (United Nations Cartographic Section (UNCS) and United Nations Office for the Coordination of Humanitarian Affairs (UNOCHA), OCHA ROSC), Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)"
+  ],
   "power_centers": [
    {
     "key": "HAMAS",
@@ -100,8 +106,8 @@
     8,
     9,
     11,
-    223,
-    226
+    262,
+    265
    ]
   },
   {
@@ -150,7 +156,7 @@
     5,
     7,
     11,
-    226
+    265
    ]
   },
   {
@@ -200,7 +206,7 @@
     5,
     7,
     12,
-    105
+    119
    ]
   },
   {
@@ -224,9 +230,9 @@
     1,
     4,
     6,
-    103,
-    105,
-    226
+    117,
+    119,
+    265
    ]
   },
   {
@@ -250,10 +256,10 @@
     2,
     9,
     10,
-    204,
-    206,
-    223,
-    230
+    243,
+    245,
+    262,
+    269
    ]
   },
   {
@@ -300,9 +306,9 @@
    "neighbors": [
     8,
     9,
-    228,
-    229,
-    230
+    267,
+    268,
+    269
    ]
   },
   {
@@ -349,7 +355,7 @@
    "neighbors": [
     5,
     6,
-    105
+    119
    ]
   },
   {
@@ -363,18 +369,16 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 59354.4,
-   "pixels": 25578,
+   "area_km2": 8978.5,
+   "pixels": 3845,
    "center": [
-    3114.7,
-    2037.7
+    3153.8,
+    1990.1
    ],
    "neighbors": [
     15,
-    19,
-    234,
-    235,
-    294
+    16,
+    17
    ]
   },
   {
@@ -395,12 +399,63 @@
     1896.2
    ],
    "neighbors": [
-    16,
-    19
+    18,
+    21
    ]
   },
   {
    "id": 15,
+   "key": "ARE:Al Ain",
+   "name": "Al Ain",
+   "owner": "ARE",
+   "controller": "ARE",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 11161.6,
+   "pixels": 4804,
+   "center": [
+    3198.4,
+    2006.0
+   ],
+   "neighbors": [
+    13,
+    16,
+    17,
+    21,
+    273,
+    274,
+    363
+   ]
+  },
+  {
+   "id": 16,
+   "key": "ARE:Al Dhafra",
+   "name": "Al Dhafra",
+   "owner": "ARE",
+   "controller": "ARE",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 39214.4,
+   "pixels": 16929,
+   "center": [
+    3082.0,
+    2057.5
+   ],
+   "neighbors": [
+    13,
+    15,
+    332,
+    363
+   ]
+  },
+  {
+   "id": 17,
    "key": "ARE:Dubay",
    "name": "Dubay",
    "owner": "ARE",
@@ -418,14 +473,15 @@
    ],
    "neighbors": [
     13,
-    17,
-    18,
+    15,
     19,
-    232
+    20,
+    21,
+    271
    ]
   },
   {
-   "id": 16,
+   "id": 18,
    "key": "ARE:Fujayrah",
    "name": "Fujayrah",
    "owner": "ARE",
@@ -443,15 +499,15 @@
    ],
    "neighbors": [
     14,
-    17,
-    18,
     19,
-    232,
-    240
+    20,
+    21,
+    271,
+    280
    ]
   },
   {
-   "id": 17,
+   "id": 19,
    "key": "ARE:Neutral Zone",
    "name": "Neutral Zone",
    "owner": "ARE",
@@ -468,16 +524,16 @@
     1930.9
    ],
    "neighbors": [
-    15,
-    16,
+    17,
     18,
-    19,
-    232,
-    234
+    20,
+    21,
+    271,
+    273
    ]
   },
   {
-   "id": 18,
+   "id": 20,
    "key": "ARE:Ras Al Khaymah",
    "name": "Ras Al Khaymah",
    "owner": "ARE",
@@ -494,18 +550,18 @@
     1887.3
    ],
    "neighbors": [
-    15,
-    16,
     17,
+    18,
     19,
-    20,
-    232,
-    234,
-    240
+    21,
+    22,
+    271,
+    273,
+    280
    ]
   },
   {
-   "id": 19,
+   "id": 21,
    "key": "ARE:Sharjah",
    "name": "Sharjah",
    "owner": "ARE",
@@ -522,20 +578,20 @@
     1912.1
    ],
    "neighbors": [
-    13,
     14,
     15,
-    16,
     17,
     18,
+    19,
     20,
-    232,
-    234,
-    240
+    22,
+    271,
+    273,
+    280
    ]
   },
   {
-   "id": 20,
+   "id": 22,
    "key": "ARE:Umm Al Qaywayn",
    "name": "Umm Al Qaywayn",
    "owner": "ARE",
@@ -552,12 +608,12 @@
     1888.6
    ],
    "neighbors": [
-    18,
-    19
+    20,
+    21
    ]
   },
   {
-   "id": 21,
+   "id": 23,
    "key": "BGR:Blagoevgrad",
    "name": "Blagoevgrad",
    "owner": "BGR",
@@ -574,18 +630,18 @@
     761.3
    ],
    "neighbors": [
-    28,
-    31,
-    40,
-    41,
-    100,
-    106,
-    219,
-    225
+    30,
+    33,
+    42,
+    43,
+    114,
+    120,
+    258,
+    264
    ]
   },
   {
-   "id": 22,
+   "id": 24,
    "key": "BGR:Burgas",
    "name": "Burgas",
    "owner": "BGR",
@@ -602,15 +658,15 @@
     730.4
    ],
    "neighbors": [
-    37,
     39,
-    44,
-    48,
-    410
+    41,
+    46,
+    50,
+    481
    ]
   },
   {
-   "id": 23,
+   "id": 25,
    "key": "BGR:Dobrich",
    "name": "Dobrich",
    "owner": "BGR",
@@ -627,14 +683,14 @@
     650.2
    ],
    "neighbors": [
-    37,
-    38,
-    44,
-    260
+    39,
+    40,
+    46,
+    301
    ]
   },
   {
-   "id": 24,
+   "id": 26,
    "key": "BGR:Gabrovo",
    "name": "Gabrovo",
    "owner": "BGR",
@@ -651,14 +707,14 @@
     686.6
    ],
    "neighbors": [
-    29,
-    34,
-    42,
-    45
+    31,
+    36,
+    44,
+    47
    ]
   },
   {
-   "id": 25,
+   "id": 27,
    "key": "BGR:Grad Sofiya",
    "name": "Grad Sofiya",
    "owner": "BGR",
@@ -675,12 +731,12 @@
     692.3
    ],
    "neighbors": [
-    32,
-    41
+    34,
+    43
    ]
   },
   {
-   "id": 26,
+   "id": 28,
    "key": "BGR:Haskovo",
    "name": "Haskovo",
    "owner": "BGR",
@@ -697,16 +753,16 @@
     765.7
    ],
    "neighbors": [
-    27,
-    34,
-    42,
-    48,
-    100,
-    388
+    29,
+    36,
+    44,
+    50,
+    114,
+    459
    ]
   },
   {
-   "id": 27,
+   "id": 29,
    "key": "BGR:Kardzhali",
    "name": "Kardzhali",
    "owner": "BGR",
@@ -723,14 +779,14 @@
     790.1
    ],
    "neighbors": [
-    26,
-    34,
-    40,
-    100
+    28,
+    36,
+    42,
+    114
    ]
   },
   {
-   "id": 28,
+   "id": 30,
    "key": "BGR:Kyustendil",
    "name": "Kyustendil",
    "owner": "BGR",
@@ -747,16 +803,16 @@
     718.1
    ],
    "neighbors": [
-    21,
-    32,
-    41,
-    219,
-    221,
-    323
+    23,
+    34,
+    43,
+    258,
+    260,
+    393
    ]
   },
   {
-   "id": 29,
+   "id": 31,
    "key": "BGR:Lovech",
    "name": "Lovech",
    "owner": "BGR",
@@ -773,16 +829,16 @@
     675.4
    ],
    "neighbors": [
-    24,
-    33,
-    34,
-    41,
-    45,
-    47
+    26,
+    35,
+    36,
+    43,
+    47,
+    49
    ]
   },
   {
-   "id": 30,
+   "id": 32,
    "key": "BGR:Montana",
    "name": "Montana",
    "owner": "BGR",
@@ -799,15 +855,15 @@
     630.3
    ],
    "neighbors": [
-    41,
-    46,
-    47,
-    262,
-    324
+    43,
+    48,
+    49,
+    303,
+    394
    ]
   },
   {
-   "id": 31,
+   "id": 33,
    "key": "BGR:Pazardzhik",
    "name": "Pazardzhik",
    "owner": "BGR",
@@ -824,14 +880,14 @@
     735.5
    ],
    "neighbors": [
-    21,
-    34,
-    40,
-    41
+    23,
+    36,
+    42,
+    43
    ]
   },
   {
-   "id": 32,
+   "id": 34,
    "key": "BGR:Pernik",
    "name": "Pernik",
    "owner": "BGR",
@@ -848,16 +904,16 @@
     691.7
    ],
    "neighbors": [
-    25,
-    28,
-    41,
-    316,
-    323,
-    324
+    27,
+    30,
+    43,
+    386,
+    393,
+    394
    ]
   },
   {
-   "id": 33,
+   "id": 35,
    "key": "BGR:Pleven",
    "name": "Pleven",
    "owner": "BGR",
@@ -874,15 +930,15 @@
     641.6
    ],
    "neighbors": [
-    29,
-    45,
+    31,
     47,
-    276,
-    282
+    49,
+    317,
+    323
    ]
   },
   {
-   "id": 34,
+   "id": 36,
    "key": "BGR:Plovdiv",
    "name": "Plovdiv",
    "owner": "BGR",
@@ -899,18 +955,18 @@
     730.2
    ],
    "neighbors": [
-    24,
     26,
-    27,
+    28,
     29,
     31,
-    40,
-    41,
-    42
+    33,
+    42,
+    43,
+    44
    ]
   },
   {
-   "id": 35,
+   "id": 37,
    "key": "BGR:Razgrad",
    "name": "Razgrad",
    "owner": "BGR",
@@ -927,14 +983,14 @@
     642.2
    ],
    "neighbors": [
-    36,
-    37,
     38,
-    43
+    39,
+    40,
+    45
    ]
   },
   {
-   "id": 36,
+   "id": 38,
    "key": "BGR:Ruse",
    "name": "Ruse",
    "owner": "BGR",
@@ -951,16 +1007,16 @@
     637.3
    ],
    "neighbors": [
-    35,
-    38,
-    43,
+    37,
+    40,
     45,
-    265,
-    282
+    47,
+    306,
+    323
    ]
   },
   {
-   "id": 37,
+   "id": 39,
    "key": "BGR:Shumen",
    "name": "Shumen",
    "owner": "BGR",
@@ -977,17 +1033,17 @@
     671.0
    ],
    "neighbors": [
-    22,
-    23,
-    35,
-    38,
-    39,
-    43,
-    44
+    24,
+    25,
+    37,
+    40,
+    41,
+    45,
+    46
    ]
   },
   {
-   "id": 38,
+   "id": 40,
    "key": "BGR:Silistra",
    "name": "Silistra",
    "owner": "BGR",
@@ -1004,17 +1060,17 @@
     623.6
    ],
    "neighbors": [
-    23,
-    35,
-    36,
+    25,
     37,
-    257,
-    260,
-    265
+    38,
+    39,
+    298,
+    301,
+    306
    ]
   },
   {
-   "id": 39,
+   "id": 41,
    "key": "BGR:Sliven",
    "name": "Sliven",
    "owner": "BGR",
@@ -1031,16 +1087,16 @@
     713.7
    ],
    "neighbors": [
-    22,
-    37,
-    42,
-    43,
+    24,
+    39,
+    44,
     45,
-    48
+    47,
+    50
    ]
   },
   {
-   "id": 40,
+   "id": 42,
    "key": "BGR:Smolyan",
    "name": "Smolyan",
    "owner": "BGR",
@@ -1057,15 +1113,15 @@
     775.4
    ],
    "neighbors": [
-    21,
-    27,
-    31,
-    34,
-    100
+    23,
+    29,
+    33,
+    36,
+    114
    ]
   },
   {
-   "id": 41,
+   "id": 43,
    "key": "BGR:Sofia",
    "name": "Sofia",
    "owner": "BGR",
@@ -1082,20 +1138,20 @@
     691.5
    ],
    "neighbors": [
-    21,
-    25,
-    28,
-    29,
+    23,
+    27,
     30,
     31,
     32,
+    33,
     34,
-    47,
-    324
+    36,
+    49,
+    394
    ]
   },
   {
-   "id": 42,
+   "id": 44,
    "key": "BGR:Stara Zagora",
    "name": "Stara Zagora",
    "owner": "BGR",
@@ -1112,16 +1168,16 @@
     724.9
    ],
    "neighbors": [
-    24,
     26,
-    34,
-    39,
-    45,
-    48
+    28,
+    36,
+    41,
+    47,
+    50
    ]
   },
   {
-   "id": 43,
+   "id": 45,
    "key": "BGR:Targovishte",
    "name": "Targovishte",
    "owner": "BGR",
@@ -1138,15 +1194,15 @@
     670.8
    ],
    "neighbors": [
-    35,
-    36,
     37,
+    38,
     39,
-    45
+    41,
+    47
    ]
   },
   {
-   "id": 44,
+   "id": 46,
    "key": "BGR:Varna",
    "name": "Varna",
    "owner": "BGR",
@@ -1163,13 +1219,13 @@
     682.1
    ],
    "neighbors": [
-    22,
-    23,
-    37
+    24,
+    25,
+    39
    ]
   },
   {
-   "id": 45,
+   "id": 47,
    "key": "BGR:Veliko Tarnovo",
    "name": "Veliko Tarnovo",
    "owner": "BGR",
@@ -1186,18 +1242,18 @@
     670.3
    ],
    "neighbors": [
-    24,
-    29,
-    33,
-    36,
-    39,
-    42,
-    43,
-    282
+    26,
+    31,
+    35,
+    38,
+    41,
+    44,
+    45,
+    323
    ]
   },
   {
-   "id": 46,
+   "id": 48,
    "key": "BGR:Vidin",
    "name": "Vidin",
    "owner": "BGR",
@@ -1214,16 +1270,16 @@
     605.3
    ],
    "neighbors": [
-    30,
-    262,
-    273,
-    313,
-    324,
-    333
+    32,
+    303,
+    314,
+    383,
+    394,
+    403
    ]
   },
   {
-   "id": 47,
+   "id": 49,
    "key": "BGR:Vratsa",
    "name": "Vratsa",
    "owner": "BGR",
@@ -1240,16 +1296,16 @@
     640.8
    ],
    "neighbors": [
-    29,
-    30,
-    33,
-    41,
-    262,
-    276
+    31,
+    32,
+    35,
+    43,
+    303,
+    317
    ]
   },
   {
-   "id": 48,
+   "id": 50,
    "key": "BGR:Yambol",
    "name": "Yambol",
    "owner": "BGR",
@@ -1266,16 +1322,16 @@
     744.2
    ],
    "neighbors": [
-    22,
-    26,
-    39,
-    42,
-    388,
-    410
+    24,
+    28,
+    41,
+    44,
+    459,
+    481
    ]
   },
   {
-   "id": 49,
+   "id": 51,
    "key": "BHR:Bahrain",
    "name": "Bahrain",
    "owner": "BHR",
@@ -1294,7 +1350,7 @@
    "neighbors": []
   },
   {
-   "id": 50,
+   "id": 52,
    "key": "BIH:Banja Luka",
    "name": "Banja Luka",
    "owner": "BIH",
@@ -1311,17 +1367,17 @@
     485.9
    ],
    "neighbors": [
-    54,
-    55,
-    63,
+    56,
+    57,
     65,
     67,
-    114,
-    125
+    69,
+    128,
+    139
    ]
   },
   {
-   "id": 51,
+   "id": 53,
    "key": "BIH:Bijeljina",
    "name": "Bijeljina",
    "owner": "BIH",
@@ -1338,16 +1394,16 @@
     507.0
    ],
    "neighbors": [
-    53,
-    62,
+    55,
     64,
-    129,
-    320,
-    331
+    66,
+    143,
+    390,
+    401
    ]
   },
   {
-   "id": 52,
+   "id": 54,
    "key": "BIH:Bosnian Podrinje",
    "name": "Bosnian Podrinje",
    "owner": "BIH",
@@ -1364,13 +1420,13 @@
     581.2
    ],
    "neighbors": [
-    56,
-    59,
-    60
+    58,
+    61,
+    62
    ]
   },
   {
-   "id": 53,
+   "id": 55,
    "key": "BIH:Brčko Distrikt",
    "name": "Brčko Distrikt",
    "owner": "BIH",
@@ -1387,15 +1443,15 @@
     498.7
    ],
    "neighbors": [
-    51,
-    55,
-    58,
-    62,
-    129
+    53,
+    57,
+    60,
+    64,
+    143
    ]
   },
   {
-   "id": 54,
+   "id": 56,
    "key": "BIH:Central Bosnia",
    "name": "Central Bosnia",
    "owner": "BIH",
@@ -1412,15 +1468,15 @@
     538.0
    ],
    "neighbors": [
-    50,
-    57,
+    52,
     59,
-    65,
-    67
+    61,
+    67,
+    69
    ]
   },
   {
-   "id": 55,
+   "id": 57,
    "key": "BIH:Doboj",
    "name": "Doboj",
    "owner": "BIH",
@@ -1437,16 +1493,16 @@
     486.7
    ],
    "neighbors": [
-    50,
-    53,
-    58,
-    62,
-    67,
-    114
+    52,
+    55,
+    60,
+    64,
+    69,
+    128
    ]
   },
   {
-   "id": 56,
+   "id": 58,
    "key": "BIH:Foča",
    "name": "Foča",
    "owner": "BIH",
@@ -1463,18 +1519,18 @@
     591.1
    ],
    "neighbors": [
-    52,
-    57,
+    54,
     59,
-    60,
     61,
-    64,
-    230,
-    335
+    62,
+    63,
+    66,
+    269,
+    405
    ]
   },
   {
-   "id": 57,
+   "id": 59,
    "key": "BIH:Herzegovina-Neretva",
    "name": "Herzegovina-Neretva",
    "owner": "BIH",
@@ -1491,17 +1547,17 @@
     595.4
    ],
    "neighbors": [
-    54,
     56,
-    59,
+    58,
     61,
-    65,
-    66,
-    115
+    63,
+    67,
+    68,
+    129
    ]
   },
   {
-   "id": 58,
+   "id": 60,
    "key": "BIH:Posavina",
    "name": "Posavina",
    "owner": "BIH",
@@ -1518,14 +1574,14 @@
     480.0
    ],
    "neighbors": [
-    53,
     55,
-    114,
-    129
+    57,
+    128,
+    143
    ]
   },
   {
-   "id": 59,
+   "id": 61,
    "key": "BIH:Sarajevo",
    "name": "Sarajevo",
    "owner": "BIH",
@@ -1542,16 +1598,16 @@
     565.1
    ],
    "neighbors": [
-    52,
     54,
     56,
-    57,
-    60,
-    67
+    58,
+    59,
+    62,
+    69
    ]
   },
   {
-   "id": 60,
+   "id": 62,
    "key": "BIH:Sarajevo-romanija",
    "name": "Sarajevo-romanija",
    "owner": "BIH",
@@ -1568,15 +1624,15 @@
     565.7
    ],
    "neighbors": [
-    52,
-    56,
-    59,
-    64,
-    67
+    54,
+    58,
+    61,
+    66,
+    69
    ]
   },
   {
-   "id": 61,
+   "id": 63,
    "key": "BIH:Trebinje",
    "name": "Trebinje",
    "owner": "BIH",
@@ -1593,16 +1649,16 @@
     620.1
    ],
    "neighbors": [
-    56,
-    57,
-    115,
-    228,
-    229,
-    230
+    58,
+    59,
+    129,
+    267,
+    268,
+    269
    ]
   },
   {
-   "id": 62,
+   "id": 64,
    "key": "BIH:Tuzla",
    "name": "Tuzla",
    "owner": "BIH",
@@ -1619,15 +1675,15 @@
     514.3
    ],
    "neighbors": [
-    51,
     53,
     55,
-    64,
-    67
+    57,
+    66,
+    69
    ]
   },
   {
-   "id": 63,
+   "id": 65,
    "key": "BIH:Una-Sana",
    "name": "Una-Sana",
    "owner": "BIH",
@@ -1644,15 +1700,15 @@
     476.8
    ],
    "neighbors": [
-    50,
-    65,
-    118,
-    125,
-    130
+    52,
+    67,
+    132,
+    139,
+    144
    ]
   },
   {
-   "id": 64,
+   "id": 66,
    "key": "BIH:Vlasenica",
    "name": "Vlasenica",
    "owner": "BIH",
@@ -1669,17 +1725,17 @@
     545.4
    ],
    "neighbors": [
-    51,
-    56,
-    60,
+    53,
+    58,
     62,
-    67,
-    320,
-    335
+    64,
+    69,
+    390,
+    405
    ]
   },
   {
-   "id": 65,
+   "id": 67,
    "key": "BIH:West Bosnia",
    "name": "West Bosnia",
    "owner": "BIH",
@@ -1696,17 +1752,17 @@
     539.1
    ],
    "neighbors": [
-    50,
-    54,
-    57,
-    63,
-    66,
-    126,
-    130
+    52,
+    56,
+    59,
+    65,
+    68,
+    140,
+    144
    ]
   },
   {
-   "id": 66,
+   "id": 68,
    "key": "BIH:West Herzegovina",
    "name": "West Herzegovina",
    "owner": "BIH",
@@ -1723,14 +1779,14 @@
     588.7
    ],
    "neighbors": [
-    57,
-    65,
-    115,
-    126
+    59,
+    67,
+    129,
+    140
    ]
   },
   {
-   "id": 67,
+   "id": 69,
    "key": "BIH:Zenica-Doboj",
    "name": "Zenica-Doboj",
    "owner": "BIH",
@@ -1747,17 +1803,17 @@
     529.9
    ],
    "neighbors": [
-    50,
-    54,
-    55,
-    59,
-    60,
+    52,
+    56,
+    57,
+    61,
     62,
-    64
+    64,
+    66
    ]
   },
   {
-   "id": 68,
+   "id": 70,
    "key": "CYN:Northern Cyprus",
    "name": "Northern Cyprus",
    "owner": "CYN",
@@ -1774,13 +1830,13 @@
     1276.2
    ],
    "neighbors": [
-    69,
-    461,
-    469
+    71,
+    536,
+    544
    ]
   },
   {
-   "id": 69,
+   "id": 71,
    "key": "CYP:Famagusta",
    "name": "Famagusta",
    "owner": "CYP",
@@ -1797,14 +1853,14 @@
     1296.3
    ],
    "neighbors": [
-    68,
     70,
-    461,
-    469
+    72,
+    536,
+    544
    ]
   },
   {
-   "id": 70,
+   "id": 72,
    "key": "CYP:Larnaca",
    "name": "Larnaca",
    "owner": "CYP",
@@ -1821,15 +1877,15 @@
     1305.4
    ],
    "neighbors": [
-    69,
     71,
-    72,
-    461,
-    469
+    73,
+    74,
+    536,
+    544
    ]
   },
   {
-   "id": 71,
+   "id": 73,
    "key": "CYP:Limassol",
    "name": "Limassol",
    "owner": "CYP",
@@ -1846,14 +1902,14 @@
     1310.0
    ],
    "neighbors": [
-    70,
     72,
-    73,
-    468
+    74,
+    75,
+    543
    ]
   },
   {
-   "id": 72,
+   "id": 74,
    "key": "CYP:Nicosia",
    "name": "Nicosia",
    "owner": "CYP",
@@ -1870,14 +1926,14 @@
     1293.5
    ],
    "neighbors": [
-    70,
-    71,
+    72,
     73,
-    461
+    75,
+    536
    ]
   },
   {
-   "id": 73,
+   "id": 75,
    "key": "CYP:Paphos",
    "name": "Paphos",
    "owner": "CYP",
@@ -1894,13 +1950,43 @@
     1300.0
    ],
    "neighbors": [
-    71,
-    72,
-    461
+    73,
+    74,
+    536
    ]
   },
   {
-   "id": 74,
+   "id": 76,
+   "key": "EGY:Ad Dakhlah",
+   "name": "Ad Dakhlah",
+   "owner": "EGY",
+   "controller": "EGY",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 119428.9,
+   "pixels": 50707,
+   "center": [
+    1432.6,
+    1926.1
+   ],
+   "neighbors": [
+    81,
+    86,
+    87,
+    89,
+    93,
+    99,
+    101,
+    108,
+    111,
+    113
+   ]
+  },
+  {
+   "id": 77,
    "key": "EGY:Ad Daqahliyah",
    "name": "Ad Daqahliyah",
    "owner": "EGY",
@@ -1917,16 +2003,41 @@
     1570.0
    ],
    "neighbors": [
-    78,
-    85,
-    88,
-    92,
-    93,
-    95
+    83,
+    91,
+    97,
+    102,
+    103,
+    105
    ]
   },
   {
-   "id": 75,
+   "id": 78,
+   "key": "EGY:Al Alamayn",
+   "name": "Al Alamayn",
+   "owner": "EGY",
+   "controller": "EGY",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 43234.4,
+   "pixels": 18180,
+   "center": [
+    1466.1,
+    1640.3
+   ],
+   "neighbors": [
+    80,
+    84,
+    87,
+    107,
+    112
+   ]
+  },
+  {
+   "id": 79,
    "key": "EGY:Al Bahr al Ahmar",
    "name": "Al Bahr al Ahmar",
    "owner": "EGY",
@@ -1936,27 +2047,21 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 191409.7,
-   "pixels": 81912,
+   "area_km2": 17989.5,
+   "pixels": 7633,
    "center": [
-    1753.4,
-    2007.3
+    1717.7,
+    1877.7
    ],
    "neighbors": [
-    81,
-    83,
-    87,
-    89,
-    90,
-    91,
-    97,
+    92,
     99,
-    458,
-    482
+    109,
+    113
    ]
   },
   {
-   "id": 76,
+   "id": 80,
    "key": "EGY:Al Buhayrah",
    "name": "Al Buhayrah",
    "owner": "EGY",
@@ -1974,15 +2079,39 @@
    ],
    "neighbors": [
     78,
-    79,
-    81,
-    82,
-    95,
-    96
+    83,
+    84,
+    87,
+    88,
+    105
    ]
   },
   {
-   "id": 77,
+   "id": 81,
+   "key": "EGY:Al Farafirah",
+   "name": "Al Farafirah",
+   "owner": "EGY",
+   "controller": "EGY",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 38196.3,
+   "pixels": 16157,
+   "center": [
+    1326.9,
+    1826.0
+   ],
+   "neighbors": [
+    76,
+    86,
+    87,
+    112
+   ]
+  },
+  {
+   "id": 82,
    "key": "EGY:Al Fayyum",
    "name": "Al Fayyum",
    "owner": "EGY",
@@ -1999,12 +2128,12 @@
     1692.4
    ],
    "neighbors": [
-    81,
-    91
+    87,
+    100
    ]
   },
   {
-   "id": 78,
+   "id": 83,
    "key": "EGY:Al Gharbiyah",
    "name": "Al Gharbiyah",
    "owner": "EGY",
@@ -2021,15 +2150,15 @@
     1584.8
    ],
    "neighbors": [
-    74,
-    76,
-    82,
-    85,
-    95
+    77,
+    80,
+    88,
+    91,
+    105
    ]
   },
   {
-   "id": 79,
+   "id": 84,
    "key": "EGY:Al Iskandariyah",
    "name": "Al Iskandariyah",
    "owner": "EGY",
@@ -2046,12 +2175,12 @@
     1580.8
    ],
    "neighbors": [
-    76,
-    96
+    78,
+    80
    ]
   },
   {
-   "id": 80,
+   "id": 85,
    "key": "EGY:Al Isma`iliyah",
    "name": "Al Isma`iliyah",
    "owner": "EGY",
@@ -2068,15 +2197,44 @@
     1609.5
    ],
    "neighbors": [
-    84,
-    87,
-    88,
-    92,
-    98
+    90,
+    95,
+    97,
+    102,
+    110
    ]
   },
   {
-   "id": 81,
+   "id": 86,
+   "key": "EGY:Al Jilf al Kabir",
+   "name": "Al Jilf al Kabir",
+   "owner": "EGY",
+   "controller": "EGY",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 125795.5,
+   "pixels": 54365,
+   "center": [
+    1320.0,
+    2055.6
+   ],
+   "neighbors": [
+    76,
+    81,
+    98,
+    101,
+    108,
+    111,
+    112,
+    550,
+    557
+   ]
+  },
+  {
+   "id": 87,
    "key": "EGY:Al Jizah",
    "name": "Al Jizah",
    "owner": "EGY",
@@ -2093,21 +2251,23 @@
     1721.9
    ],
    "neighbors": [
-    75,
     76,
-    77,
+    78,
+    80,
+    81,
     82,
-    83,
-    84,
-    85,
-    86,
-    87,
+    88,
+    89,
+    90,
     91,
-    96
+    95,
+    100,
+    109,
+    112
    ]
   },
   {
-   "id": 82,
+   "id": 88,
    "key": "EGY:Al Minufiyah",
    "name": "Al Minufiyah",
    "owner": "EGY",
@@ -2124,14 +2284,14 @@
     1611.2
    ],
    "neighbors": [
-    76,
-    78,
-    81,
-    85
+    80,
+    83,
+    87,
+    91
    ]
   },
   {
-   "id": 83,
+   "id": 89,
    "key": "EGY:Al Minya",
    "name": "Al Minya",
    "owner": "EGY",
@@ -2148,15 +2308,15 @@
     1775.5
    ],
    "neighbors": [
-    75,
-    81,
-    86,
-    90,
-    91
+    76,
+    87,
+    99,
+    100,
+    109
    ]
   },
   {
-   "id": 84,
+   "id": 90,
    "key": "EGY:Al Qahirah",
    "name": "Al Qahirah",
    "owner": "EGY",
@@ -2173,15 +2333,15 @@
     1648.9
    ],
    "neighbors": [
-    80,
-    81,
     85,
     87,
-    88
+    91,
+    95,
+    97
    ]
   },
   {
-   "id": 85,
+   "id": 91,
    "key": "EGY:Al Qalyubiyah",
    "name": "Al Qalyubiyah",
    "owner": "EGY",
@@ -2198,16 +2358,40 @@
     1625.4
    ],
    "neighbors": [
-    74,
-    78,
-    81,
-    82,
-    84,
-    88
+    77,
+    83,
+    87,
+    88,
+    90,
+    97
    ]
   },
   {
-   "id": 86,
+   "id": 92,
+   "key": "EGY:Al Qusayr",
+   "name": "Al Qusayr",
+   "owner": "EGY",
+   "controller": "EGY",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 21814.6,
+   "pixels": 9286,
+   "center": [
+    1752.9,
+    1947.2
+   ],
+   "neighbors": [
+    79,
+    96,
+    106,
+    108
+   ]
+  },
+  {
+   "id": 93,
    "key": "EGY:Al Wadi at Jadid",
    "name": "Al Wadi at Jadid",
    "owner": "EGY",
@@ -2217,26 +2401,44 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 452983.1,
-   "pixels": 194165,
+   "area_km2": 38630.5,
+   "pixels": 16411,
    "center": [
-    1425.3,
-    2011.1
+    1598.3,
+    1953.4
    ],
    "neighbors": [
-    81,
-    83,
-    89,
-    90,
-    96,
-    97,
-    99,
-    475,
-    482
+    76,
+    101,
+    108,
+    113
    ]
   },
   {
-   "id": 87,
+   "id": 94,
+   "key": "EGY:As Sallum",
+   "name": "As Sallum",
+   "owner": "EGY",
+   "controller": "EGY",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 29154.1,
+   "pixels": 12252,
+   "center": [
+    1277.0,
+    1577.1
+   ],
+   "neighbors": [
+    107,
+    112,
+    550
+   ]
+  },
+  {
+   "id": 95,
    "key": "EGY:As Suways",
    "name": "As Suways",
    "owner": "EGY",
@@ -2253,16 +2455,42 @@
     1675.8
    ],
    "neighbors": [
-    75,
-    80,
-    81,
-    84,
-    94,
-    98
+    85,
+    87,
+    90,
+    104,
+    109,
+    110
    ]
   },
   {
-   "id": 88,
+   "id": 96,
+   "key": "EGY:Ash Shalatin",
+   "name": "Ash Shalatin",
+   "owner": "EGY",
+   "controller": "EGY",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 81419.2,
+   "pixels": 35204,
+   "center": [
+    1794.1,
+    2160.6
+   ],
+   "neighbors": [
+    92,
+    98,
+    106,
+    108,
+    533,
+    557
+   ]
+  },
+  {
+   "id": 97,
    "key": "EGY:Ash Sharqiyah",
    "name": "Ash Sharqiyah",
    "owner": "EGY",
@@ -2279,15 +2507,15 @@
     1601.6
    ],
    "neighbors": [
-    74,
-    80,
-    84,
+    77,
     85,
-    92
+    90,
+    91,
+    102
    ]
   },
   {
-   "id": 89,
+   "id": 98,
    "key": "EGY:Aswan",
    "name": "Aswan",
    "owner": "EGY",
@@ -2304,14 +2532,14 @@
     2140.7
    ],
    "neighbors": [
-    75,
     86,
-    97,
-    482
+    96,
+    108,
+    557
    ]
   },
   {
-   "id": 90,
+   "id": 99,
    "key": "EGY:Asyut",
    "name": "Asyut",
    "owner": "EGY",
@@ -2328,14 +2556,15 @@
     1845.8
    ],
    "neighbors": [
-    75,
-    83,
-    86,
-    99
+    76,
+    79,
+    89,
+    109,
+    113
    ]
   },
   {
-   "id": 91,
+   "id": 100,
    "key": "EGY:Bani Suwayf",
    "name": "Bani Suwayf",
    "owner": "EGY",
@@ -2352,14 +2581,39 @@
     1718.1
    ],
    "neighbors": [
-    75,
-    77,
-    81,
-    83
+    82,
+    87,
+    89,
+    109
    ]
   },
   {
-   "id": 92,
+   "id": 101,
+   "key": "EGY:Baris",
+   "name": "Baris",
+   "owner": "EGY",
+   "controller": "EGY",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 44826.9,
+   "pixels": 19210,
+   "center": [
+    1577.8,
+    2049.8
+   ],
+   "neighbors": [
+    76,
+    86,
+    93,
+    108,
+    111
+   ]
+  },
+  {
+   "id": 102,
    "key": "EGY:Bur Sa`id",
    "name": "Bur Sa`id",
    "owner": "EGY",
@@ -2376,14 +2630,14 @@
     1570.8
    ],
    "neighbors": [
-    74,
-    80,
-    88,
-    98
+    77,
+    85,
+    97,
+    110
    ]
   },
   {
-   "id": 93,
+   "id": 103,
    "key": "EGY:Dumyat",
    "name": "Dumyat",
    "owner": "EGY",
@@ -2400,11 +2654,11 @@
     1550.7
    ],
    "neighbors": [
-    74
+    77
    ]
   },
   {
-   "id": 94,
+   "id": 104,
    "key": "EGY:Janub Sina'",
    "name": "Janub Sina'",
    "owner": "EGY",
@@ -2421,12 +2675,12 @@
     1727.0
    ],
    "neighbors": [
-    87,
-    98
+    95,
+    110
    ]
   },
   {
-   "id": 95,
+   "id": 105,
    "key": "EGY:Kafr ash Shaykh",
    "name": "Kafr ash Shaykh",
    "owner": "EGY",
@@ -2443,13 +2697,35 @@
     1553.5
    ],
    "neighbors": [
-    74,
-    76,
-    78
+    77,
+    80,
+    83
    ]
   },
   {
-   "id": 96,
+   "id": 106,
+   "key": "EGY:Marsa Alam",
+   "name": "Marsa Alam",
+   "owner": "EGY",
+   "controller": "EGY",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 24317.8,
+   "pixels": 10413,
+   "center": [
+    1800.9,
+    2039.3
+   ],
+   "neighbors": [
+    92,
+    96
+   ]
+  },
+  {
+   "id": 107,
    "key": "EGY:Matruh",
    "name": "Matruh",
    "owner": "EGY",
@@ -2459,22 +2735,20 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 158922.4,
-   "pixels": 66838,
+   "area_km2": 48098.6,
+   "pixels": 20215,
    "center": [
-    1355.6,
-    1646.0
+    1359.6,
+    1628.1
    ],
    "neighbors": [
-    76,
-    79,
-    81,
-    86,
-    475
+    78,
+    94,
+    112
    ]
   },
   {
-   "id": 97,
+   "id": 108,
    "key": "EGY:Qina",
    "name": "Qina",
    "owner": "EGY",
@@ -2491,14 +2765,44 @@
     1949.7
    ],
    "neighbors": [
-    75,
+    76,
     86,
-    89,
-    99
+    92,
+    93,
+    96,
+    98,
+    101,
+    113
    ]
   },
   {
-   "id": 98,
+   "id": 109,
+   "key": "EGY:Ras Gharib",
+   "name": "Ras Gharib",
+   "owner": "EGY",
+   "controller": "EGY",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 45869.2,
+   "pixels": 19376,
+   "center": [
+    1668.4,
+    1791.4
+   ],
+   "neighbors": [
+    79,
+    87,
+    89,
+    95,
+    99,
+    100
+   ]
+  },
+  {
+   "id": 110,
    "key": "EGY:Shamal Sina'",
    "name": "Shamal Sina'",
    "owner": "EGY",
@@ -2515,16 +2819,67 @@
     1625.4
    ],
    "neighbors": [
-    80,
-    87,
-    92,
-    94,
-    182,
-    243
+    85,
+    95,
+    102,
+    104,
+    221,
+    284
    ]
   },
   {
-   "id": 99,
+   "id": 111,
+   "key": "EGY:Sharq al Uwaynat",
+   "name": "Sharq al Uwaynat",
+   "owner": "EGY",
+   "controller": "EGY",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 86244.8,
+   "pixels": 37312,
+   "center": [
+    1456.6,
+    2147.5
+   ],
+   "neighbors": [
+    76,
+    86,
+    101,
+    557
+   ]
+  },
+  {
+   "id": 112,
+   "key": "EGY:Siwa",
+   "name": "Siwa",
+   "owner": "EGY",
+   "controller": "EGY",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 38373.5,
+   "pixels": 16191,
+   "center": [
+    1286.3,
+    1727.1
+   ],
+   "neighbors": [
+    78,
+    81,
+    86,
+    87,
+    94,
+    107,
+    550
+   ]
+  },
+  {
+   "id": 113,
    "key": "EGY:Suhaj",
    "name": "Suhaj",
    "owner": "EGY",
@@ -2541,14 +2896,15 @@
     1899.2
    ],
    "neighbors": [
-    75,
-    86,
-    90,
-    97
+    76,
+    79,
+    93,
+    99,
+    108
    ]
   },
   {
-   "id": 100,
+   "id": 114,
    "key": "GRC:Anatoliki Makedonia kai Thraki",
    "name": "Anatoliki Makedonia kai Thraki",
    "owner": "GRC",
@@ -2565,16 +2921,16 @@
     813.5
    ],
    "neighbors": [
-    21,
-    26,
-    27,
-    40,
-    106,
-    388
+    23,
+    28,
+    29,
+    42,
+    120,
+    459
    ]
   },
   {
-   "id": 101,
+   "id": 115,
    "key": "GRC:Attiki",
    "name": "Attiki",
    "owner": "GRC",
@@ -2591,12 +2947,12 @@
     1041.4
    ],
    "neighbors": [
-    109,
-    110
+    123,
+    124
    ]
   },
   {
-   "id": 102,
+   "id": 116,
    "key": "GRC:Dytiki Ellada",
    "name": "Dytiki Ellada",
    "owner": "GRC",
@@ -2613,13 +2969,13 @@
     993.1
    ],
    "neighbors": [
-    105,
-    109,
-    110
+    119,
+    123,
+    124
    ]
   },
   {
-   "id": 103,
+   "id": 117,
    "key": "GRC:Dytiki Makedonia",
    "name": "Dytiki Makedonia",
    "owner": "GRC",
@@ -2637,15 +2993,15 @@
    ],
    "neighbors": [
     7,
-    105,
-    106,
-    111,
-    222,
-    226
+    119,
+    120,
+    125,
+    261,
+    265
    ]
   },
   {
-   "id": 104,
+   "id": 118,
    "key": "GRC:Ionioi Nisoi",
    "name": "Ionioi Nisoi",
    "owner": "GRC",
@@ -2664,7 +3020,7 @@
    "neighbors": []
   },
   {
-   "id": 105,
+   "id": 119,
    "key": "GRC:Ipeiros",
    "name": "Ipeiros",
    "owner": "GRC",
@@ -2684,13 +3040,13 @@
     6,
     7,
     12,
-    102,
-    103,
-    111
+    116,
+    117,
+    125
    ]
   },
   {
-   "id": 106,
+   "id": 120,
    "key": "GRC:Kentriki Makedonia",
    "name": "Kentriki Makedonia",
    "owner": "GRC",
@@ -2707,17 +3063,17 @@
     829.3
    ],
    "neighbors": [
-    21,
-    100,
-    103,
-    111,
-    222,
-    225,
-    227
+    23,
+    114,
+    117,
+    125,
+    261,
+    264,
+    266
    ]
   },
   {
-   "id": 107,
+   "id": 121,
    "key": "GRC:Kriti",
    "name": "Kriti",
    "owner": "GRC",
@@ -2736,7 +3092,7 @@
    "neighbors": []
   },
   {
-   "id": 108,
+   "id": 122,
    "key": "GRC:Notio Aigaio",
    "name": "Notio Aigaio",
    "owner": "GRC",
@@ -2755,7 +3111,7 @@
    "neighbors": []
   },
   {
-   "id": 109,
+   "id": 123,
    "key": "GRC:Peloponnisos",
    "name": "Peloponnisos",
    "owner": "GRC",
@@ -2772,12 +3128,12 @@
     1066.5
    ],
    "neighbors": [
-    101,
-    102
+    115,
+    116
    ]
   },
   {
-   "id": 110,
+   "id": 124,
    "key": "GRC:Stereá Elláda",
    "name": "Stereá Elláda",
    "owner": "GRC",
@@ -2794,13 +3150,13 @@
     976.5
    ],
    "neighbors": [
-    101,
-    102,
-    111
+    115,
+    116,
+    125
    ]
   },
   {
-   "id": 111,
+   "id": 125,
    "key": "GRC:Thessalia",
    "name": "Thessalia",
    "owner": "GRC",
@@ -2817,14 +3173,14 @@
     909.8
    ],
    "neighbors": [
-    103,
-    105,
-    106,
-    110
+    117,
+    119,
+    120,
+    124
    ]
   },
   {
-   "id": 112,
+   "id": 126,
    "key": "GRC:Voreio Aigaio",
    "name": "Voreio Aigaio",
    "owner": "GRC",
@@ -2843,7 +3199,7 @@
    "neighbors": []
   },
   {
-   "id": 113,
+   "id": 127,
    "key": "HRV:Bjelovarsko-bilogorska",
    "name": "Bjelovarsko-bilogorska",
    "owner": "HRV",
@@ -2860,15 +3216,15 @@
     414.1
    ],
    "neighbors": [
-    114,
-    119,
-    125,
     128,
-    131
+    133,
+    139,
+    142,
+    145
    ]
   },
   {
-   "id": 114,
+   "id": 128,
    "key": "HRV:Brodsko-Posavska",
    "name": "Brodsko-Posavska",
    "owner": "HRV",
@@ -2885,18 +3241,18 @@
     450.6
    ],
    "neighbors": [
-    50,
-    55,
-    58,
-    113,
-    123,
-    125,
-    128,
-    129
+    52,
+    57,
+    60,
+    127,
+    137,
+    139,
+    142,
+    143
    ]
   },
   {
-   "id": 115,
+   "id": 129,
    "key": "HRV:Dubrovacko-Neretvanska",
    "name": "Dubrovacko-Neretvanska",
    "owner": "HRV",
@@ -2913,15 +3269,15 @@
     625.2
    ],
    "neighbors": [
-    57,
-    61,
-    66,
-    126,
-    229
+    59,
+    63,
+    68,
+    140,
+    268
    ]
   },
   {
-   "id": 116,
+   "id": 130,
    "key": "HRV:Grad Zagreb",
    "name": "Grad Zagreb",
    "owner": "HRV",
@@ -2938,12 +3294,12 @@
     397.2
    ],
    "neighbors": [
-    120,
-    131
+    134,
+    145
    ]
   },
   {
-   "id": 117,
+   "id": 131,
    "key": "HRV:Istarska",
    "name": "Istarska",
    "owner": "HRV",
@@ -2960,13 +3316,13 @@
     417.8
    ],
    "neighbors": [
-    124,
-    341,
-    342
+    138,
+    411,
+    412
    ]
   },
   {
-   "id": 118,
+   "id": 132,
    "key": "HRV:Karlovacka",
    "name": "Karlovacka",
    "owner": "HRV",
@@ -2983,17 +3339,17 @@
     430.1
    ],
    "neighbors": [
-    63,
-    121,
-    124,
-    125,
-    130,
-    131,
-    339
+    65,
+    135,
+    138,
+    139,
+    144,
+    145,
+    409
    ]
   },
   {
-   "id": 119,
+   "id": 133,
    "key": "HRV:Koprivničko-Križevačka",
    "name": "Koprivničko-Križevačka",
    "owner": "HRV",
@@ -3010,16 +3366,16 @@
     386.5
    ],
    "neighbors": [
-    113,
-    122,
     127,
-    128,
-    131,
-    471
+    136,
+    141,
+    142,
+    145,
+    546
    ]
   },
   {
-   "id": 120,
+   "id": 134,
    "key": "HRV:Krapinsko-Zagorska",
    "name": "Krapinsko-Zagorska",
    "owner": "HRV",
@@ -3036,16 +3392,16 @@
     376.9
    ],
    "neighbors": [
-    116,
-    127,
-    131,
-    344,
-    346,
-    347
+    130,
+    141,
+    145,
+    414,
+    416,
+    417
    ]
   },
   {
-   "id": 121,
+   "id": 135,
    "key": "HRV:Licko-Senjska",
    "name": "Licko-Senjska",
    "owner": "HRV",
@@ -3062,13 +3418,13 @@
     468.1
    ],
    "neighbors": [
-    118,
-    124,
-    130
+    132,
+    138,
+    144
    ]
   },
   {
-   "id": 122,
+   "id": 136,
    "key": "HRV:Medimurska",
    "name": "Medimurska",
    "owner": "HRV",
@@ -3085,14 +3441,14 @@
     360.4
    ],
    "neighbors": [
-    119,
-    127,
-    345,
-    471
+    133,
+    141,
+    415,
+    546
    ]
   },
   {
-   "id": 123,
+   "id": 137,
    "key": "HRV:Osjecko-Baranjska",
    "name": "Osjecko-Baranjska",
    "owner": "HRV",
@@ -3109,16 +3465,16 @@
     441.2
    ],
    "neighbors": [
-    114,
     128,
-    129,
-    317,
-    334,
-    471
+    142,
+    143,
+    387,
+    404,
+    546
    ]
   },
   {
-   "id": 124,
+   "id": 138,
    "key": "HRV:Primorsko-Goranska",
    "name": "Primorsko-Goranska",
    "owner": "HRV",
@@ -3135,15 +3491,15 @@
     424.4
    ],
    "neighbors": [
-    117,
-    118,
-    121,
-    339,
-    341
+    131,
+    132,
+    135,
+    409,
+    411
    ]
   },
   {
-   "id": 125,
+   "id": 139,
    "key": "HRV:Sisacko-Moslavacka",
    "name": "Sisacko-Moslavacka",
    "owner": "HRV",
@@ -3160,16 +3516,16 @@
     433.0
    ],
    "neighbors": [
-    50,
-    63,
-    113,
-    114,
-    118,
-    131
+    52,
+    65,
+    127,
+    128,
+    132,
+    145
    ]
   },
   {
-   "id": 126,
+   "id": 140,
    "key": "HRV:Splitsko-Dalmatinska",
    "name": "Splitsko-Dalmatinska",
    "owner": "HRV",
@@ -3186,15 +3542,15 @@
     572.3
    ],
    "neighbors": [
-    65,
-    66,
-    115,
-    130,
-    132
+    67,
+    68,
+    129,
+    144,
+    146
    ]
   },
   {
-   "id": 127,
+   "id": 141,
    "key": "HRV:Varaždinska",
    "name": "Varaždinska",
    "owner": "HRV",
@@ -3211,16 +3567,16 @@
     370.3
    ],
    "neighbors": [
-    119,
-    120,
-    122,
-    131,
-    344,
-    345
+    133,
+    134,
+    136,
+    145,
+    414,
+    415
    ]
   },
   {
-   "id": 128,
+   "id": 142,
    "key": "HRV:Viroviticko-Podravska",
    "name": "Viroviticko-Podravska",
    "owner": "HRV",
@@ -3237,15 +3593,15 @@
     420.5
    ],
    "neighbors": [
-    113,
-    114,
-    119,
-    123,
-    471
+    127,
+    128,
+    133,
+    137,
+    546
    ]
   },
   {
-   "id": 129,
+   "id": 143,
    "key": "HRV:Vukovarsko-Srijemska",
    "name": "Vukovarsko-Srijemska",
    "owner": "HRV",
@@ -3262,17 +3618,17 @@
     473.0
    ],
    "neighbors": [
-    51,
     53,
-    58,
-    114,
-    123,
-    317,
-    331
+    55,
+    60,
+    128,
+    137,
+    387,
+    401
    ]
   },
   {
-   "id": 130,
+   "id": 144,
    "key": "HRV:Zadarska",
    "name": "Zadarska",
    "owner": "HRV",
@@ -3289,16 +3645,16 @@
     506.0
    ],
    "neighbors": [
-    63,
     65,
-    118,
-    121,
-    126,
-    132
+    67,
+    132,
+    135,
+    140,
+    146
    ]
   },
   {
-   "id": 131,
+   "id": 145,
    "key": "HRV:Zagrebacka",
    "name": "Zagrebacka",
    "owner": "HRV",
@@ -3315,19 +3671,19 @@
     401.2
    ],
    "neighbors": [
-    113,
-    116,
-    118,
-    119,
-    120,
-    125,
     127,
-    339,
-    347
+    130,
+    132,
+    133,
+    134,
+    139,
+    141,
+    409,
+    417
    ]
   },
   {
-   "id": 132,
+   "id": 146,
    "key": "HRV:Šibensko-Kninska",
    "name": "Šibensko-Kninska",
    "owner": "HRV",
@@ -3344,12 +3700,61 @@
     543.0
    ],
    "neighbors": [
-    126,
-    130
+    140,
+    144
    ]
   },
   {
-   "id": 133,
+   "id": 147,
+   "key": "IRN:Abadan",
+   "name": "Abadan",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 10766.2,
+   "pixels": 4582,
+   "center": [
+    2726.1,
+    1595.0
+   ],
+   "neighbors": [
+    153,
+    172,
+    173,
+    201
+   ]
+  },
+  {
+   "id": 148,
+   "key": "IRN:Abadeh",
+   "name": "Abadeh",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 23692.6,
+   "pixels": 9878,
+   "center": [
+    2951.2,
+    1532.4
+   ],
+   "neighbors": [
+    159,
+    160,
+    173,
+    179,
+    197
+   ]
+  },
+  {
+   "id": 149,
    "key": "IRN:Alborz",
    "name": "Alborz",
    "owner": "IRN",
@@ -3366,14 +3771,14 @@
     1186.4
    ],
    "neighbors": [
-    151,
-    152,
-    154,
-    160
+    177,
+    178,
+    183,
+    194
    ]
   },
   {
-   "id": 134,
+   "id": 150,
    "key": "IRN:Ardebil",
    "name": "Ardebil",
    "owner": "IRN",
@@ -3390,14 +3795,64 @@
     1021.9
    ],
    "neighbors": [
-    137,
-    140,
-    163,
-    457
+    158,
+    161,
+    199,
+    532
    ]
   },
   {
-   "id": 135,
+   "id": 151,
+   "key": "IRN:Bafq",
+   "name": "Bafq",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 23975.8,
+   "pixels": 10190,
+   "center": [
+    3125.2,
+    1429.7
+   ],
+   "neighbors": [
+    170,
+    190,
+    192,
+    193,
+    197
+   ]
+  },
+  {
+   "id": 152,
+   "key": "IRN:Bam",
+   "name": "Bam",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 32736.7,
+   "pixels": 13790,
+   "center": [
+    3341.2,
+    1569.2
+   ],
+   "neighbors": [
+    167,
+    168,
+    170,
+    180,
+    191
+   ]
+  },
+  {
+   "id": 153,
    "key": "IRN:Bushehr",
    "name": "Bushehr",
    "owner": "IRN",
@@ -3414,14 +3869,40 @@
     1689.9
    ],
    "neighbors": [
-    139,
-    143,
     147,
-    148
+    160,
+    165,
+    173,
+    175
    ]
   },
   {
-   "id": 136,
+   "id": 154,
+   "key": "IRN:Chabahar",
+   "name": "Chabahar",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 27659.4,
+   "pixels": 11849,
+   "center": [
+    3504.4,
+    1807.5
+   ],
+   "neighbors": [
+    165,
+    167,
+    168,
+    187,
+    554
+   ]
+  },
+  {
+   "id": 155,
    "key": "IRN:Chahar Mahall and Bakhtiari",
    "name": "Chahar Mahall and Bakhtiari",
    "owner": "IRN",
@@ -3438,13 +3919,65 @@
     1474.5
    ],
    "neighbors": [
-    138,
-    147,
-    148
+    157,
+    159,
+    172,
+    173
    ]
   },
   {
-   "id": 137,
+   "id": 156,
+   "key": "IRN:Darab",
+   "name": "Darab",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 27080.0,
+   "pixels": 11408,
+   "center": [
+    3077.3,
+    1661.5
+   ],
+   "neighbors": [
+    160,
+    165,
+    175,
+    190,
+    197
+   ]
+  },
+  {
+   "id": 157,
+   "key": "IRN:Dezful",
+   "name": "Dezful",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 20896.3,
+   "pixels": 8731,
+   "center": [
+    2698.1,
+    1457.0
+   ],
+   "neighbors": [
+    155,
+    159,
+    166,
+    172,
+    176,
+    217
+   ]
+  },
+  {
+   "id": 158,
    "key": "IRN:East Azarbaijan",
    "name": "East Azarbaijan",
    "owner": "IRN",
@@ -3461,15 +3994,15 @@
     1071.7
    ],
    "neighbors": [
-    134,
-    161,
-    163,
-    455,
-    457
+    150,
+    196,
+    199,
+    530,
+    532
    ]
   },
   {
-   "id": 138,
+   "id": 159,
    "key": "IRN:Esfahan",
    "name": "Esfahan",
    "owner": "IRN",
@@ -3479,26 +4012,24 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 110490.7,
-   "pixels": 46361,
+   "area_km2": 36542.1,
+   "pixels": 15397,
    "center": [
-    2917.6,
-    1372.1
+    2862.7,
+    1434.5
    ],
    "neighbors": [
-    136,
-    139,
-    147,
     148,
-    150,
-    151,
     155,
     157,
-    162
+    169,
+    173,
+    176,
+    179
    ]
   },
   {
-   "id": 139,
+   "id": 160,
    "key": "IRN:Fars",
    "name": "Fars",
    "owner": "IRN",
@@ -3508,23 +4039,23 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 125717.3,
-   "pixels": 52962,
+   "area_km2": 49251.3,
+   "pixels": 20763,
    "center": [
-    3002.5,
-    1642.8
+    2956.2,
+    1633.4
    ],
    "neighbors": [
-    135,
-    138,
-    143,
-    145,
     148,
-    162
+    153,
+    156,
+    173,
+    175,
+    197
    ]
   },
   {
-   "id": 140,
+   "id": 161,
    "key": "IRN:Gilan",
    "name": "Gilan",
    "owner": "IRN",
@@ -3541,15 +4072,15 @@
     1101.8
    ],
    "neighbors": [
-    134,
-    152,
-    154,
-    163,
-    457
+    150,
+    178,
+    183,
+    199,
+    532
    ]
   },
   {
-   "id": 141,
+   "id": 162,
    "key": "IRN:Golestan",
    "name": "Golestan",
    "owner": "IRN",
@@ -3566,14 +4097,40 @@
     1056.9
    ],
    "neighbors": [
-    152,
-    153,
-    157,
-    489
+    178,
+    181,
+    189,
+    564
    ]
   },
   {
-   "id": 142,
+   "id": 163,
+   "key": "IRN:Gonabad",
+   "name": "Gonabad",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 35461.5,
+   "pixels": 14945,
+   "center": [
+    3250.7,
+    1246.9
+   ],
+   "neighbors": [
+    182,
+    186,
+    192,
+    193,
+    195,
+    529
+   ]
+  },
+  {
+   "id": 164,
    "key": "IRN:Hamadan",
    "name": "Hamadan",
    "owner": "IRN",
@@ -3590,16 +4147,16 @@
     1279.9
    ],
    "neighbors": [
-    146,
-    149,
-    150,
-    151,
-    154,
-    163
+    171,
+    174,
+    176,
+    177,
+    183,
+    199
    ]
   },
   {
-   "id": 143,
+   "id": 165,
    "key": "IRN:Hormozgan",
    "name": "Hormozgan",
    "owner": "IRN",
@@ -3616,14 +4173,16 @@
     1766.6
    ],
    "neighbors": [
-    135,
-    139,
-    145,
-    158
+    153,
+    154,
+    156,
+    168,
+    175,
+    190
    ]
   },
   {
-   "id": 144,
+   "id": 166,
    "key": "IRN:Ilam",
    "name": "Ilam",
    "owner": "IRN",
@@ -3640,16 +4199,93 @@
     1410.5
    ],
    "neighbors": [
-    146,
-    147,
-    150,
+    157,
+    171,
     176,
-    178,
-    181
+    214,
+    217,
+    220
    ]
   },
   {
-   "id": 145,
+   "id": 167,
+   "key": "IRN:Iranshahr",
+   "name": "Iranshahr",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 61264.9,
+   "pixels": 25945,
+   "center": [
+    3466.3,
+    1705.0
+   ],
+   "neighbors": [
+    152,
+    154,
+    168,
+    187,
+    191
+   ]
+  },
+  {
+   "id": 168,
+   "key": "IRN:Jiroft",
+   "name": "Jiroft",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 48563.7,
+   "pixels": 20596,
+   "center": [
+    3309.9,
+    1691.9
+   ],
+   "neighbors": [
+    152,
+    154,
+    165,
+    167,
+    170,
+    190
+   ]
+  },
+  {
+   "id": 169,
+   "key": "IRN:Kashan",
+   "name": "Kashan",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 25342.1,
+   "pixels": 10561,
+   "center": [
+    2856.5,
+    1333.9
+   ],
+   "neighbors": [
+    159,
+    176,
+    177,
+    179,
+    184,
+    188
+   ]
+  },
+  {
+   "id": 170,
    "key": "IRN:Kerman",
    "name": "Kerman",
    "owner": "IRN",
@@ -3659,22 +4295,23 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 183151.0,
-   "pixels": 77136,
+   "area_km2": 62164.9,
+   "pixels": 26002,
    "center": [
-    3253.3,
-    1581.0
+    3232.4,
+    1496.5
    ],
    "neighbors": [
-    139,
-    143,
-    158,
-    159,
-    162
+    151,
+    152,
+    168,
+    180,
+    190,
+    192
    ]
   },
   {
-   "id": 146,
+   "id": 171,
    "key": "IRN:Kermanshah",
    "name": "Kermanshah",
    "owner": "IRN",
@@ -3691,16 +4328,16 @@
     1320.0
    ],
    "neighbors": [
-    142,
-    144,
-    149,
-    150,
-    170,
-    176
+    164,
+    166,
+    174,
+    176,
+    208,
+    214
    ]
   },
   {
-   "id": 147,
+   "id": 172,
    "key": "IRN:Khuzestan",
    "name": "Khuzestan",
    "owner": "IRN",
@@ -3710,25 +4347,23 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 63838.1,
-   "pixels": 26798,
+   "area_km2": 32175.6,
+   "pixels": 13485,
    "center": [
-    2720.9,
-    1518.6
+    2733.8,
+    1532.5
    ],
    "neighbors": [
-    135,
-    136,
-    138,
-    144,
-    148,
-    150,
-    165,
-    178
+    147,
+    155,
+    157,
+    173,
+    201,
+    217
    ]
   },
   {
-   "id": 148,
+   "id": 173,
    "key": "IRN:Kohgiluyeh and Buyer Ahmad",
    "name": "Kohgiluyeh and Buyer Ahmad",
    "owner": "IRN",
@@ -3745,15 +4380,17 @@
     1554.5
    ],
    "neighbors": [
-    135,
-    136,
-    138,
-    139,
-    147
+    147,
+    148,
+    153,
+    155,
+    159,
+    160,
+    172
    ]
   },
   {
-   "id": 149,
+   "id": 174,
    "key": "IRN:Kordestan",
    "name": "Kordestan",
    "owner": "IRN",
@@ -3770,15 +4407,39 @@
     1227.8
    ],
    "neighbors": [
-    142,
-    146,
-    161,
-    163,
-    170
+    164,
+    171,
+    196,
+    199,
+    208
    ]
   },
   {
-   "id": 150,
+   "id": 175,
+   "key": "IRN:Larestan",
+   "name": "Larestan",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 25693.2,
+   "pixels": 10913,
+   "center": [
+    3058.9,
+    1741.2
+   ],
+   "neighbors": [
+    153,
+    156,
+    160,
+    165
+   ]
+  },
+  {
+   "id": 176,
    "key": "IRN:Lorestan",
    "name": "Lorestan",
    "owner": "IRN",
@@ -3795,16 +4456,17 @@
     1379.5
    ],
    "neighbors": [
-    138,
-    142,
-    144,
-    146,
-    147,
-    151
+    157,
+    159,
+    164,
+    166,
+    169,
+    171,
+    177
    ]
   },
   {
-   "id": 151,
+   "id": 177,
    "key": "IRN:Markazi",
    "name": "Markazi",
    "owner": "IRN",
@@ -3821,17 +4483,17 @@
     1292.7
    ],
    "neighbors": [
-    133,
-    138,
-    142,
-    150,
-    154,
-    155,
-    160
+    149,
+    164,
+    169,
+    176,
+    183,
+    184,
+    194
    ]
   },
   {
-   "id": 152,
+   "id": 178,
    "key": "IRN:Mazandaran",
    "name": "Mazandaran",
    "owner": "IRN",
@@ -3848,16 +4510,69 @@
     1145.1
    ],
    "neighbors": [
-    133,
-    140,
-    141,
-    154,
-    157,
-    160
+    149,
+    161,
+    162,
+    183,
+    188,
+    189,
+    194
    ]
   },
   {
-   "id": 153,
+   "id": 179,
+   "key": "IRN:Na'in",
+   "name": "Na'in",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 48633.6,
+   "pixels": 20403,
+   "center": [
+    2990.7,
+    1344.8
+   ],
+   "neighbors": [
+    148,
+    159,
+    169,
+    188,
+    193,
+    197
+   ]
+  },
+  {
+   "id": 180,
+   "key": "IRN:Nehbandan",
+   "name": "Nehbandan",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 35526.9,
+   "pixels": 14977,
+   "center": [
+    3388.9,
+    1411.9
+   ],
+   "neighbors": [
+    152,
+    170,
+    191,
+    192,
+    198,
+    529
+   ]
+  },
+  {
+   "id": 181,
    "key": "IRN:North Khorasan",
    "name": "North Khorasan",
    "owner": "IRN",
@@ -3874,14 +4589,37 @@
     1029.6
    ],
    "neighbors": [
-    141,
-    156,
-    157,
-    489
+    162,
+    186,
+    189,
+    564
    ]
   },
   {
-   "id": 154,
+   "id": 182,
+   "key": "IRN:Qaen",
+   "name": "Qaen",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 16351.8,
+   "pixels": 6828,
+   "center": [
+    3335.4,
+    1260.4
+   ],
+   "neighbors": [
+    163,
+    192,
+    529
+   ]
+  },
+  {
+   "id": 183,
    "key": "IRN:Qazvin",
    "name": "Qazvin",
    "owner": "IRN",
@@ -3898,16 +4636,16 @@
     1185.0
    ],
    "neighbors": [
-    133,
-    140,
-    142,
-    151,
-    152,
-    163
+    149,
+    161,
+    164,
+    177,
+    178,
+    199
    ]
   },
   {
-   "id": 155,
+   "id": 184,
    "key": "IRN:Qom",
    "name": "Qom",
    "owner": "IRN",
@@ -3924,14 +4662,14 @@
     1275.9
    ],
    "neighbors": [
-    138,
-    151,
-    157,
-    160
+    169,
+    177,
+    188,
+    194
    ]
   },
   {
-   "id": 156,
+   "id": 185,
    "key": "IRN:Razavi Khorasan",
    "name": "Razavi Khorasan",
    "owner": "IRN",
@@ -3941,23 +4679,72 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 136915.3,
-   "pixels": 57497,
+   "area_km2": 36871.4,
+   "pixels": 15441,
    "center": [
-    3266.4,
-    1145.3
+    3306.4,
+    1068.5
    ],
    "neighbors": [
-    153,
-    157,
-    159,
-    162,
-    454,
-    489
+    186,
+    195,
+    529,
+    564
    ]
   },
   {
-   "id": 157,
+   "id": 186,
+   "key": "IRN:Sabzevar",
+   "name": "Sabzevar",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 32910.5,
+   "pixels": 13834,
+   "center": [
+    3188.2,
+    1106.9
+   ],
+   "neighbors": [
+    163,
+    181,
+    185,
+    189,
+    193,
+    195,
+    564
+   ]
+  },
+  {
+   "id": 187,
+   "key": "IRN:Saravan",
+   "name": "Saravan",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 31310.5,
+   "pixels": 13246,
+   "center": [
+    3590.1,
+    1670.0
+   ],
+   "neighbors": [
+    154,
+    167,
+    191,
+    554
+   ]
+  },
+  {
+   "id": 188,
    "key": "IRN:Semnan",
    "name": "Semnan",
    "owner": "IRN",
@@ -3967,25 +4754,76 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 90496.2,
-   "pixels": 37964,
+   "area_km2": 41753.6,
+   "pixels": 17577,
    "center": [
-    3022.3,
-    1190.0
+    2963.0,
+    1230.3
    ],
    "neighbors": [
-    138,
-    141,
-    152,
-    153,
-    155,
-    156,
-    160,
-    162
+    169,
+    178,
+    179,
+    184,
+    189,
+    193,
+    194
    ]
   },
   {
-   "id": 158,
+   "id": 189,
+   "key": "IRN:Shahrud",
+   "name": "Shahrud",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 48742.6,
+   "pixels": 20387,
+   "center": [
+    3073.4,
+    1155.3
+   ],
+   "neighbors": [
+    162,
+    178,
+    181,
+    186,
+    188,
+    193
+   ]
+  },
+  {
+   "id": 190,
+   "key": "IRN:Sirjan",
+   "name": "Sirjan",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 39688.0,
+   "pixels": 16748,
+   "center": [
+    3143.7,
+    1585.7
+   ],
+   "neighbors": [
+    151,
+    156,
+    165,
+    168,
+    170,
+    197
+   ]
+  },
+  {
+   "id": 191,
    "key": "IRN:Sistan and Baluchestan",
    "name": "Sistan and Baluchestan",
    "owner": "IRN",
@@ -3995,22 +4833,24 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 174603.5,
-   "pixels": 73882,
+   "area_km2": 45085.8,
+   "pixels": 18954,
    "center": [
-    3489.2,
-    1663.7
+    3444.3,
+    1558.4
    ],
    "neighbors": [
-    143,
-    145,
-    159,
-    454,
-    479
+    152,
+    167,
+    180,
+    187,
+    198,
+    529,
+    554
    ]
   },
   {
-   "id": 159,
+   "id": 192,
    "key": "IRN:South Khorasan",
    "name": "South Khorasan",
    "owner": "IRN",
@@ -4020,22 +4860,52 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 83094.5,
-   "pixels": 34837,
+   "area_km2": 31206.0,
+   "pixels": 13032,
    "center": [
-    3355.1,
-    1356.6
+    3326.7,
+    1343.4
    ],
    "neighbors": [
-    145,
-    156,
-    158,
-    162,
-    454
+    151,
+    163,
+    170,
+    180,
+    182,
+    193,
+    529
    ]
   },
   {
-   "id": 160,
+   "id": 193,
+   "key": "IRN:Tabas",
+   "name": "Tabas",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 58338.5,
+   "pixels": 24349,
+   "center": [
+    3168.4,
+    1314.0
+   ],
+   "neighbors": [
+    151,
+    163,
+    179,
+    186,
+    188,
+    189,
+    192,
+    197
+   ]
+  },
+  {
+   "id": 194,
    "key": "IRN:Tehran",
    "name": "Tehran",
    "owner": "IRN",
@@ -4052,15 +4922,39 @@
     1207.3
    ],
    "neighbors": [
-    133,
-    151,
-    152,
-    155,
-    157
+    149,
+    177,
+    178,
+    184,
+    188
    ]
   },
   {
-   "id": 161,
+   "id": 195,
+   "key": "IRN:Torbat-e Heydarieh",
+   "name": "Torbat-e Heydarieh",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 31671.5,
+   "pixels": 13277,
+   "center": [
+    3319.1,
+    1160.4
+   ],
+   "neighbors": [
+    163,
+    185,
+    186,
+    529
+   ]
+  },
+  {
+   "id": 196,
    "key": "IRN:West Azarbaijan",
    "name": "West Azarbaijan",
    "owner": "IRN",
@@ -4077,20 +4971,20 @@
     1091.8
    ],
    "neighbors": [
-    137,
-    149,
-    163,
-    169,
-    170,
-    367,
-    396,
-    401,
+    158,
+    174,
+    199,
+    207,
+    208,
     438,
-    457
+    467,
+    472,
+    509,
+    532
    ]
   },
   {
-   "id": 162,
+   "id": 197,
    "key": "IRN:Yazd",
    "name": "Yazd",
    "owner": "IRN",
@@ -4100,23 +4994,47 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 127568.9,
-   "pixels": 53488,
+   "area_km2": 45254.5,
+   "pixels": 18949,
    "center": [
-    3111.7,
-    1387.5
+    3031.5,
+    1459.2
    ],
    "neighbors": [
-    138,
-    139,
-    145,
+    148,
+    151,
     156,
-    157,
-    159
+    160,
+    179,
+    190,
+    193
    ]
   },
   {
-   "id": 163,
+   "id": 198,
+   "key": "IRN:Zabol",
+   "name": "Zabol",
+   "owner": "IRN",
+   "controller": "IRN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 9285.4,
+   "pixels": 3888,
+   "center": [
+    3471.4,
+    1442.3
+   ],
+   "neighbors": [
+    180,
+    191,
+    529
+   ]
+  },
+  {
+   "id": 199,
    "key": "IRN:Zanjan",
    "name": "Zanjan",
    "owner": "IRN",
@@ -4133,17 +5051,17 @@
     1162.6
    ],
    "neighbors": [
-    134,
-    137,
-    140,
-    142,
-    149,
-    154,
-    161
+    150,
+    158,
+    161,
+    164,
+    174,
+    183,
+    196
    ]
   },
   {
-   "id": 164,
+   "id": 200,
    "key": "IRQ:Al-Anbar",
    "name": "Al-Anbar",
    "owner": "IRQ",
@@ -4153,28 +5071,24 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 138193.9,
-   "pixels": 57933,
+   "area_km2": 13661.4,
+   "pixels": 5724,
    "center": [
-    2266.8,
-    1444.3
+    2374.3,
+    1422.5
    ],
    "neighbors": [
-    168,
-    172,
-    173,
-    176,
-    177,
-    179,
-    180,
-    197,
-    289,
-    354,
-    358
+    205,
+    210,
+    211,
+    214,
+    215,
+    216,
+    219
    ]
   },
   {
-   "id": 165,
+   "id": 201,
    "key": "IRQ:Al-Basrah",
    "name": "Al-Basrah",
    "owner": "IRQ",
@@ -4192,14 +5106,15 @@
    ],
    "neighbors": [
     147,
-    166,
-    174,
-    178,
-    207
+    172,
+    202,
+    212,
+    217,
+    246
    ]
   },
   {
-   "id": 166,
+   "id": 202,
    "key": "IRQ:Al-Muthannia",
    "name": "Al-Muthannia",
    "owner": "IRQ",
@@ -4216,17 +5131,17 @@
     1631.8
    ],
    "neighbors": [
-    165,
-    167,
-    168,
-    174,
-    207,
-    289,
-    294
+    201,
+    203,
+    206,
+    212,
+    246,
+    352,
+    360
    ]
   },
   {
-   "id": 167,
+   "id": 203,
    "key": "IRQ:Al-Qādisiyyah",
    "name": "Al-Qādisiyyah",
    "owner": "IRQ",
@@ -4243,15 +5158,69 @@
     1512.0
    ],
    "neighbors": [
-    166,
-    168,
-    172,
-    174,
-    181
+    202,
+    206,
+    210,
+    212,
+    220
    ]
   },
   {
-   "id": 168,
+   "id": 204,
+   "key": "IRQ:Al-Rutba",
+   "name": "Al-Rutba",
+   "owner": "IRQ",
+   "controller": "IRQ",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 46961.0,
+   "pixels": 19636,
+   "center": [
+    2185.5,
+    1446.1
+   ],
+   "neighbors": [
+    205,
+    215,
+    236,
+    334,
+    366,
+    424,
+    432
+   ]
+  },
+  {
+   "id": 205,
+   "key": "IRQ:An Nukhayb",
+   "name": "An Nukhayb",
+   "owner": "IRQ",
+   "controller": "IRQ",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 46368.5,
+   "pixels": 19498,
+   "center": [
+    2308.3,
+    1508.0
+   ],
+   "neighbors": [
+    200,
+    204,
+    206,
+    215,
+    216,
+    334,
+    360
+   ]
+  },
+  {
+   "id": 206,
    "key": "IRQ:An-Najaf",
    "name": "An-Najaf",
    "owner": "IRQ",
@@ -4268,16 +5237,16 @@
     1571.8
    ],
    "neighbors": [
-    164,
-    166,
-    167,
-    172,
-    177,
-    289
+    202,
+    203,
+    205,
+    210,
+    216,
+    360
    ]
   },
   {
-   "id": 169,
+   "id": 207,
    "key": "IRQ:Arbil",
    "name": "Arbil",
    "owner": "IRQ",
@@ -4294,17 +5263,17 @@
     1195.1
    ],
    "neighbors": [
-    161,
-    170,
-    171,
-    175,
-    179,
-    180,
-    396
+    196,
+    208,
+    209,
+    213,
+    218,
+    219,
+    467
    ]
   },
   {
-   "id": 170,
+   "id": 208,
    "key": "IRQ:As-Sulaymaniyah",
    "name": "As-Sulaymaniyah",
    "owner": "IRQ",
@@ -4321,17 +5290,17 @@
     1248.3
    ],
    "neighbors": [
-    146,
-    149,
-    161,
-    169,
     171,
-    176,
-    180
+    174,
+    196,
+    207,
+    209,
+    214,
+    219
    ]
   },
   {
-   "id": 171,
+   "id": 209,
    "key": "IRQ:At-Ta'mim",
    "name": "At-Ta'mim",
    "owner": "IRQ",
@@ -4348,13 +5317,13 @@
     1265.9
    ],
    "neighbors": [
-    169,
-    170,
-    180
+    207,
+    208,
+    219
    ]
   },
   {
-   "id": 172,
+   "id": 210,
    "key": "IRQ:Babil",
    "name": "Babil",
    "owner": "IRQ",
@@ -4371,17 +5340,17 @@
     1459.1
    ],
    "neighbors": [
-    164,
-    167,
-    168,
-    173,
-    176,
-    177,
-    181
+    200,
+    203,
+    206,
+    211,
+    214,
+    216,
+    220
    ]
   },
   {
-   "id": 173,
+   "id": 211,
    "key": "IRQ:Baghdad",
    "name": "Baghdad",
    "owner": "IRQ",
@@ -4398,13 +5367,13 @@
     1412.3
    ],
    "neighbors": [
-    164,
-    172,
-    176
+    200,
+    210,
+    214
    ]
   },
   {
-   "id": 174,
+   "id": 212,
    "key": "IRQ:Dhi-Qar",
    "name": "Dhi-Qar",
    "owner": "IRQ",
@@ -4421,15 +5390,15 @@
     1553.6
    ],
    "neighbors": [
-    165,
-    166,
-    167,
-    178,
-    181
+    201,
+    202,
+    203,
+    217,
+    220
    ]
   },
   {
-   "id": 175,
+   "id": 213,
    "key": "IRQ:Dihok",
    "name": "Dihok",
    "owner": "IRQ",
@@ -4446,15 +5415,15 @@
     1146.2
    ],
    "neighbors": [
-    169,
-    179,
-    357,
-    396,
-    431
+    207,
+    218,
+    427,
+    467,
+    502
    ]
   },
   {
-   "id": 176,
+   "id": 214,
    "key": "IRQ:Diyala",
    "name": "Diyala",
    "owner": "IRQ",
@@ -4471,18 +5440,44 @@
     1366.6
    ],
    "neighbors": [
-    144,
-    146,
-    164,
-    170,
-    172,
-    173,
-    180,
-    181
+    166,
+    171,
+    200,
+    208,
+    210,
+    211,
+    219,
+    220
    ]
   },
   {
-   "id": 177,
+   "id": 215,
+   "key": "IRQ:Haditha",
+   "name": "Haditha",
+   "owner": "IRQ",
+   "controller": "IRQ",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 31203.1,
+   "pixels": 13075,
+   "center": [
+    2280.0,
+    1356.2
+   ],
+   "neighbors": [
+    200,
+    204,
+    205,
+    218,
+    219,
+    424
+   ]
+  },
+  {
+   "id": 216,
    "key": "IRQ:Karbala'",
    "name": "Karbala'",
    "owner": "IRQ",
@@ -4499,13 +5494,14 @@
     1471.1
    ],
    "neighbors": [
-    164,
-    168,
-    172
+    200,
+    205,
+    206,
+    210
    ]
   },
   {
-   "id": 178,
+   "id": 217,
    "key": "IRQ:Maysan",
    "name": "Maysan",
    "owner": "IRQ",
@@ -4522,15 +5518,16 @@
     1501.6
    ],
    "neighbors": [
-    144,
-    147,
-    165,
-    174,
-    181
+    157,
+    166,
+    172,
+    201,
+    212,
+    220
    ]
   },
   {
-   "id": 179,
+   "id": 218,
    "key": "IRQ:Ninawa",
    "name": "Ninawa",
    "owner": "IRQ",
@@ -4547,16 +5544,16 @@
     1222.8
    ],
    "neighbors": [
-    164,
-    169,
-    175,
-    180,
-    354,
-    357
+    207,
+    213,
+    215,
+    219,
+    424,
+    427
    ]
   },
   {
-   "id": 180,
+   "id": 219,
    "key": "IRQ:Sala ad-Din",
    "name": "Sala ad-Din",
    "owner": "IRQ",
@@ -4573,16 +5570,17 @@
     1327.1
    ],
    "neighbors": [
-    164,
-    169,
-    170,
-    171,
-    176,
-    179
+    200,
+    207,
+    208,
+    209,
+    214,
+    215,
+    218
    ]
   },
   {
-   "id": 181,
+   "id": 220,
    "key": "IRQ:Wasit",
    "name": "Wasit",
    "owner": "IRQ",
@@ -4599,16 +5597,16 @@
     1452.4
    ],
    "neighbors": [
-    144,
-    167,
-    172,
-    174,
-    176,
-    178
+    166,
+    203,
+    210,
+    212,
+    214,
+    217
    ]
   },
   {
-   "id": 182,
+   "id": 221,
    "key": "ISR:HaDarom",
    "name": "HaDarom",
    "owner": "ISR",
@@ -4625,19 +5623,19 @@
     1598.1
    ],
    "neighbors": [
-    98,
-    183,
-    186,
-    190,
-    194,
-    196,
-    198,
-    243,
-    244
+    110,
+    222,
+    225,
+    229,
+    233,
+    235,
+    237,
+    284,
+    285
    ]
   },
   {
-   "id": 183,
+   "id": 222,
    "key": "ISR:HaMerkaz",
    "name": "HaMerkaz",
    "owner": "ISR",
@@ -4654,16 +5652,16 @@
     1510.5
    ],
    "neighbors": [
-    182,
-    185,
-    186,
-    187,
-    242,
-    244
+    221,
+    224,
+    225,
+    226,
+    283,
+    285
    ]
   },
   {
-   "id": 184,
+   "id": 223,
    "key": "ISR:HaZafon",
    "name": "HaZafon",
    "owner": "ISR",
@@ -4680,16 +5678,16 @@
     1456.9
    ],
    "neighbors": [
-    185,
-    192,
-    209,
-    213,
-    244,
-    355
+    224,
+    231,
+    248,
+    252,
+    285,
+    425
    ]
   },
   {
-   "id": 185,
+   "id": 224,
    "key": "ISR:Haifa",
    "name": "Haifa",
    "owner": "ISR",
@@ -4706,13 +5704,13 @@
     1470.0
    ],
    "neighbors": [
-    183,
-    184,
-    244
+    222,
+    223,
+    285
    ]
   },
   {
-   "id": 186,
+   "id": 225,
    "key": "ISR:Jerusalem",
    "name": "Jerusalem",
    "owner": "ISR",
@@ -4729,14 +5727,14 @@
     1533.0
    ],
    "neighbors": [
-    182,
-    183,
-    242,
-    244
+    221,
+    222,
+    283,
+    285
    ]
   },
   {
-   "id": 187,
+   "id": 226,
    "key": "ISR:Tel Aviv",
    "name": "Tel Aviv",
    "owner": "ISR",
@@ -4753,11 +5751,11 @@
     1508.4
    ],
    "neighbors": [
-    183
+    222
    ]
   },
   {
-   "id": 188,
+   "id": 227,
    "key": "JOR:Ajlun",
    "name": "Ajlun",
    "owner": "JOR",
@@ -4774,13 +5772,13 @@
     1495.3
    ],
    "neighbors": [
-    191,
-    192,
-    193
+    230,
+    231,
+    232
    ]
   },
   {
-   "id": 189,
+   "id": 228,
    "key": "JOR:Amman",
    "name": "Amman",
    "owner": "JOR",
@@ -4797,16 +5795,16 @@
     1546.8
    ],
    "neighbors": [
-    191,
-    194,
-    195,
-    196,
-    199,
-    290
+    230,
+    233,
+    234,
+    235,
+    238,
+    342
    ]
   },
   {
-   "id": 190,
+   "id": 229,
    "key": "JOR:Aqaba",
    "name": "Aqaba",
    "owner": "JOR",
@@ -4823,14 +5821,14 @@
     1673.6
    ],
    "neighbors": [
-    182,
-    195,
-    198,
-    290
+    221,
+    234,
+    237,
+    342
    ]
   },
   {
-   "id": 191,
+   "id": 230,
    "key": "JOR:Balqa",
    "name": "Balqa",
    "owner": "JOR",
@@ -4847,17 +5845,17 @@
     1517.5
    ],
    "neighbors": [
-    188,
-    189,
-    192,
-    193,
-    196,
-    199,
-    244
+    227,
+    228,
+    231,
+    232,
+    235,
+    238,
+    285
    ]
   },
   {
-   "id": 192,
+   "id": 231,
    "key": "JOR:Irbid",
    "name": "Irbid",
    "owner": "JOR",
@@ -4874,19 +5872,19 @@
     1479.2
    ],
    "neighbors": [
-    184,
-    188,
-    191,
-    193,
-    197,
-    244,
-    353,
-    355,
-    361
+    223,
+    227,
+    230,
+    232,
+    236,
+    285,
+    423,
+    425,
+    431
    ]
   },
   {
-   "id": 193,
+   "id": 232,
    "key": "JOR:Jarash",
    "name": "Jarash",
    "owner": "JOR",
@@ -4903,15 +5901,15 @@
     1500.1
    ],
    "neighbors": [
-    188,
-    191,
-    192,
-    197,
-    199
+    227,
+    230,
+    231,
+    236,
+    238
    ]
   },
   {
-   "id": 194,
+   "id": 233,
    "key": "JOR:Karak",
    "name": "Karak",
    "owner": "JOR",
@@ -4928,15 +5926,15 @@
     1578.5
    ],
    "neighbors": [
-    182,
-    189,
-    195,
-    196,
-    198
+    221,
+    228,
+    234,
+    235,
+    237
    ]
   },
   {
-   "id": 195,
+   "id": 234,
    "key": "JOR:Ma`an",
    "name": "Ma`an",
    "owner": "JOR",
@@ -4953,15 +5951,15 @@
     1635.8
    ],
    "neighbors": [
-    189,
-    190,
-    194,
-    198,
-    290
+    228,
+    229,
+    233,
+    237,
+    342
    ]
   },
   {
-   "id": 196,
+   "id": 235,
    "key": "JOR:Madaba",
    "name": "Madaba",
    "owner": "JOR",
@@ -4978,15 +5976,15 @@
     1546.3
    ],
    "neighbors": [
-    182,
-    189,
-    191,
-    194,
-    244
+    221,
+    228,
+    230,
+    233,
+    285
    ]
   },
   {
-   "id": 197,
+   "id": 236,
    "key": "JOR:Mafraq",
    "name": "Mafraq",
    "owner": "JOR",
@@ -5003,20 +6001,20 @@
     1490.2
    ],
    "neighbors": [
-    164,
-    192,
-    193,
-    199,
-    289,
-    290,
-    351,
-    352,
-    353,
-    358
+    204,
+    231,
+    232,
+    238,
+    342,
+    366,
+    421,
+    422,
+    423,
+    432
    ]
   },
   {
-   "id": 198,
+   "id": 237,
    "key": "JOR:Tafilah",
    "name": "Tafilah",
    "owner": "JOR",
@@ -5033,14 +6031,14 @@
     1603.4
    ],
    "neighbors": [
-    182,
-    190,
-    194,
-    195
+    221,
+    229,
+    233,
+    234
    ]
   },
   {
-   "id": 199,
+   "id": 238,
    "key": "JOR:Zarqa",
    "name": "Zarqa",
    "owner": "JOR",
@@ -5057,15 +6055,15 @@
     1529.5
    ],
    "neighbors": [
-    189,
-    191,
-    193,
-    197,
-    290
+    228,
+    230,
+    232,
+    236,
+    342
    ]
   },
   {
-   "id": 200,
+   "id": 239,
    "key": "KOS:Gnjilane",
    "name": "Gnjilane",
    "owner": "KOS",
@@ -5082,15 +6080,15 @@
     691.6
    ],
    "neighbors": [
-    203,
-    205,
-    224,
-    316,
-    323
+    242,
+    244,
+    263,
+    386,
+    393
    ]
   },
   {
-   "id": 201,
+   "id": 240,
    "key": "KOS:Kosovska Mitrovica",
    "name": "Kosovska Mitrovica",
    "owner": "KOS",
@@ -5107,16 +6105,16 @@
     653.0
    ],
    "neighbors": [
-    202,
-    203,
-    204,
-    326,
-    327,
-    332
+    241,
+    242,
+    243,
+    396,
+    397,
+    402
    ]
   },
   {
-   "id": 202,
+   "id": 241,
    "key": "KOS:Peć",
    "name": "Peć",
    "owner": "KOS",
@@ -5133,15 +6131,15 @@
     666.7
    ],
    "neighbors": [
-    201,
-    204,
-    206,
-    230,
-    327
+    240,
+    243,
+    245,
+    269,
+    397
    ]
   },
   {
-   "id": 203,
+   "id": 242,
    "key": "KOS:Pristina",
    "name": "Pristina",
    "owner": "KOS",
@@ -5158,16 +6156,16 @@
     673.1
    ],
    "neighbors": [
-    200,
-    201,
-    204,
-    205,
-    316,
-    332
+    239,
+    240,
+    243,
+    244,
+    386,
+    402
    ]
   },
   {
-   "id": 204,
+   "id": 243,
    "key": "KOS:Prizren",
    "name": "Prizren",
    "owner": "KOS",
@@ -5185,17 +6183,17 @@
    ],
    "neighbors": [
     8,
-    201,
-    202,
-    203,
-    205,
-    206,
-    220,
-    223
+    240,
+    241,
+    242,
+    244,
+    245,
+    259,
+    262
    ]
   },
   {
-   "id": 205,
+   "id": 244,
    "key": "KOS:Uroševac",
    "name": "Uroševac",
    "owner": "KOS",
@@ -5212,15 +6210,15 @@
     701.6
    ],
    "neighbors": [
-    200,
-    203,
-    204,
-    220,
-    224
+    239,
+    242,
+    243,
+    259,
+    263
    ]
   },
   {
-   "id": 206,
+   "id": 245,
    "key": "KOS:Đakovica",
    "name": "Đakovica",
    "owner": "KOS",
@@ -5238,13 +6236,13 @@
    ],
    "neighbors": [
     8,
-    202,
-    204,
-    230
+    241,
+    243,
+    269
    ]
   },
   {
-   "id": 207,
+   "id": 246,
    "key": "KWT:Al Jahrah",
    "name": "Al Jahrah",
    "owner": "KWT",
@@ -5261,14 +6259,14 @@
     1667.3
    ],
    "neighbors": [
-    165,
-    166,
-    208,
-    294
+    201,
+    202,
+    247,
+    352
    ]
   },
   {
-   "id": 208,
+   "id": 247,
    "key": "KWT:Kuwait City",
    "name": "Kuwait City",
    "owner": "KWT",
@@ -5285,12 +6283,13 @@
     1712.4
    ],
    "neighbors": [
-    207,
-    294
+    246,
+    345,
+    352
    ]
   },
   {
-   "id": 209,
+   "id": 248,
    "key": "LBN:An Nabatiyah",
    "name": "An Nabatiyah",
    "owner": "LBN",
@@ -5307,15 +6306,15 @@
     1422.3
    ],
    "neighbors": [
-    184,
-    211,
-    213,
-    355,
-    361
+    223,
+    250,
+    252,
+    425,
+    431
    ]
   },
   {
-   "id": 210,
+   "id": 249,
    "key": "LBN:Beirut and Mount Lebanon",
    "name": "Beirut and Mount Lebanon",
    "owner": "LBN",
@@ -5332,13 +6331,13 @@
     1379.6
    ],
    "neighbors": [
-    211,
-    212,
-    213
+    250,
+    251,
+    252
    ]
   },
   {
-   "id": 211,
+   "id": 250,
    "key": "LBN:Beqaa",
    "name": "Beqaa",
    "owner": "LBN",
@@ -5355,17 +6354,17 @@
     1373.5
    ],
    "neighbors": [
-    209,
-    210,
-    212,
-    213,
-    352,
-    358,
-    361
+    248,
+    249,
+    251,
+    252,
+    422,
+    428,
+    431
    ]
   },
   {
-   "id": 212,
+   "id": 251,
    "key": "LBN:North Lebanon",
    "name": "North Lebanon",
    "owner": "LBN",
@@ -5382,14 +6381,14 @@
     1343.5
    ],
    "neighbors": [
-    210,
-    211,
-    358,
-    362
+    249,
+    250,
+    428,
+    433
    ]
   },
   {
-   "id": 213,
+   "id": 252,
    "key": "LBN:South Lebanon",
    "name": "South Lebanon",
    "owner": "LBN",
@@ -5406,14 +6405,14 @@
     1417.6
    ],
    "neighbors": [
-    184,
-    209,
-    210,
-    211
+    223,
+    248,
+    249,
+    250
    ]
   },
   {
-   "id": 214,
+   "id": 253,
    "key": "MDA:Centre",
    "name": "Centre",
    "owner": "MDA",
@@ -5430,16 +6429,16 @@
     390.1
    ],
    "neighbors": [
-    215,
-    217,
-    218,
-    270,
-    285,
-    363
+    254,
+    256,
+    257,
+    311,
+    326,
+    434
    ]
   },
   {
-   "id": 215,
+   "id": 254,
    "key": "MDA:Chişinău",
    "name": "Chişinău",
    "owner": "MDA",
@@ -5456,11 +6455,11 @@
     405.7
    ],
    "neighbors": [
-    214
+    253
    ]
   },
   {
-   "id": 216,
+   "id": 255,
    "key": "MDA:Gagauzia",
    "name": "Gagauzia",
    "owner": "MDA",
@@ -5477,12 +6476,12 @@
     474.3
    ],
    "neighbors": [
-    218,
-    491
+    257,
+    566
    ]
   },
   {
-   "id": 217,
+   "id": 256,
    "key": "MDA:North",
    "name": "North",
    "owner": "MDA",
@@ -5499,15 +6498,15 @@
     332.2
    ],
    "neighbors": [
-    214,
-    252,
-    270,
-    363,
-    491
+    253,
+    293,
+    311,
+    434,
+    566
    ]
   },
   {
-   "id": 218,
+   "id": 257,
    "key": "MDA:South",
    "name": "South",
    "owner": "MDA",
@@ -5524,16 +6523,16 @@
     457.6
    ],
    "neighbors": [
-    214,
-    216,
-    264,
-    285,
-    363,
-    491
+    253,
+    255,
+    305,
+    326,
+    434,
+    566
    ]
   },
   {
-   "id": 219,
+   "id": 258,
    "key": "MKD:Eastern",
    "name": "Eastern",
    "owner": "MKD",
@@ -5550,15 +6549,15 @@
     746.9
    ],
    "neighbors": [
-    21,
-    28,
-    221,
-    225,
-    227
+    23,
+    30,
+    260,
+    264,
+    266
    ]
   },
   {
-   "id": 220,
+   "id": 259,
    "key": "MKD:Greater Skopje",
    "name": "Greater Skopje",
    "owner": "MKD",
@@ -5575,14 +6574,14 @@
     721.2
    ],
    "neighbors": [
-    204,
-    205,
-    223,
-    224
+    243,
+    244,
+    262,
+    263
    ]
   },
   {
-   "id": 221,
+   "id": 260,
    "key": "MKD:Northeastern",
    "name": "Northeastern",
    "owner": "MKD",
@@ -5599,15 +6598,15 @@
     723.7
    ],
    "neighbors": [
-    28,
-    219,
-    224,
-    227,
-    323
+    30,
+    258,
+    263,
+    266,
+    393
    ]
   },
   {
-   "id": 222,
+   "id": 261,
    "key": "MKD:Pelagonia",
    "name": "Pelagonia",
    "owner": "MKD",
@@ -5624,15 +6623,15 @@
     784.2
    ],
    "neighbors": [
-    103,
-    106,
-    223,
-    226,
-    227
+    117,
+    120,
+    262,
+    265,
+    266
    ]
   },
   {
-   "id": 223,
+   "id": 262,
    "key": "MKD:Polog",
    "name": "Polog",
    "owner": "MKD",
@@ -5651,16 +6650,16 @@
    "neighbors": [
     2,
     8,
-    204,
-    220,
-    222,
-    224,
-    226,
-    227
+    243,
+    259,
+    261,
+    263,
+    265,
+    266
    ]
   },
   {
-   "id": 224,
+   "id": 263,
    "key": "MKD:Skopje",
    "name": "Skopje",
    "owner": "MKD",
@@ -5677,17 +6676,17 @@
     727.6
    ],
    "neighbors": [
-    200,
-    205,
-    220,
-    221,
-    223,
-    227,
-    323
+    239,
+    244,
+    259,
+    260,
+    262,
+    266,
+    393
    ]
   },
   {
-   "id": 225,
+   "id": 264,
    "key": "MKD:Southeastern",
    "name": "Southeastern",
    "owner": "MKD",
@@ -5704,14 +6703,14 @@
     776.4
    ],
    "neighbors": [
-    21,
-    106,
-    219,
-    227
+    23,
+    120,
+    258,
+    266
    ]
   },
   {
-   "id": 226,
+   "id": 265,
    "key": "MKD:Southwestern",
    "name": "Southwestern",
    "owner": "MKD",
@@ -5731,13 +6730,13 @@
     2,
     4,
     7,
-    103,
-    222,
-    223
+    117,
+    261,
+    262
    ]
   },
   {
-   "id": 227,
+   "id": 266,
    "key": "MKD:Vardar",
    "name": "Vardar",
    "owner": "MKD",
@@ -5754,17 +6753,17 @@
     762.4
    ],
    "neighbors": [
-    106,
-    219,
-    221,
-    222,
-    223,
-    224,
-    225
+    120,
+    258,
+    260,
+    261,
+    262,
+    263,
+    264
    ]
   },
   {
-   "id": 228,
+   "id": 267,
    "key": "MNE:Central",
    "name": "Central",
    "owner": "MNE",
@@ -5782,13 +6781,13 @@
    ],
    "neighbors": [
     10,
-    61,
-    229,
-    230
+    63,
+    268,
+    269
    ]
   },
   {
-   "id": 229,
+   "id": 268,
    "key": "MNE:Coast",
    "name": "Coast",
    "owner": "MNE",
@@ -5806,13 +6805,13 @@
    ],
    "neighbors": [
     10,
-    61,
-    115,
-    228
+    63,
+    129,
+    267
    ]
   },
   {
-   "id": 230,
+   "id": 269,
    "key": "MNE:North",
    "name": "North",
    "owner": "MNE",
@@ -5831,17 +6830,17 @@
    "neighbors": [
     8,
     10,
-    56,
-    61,
-    202,
-    206,
-    228,
-    327,
-    335
+    58,
+    63,
+    241,
+    245,
+    267,
+    397,
+    405
    ]
   },
   {
-   "id": 231,
+   "id": 270,
    "key": "OMN:Ad Dakhliyah",
    "name": "Ad Dakhliyah",
    "owner": "OMN",
@@ -5858,17 +6857,17 @@
     2084.9
    ],
    "neighbors": [
-    232,
-    233,
-    235,
-    236,
-    237,
-    238,
-    241
+    271,
+    272,
+    274,
+    276,
+    277,
+    278,
+    281
    ]
   },
   {
-   "id": 232,
+   "id": 271,
    "key": "OMN:Al Batnah North",
    "name": "Al Batnah North",
    "owner": "OMN",
@@ -5885,19 +6884,19 @@
     1973.5
    ],
    "neighbors": [
-    15,
-    16,
     17,
     18,
     19,
-    231,
-    233,
-    234,
-    235
+    20,
+    21,
+    270,
+    272,
+    273,
+    274
    ]
   },
   {
-   "id": 233,
+   "id": 272,
    "key": "OMN:Al Batnah South",
    "name": "Al Batnah South",
    "owner": "OMN",
@@ -5914,13 +6913,13 @@
     2006.4
    ],
    "neighbors": [
-    231,
-    232,
-    241
+    270,
+    271,
+    281
    ]
   },
   {
-   "id": 234,
+   "id": 273,
    "key": "OMN:Al Buraymi",
    "name": "Al Buraymi",
    "owner": "OMN",
@@ -5937,16 +6936,16 @@
     1976.2
    ],
    "neighbors": [
-    13,
-    17,
-    18,
+    15,
     19,
-    232,
-    235
+    20,
+    21,
+    271,
+    274
    ]
   },
   {
-   "id": 235,
+   "id": 274,
    "key": "OMN:Al Dhahira",
    "name": "Al Dhahira",
    "owner": "OMN",
@@ -5963,16 +6962,41 @@
     2063.0
    ],
    "neighbors": [
-    13,
-    231,
-    232,
-    234,
-    236,
-    294
+    15,
+    270,
+    271,
+    273,
+    276,
+    363
    ]
   },
   {
-   "id": 236,
+   "id": 275,
+   "key": "OMN:Al Mazyunah",
+   "name": "Al Mazyunah",
+   "owner": "OMN",
+   "controller": "OMN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 26646.1,
+   "pixels": 11901,
+   "center": [
+    3095.9,
+    2431.3
+   ],
+   "neighbors": [
+    279,
+    282,
+    361,
+    519,
+    526
+   ]
+  },
+  {
+   "id": 276,
    "key": "OMN:Al Wusta",
    "name": "Al Wusta",
    "owner": "OMN",
@@ -5989,15 +7013,15 @@
     2226.8
    ],
    "neighbors": [
-    231,
-    235,
-    238,
-    239,
-    294
+    270,
+    274,
+    278,
+    282,
+    363
    ]
   },
   {
-   "id": 237,
+   "id": 277,
    "key": "OMN:Ash Sharqiyah North",
    "name": "Ash Sharqiyah North",
    "owner": "OMN",
@@ -6014,13 +7038,13 @@
     2073.2
    ],
    "neighbors": [
-    231,
-    238,
-    241
+    270,
+    278,
+    281
    ]
   },
   {
-   "id": 238,
+   "id": 278,
    "key": "OMN:Ash Sharqiyah South",
    "name": "Ash Sharqiyah South",
    "owner": "OMN",
@@ -6037,13 +7061,13 @@
     2133.9
    ],
    "neighbors": [
-    231,
-    236,
-    237
+    270,
+    276,
+    277
    ]
   },
   {
-   "id": 239,
+   "id": 279,
    "key": "OMN:Dhofar",
    "name": "Dhofar",
    "owner": "OMN",
@@ -6053,21 +7077,20 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 128193.6,
-   "pixels": 57270,
+   "area_km2": 10798.5,
+   "pixels": 4919,
    "center": [
-    3204.8,
-    2400.3
+    3193.5,
+    2511.2
    ],
    "neighbors": [
-    236,
-    294,
-    447,
-    448
+    275,
+    282,
+    519
    ]
   },
   {
-   "id": 240,
+   "id": 280,
    "key": "OMN:Musandam",
    "name": "Musandam",
    "owner": "OMN",
@@ -6084,13 +7107,13 @@
     1848.5
    ],
    "neighbors": [
-    16,
     18,
-    19
+    20,
+    21
    ]
   },
   {
-   "id": 241,
+   "id": 281,
    "key": "OMN:Muscat",
    "name": "Muscat",
    "owner": "OMN",
@@ -6107,13 +7130,38 @@
     2012.1
    ],
    "neighbors": [
-    231,
-    233,
-    237
+    270,
+    272,
+    277
    ]
   },
   {
-   "id": 242,
+   "id": 282,
+   "key": "OMN:Thumrait",
+   "name": "Thumrait",
+   "owner": "OMN",
+   "controller": "OMN",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 90749.0,
+   "pixels": 40450,
+   "center": [
+    3238.2,
+    2377.7
+   ],
+   "neighbors": [
+    275,
+    276,
+    279,
+    361,
+    363
+   ]
+  },
+  {
+   "id": 283,
    "key": "PSE:East Jerusalem",
    "name": "East Jerusalem",
    "owner": "PSE",
@@ -6130,13 +7178,13 @@
     1528.4
    ],
    "neighbors": [
-    183,
-    186,
-    244
+    222,
+    225,
+    285
    ]
   },
   {
-   "id": 243,
+   "id": 284,
    "key": "PSE:Gaza Strip",
    "name": "Gaza Strip",
    "owner": "PSE",
@@ -6153,12 +7201,12 @@
     1556.9
    ],
    "neighbors": [
-    98,
-    182
+    110,
+    221
    ]
   },
   {
-   "id": 244,
+   "id": 285,
    "key": "PSE:West Bank",
    "name": "West Bank",
    "owner": "PSE",
@@ -6175,19 +7223,19 @@
     1518.9
    ],
    "neighbors": [
-    182,
-    183,
-    184,
-    185,
-    186,
-    191,
-    192,
-    196,
-    242
+    221,
+    222,
+    223,
+    224,
+    225,
+    230,
+    231,
+    235,
+    283
    ]
   },
   {
-   "id": 245,
+   "id": 286,
    "key": "QAT:Qatar",
    "name": "Qatar",
    "owner": "QAT",
@@ -6204,11 +7252,11 @@
     1944.4
    ],
    "neighbors": [
-    294
+    332
    ]
   },
   {
-   "id": 246,
+   "id": 287,
    "key": "ROU:Alba",
    "name": "Alba",
    "owner": "ROU",
@@ -6225,17 +7273,17 @@
     439.1
    ],
    "neighbors": [
-    247,
-    250,
-    259,
-    268,
-    274,
-    280,
-    287
+    288,
+    291,
+    300,
+    309,
+    315,
+    321,
+    328
    ]
   },
   {
-   "id": 247,
+   "id": 288,
    "key": "ROU:Arad",
    "name": "Arad",
    "owner": "ROU",
@@ -6252,15 +7300,15 @@
     419.0
    ],
    "neighbors": [
-    246,
-    250,
-    268,
-    283,
-    471
+    287,
+    291,
+    309,
+    324,
+    546
    ]
   },
   {
-   "id": 248,
+   "id": 289,
    "key": "ROU:Arges",
    "name": "Arges",
    "owner": "ROU",
@@ -6277,16 +7325,16 @@
     531.2
    ],
    "neighbors": [
-    254,
-    263,
-    276,
-    280,
-    282,
-    287
+    295,
+    304,
+    317,
+    321,
+    323,
+    328
    ]
   },
   {
-   "id": 249,
+   "id": 290,
    "key": "ROU:Bacau",
    "name": "Bacau",
    "owner": "ROU",
@@ -6303,15 +7351,15 @@
     442.3
    ],
    "neighbors": [
-    261,
-    267,
-    275,
-    285,
-    286
+    302,
+    308,
+    316,
+    326,
+    327
    ]
   },
   {
-   "id": 250,
+   "id": 291,
    "key": "ROU:Bihor",
    "name": "Bihor",
    "owner": "ROU",
@@ -6328,16 +7376,16 @@
     373.8
    ],
    "neighbors": [
-    246,
-    247,
-    259,
-    278,
-    279,
-    471
+    287,
+    288,
+    300,
+    319,
+    320,
+    546
    ]
   },
   {
-   "id": 251,
+   "id": 292,
    "key": "ROU:Bistrita-Nasaud",
    "name": "Bistrita-Nasaud",
    "owner": "ROU",
@@ -6354,14 +7402,14 @@
     369.3
    ],
    "neighbors": [
-    259,
-    272,
-    274,
-    281
+    300,
+    313,
+    315,
+    322
    ]
   },
   {
-   "id": 252,
+   "id": 293,
    "key": "ROU:Botosani",
    "name": "Botosani",
    "owner": "ROU",
@@ -6378,14 +7426,14 @@
     335.4
    ],
    "neighbors": [
-    217,
-    270,
-    281,
-    491
+    256,
+    311,
+    322,
+    566
    ]
   },
   {
-   "id": 253,
+   "id": 294,
    "key": "ROU:Braila",
    "name": "Braila",
    "owner": "ROU",
@@ -6402,16 +7450,16 @@
     543.1
    ],
    "neighbors": [
-    256,
-    260,
-    264,
-    269,
-    284,
-    286
+    297,
+    301,
+    305,
+    310,
+    325,
+    327
    ]
   },
   {
-   "id": 254,
+   "id": 295,
    "key": "ROU:Brasov",
    "name": "Brasov",
    "owner": "ROU",
@@ -6428,18 +7476,18 @@
     481.3
    ],
    "neighbors": [
-    248,
-    256,
-    261,
-    263,
-    267,
-    274,
-    277,
-    280
+    289,
+    297,
+    302,
+    304,
+    308,
+    315,
+    318,
+    321
    ]
   },
   {
-   "id": 255,
+   "id": 296,
    "key": "ROU:Bucharest",
    "name": "Bucharest",
    "owner": "ROU",
@@ -6456,11 +7504,11 @@
     580.8
    ],
    "neighbors": [
-    271
+    312
    ]
   },
   {
-   "id": 256,
+   "id": 297,
    "key": "ROU:Buzau",
    "name": "Buzau",
    "owner": "ROU",
@@ -6477,16 +7525,16 @@
     526.4
    ],
    "neighbors": [
-    253,
-    254,
-    261,
-    269,
-    277,
-    286
+    294,
+    295,
+    302,
+    310,
+    318,
+    327
    ]
   },
   {
-   "id": 257,
+   "id": 298,
    "key": "ROU:Calarasi",
    "name": "Calarasi",
    "owner": "ROU",
@@ -6503,15 +7551,15 @@
     596.4
    ],
    "neighbors": [
-    38,
-    260,
-    265,
-    269,
-    271
+    40,
+    301,
+    306,
+    310,
+    312
    ]
   },
   {
-   "id": 258,
+   "id": 299,
    "key": "ROU:Caras-Severin",
    "name": "Caras-Severin",
    "owner": "ROU",
@@ -6528,16 +7576,16 @@
     502.7
    ],
    "neighbors": [
-    266,
-    268,
-    273,
-    283,
+    307,
+    309,
     314,
-    318
+    324,
+    384,
+    388
    ]
   },
   {
-   "id": 259,
+   "id": 300,
    "key": "ROU:Cluj",
    "name": "Cluj",
    "owner": "ROU",
@@ -6554,16 +7602,16 @@
     393.3
    ],
    "neighbors": [
-    246,
-    250,
-    251,
-    272,
-    274,
-    278
+    287,
+    291,
+    292,
+    313,
+    315,
+    319
    ]
   },
   {
-   "id": 260,
+   "id": 301,
    "key": "ROU:Constanta",
    "name": "Constanta",
    "owner": "ROU",
@@ -6580,16 +7628,16 @@
     608.2
    ],
    "neighbors": [
-    23,
-    38,
-    253,
-    257,
-    269,
-    284
+    25,
+    40,
+    294,
+    298,
+    310,
+    325
    ]
   },
   {
-   "id": 261,
+   "id": 302,
    "key": "ROU:Covasna",
    "name": "Covasna",
    "owner": "ROU",
@@ -6606,15 +7654,15 @@
     472.7
    ],
    "neighbors": [
-    249,
-    254,
-    256,
-    267,
-    286
+    290,
+    295,
+    297,
+    308,
+    327
    ]
   },
   {
-   "id": 262,
+   "id": 303,
    "key": "ROU:Dolj",
    "name": "Dolj",
    "owner": "ROU",
@@ -6631,17 +7679,17 @@
     586.6
    ],
    "neighbors": [
-    30,
-    46,
-    47,
-    266,
-    273,
-    276,
-    287
+    32,
+    48,
+    49,
+    307,
+    314,
+    317,
+    328
    ]
   },
   {
-   "id": 263,
+   "id": 304,
    "key": "ROU:Dâmbovita",
    "name": "Dâmbovita",
    "owner": "ROU",
@@ -6658,16 +7706,16 @@
     547.6
    ],
    "neighbors": [
-    248,
-    254,
-    265,
-    271,
-    277,
-    282
+    289,
+    295,
+    306,
+    312,
+    318,
+    323
    ]
   },
   {
-   "id": 264,
+   "id": 305,
    "key": "ROU:Galati",
    "name": "Galati",
    "owner": "ROU",
@@ -6684,16 +7732,16 @@
     493.1
    ],
    "neighbors": [
-    218,
-    253,
-    284,
-    285,
-    286,
-    491
+    257,
+    294,
+    325,
+    326,
+    327,
+    566
    ]
   },
   {
-   "id": 265,
+   "id": 306,
    "key": "ROU:Giurgiu",
    "name": "Giurgiu",
    "owner": "ROU",
@@ -6710,16 +7758,16 @@
     600.4
    ],
    "neighbors": [
-    36,
     38,
-    257,
-    263,
-    271,
-    282
+    40,
+    298,
+    304,
+    312,
+    323
    ]
   },
   {
-   "id": 266,
+   "id": 307,
    "key": "ROU:Gorj",
    "name": "Gorj",
    "owner": "ROU",
@@ -6736,15 +7784,15 @@
     522.6
    ],
    "neighbors": [
-    258,
-    262,
-    268,
-    273,
-    287
+    299,
+    303,
+    309,
+    314,
+    328
    ]
   },
   {
-   "id": 267,
+   "id": 308,
    "key": "ROU:Harghita",
    "name": "Harghita",
    "owner": "ROU",
@@ -6761,16 +7809,16 @@
     426.0
    ],
    "neighbors": [
-    249,
-    254,
-    261,
-    274,
-    275,
-    281
+    290,
+    295,
+    302,
+    315,
+    316,
+    322
    ]
   },
   {
-   "id": 268,
+   "id": 309,
    "key": "ROU:Hunedoara",
    "name": "Hunedoara",
    "owner": "ROU",
@@ -6787,16 +7835,16 @@
     465.8
    ],
    "neighbors": [
-    246,
-    247,
-    258,
-    266,
-    283,
-    287
+    287,
+    288,
+    299,
+    307,
+    324,
+    328
    ]
   },
   {
-   "id": 269,
+   "id": 310,
    "key": "ROU:Ialomita",
    "name": "Ialomita",
    "owner": "ROU",
@@ -6813,16 +7861,16 @@
     574.3
    ],
    "neighbors": [
-    253,
-    256,
-    257,
-    260,
-    271,
-    277
+    294,
+    297,
+    298,
+    301,
+    312,
+    318
    ]
   },
   {
-   "id": 270,
+   "id": 311,
    "key": "ROU:Iasi",
    "name": "Iasi",
    "owner": "ROU",
@@ -6839,16 +7887,16 @@
     387.8
    ],
    "neighbors": [
-    214,
-    217,
-    252,
-    275,
-    281,
-    285
+    253,
+    256,
+    293,
+    316,
+    322,
+    326
    ]
   },
   {
-   "id": 271,
+   "id": 312,
    "key": "ROU:Ilfov",
    "name": "Ilfov",
    "owner": "ROU",
@@ -6865,16 +7913,16 @@
     576.0
    ],
    "neighbors": [
-    255,
-    257,
-    263,
-    265,
-    269,
-    277
+    296,
+    298,
+    304,
+    306,
+    310,
+    318
    ]
   },
   {
-   "id": 272,
+   "id": 313,
    "key": "ROU:Maramures",
    "name": "Maramures",
    "owner": "ROU",
@@ -6891,16 +7939,16 @@
     333.1
    ],
    "neighbors": [
-    251,
-    259,
-    278,
-    279,
-    281,
-    491
+    292,
+    300,
+    319,
+    320,
+    322,
+    566
    ]
   },
   {
-   "id": 273,
+   "id": 314,
    "key": "ROU:Mehedinti",
    "name": "Mehedinti",
    "owner": "ROU",
@@ -6917,16 +7965,16 @@
     549.8
    ],
    "neighbors": [
-    46,
-    258,
-    262,
-    266,
-    313,
-    314
+    48,
+    299,
+    303,
+    307,
+    383,
+    384
    ]
   },
   {
-   "id": 274,
+   "id": 315,
    "key": "ROU:Mures",
    "name": "Mures",
    "owner": "ROU",
@@ -6943,17 +7991,17 @@
     416.7
    ],
    "neighbors": [
-    246,
-    251,
-    254,
-    259,
-    267,
-    280,
-    281
+    287,
+    292,
+    295,
+    300,
+    308,
+    321,
+    322
    ]
   },
   {
-   "id": 275,
+   "id": 316,
    "key": "ROU:Neamt",
    "name": "Neamt",
    "owner": "ROU",
@@ -6970,15 +8018,15 @@
     400.4
    ],
    "neighbors": [
-    249,
-    267,
-    270,
-    281,
-    285
+    290,
+    308,
+    311,
+    322,
+    326
    ]
   },
   {
-   "id": 276,
+   "id": 317,
    "key": "ROU:Olt",
    "name": "Olt",
    "owner": "ROU",
@@ -6995,16 +8043,16 @@
     581.7
    ],
    "neighbors": [
-    33,
-    47,
-    248,
-    262,
-    282,
-    287
+    35,
+    49,
+    289,
+    303,
+    323,
+    328
    ]
   },
   {
-   "id": 277,
+   "id": 318,
    "key": "ROU:Prahova",
    "name": "Prahova",
    "owner": "ROU",
@@ -7021,15 +8069,15 @@
     532.2
    ],
    "neighbors": [
-    254,
-    256,
-    263,
-    269,
-    271
+    295,
+    297,
+    304,
+    310,
+    312
    ]
   },
   {
-   "id": 278,
+   "id": 319,
    "key": "ROU:Salaj",
    "name": "Salaj",
    "owner": "ROU",
@@ -7046,14 +8094,14 @@
     362.8
    ],
    "neighbors": [
-    250,
-    259,
-    272,
-    279
+    291,
+    300,
+    313,
+    320
    ]
   },
   {
-   "id": 279,
+   "id": 320,
    "key": "ROU:Satu Mare",
    "name": "Satu Mare",
    "owner": "ROU",
@@ -7070,15 +8118,15 @@
     323.1
    ],
    "neighbors": [
-    250,
-    272,
-    278,
-    471,
-    491
+    291,
+    313,
+    319,
+    546,
+    566
    ]
   },
   {
-   "id": 280,
+   "id": 321,
    "key": "ROU:Sibiu",
    "name": "Sibiu",
    "owner": "ROU",
@@ -7095,15 +8143,15 @@
     467.9
    ],
    "neighbors": [
-    246,
-    248,
-    254,
-    274,
-    287
+    287,
+    289,
+    295,
+    315,
+    328
    ]
   },
   {
-   "id": 281,
+   "id": 322,
    "key": "ROU:Suceava",
    "name": "Suceava",
    "owner": "ROU",
@@ -7120,18 +8168,18 @@
     353.6
    ],
    "neighbors": [
-    251,
-    252,
-    267,
-    270,
-    272,
-    274,
-    275,
-    491
+    292,
+    293,
+    308,
+    311,
+    313,
+    315,
+    316,
+    566
    ]
   },
   {
-   "id": 282,
+   "id": 323,
    "key": "ROU:Teleorman",
    "name": "Teleorman",
    "owner": "ROU",
@@ -7148,17 +8196,17 @@
     605.4
    ],
    "neighbors": [
-    33,
-    36,
-    45,
-    248,
-    263,
-    265,
-    276
+    35,
+    38,
+    47,
+    289,
+    304,
+    306,
+    317
    ]
   },
   {
-   "id": 283,
+   "id": 324,
    "key": "ROU:Timis",
    "name": "Timis",
    "owner": "ROU",
@@ -7175,17 +8223,17 @@
     454.8
    ],
    "neighbors": [
-    247,
-    258,
-    268,
-    318,
-    329,
-    330,
-    471
+    288,
+    299,
+    309,
+    388,
+    399,
+    400,
+    546
    ]
   },
   {
-   "id": 284,
+   "id": 325,
    "key": "ROU:Tulcea",
    "name": "Tulcea",
    "owner": "ROU",
@@ -7202,14 +8250,14 @@
     550.9
    ],
    "neighbors": [
-    253,
-    260,
-    264,
-    491
+    294,
+    301,
+    305,
+    566
    ]
   },
   {
-   "id": 285,
+   "id": 326,
    "key": "ROU:Vaslui",
    "name": "Vaslui",
    "owner": "ROU",
@@ -7226,17 +8274,17 @@
     439.3
    ],
    "neighbors": [
-    214,
-    218,
-    249,
-    264,
-    270,
-    275,
-    286
+    253,
+    257,
+    290,
+    305,
+    311,
+    316,
+    327
    ]
   },
   {
-   "id": 286,
+   "id": 327,
    "key": "ROU:Vrancea",
    "name": "Vrancea",
    "owner": "ROU",
@@ -7253,16 +8301,16 @@
     489.1
    ],
    "neighbors": [
-    249,
-    253,
-    256,
-    261,
-    264,
-    285
+    290,
+    294,
+    297,
+    302,
+    305,
+    326
    ]
   },
   {
-   "id": 287,
+   "id": 328,
    "key": "ROU:Vâlcea",
    "name": "Vâlcea",
    "owner": "ROU",
@@ -7279,17 +8327,123 @@
     521.9
    ],
    "neighbors": [
-    246,
-    248,
-    262,
-    266,
-    268,
-    276,
-    280
+    287,
+    289,
+    303,
+    307,
+    309,
+    317,
+    321
    ]
   },
   {
-   "id": 288,
+   "id": 329,
+   "key": "SAU:Ad Dawadimi",
+   "name": "Ad Dawadimi",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 50289.5,
+   "pixels": 21509,
+   "center": [
+    2484.4,
+    2068.1
+   ],
+   "neighbors": [
+    330,
+    331,
+    339,
+    340,
+    346,
+    367
+   ]
+  },
+  {
+   "id": 330,
+   "key": "SAU:Afif",
+   "name": "Afif",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 44733.9,
+   "pixels": 19356,
+   "center": [
+    2392.4,
+    2118.3
+   ],
+   "neighbors": [
+    329,
+    337,
+    340,
+    357,
+    367
+   ]
+  },
+  {
+   "id": 331,
+   "key": "SAU:Al Aflaj",
+   "name": "Al Aflaj",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 90849.9,
+   "pixels": 39236,
+   "center": [
+    2640.7,
+    2223.7
+   ],
+   "neighbors": [
+    329,
+    336,
+    346,
+    361,
+    362,
+    367,
+    368
+   ]
+  },
+  {
+   "id": 332,
+   "key": "SAU:Al Ahsa",
+   "name": "Al Ahsa",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 63732.3,
+   "pixels": 26967,
+   "center": [
+    2796.9,
+    1977.1
+   ],
+   "neighbors": [
+    16,
+    286,
+    336,
+    345,
+    346,
+    347,
+    363,
+    368
+   ]
+  },
+  {
+   "id": 333,
    "key": "SAU:Al Bahah",
    "name": "Al Bahah",
    "owner": "SAU",
@@ -7306,12 +8460,14 @@
     2374.8
    ],
    "neighbors": [
-    297,
-    300
+    337,
+    341,
+    348,
+    350
    ]
   },
   {
-   "id": 289,
+   "id": 334,
    "key": "SAU:Al Hudud ash Shamaliyah",
    "name": "Al Hudud ash Shamaliyah",
    "owner": "SAU",
@@ -7321,25 +8477,23 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 124376.3,
-   "pixels": 52312,
+   "area_km2": 35286.3,
+   "pixels": 14762,
    "center": [
-    2305.3,
-    1660.4
+    2240.6,
+    1611.8
    ],
    "neighbors": [
-    164,
-    166,
-    168,
-    197,
-    290,
-    293,
-    294,
-    295
+    204,
+    205,
+    335,
+    355,
+    360,
+    366
    ]
   },
   {
-   "id": 290,
+   "id": 335,
    "key": "SAU:Al Jawf",
    "name": "Al Jawf",
    "owner": "SAU",
@@ -7349,25 +8503,73 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 117538.0,
-   "pixels": 49465,
+   "area_km2": 75110.0,
+   "pixels": 31700,
    "center": [
-    2093.7,
-    1683.8
+    2145.9,
+    1688.8
    ],
    "neighbors": [
-    189,
-    190,
-    195,
-    197,
-    199,
-    289,
-    295,
-    299
+    334,
+    342,
+    355,
+    364,
+    365,
+    366
    ]
   },
   {
-   "id": 291,
+   "id": 336,
+   "key": "SAU:Al Kharj",
+   "name": "Al Kharj",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 27907.9,
+   "pixels": 12000,
+   "center": [
+    2674.9,
+    2081.6
+   ],
+   "neighbors": [
+    331,
+    332,
+    346,
+    368
+   ]
+  },
+  {
+   "id": 337,
+   "key": "SAU:Al Khurmah",
+   "name": "Al Khurmah",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 66342.1,
+   "pixels": 28810,
+   "center": [
+    2333.2,
+    2234.0
+   ],
+   "neighbors": [
+    330,
+    333,
+    348,
+    350,
+    357,
+    367
+   ]
+  },
+  {
+   "id": 338,
    "key": "SAU:Al Madinah",
    "name": "Al Madinah",
    "owner": "SAU",
@@ -7377,22 +8579,50 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 144289.3,
-   "pixels": 61769,
+   "area_km2": 37353.7,
+   "pixels": 15915,
    "center": [
-    2148.9,
-    2029.7
+    2172.9,
+    2056.8
    ],
    "neighbors": [
-    292,
-    293,
-    295,
-    297,
-    299
+    340,
+    351,
+    353,
+    356,
+    357,
+    369
    ]
   },
   {
-   "id": 292,
+   "id": 339,
+   "key": "SAU:Al Majma'ah",
+   "name": "Al Majma'ah",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 44873.5,
+   "pixels": 19018,
+   "center": [
+    2539.0,
+    1920.5
+   ],
+   "neighbors": [
+    329,
+    340,
+    345,
+    346,
+    349,
+    352,
+    360
+   ]
+  },
+  {
+   "id": 340,
    "key": "SAU:Al Quassim",
    "name": "Al Quassim",
    "owner": "SAU",
@@ -7409,13 +8639,144 @@
     1944.9
    ],
    "neighbors": [
-    291,
-    293,
-    295
+    329,
+    330,
+    338,
+    339,
+    349,
+    351,
+    357
    ]
   },
   {
-   "id": 293,
+   "id": 341,
+   "key": "SAU:Al Qunfudhah",
+   "name": "Al Qunfudhah",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 10526.0,
+   "pixels": 4670,
+   "center": [
+    2279.7,
+    2436.2
+   ],
+   "neighbors": [
+    333,
+    348,
+    350,
+    354,
+    370
+   ]
+  },
+  {
+   "id": 342,
+   "key": "SAU:Al Qurayyat",
+   "name": "Al Qurayyat",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 42428.1,
+   "pixels": 17765,
+   "center": [
+    2000.6,
+    1675.1
+   ],
+   "neighbors": [
+    228,
+    229,
+    234,
+    236,
+    238,
+    335,
+    364,
+    366
+   ]
+  },
+  {
+   "id": 343,
+   "key": "SAU:Al Ula",
+   "name": "Al Ula",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 23328.9,
+   "pixels": 9893,
+   "center": [
+    2039.3,
+    1909.7
+   ],
+   "neighbors": [
+    344,
+    356,
+    364,
+    365
+   ]
+  },
+  {
+   "id": 344,
+   "key": "SAU:Al Wajh",
+   "name": "Al Wajh",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 26218.6,
+   "pixels": 11152,
+   "center": [
+    1983.0,
+    1943.8
+   ],
+   "neighbors": [
+    343,
+    356,
+    364,
+    369
+   ]
+  },
+  {
+   "id": 345,
+   "key": "SAU:An Nu'ayriyah",
+   "name": "An Nu'ayriyah",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 51042.2,
+   "pixels": 21668,
+   "center": [
+    2691.6,
+    1832.0
+   ],
+   "neighbors": [
+    247,
+    332,
+    339,
+    346,
+    347,
+    352
+   ]
+  },
+  {
+   "id": 346,
    "key": "SAU:Ar Riyad",
    "name": "Ar Riyad",
    "owner": "SAU",
@@ -7425,25 +8786,23 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 377087.1,
-   "pixels": 163052,
+   "area_km2": 36020.9,
+   "pixels": 15433,
    "center": [
-    2556.2,
-    2146.4
+    2611.0,
+    2007.8
    ],
    "neighbors": [
-    289,
-    291,
-    292,
-    294,
-    295,
-    297,
-    298,
-    300
+    329,
+    331,
+    332,
+    336,
+    339,
+    345
    ]
   },
   {
-   "id": 294,
+   "id": 347,
    "key": "SAU:Ash Sharqiyah",
    "name": "Ash Sharqiyah",
    "owner": "SAU",
@@ -7453,29 +8812,95 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 553148.0,
-   "pixels": 239883,
+   "area_km2": 11285.3,
+   "pixels": 4780,
    "center": [
-    2871.2,
-    2131.0
+    2798.7,
+    1874.2
    ],
    "neighbors": [
-    13,
-    166,
-    207,
-    208,
-    235,
-    236,
-    239,
-    245,
-    289,
-    293,
-    298,
-    448
+    332,
+    345
    ]
   },
   {
-   "id": 295,
+   "id": 348,
+   "key": "SAU:At Ta'if",
+   "name": "At Ta'if",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 29247.7,
+   "pixels": 12889,
+   "center": [
+    2231.9,
+    2298.5
+   ],
+   "neighbors": [
+    333,
+    337,
+    341,
+    357,
+    358
+   ]
+  },
+  {
+   "id": 349,
+   "key": "SAU:Baq'a",
+   "name": "Baq'a",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 37855.9,
+   "pixels": 15979,
+   "center": [
+    2370.5,
+    1812.4
+   ],
+   "neighbors": [
+    339,
+    340,
+    351,
+    355,
+    360
+   ]
+  },
+  {
+   "id": 350,
+   "key": "SAU:Bishah",
+   "name": "Bishah",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 44146.9,
+   "pixels": 19403,
+   "center": [
+    2402.4,
+    2388.8
+   ],
+   "neighbors": [
+    333,
+    337,
+    341,
+    359,
+    367,
+    370
+   ]
+  },
+  {
+   "id": 351,
    "key": "SAU:Ha'il",
    "name": "Ha'il",
    "owner": "SAU",
@@ -7485,23 +8910,72 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 121296.8,
-   "pixels": 51391,
+   "area_km2": 46964.7,
+   "pixels": 20096,
    "center": [
-    2279.5,
-    1848.2
+    2261.8,
+    1905.3
    ],
    "neighbors": [
-    289,
-    290,
-    291,
-    292,
-    293,
-    299
+    338,
+    340,
+    349,
+    355,
+    356
    ]
   },
   {
-   "id": 296,
+   "id": 352,
+   "key": "SAU:Hafar al Batin",
+   "name": "Hafar al Batin",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 43713.6,
+   "pixels": 18428,
+   "center": [
+    2577.4,
+    1785.9
+   ],
+   "neighbors": [
+    202,
+    246,
+    247,
+    339,
+    345,
+    360
+   ]
+  },
+  {
+   "id": 353,
+   "key": "SAU:Jeddah",
+   "name": "Jeddah",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 15563.3,
+   "pixels": 6720,
+   "center": [
+    2135.7,
+    2213.0
+   ],
+   "neighbors": [
+    338,
+    357,
+    358,
+    369
+   ]
+  },
+  {
+   "id": 354,
    "key": "SAU:Jizan",
    "name": "Jizan",
    "owner": "SAU",
@@ -7518,14 +8992,95 @@
     2572.7
    ],
    "neighbors": [
-    297,
-    300,
-    308,
-    311
+    341,
+    370,
+    378,
+    381
    ]
   },
   {
-   "id": 297,
+   "id": 355,
+   "key": "SAU:Jubbah",
+   "name": "Jubbah",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 36476.4,
+   "pixels": 15316,
+   "center": [
+    2207.9,
+    1810.6
+   ],
+   "neighbors": [
+    334,
+    335,
+    349,
+    351,
+    356,
+    360,
+    365
+   ]
+  },
+  {
+   "id": 356,
+   "key": "SAU:Khaybar",
+   "name": "Khaybar",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 28999.4,
+   "pixels": 12301,
+   "center": [
+    2123.2,
+    1967.2
+   ],
+   "neighbors": [
+    338,
+    343,
+    344,
+    351,
+    355,
+    365,
+    369
+   ]
+  },
+  {
+   "id": 357,
+   "key": "SAU:Mahd adh Dhahab",
+   "name": "Mahd adh Dhahab",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 38526.7,
+   "pixels": 16748,
+   "center": [
+    2242.6,
+    2103.9
+   ],
+   "neighbors": [
+    330,
+    337,
+    338,
+    340,
+    348,
+    353,
+    358
+   ]
+  },
+  {
+   "id": 358,
    "key": "SAU:Makkah",
    "name": "Makkah",
    "owner": "SAU",
@@ -7535,22 +9090,20 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 138262.3,
-   "pixels": 60293,
+   "area_km2": 16583.2,
+   "pixels": 7204,
    "center": [
-    2266.6,
-    2264.4
+    2175.5,
+    2262.1
    ],
    "neighbors": [
-    288,
-    291,
-    293,
-    296,
-    300
+    348,
+    353,
+    357
    ]
   },
   {
-   "id": 298,
+   "id": 359,
    "key": "SAU:Najran",
    "name": "Najran",
    "owner": "SAU",
@@ -7560,23 +9113,133 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 89490.5,
-   "pixels": 40066,
+   "area_km2": 38477.2,
+   "pixels": 17222,
    "center": [
-    2600.6,
-    2491.8
+    2524.3,
+    2499.6
    ],
    "neighbors": [
-    293,
-    294,
-    300,
-    303,
-    311,
-    448
+    350,
+    362,
+    367,
+    370,
+    373,
+    381
    ]
   },
   {
-   "id": 299,
+   "id": 360,
+   "key": "SAU:Rafha",
+   "name": "Rafha",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 67706.9,
+   "pixels": 28588,
+   "center": [
+    2400.7,
+    1718.6
+   ],
+   "neighbors": [
+    202,
+    205,
+    206,
+    334,
+    339,
+    349,
+    352,
+    355
+   ]
+  },
+  {
+   "id": 361,
+   "key": "SAU:Rub' al Khali",
+   "name": "Rub' al Khali",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 169755.9,
+   "pixels": 75424,
+   "center": [
+    2907.8,
+    2333.4
+   ],
+   "neighbors": [
+    275,
+    282,
+    331,
+    362,
+    363,
+    368,
+    517,
+    526
+   ]
+  },
+  {
+   "id": 362,
+   "key": "SAU:Sharurah",
+   "name": "Sharurah",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 51059.2,
+   "pixels": 22844,
+   "center": [
+    2658.2,
+    2485.9
+   ],
+   "neighbors": [
+    331,
+    359,
+    361,
+    367,
+    373,
+    517
+   ]
+  },
+  {
+   "id": 363,
+   "key": "SAU:Shaybah",
+   "name": "Shaybah",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 106877.0,
+   "pixels": 46346,
+   "center": [
+    3110.0,
+    2183.4
+   ],
+   "neighbors": [
+    15,
+    16,
+    274,
+    276,
+    282,
+    332,
+    361,
+    368
+   ]
+  },
+  {
+   "id": 364,
    "key": "SAU:Tabuk",
    "name": "Tabuk",
    "owner": "SAU",
@@ -7586,20 +9249,148 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 99208.5,
-   "pixels": 41998,
+   "area_km2": 38651.9,
+   "pixels": 16303,
    "center": [
-    2002.5,
-    1849.6
+    1934.2,
+    1793.4
    ],
    "neighbors": [
-    290,
-    291,
-    295
+    335,
+    342,
+    343,
+    344,
+    365
    ]
   },
   {
-   "id": 300,
+   "id": 365,
+   "key": "SAU:Tayma",
+   "name": "Tayma",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 34337.9,
+   "pixels": 14543,
+   "center": [
+    2094.1,
+    1840.5
+   ],
+   "neighbors": [
+    335,
+    343,
+    355,
+    356,
+    364
+   ]
+  },
+  {
+   "id": 366,
+   "key": "SAU:Turaif",
+   "name": "Turaif",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 21381.6,
+   "pixels": 8962,
+   "center": [
+    2107.8,
+    1554.9
+   ],
+   "neighbors": [
+    204,
+    236,
+    334,
+    335,
+    342
+   ]
+  },
+  {
+   "id": 367,
+   "key": "SAU:Wadi ad Dawasir",
+   "name": "Wadi ad Dawasir",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 82389.4,
+   "pixels": 36500,
+   "center": [
+    2541.6,
+    2321.8
+   ],
+   "neighbors": [
+    329,
+    330,
+    331,
+    337,
+    350,
+    359,
+    362
+   ]
+  },
+  {
+   "id": 368,
+   "key": "SAU:Yabrin",
+   "name": "Yabrin",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 106757.3,
+   "pixels": 46268,
+   "center": [
+    2824.3,
+    2142.4
+   ],
+   "neighbors": [
+    331,
+    332,
+    336,
+    361,
+    363
+   ]
+  },
+  {
+   "id": 369,
+   "key": "SAU:Yanbu",
+   "name": "Yanbu",
+   "owner": "SAU",
+   "controller": "SAU",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 16080.7,
+   "pixels": 6912,
+   "center": [
+    2069.3,
+    2070.2
+   ],
+   "neighbors": [
+    338,
+    344,
+    353,
+    356
+   ]
+  },
+  {
+   "id": 370,
    "key": "SAU:`Asir",
    "name": "`Asir",
    "owner": "SAU",
@@ -7609,23 +9400,22 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 77377.7,
-   "pixels": 34325,
+   "area_km2": 33230.9,
+   "pixels": 14922,
    "center": [
-    2397.1,
-    2432.3
+    2390.1,
+    2488.8
    ],
    "neighbors": [
-    288,
-    293,
-    296,
-    297,
-    298,
-    311
+    341,
+    350,
+    354,
+    359,
+    381
    ]
   },
   {
-   "id": 301,
+   "id": 371,
    "key": "SNA:Al Bayda'",
    "name": "Al Bayda'",
    "owner": "SNA",
@@ -7642,18 +9432,18 @@
     2791.3
    ],
    "neighbors": [
-    307,
-    309,
-    312,
-    445,
-    446,
-    449,
-    450,
-    451
+    377,
+    379,
+    382,
+    516,
+    518,
+    521,
+    522,
+    523
    ]
   },
   {
-   "id": 302,
+   "id": 372,
    "key": "SNA:Al Hudaydah",
    "name": "Al Hudaydah",
    "owner": "SNA",
@@ -7670,17 +9460,17 @@
     2760.7
    ],
    "neighbors": [
-    304,
-    307,
-    308,
-    309,
-    310,
-    312,
-    452
+    374,
+    377,
+    378,
+    379,
+    380,
+    382,
+    525
    ]
   },
   {
-   "id": 303,
+   "id": 373,
    "key": "SNA:Al Jawf",
    "name": "Al Jawf",
    "owner": "SNA",
@@ -7697,16 +9487,17 @@
     2617.5
    ],
    "neighbors": [
-    298,
-    306,
-    311,
-    312,
-    448,
-    450
+    359,
+    362,
+    376,
+    381,
+    382,
+    517,
+    522
    ]
   },
   {
-   "id": 304,
+   "id": 374,
    "key": "SNA:Al Mahwit",
    "name": "Al Mahwit",
    "owner": "SNA",
@@ -7723,14 +9514,14 @@
     2718.9
    ],
    "neighbors": [
-    302,
-    306,
-    308,
-    312
+    372,
+    376,
+    378,
+    382
    ]
   },
   {
-   "id": 305,
+   "id": 375,
    "key": "SNA:Amanat Al Asimah",
    "name": "Amanat Al Asimah",
    "owner": "SNA",
@@ -7747,11 +9538,11 @@
     2709.6
    ],
    "neighbors": [
-    312
+    382
    ]
   },
   {
-   "id": 306,
+   "id": 376,
    "key": "SNA:Amran",
    "name": "Amran",
    "owner": "SNA",
@@ -7768,15 +9559,15 @@
     2658.9
    ],
    "neighbors": [
-    303,
-    304,
-    308,
-    311,
-    312
+    373,
+    374,
+    378,
+    381,
+    382
    ]
   },
   {
-   "id": 307,
+   "id": 377,
    "key": "SNA:Dhamar",
    "name": "Dhamar",
    "owner": "SNA",
@@ -7793,15 +9584,15 @@
     2774.1
    ],
    "neighbors": [
-    301,
-    302,
-    309,
-    310,
-    312
+    371,
+    372,
+    379,
+    380,
+    382
    ]
   },
   {
-   "id": 308,
+   "id": 378,
    "key": "SNA:Hajjah",
    "name": "Hajjah",
    "owner": "SNA",
@@ -7818,15 +9609,15 @@
     2664.7
    ],
    "neighbors": [
-    296,
-    302,
-    304,
-    306,
-    311
+    354,
+    372,
+    374,
+    376,
+    381
    ]
   },
   {
-   "id": 309,
+   "id": 379,
    "key": "SNA:Ibb",
    "name": "Ibb",
    "owner": "SNA",
@@ -7843,15 +9634,15 @@
     2814.3
    ],
    "neighbors": [
-    301,
-    302,
-    307,
-    446,
-    452
+    371,
+    372,
+    377,
+    518,
+    525
    ]
   },
   {
-   "id": 310,
+   "id": 380,
    "key": "SNA:Raymah",
    "name": "Raymah",
    "owner": "SNA",
@@ -7868,13 +9659,13 @@
     2772.0
    ],
    "neighbors": [
-    302,
-    307,
-    312
+    372,
+    377,
+    382
    ]
   },
   {
-   "id": 311,
+   "id": 381,
    "key": "SNA:Sa`dah",
    "name": "Sa`dah",
    "owner": "SNA",
@@ -7891,16 +9682,16 @@
     2590.9
    ],
    "neighbors": [
-    296,
-    298,
-    300,
-    303,
-    306,
-    308
+    354,
+    359,
+    370,
+    373,
+    376,
+    378
    ]
   },
   {
-   "id": 312,
+   "id": 382,
    "key": "SNA:Sana'a",
    "name": "Sana'a",
    "owner": "SNA",
@@ -7917,19 +9708,19 @@
     2718.8
    ],
    "neighbors": [
-    301,
-    302,
-    303,
-    304,
-    305,
-    306,
-    307,
-    310,
-    450
+    371,
+    372,
+    373,
+    374,
+    375,
+    376,
+    377,
+    380,
+    522
    ]
   },
   {
-   "id": 313,
+   "id": 383,
    "key": "SRB:Borski",
    "name": "Borski",
    "owner": "SRB",
@@ -7946,15 +9737,15 @@
     564.8
    ],
    "neighbors": [
-    46,
-    273,
+    48,
     314,
-    326,
-    333
+    384,
+    396,
+    403
    ]
   },
   {
-   "id": 314,
+   "id": 384,
    "key": "SRB:Branicevski",
    "name": "Branicevski",
    "owner": "SRB",
@@ -7971,16 +9762,16 @@
     548.5
    ],
    "neighbors": [
-    258,
-    273,
-    313,
-    318,
-    325,
-    326
+    299,
+    314,
+    383,
+    388,
+    395,
+    396
    ]
   },
   {
-   "id": 315,
+   "id": 385,
    "key": "SRB:Grad Beograd",
    "name": "Grad Beograd",
    "owner": "SRB",
@@ -7997,17 +9788,17 @@
     526.8
    ],
    "neighbors": [
-    318,
-    319,
-    320,
-    325,
-    330,
-    331,
-    336
+    388,
+    389,
+    390,
+    395,
+    400,
+    401,
+    406
    ]
   },
   {
-   "id": 316,
+   "id": 386,
    "key": "SRB:Jablanicki",
    "name": "Jablanicki",
    "owner": "SRB",
@@ -8024,17 +9815,17 @@
     663.6
    ],
    "neighbors": [
-    32,
-    200,
-    203,
-    322,
-    323,
-    324,
-    332
+    34,
+    239,
+    242,
+    392,
+    393,
+    394,
+    402
    ]
   },
   {
-   "id": 317,
+   "id": 387,
    "key": "SRB:Južno-Backi",
    "name": "Južno-Backi",
    "owner": "SRB",
@@ -8051,17 +9842,17 @@
     464.5
    ],
    "neighbors": [
-    123,
-    129,
-    328,
-    329,
-    330,
-    331,
-    334
+    137,
+    143,
+    398,
+    399,
+    400,
+    401,
+    404
    ]
   },
   {
-   "id": 318,
+   "id": 388,
    "key": "SRB:Južno-Banatski",
    "name": "Južno-Banatski",
    "owner": "SRB",
@@ -8078,16 +9869,16 @@
     504.4
    ],
    "neighbors": [
-    258,
-    283,
-    314,
-    315,
-    325,
-    330
+    299,
+    324,
+    384,
+    385,
+    395,
+    400
    ]
   },
   {
-   "id": 319,
+   "id": 389,
    "key": "SRB:Kolubarski",
    "name": "Kolubarski",
    "owner": "SRB",
@@ -8104,15 +9895,15 @@
     546.8
    ],
    "neighbors": [
-    315,
-    320,
-    321,
-    335,
-    336
+    385,
+    390,
+    391,
+    405,
+    406
    ]
   },
   {
-   "id": 320,
+   "id": 390,
    "key": "SRB:Macvanski",
    "name": "Macvanski",
    "owner": "SRB",
@@ -8129,16 +9920,16 @@
     523.4
    ],
    "neighbors": [
-    51,
-    64,
-    315,
-    319,
-    331,
-    335
+    53,
+    66,
+    385,
+    389,
+    401,
+    405
    ]
   },
   {
-   "id": 321,
+   "id": 391,
    "key": "SRB:Moravicki",
    "name": "Moravicki",
    "owner": "SRB",
@@ -8155,14 +9946,14 @@
     588.8
    ],
    "neighbors": [
-    319,
-    327,
-    335,
-    336
+    389,
+    397,
+    405,
+    406
    ]
   },
   {
-   "id": 322,
+   "id": 392,
    "key": "SRB:Nišavski",
    "name": "Nišavski",
    "owner": "SRB",
@@ -8179,15 +9970,15 @@
     627.9
    ],
    "neighbors": [
-    316,
-    324,
-    326,
-    332,
-    333
+    386,
+    394,
+    396,
+    402,
+    403
    ]
   },
   {
-   "id": 323,
+   "id": 393,
    "key": "SRB:Pcinjski",
    "name": "Pcinjski",
    "owner": "SRB",
@@ -8204,16 +9995,16 @@
     692.5
    ],
    "neighbors": [
-    28,
-    32,
-    200,
-    221,
-    224,
-    316
+    30,
+    34,
+    239,
+    260,
+    263,
+    386
    ]
   },
   {
-   "id": 324,
+   "id": 394,
    "key": "SRB:Pirotski",
    "name": "Pirotski",
    "owner": "SRB",
@@ -8230,17 +10021,17 @@
     652.2
    ],
    "neighbors": [
-    30,
     32,
-    41,
-    46,
-    316,
-    322,
-    333
+    34,
+    43,
+    48,
+    386,
+    392,
+    403
    ]
   },
   {
-   "id": 325,
+   "id": 395,
    "key": "SRB:Podunavski",
    "name": "Podunavski",
    "owner": "SRB",
@@ -8257,15 +10048,15 @@
     544.2
    ],
    "neighbors": [
-    314,
-    315,
-    318,
-    326,
-    336
+    384,
+    385,
+    388,
+    396,
+    406
    ]
   },
   {
-   "id": 326,
+   "id": 396,
    "key": "SRB:Pomoravski",
    "name": "Pomoravski",
    "owner": "SRB",
@@ -8282,19 +10073,19 @@
     599.1
    ],
    "neighbors": [
-    201,
-    313,
-    314,
-    322,
-    325,
-    327,
-    332,
-    333,
-    336
+    240,
+    383,
+    384,
+    392,
+    395,
+    397,
+    402,
+    403,
+    406
    ]
   },
   {
-   "id": 327,
+   "id": 397,
    "key": "SRB:Raški",
    "name": "Raški",
    "owner": "SRB",
@@ -8311,17 +10102,17 @@
     619.3
    ],
    "neighbors": [
-    201,
-    202,
-    230,
-    321,
-    326,
-    335,
-    336
+    240,
+    241,
+    269,
+    391,
+    396,
+    405,
+    406
    ]
   },
   {
-   "id": 328,
+   "id": 398,
    "key": "SRB:Severno-Backi",
    "name": "Severno-Backi",
    "owner": "SRB",
@@ -8338,14 +10129,14 @@
     425.4
    ],
    "neighbors": [
-    317,
-    329,
-    334,
-    471
+    387,
+    399,
+    404,
+    546
    ]
   },
   {
-   "id": 329,
+   "id": 399,
    "key": "SRB:Severno-Banatski",
    "name": "Severno-Banatski",
    "owner": "SRB",
@@ -8362,15 +10153,15 @@
     432.2
    ],
    "neighbors": [
-    283,
-    317,
-    328,
-    330,
-    471
+    324,
+    387,
+    398,
+    400,
+    546
    ]
   },
   {
-   "id": 330,
+   "id": 400,
    "key": "SRB:Srednje-Banatski",
    "name": "Srednje-Banatski",
    "owner": "SRB",
@@ -8387,16 +10178,16 @@
     467.5
    ],
    "neighbors": [
-    283,
-    315,
-    317,
-    318,
-    329,
-    331
+    324,
+    385,
+    387,
+    388,
+    399,
+    401
    ]
   },
   {
-   "id": 331,
+   "id": 401,
    "key": "SRB:Sremski",
    "name": "Sremski",
    "owner": "SRB",
@@ -8413,16 +10204,16 @@
     494.7
    ],
    "neighbors": [
-    51,
-    129,
-    315,
-    317,
-    320,
-    330
+    53,
+    143,
+    385,
+    387,
+    390,
+    400
    ]
   },
   {
-   "id": 332,
+   "id": 402,
    "key": "SRB:Toplicki",
    "name": "Toplicki",
    "owner": "SRB",
@@ -8439,15 +10230,15 @@
     642.2
    ],
    "neighbors": [
-    201,
-    203,
-    316,
-    322,
-    326
+    240,
+    242,
+    386,
+    392,
+    396
    ]
   },
   {
-   "id": 333,
+   "id": 403,
    "key": "SRB:Zajecarski",
    "name": "Zajecarski",
    "owner": "SRB",
@@ -8464,15 +10255,15 @@
     606.4
    ],
    "neighbors": [
-    46,
-    313,
-    322,
-    324,
-    326
+    48,
+    383,
+    392,
+    394,
+    396
    ]
   },
   {
-   "id": 334,
+   "id": 404,
    "key": "SRB:Zapadno-Backi",
    "name": "Zapadno-Backi",
    "owner": "SRB",
@@ -8489,14 +10280,14 @@
     436.7
    ],
    "neighbors": [
-    123,
-    317,
-    328,
-    471
+    137,
+    387,
+    398,
+    546
    ]
   },
   {
-   "id": 335,
+   "id": 405,
    "key": "SRB:Zlatiborski",
    "name": "Zlatiborski",
    "owner": "SRB",
@@ -8513,17 +10304,17 @@
     595.3
    ],
    "neighbors": [
-    56,
-    64,
-    230,
-    319,
-    320,
-    321,
-    327
+    58,
+    66,
+    269,
+    389,
+    390,
+    391,
+    397
    ]
   },
   {
-   "id": 336,
+   "id": 406,
    "key": "SRB:Šumadijski",
    "name": "Šumadijski",
    "owner": "SRB",
@@ -8540,16 +10331,16 @@
     568.6
    ],
    "neighbors": [
-    315,
-    319,
-    321,
-    325,
-    326,
-    327
+    385,
+    389,
+    391,
+    395,
+    396,
+    397
    ]
   },
   {
-   "id": 337,
+   "id": 407,
    "key": "SVN:Gorenjska",
    "name": "Gorenjska",
    "owner": "SVN",
@@ -8566,15 +10357,15 @@
     341.9
    ],
    "neighbors": [
-    338,
-    343,
-    346,
-    456,
-    472
+    408,
+    413,
+    416,
+    531,
+    547
    ]
   },
   {
-   "id": 338,
+   "id": 408,
    "key": "SVN:Goriška",
    "name": "Goriška",
    "owner": "SVN",
@@ -8591,15 +10382,15 @@
     352.5
    ],
    "neighbors": [
-    337,
-    341,
-    342,
-    343,
-    472
+    407,
+    411,
+    412,
+    413,
+    547
    ]
   },
   {
-   "id": 339,
+   "id": 409,
    "key": "SVN:Jugovzhodna Slovenija",
    "name": "Jugovzhodna Slovenija",
    "owner": "SVN",
@@ -8616,16 +10407,16 @@
     394.8
    ],
    "neighbors": [
-    118,
-    124,
-    131,
-    341,
-    343,
-    347
+    132,
+    138,
+    145,
+    411,
+    413,
+    417
    ]
   },
   {
-   "id": 340,
+   "id": 410,
    "key": "SVN:Koroška",
    "name": "Koroška",
    "owner": "SVN",
@@ -8642,13 +10433,13 @@
     336.1
    ],
    "neighbors": [
-    344,
-    346,
-    456
+    414,
+    416,
+    531
    ]
   },
   {
-   "id": 341,
+   "id": 411,
    "key": "SVN:Notranjsko-kraška",
    "name": "Notranjsko-kraška",
    "owner": "SVN",
@@ -8665,16 +10456,16 @@
     387.9
    ],
    "neighbors": [
-    117,
-    124,
-    338,
-    339,
-    342,
-    343
+    131,
+    138,
+    408,
+    409,
+    412,
+    413
    ]
   },
   {
-   "id": 342,
+   "id": 412,
    "key": "SVN:Obalno-kraška",
    "name": "Obalno-kraška",
    "owner": "SVN",
@@ -8691,14 +10482,14 @@
     387.4
    ],
    "neighbors": [
-    117,
-    338,
-    341,
-    472
+    131,
+    408,
+    411,
+    547
    ]
   },
   {
-   "id": 343,
+   "id": 413,
    "key": "SVN:Osrednjeslovenska",
    "name": "Osrednjeslovenska",
    "owner": "SVN",
@@ -8715,17 +10506,17 @@
     366.6
    ],
    "neighbors": [
-    337,
-    338,
-    339,
-    341,
-    346,
-    347,
-    348
+    407,
+    408,
+    409,
+    411,
+    416,
+    417,
+    418
    ]
   },
   {
-   "id": 344,
+   "id": 414,
    "key": "SVN:Podravska",
    "name": "Podravska",
    "owner": "SVN",
@@ -8742,16 +10533,16 @@
     347.1
    ],
    "neighbors": [
-    120,
-    127,
-    340,
-    345,
-    346,
-    456
+    134,
+    141,
+    410,
+    415,
+    416,
+    531
    ]
   },
   {
-   "id": 345,
+   "id": 415,
    "key": "SVN:Pomurska",
    "name": "Pomurska",
    "owner": "SVN",
@@ -8768,15 +10559,15 @@
     340.1
    ],
    "neighbors": [
-    122,
-    127,
-    344,
-    456,
-    471
+    136,
+    141,
+    414,
+    531,
+    546
    ]
   },
   {
-   "id": 346,
+   "id": 416,
    "key": "SVN:Savinjska",
    "name": "Savinjska",
    "owner": "SVN",
@@ -8793,18 +10584,18 @@
     356.5
    ],
    "neighbors": [
-    120,
-    337,
-    340,
-    343,
-    344,
-    347,
-    348,
-    456
+    134,
+    407,
+    410,
+    413,
+    414,
+    417,
+    418,
+    531
    ]
   },
   {
-   "id": 347,
+   "id": 417,
    "key": "SVN:Spodnjeposavska",
    "name": "Spodnjeposavska",
    "owner": "SVN",
@@ -8821,15 +10612,15 @@
     381.6
    ],
    "neighbors": [
-    120,
-    131,
-    339,
-    343,
-    346
+    134,
+    145,
+    409,
+    413,
+    416
    ]
   },
   {
-   "id": 348,
+   "id": 418,
    "key": "SVN:Zasavska",
    "name": "Zasavska",
    "owner": "SVN",
@@ -8846,12 +10637,12 @@
     363.7
    ],
    "neighbors": [
-    343,
-    346
+    413,
+    416
    ]
   },
   {
-   "id": 349,
+   "id": 419,
    "key": "SYR:Aleppo",
    "name": "Aleppo",
    "owner": "SYR",
@@ -8868,17 +10659,17 @@
     1213.2
    ],
    "neighbors": [
-    350,
-    356,
-    359,
-    393,
-    397,
-    408,
-    428
+    420,
+    426,
+    429,
+    464,
+    468,
+    479,
+    499
    ]
   },
   {
-   "id": 350,
+   "id": 420,
    "key": "SYR:Ar Raqqah",
    "name": "Ar Raqqah",
    "owner": "SYR",
@@ -8895,16 +10686,16 @@
     1231.0
    ],
    "neighbors": [
-    349,
-    354,
-    356,
-    357,
-    358,
-    428
+    419,
+    424,
+    426,
+    427,
+    432,
+    499
    ]
   },
   {
-   "id": 351,
+   "id": 421,
    "key": "SYR:As Suwayda'",
    "name": "As Suwayda'",
    "owner": "SYR",
@@ -8921,13 +10712,13 @@
     1462.1
    ],
    "neighbors": [
-    197,
-    352,
-    353
+    236,
+    422,
+    423
    ]
   },
   {
-   "id": 352,
+   "id": 422,
    "key": "SYR:Damascus",
    "name": "Damascus",
    "owner": "SYR",
@@ -8944,16 +10735,17 @@
     1412.2
    ],
    "neighbors": [
-    197,
-    211,
-    351,
-    353,
-    358,
-    361
+    236,
+    250,
+    421,
+    423,
+    428,
+    431,
+    432
    ]
   },
   {
-   "id": 353,
+   "id": 423,
    "key": "SYR:Dar`a",
    "name": "Dar`a",
    "owner": "SYR",
@@ -8970,16 +10762,16 @@
     1455.4
    ],
    "neighbors": [
-    192,
-    197,
-    351,
-    352,
-    355,
-    361
+    231,
+    236,
+    421,
+    422,
+    425,
+    431
    ]
   },
   {
-   "id": 354,
+   "id": 424,
    "key": "SYR:Dayr Az Zawr",
    "name": "Dayr Az Zawr",
    "owner": "SYR",
@@ -8996,15 +10788,16 @@
     1289.4
    ],
    "neighbors": [
-    164,
-    179,
-    350,
-    357,
-    358
+    204,
+    215,
+    218,
+    420,
+    427,
+    432
    ]
   },
   {
-   "id": 355,
+   "id": 425,
    "key": "SYR:Golan Heights",
    "name": "Golan Heights",
    "owner": "SYR",
@@ -9021,15 +10814,15 @@
     1443.4
    ],
    "neighbors": [
-    184,
-    192,
-    209,
-    353,
-    361
+    223,
+    231,
+    248,
+    423,
+    431
    ]
   },
   {
-   "id": 356,
+   "id": 426,
    "key": "SYR:Hamah",
    "name": "Hamah",
    "owner": "SYR",
@@ -9046,16 +10839,17 @@
     1285.4
    ],
    "neighbors": [
-    349,
-    350,
-    358,
-    359,
-    360,
-    362
+    419,
+    420,
+    428,
+    429,
+    430,
+    432,
+    433
    ]
   },
   {
-   "id": 357,
+   "id": 427,
    "key": "SYR:Hasaka (Al Haksa)",
    "name": "Hasaka (Al Haksa)",
    "owner": "SYR",
@@ -9072,17 +10866,17 @@
     1190.9
    ],
    "neighbors": [
-    175,
-    179,
-    350,
-    354,
-    417,
-    428,
-    431
+    213,
+    218,
+    420,
+    424,
+    488,
+    499,
+    502
    ]
   },
   {
-   "id": 358,
+   "id": 428,
    "key": "SYR:Homs (Hims)",
    "name": "Homs (Hims)",
    "owner": "SYR",
@@ -9092,26 +10886,23 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 50089.4,
-   "pixels": 21008,
+   "area_km2": 12611.8,
+   "pixels": 5288,
    "center": [
-    2065.4,
-    1349.3
+    1996.4,
+    1334.3
    ],
    "neighbors": [
-    164,
-    197,
-    211,
-    212,
-    350,
-    352,
-    354,
-    356,
-    362
+    250,
+    251,
+    422,
+    426,
+    432,
+    433
    ]
   },
   {
-   "id": 359,
+   "id": 429,
    "key": "SYR:Idlib",
    "name": "Idlib",
    "owner": "SYR",
@@ -9128,14 +10919,14 @@
     1245.3
    ],
    "neighbors": [
-    349,
-    356,
-    360,
-    397
+    419,
+    426,
+    430,
+    468
    ]
   },
   {
-   "id": 360,
+   "id": 430,
    "key": "SYR:Lattakia",
    "name": "Lattakia",
    "owner": "SYR",
@@ -9152,14 +10943,14 @@
     1259.9
    ],
    "neighbors": [
-    356,
-    359,
-    362,
-    397
+    426,
+    429,
+    433,
+    468
    ]
   },
   {
-   "id": 361,
+   "id": 431,
    "key": "SYR:Quneitra",
    "name": "Quneitra",
    "owner": "SYR",
@@ -9176,16 +10967,43 @@
     1435.5
    ],
    "neighbors": [
-    192,
-    209,
-    211,
-    352,
-    353,
-    355
+    231,
+    248,
+    250,
+    422,
+    423,
+    425
    ]
   },
   {
-   "id": 362,
+   "id": 432,
+   "key": "SYR:Tadmur",
+   "name": "Tadmur",
+   "owner": "SYR",
+   "controller": "SYR",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 37477.7,
+   "pixels": 15720,
+   "center": [
+    2088.6,
+    1354.4
+   ],
+   "neighbors": [
+    204,
+    236,
+    420,
+    422,
+    424,
+    426,
+    428
+   ]
+  },
+  {
+   "id": 433,
    "key": "SYR:Tartus",
    "name": "Tartus",
    "owner": "SYR",
@@ -9202,14 +11020,14 @@
     1303.9
    ],
    "neighbors": [
-    212,
-    356,
-    358,
-    360
+    251,
+    426,
+    428,
+    430
    ]
   },
   {
-   "id": 363,
+   "id": 434,
    "key": "TRN:Transnistria",
    "name": "Transnistria",
    "owner": "TRN",
@@ -9226,14 +11044,14 @@
     384.1
    ],
    "neighbors": [
-    214,
-    217,
-    218,
-    491
+    253,
+    256,
+    257,
+    566
    ]
   },
   {
-   "id": 364,
+   "id": 435,
    "key": "TUR:Adana",
    "name": "Adana",
    "owner": "TUR",
@@ -9250,16 +11068,16 @@
     1125.1
    ],
    "neighbors": [
-    397,
-    402,
-    407,
-    418,
-    422,
-    424
+    468,
+    473,
+    478,
+    489,
+    493,
+    495
    ]
   },
   {
-   "id": 365,
+   "id": 436,
    "key": "TUR:Adiyaman",
    "name": "Adiyaman",
    "owner": "TUR",
@@ -9276,15 +11094,15 @@
     1100.1
    ],
    "neighbors": [
-    386,
-    393,
-    402,
-    415,
-    428
+    457,
+    464,
+    473,
+    486,
+    499
    ]
   },
   {
-   "id": 366,
+   "id": 437,
    "key": "TUR:Afyonkarahisar",
    "name": "Afyonkarahisar",
    "owner": "TUR",
@@ -9301,17 +11119,17 @@
     1026.5
    ],
    "neighbors": [
-    383,
-    385,
-    392,
-    398,
-    413,
-    414,
-    437
+    454,
+    456,
+    463,
+    469,
+    484,
+    485,
+    508
    ]
   },
   {
-   "id": 367,
+   "id": 438,
    "key": "TUR:Agri",
    "name": "Agri",
    "owner": "TUR",
@@ -9328,17 +11146,17 @@
     965.9
    ],
    "neighbors": [
-    161,
-    381,
-    391,
-    401,
-    405,
-    420,
-    438
+    196,
+    452,
+    462,
+    472,
+    476,
+    491,
+    509
    ]
   },
   {
-   "id": 368,
+   "id": 439,
    "key": "TUR:Aksaray",
    "name": "Aksaray",
    "owner": "TUR",
@@ -9355,15 +11173,15 @@
     1053.8
    ],
    "neighbors": [
-    370,
-    411,
-    413,
-    421,
-    422
+    441,
+    482,
+    484,
+    492,
+    493
    ]
   },
   {
-   "id": 369,
+   "id": 440,
    "key": "TUR:Amasya",
    "name": "Amasya",
    "owner": "TUR",
@@ -9380,14 +11198,14 @@
     889.8
    ],
    "neighbors": [
-    427,
-    434,
-    440,
-    444
+    498,
+    505,
+    511,
+    515
    ]
   },
   {
-   "id": 370,
+   "id": 441,
    "key": "TUR:Ankara",
    "name": "Ankara",
    "owner": "TUR",
@@ -9404,17 +11222,17 @@
     949.7
    ],
    "neighbors": [
-    368,
-    382,
-    392,
-    409,
-    411,
-    413,
-    443
+    439,
+    453,
+    463,
+    480,
+    482,
+    484,
+    514
    ]
   },
   {
-   "id": 371,
+   "id": 442,
    "key": "TUR:Antalya",
    "name": "Antalya",
    "owner": "TUR",
@@ -9431,16 +11249,16 @@
     1158.5
    ],
    "neighbors": [
-    383,
-    398,
-    404,
-    413,
-    418,
-    419
+    454,
+    469,
+    475,
+    484,
+    489,
+    490
    ]
   },
   {
-   "id": 372,
+   "id": 443,
    "key": "TUR:Ardahan",
    "name": "Ardahan",
    "owner": "TUR",
@@ -9457,14 +11275,14 @@
     855.7
    ],
    "neighbors": [
-    373,
-    391,
-    405,
-    470
+    444,
+    462,
+    476,
+    545
    ]
   },
   {
-   "id": 373,
+   "id": 444,
    "key": "TUR:Artvin",
    "name": "Artvin",
    "owner": "TUR",
@@ -9481,14 +11299,14 @@
     858.2
    ],
    "neighbors": [
-    372,
-    391,
-    425,
-    470
+    443,
+    462,
+    496,
+    545
    ]
   },
   {
-   "id": 374,
+   "id": 445,
    "key": "TUR:Aydin",
    "name": "Aydin",
    "owner": "TUR",
@@ -9505,14 +11323,14 @@
     1076.8
    ],
    "neighbors": [
-    385,
-    400,
-    416,
-    419
+    456,
+    471,
+    487,
+    490
    ]
   },
   {
-   "id": 375,
+   "id": 446,
    "key": "TUR:Balikesir",
    "name": "Balikesir",
    "owner": "TUR",
@@ -9529,15 +11347,15 @@
     937.4
    ],
    "neighbors": [
-    384,
-    400,
-    414,
-    416,
-    442
+    455,
+    471,
+    485,
+    487,
+    513
    ]
   },
   {
-   "id": 376,
+   "id": 447,
    "key": "TUR:Bartın",
    "name": "Bartın",
    "owner": "TUR",
@@ -9554,13 +11372,13 @@
     817.4
    ],
    "neighbors": [
-    403,
-    406,
-    441
+    474,
+    477,
+    512
    ]
   },
   {
-   "id": 377,
+   "id": 448,
    "key": "TUR:Batman",
    "name": "Batman",
    "owner": "TUR",
@@ -9577,15 +11395,15 @@
     1082.5
    ],
    "neighbors": [
-    381,
-    386,
-    417,
-    420,
-    429
+    452,
+    457,
+    488,
+    491,
+    500
    ]
   },
   {
-   "id": 378,
+   "id": 449,
    "key": "TUR:Bayburt",
    "name": "Bayburt",
    "owner": "TUR",
@@ -9602,14 +11420,14 @@
     919.9
    ],
    "neighbors": [
-    390,
-    391,
-    395,
-    435
+    461,
+    462,
+    466,
+    506
    ]
   },
   {
-   "id": 379,
+   "id": 450,
    "key": "TUR:Bilecik",
    "name": "Bilecik",
    "owner": "TUR",
@@ -9626,15 +11444,15 @@
     920.1
    ],
    "neighbors": [
-    382,
-    384,
-    392,
-    414,
-    426
+    453,
+    455,
+    463,
+    485,
+    497
    ]
   },
   {
-   "id": 380,
+   "id": 451,
    "key": "TUR:Bingöl",
    "name": "Bingöl",
    "owner": "TUR",
@@ -9651,16 +11469,16 @@
     1007.3
    ],
    "neighbors": [
-    386,
-    389,
-    390,
-    391,
-    420,
-    436
+    457,
+    460,
+    461,
+    462,
+    491,
+    507
    ]
   },
   {
-   "id": 381,
+   "id": 452,
    "key": "TUR:Bitlis",
    "name": "Bitlis",
    "owner": "TUR",
@@ -9677,15 +11495,15 @@
     1041.5
    ],
    "neighbors": [
-    367,
-    377,
-    420,
-    429,
-    438
+    438,
+    448,
+    491,
+    500,
+    509
    ]
   },
   {
-   "id": 382,
+   "id": 453,
    "key": "TUR:Bolu",
    "name": "Bolu",
    "owner": "TUR",
@@ -9702,18 +11520,18 @@
     887.1
    ],
    "neighbors": [
-    370,
-    379,
-    387,
-    392,
-    403,
-    426,
     441,
-    443
+    450,
+    458,
+    463,
+    474,
+    497,
+    512,
+    514
    ]
   },
   {
-   "id": 383,
+   "id": 454,
    "key": "TUR:Burdur",
    "name": "Burdur",
    "owner": "TUR",
@@ -9730,15 +11548,15 @@
     1110.7
    ],
    "neighbors": [
-    366,
-    371,
-    385,
-    398,
-    419
+    437,
+    442,
+    456,
+    469,
+    490
    ]
   },
   {
-   "id": 384,
+   "id": 455,
    "key": "TUR:Bursa",
    "name": "Bursa",
    "owner": "TUR",
@@ -9755,16 +11573,16 @@
     911.8
    ],
    "neighbors": [
-    375,
-    379,
-    412,
-    414,
-    426,
-    439
+    446,
+    450,
+    483,
+    485,
+    497,
+    510
    ]
   },
   {
-   "id": 385,
+   "id": 456,
    "key": "TUR:Denizli",
    "name": "Denizli",
    "owner": "TUR",
@@ -9781,16 +11599,16 @@
     1083.6
    ],
    "neighbors": [
-    366,
-    374,
-    383,
-    416,
-    419,
-    437
+    437,
+    445,
+    454,
+    487,
+    490,
+    508
    ]
   },
   {
-   "id": 386,
+   "id": 457,
    "key": "TUR:Diyarbakir",
    "name": "Diyarbakir",
    "owner": "TUR",
@@ -9807,18 +11625,18 @@
     1075.4
    ],
    "neighbors": [
-    365,
-    377,
-    380,
-    389,
-    415,
-    417,
-    420,
-    428
+    436,
+    448,
+    451,
+    460,
+    486,
+    488,
+    491,
+    499
    ]
   },
   {
-   "id": 387,
+   "id": 458,
    "key": "TUR:Düzce",
    "name": "Düzce",
    "owner": "TUR",
@@ -9835,13 +11653,13 @@
     863.3
    ],
    "neighbors": [
-    382,
-    426,
-    441
+    453,
+    497,
+    512
    ]
   },
   {
-   "id": 388,
+   "id": 459,
    "key": "TUR:Edirne",
    "name": "Edirne",
    "owner": "TUR",
@@ -9858,16 +11676,16 @@
     819.7
    ],
    "neighbors": [
-    26,
-    48,
-    100,
-    410,
-    433,
-    442
+    28,
+    50,
+    114,
+    481,
+    504,
+    513
    ]
   },
   {
-   "id": 389,
+   "id": 460,
    "key": "TUR:Elazig",
    "name": "Elazig",
    "owner": "TUR",
@@ -9884,15 +11702,15 @@
     1036.0
    ],
    "neighbors": [
-    380,
-    386,
-    390,
-    415,
-    436
+    451,
+    457,
+    461,
+    486,
+    507
    ]
   },
   {
-   "id": 390,
+   "id": 461,
    "key": "TUR:Erzincan",
    "name": "Erzincan",
    "owner": "TUR",
@@ -9909,19 +11727,19 @@
     964.5
    ],
    "neighbors": [
-    378,
-    380,
-    389,
-    391,
-    394,
-    395,
-    415,
-    432,
-    436
+    449,
+    451,
+    460,
+    462,
+    465,
+    466,
+    486,
+    503,
+    507
    ]
   },
   {
-   "id": 391,
+   "id": 462,
    "key": "TUR:Erzurum",
    "name": "Erzurum",
    "owner": "TUR",
@@ -9938,19 +11756,19 @@
     934.4
    ],
    "neighbors": [
-    367,
-    372,
-    373,
-    378,
-    380,
-    390,
-    405,
-    420,
-    425
+    438,
+    443,
+    444,
+    449,
+    451,
+    461,
+    476,
+    491,
+    496
    ]
   },
   {
-   "id": 392,
+   "id": 463,
    "key": "TUR:Eskisehir",
    "name": "Eskisehir",
    "owner": "TUR",
@@ -9967,16 +11785,16 @@
     958.0
    ],
    "neighbors": [
-    366,
-    370,
-    379,
-    382,
-    413,
-    414
+    437,
+    441,
+    450,
+    453,
+    484,
+    485
    ]
   },
   {
-   "id": 393,
+   "id": 464,
    "key": "TUR:Gaziantep",
    "name": "Gaziantep",
    "owner": "TUR",
@@ -9993,17 +11811,17 @@
     1151.5
    ],
    "neighbors": [
-    349,
-    365,
-    397,
-    402,
-    408,
-    424,
-    428
+    419,
+    436,
+    468,
+    473,
+    479,
+    495,
+    499
    ]
   },
   {
-   "id": 394,
+   "id": 465,
    "key": "TUR:Giresun",
    "name": "Giresun",
    "owner": "TUR",
@@ -10020,15 +11838,15 @@
     899.6
    ],
    "neighbors": [
-    390,
-    395,
-    423,
-    432,
-    435
+    461,
+    466,
+    494,
+    503,
+    506
    ]
   },
   {
-   "id": 395,
+   "id": 466,
    "key": "TUR:Gümüshane",
    "name": "Gümüshane",
    "owner": "TUR",
@@ -10045,14 +11863,14 @@
     918.1
    ],
    "neighbors": [
-    378,
-    390,
-    394,
-    435
+    449,
+    461,
+    465,
+    506
    ]
   },
   {
-   "id": 396,
+   "id": 467,
    "key": "TUR:Hakkari",
    "name": "Hakkari",
    "owner": "TUR",
@@ -10069,15 +11887,15 @@
     1113.3
    ],
    "neighbors": [
-    161,
-    169,
-    175,
-    431,
-    438
+    196,
+    207,
+    213,
+    502,
+    509
    ]
   },
   {
-   "id": 397,
+   "id": 468,
    "key": "TUR:Hatay",
    "name": "Hatay",
    "owner": "TUR",
@@ -10094,16 +11912,16 @@
     1197.3
    ],
    "neighbors": [
-    349,
-    359,
-    360,
-    364,
-    393,
-    424
+    419,
+    429,
+    430,
+    435,
+    464,
+    495
    ]
   },
   {
-   "id": 398,
+   "id": 469,
    "key": "TUR:Isparta",
    "name": "Isparta",
    "owner": "TUR",
@@ -10120,14 +11938,14 @@
     1077.9
    ],
    "neighbors": [
-    366,
-    371,
-    383,
-    413
+    437,
+    442,
+    454,
+    484
    ]
   },
   {
-   "id": 399,
+   "id": 470,
    "key": "TUR:Istanbul",
    "name": "Istanbul",
    "owner": "TUR",
@@ -10144,13 +11962,13 @@
     836.0
    ],
    "neighbors": [
-    410,
-    412,
-    433
+    481,
+    483,
+    504
    ]
   },
   {
-   "id": 400,
+   "id": 471,
    "key": "TUR:Izmir",
    "name": "Izmir",
    "owner": "TUR",
@@ -10167,13 +11985,13 @@
     1019.1
    ],
    "neighbors": [
-    374,
-    375,
-    416
+    445,
+    446,
+    487
    ]
   },
   {
-   "id": 401,
+   "id": 472,
    "key": "TUR:Iğdir",
    "name": "Iğdir",
    "owner": "TUR",
@@ -10190,15 +12008,15 @@
     941.7
    ],
    "neighbors": [
-    161,
-    367,
-    405,
-    455,
-    457
+    196,
+    438,
+    476,
+    530,
+    532
    ]
   },
   {
-   "id": 402,
+   "id": 473,
    "key": "TUR:K. Maras",
    "name": "K. Maras",
    "owner": "TUR",
@@ -10215,17 +12033,17 @@
     1091.3
    ],
    "neighbors": [
-    364,
-    365,
-    393,
-    407,
-    415,
-    424,
-    432
+    435,
+    436,
+    464,
+    478,
+    486,
+    495,
+    503
    ]
   },
   {
-   "id": 403,
+   "id": 474,
    "key": "TUR:Karabük",
    "name": "Karabük",
    "owner": "TUR",
@@ -10242,15 +12060,15 @@
     848.2
    ],
    "neighbors": [
-    376,
-    382,
-    406,
-    441,
-    443
+    447,
+    453,
+    477,
+    512,
+    514
    ]
   },
   {
-   "id": 404,
+   "id": 475,
    "key": "TUR:Karaman",
    "name": "Karaman",
    "owner": "TUR",
@@ -10267,13 +12085,13 @@
     1146.0
    ],
    "neighbors": [
-    371,
-    413,
-    418
+    442,
+    484,
+    489
    ]
   },
   {
-   "id": 405,
+   "id": 476,
    "key": "TUR:Kars",
    "name": "Kars",
    "owner": "TUR",
@@ -10290,15 +12108,15 @@
     902.3
    ],
    "neighbors": [
-    367,
-    372,
-    391,
-    401,
-    455
+    438,
+    443,
+    462,
+    472,
+    530
    ]
   },
   {
-   "id": 406,
+   "id": 477,
    "key": "TUR:Kastamonu",
    "name": "Kastamonu",
    "owner": "TUR",
@@ -10315,15 +12133,15 @@
     828.8
    ],
    "neighbors": [
-    376,
-    403,
-    430,
-    443,
-    444
+    447,
+    474,
+    501,
+    514,
+    515
    ]
   },
   {
-   "id": 407,
+   "id": 478,
    "key": "TUR:Kayseri",
    "name": "Kayseri",
    "owner": "TUR",
@@ -10340,16 +12158,16 @@
     1038.1
    ],
    "neighbors": [
-    364,
-    402,
-    421,
-    422,
-    432,
-    440
+    435,
+    473,
+    492,
+    493,
+    503,
+    511
    ]
   },
   {
-   "id": 408,
+   "id": 479,
    "key": "TUR:Kilis",
    "name": "Kilis",
    "owner": "TUR",
@@ -10366,12 +12184,12 @@
     1172.9
    ],
    "neighbors": [
-    349,
-    393
+    419,
+    464
    ]
   },
   {
-   "id": 409,
+   "id": 480,
    "key": "TUR:Kinkkale",
    "name": "Kinkkale",
    "owner": "TUR",
@@ -10388,15 +12206,15 @@
     947.6
    ],
    "neighbors": [
-    370,
-    411,
-    440,
-    443,
-    444
+    441,
+    482,
+    511,
+    514,
+    515
    ]
   },
   {
-   "id": 410,
+   "id": 481,
    "key": "TUR:Kirklareli",
    "name": "Kirklareli",
    "owner": "TUR",
@@ -10413,15 +12231,15 @@
     790.2
    ],
    "neighbors": [
-    22,
-    48,
-    388,
-    399,
-    433
+    24,
+    50,
+    459,
+    470,
+    504
    ]
   },
   {
-   "id": 411,
+   "id": 482,
    "key": "TUR:Kirsehir",
    "name": "Kirsehir",
    "owner": "TUR",
@@ -10438,15 +12256,15 @@
     986.1
    ],
    "neighbors": [
-    368,
-    370,
-    409,
-    421,
-    440
+    439,
+    441,
+    480,
+    492,
+    511
    ]
   },
   {
-   "id": 412,
+   "id": 483,
    "key": "TUR:Kocaeli",
    "name": "Kocaeli",
    "owner": "TUR",
@@ -10463,14 +12281,14 @@
     861.3
    ],
    "neighbors": [
-    384,
-    399,
-    426,
-    439
+    455,
+    470,
+    497,
+    510
    ]
   },
   {
-   "id": 413,
+   "id": 484,
    "key": "TUR:Konya",
    "name": "Konya",
    "owner": "TUR",
@@ -10487,19 +12305,19 @@
     1074.8
    ],
    "neighbors": [
-    366,
-    368,
-    370,
-    371,
-    392,
-    398,
-    404,
-    418,
-    422
+    437,
+    439,
+    441,
+    442,
+    463,
+    469,
+    475,
+    489,
+    493
    ]
   },
   {
-   "id": 414,
+   "id": 485,
    "key": "TUR:Kütahya",
    "name": "Kütahya",
    "owner": "TUR",
@@ -10516,17 +12334,17 @@
     976.4
    ],
    "neighbors": [
-    366,
-    375,
-    379,
-    384,
-    392,
-    416,
-    437
+    437,
+    446,
+    450,
+    455,
+    463,
+    487,
+    508
    ]
   },
   {
-   "id": 415,
+   "id": 486,
    "key": "TUR:Malatya",
    "name": "Malatya",
    "owner": "TUR",
@@ -10543,16 +12361,16 @@
     1049.4
    ],
    "neighbors": [
-    365,
-    386,
-    389,
-    390,
-    402,
-    432
+    436,
+    457,
+    460,
+    461,
+    473,
+    503
    ]
   },
   {
-   "id": 416,
+   "id": 487,
    "key": "TUR:Manisa",
    "name": "Manisa",
    "owner": "TUR",
@@ -10569,16 +12387,16 @@
     1005.2
    ],
    "neighbors": [
-    374,
-    375,
-    385,
-    400,
-    414,
-    437
+    445,
+    446,
+    456,
+    471,
+    485,
+    508
    ]
   },
   {
-   "id": 417,
+   "id": 488,
    "key": "TUR:Mardin",
    "name": "Mardin",
    "owner": "TUR",
@@ -10595,16 +12413,16 @@
     1129.5
    ],
    "neighbors": [
-    357,
-    377,
-    386,
-    428,
-    429,
-    431
+    427,
+    448,
+    457,
+    499,
+    500,
+    502
    ]
   },
   {
-   "id": 418,
+   "id": 489,
    "key": "TUR:Mersin",
    "name": "Mersin",
    "owner": "TUR",
@@ -10621,15 +12439,15 @@
     1175.3
    ],
    "neighbors": [
-    364,
-    371,
-    404,
-    413,
-    422
+    435,
+    442,
+    475,
+    484,
+    493
    ]
   },
   {
-   "id": 419,
+   "id": 490,
    "key": "TUR:Mugla",
    "name": "Mugla",
    "owner": "TUR",
@@ -10646,14 +12464,14 @@
     1131.4
    ],
    "neighbors": [
-    371,
-    374,
-    383,
-    385
+    442,
+    445,
+    454,
+    456
    ]
   },
   {
-   "id": 420,
+   "id": 491,
    "key": "TUR:Mus",
    "name": "Mus",
    "owner": "TUR",
@@ -10670,16 +12488,16 @@
     1008.4
    ],
    "neighbors": [
-    367,
-    377,
-    380,
-    381,
-    386,
-    391
+    438,
+    448,
+    451,
+    452,
+    457,
+    462
    ]
   },
   {
-   "id": 421,
+   "id": 492,
    "key": "TUR:Nevsehir",
    "name": "Nevsehir",
    "owner": "TUR",
@@ -10696,15 +12514,15 @@
     1025.1
    ],
    "neighbors": [
-    368,
-    407,
-    411,
-    422,
-    440
+    439,
+    478,
+    482,
+    493,
+    511
    ]
   },
   {
-   "id": 422,
+   "id": 493,
    "key": "TUR:Nigde",
    "name": "Nigde",
    "owner": "TUR",
@@ -10721,16 +12539,16 @@
     1088.1
    ],
    "neighbors": [
-    364,
-    368,
-    407,
-    413,
-    418,
-    421
+    435,
+    439,
+    478,
+    484,
+    489,
+    492
    ]
   },
   {
-   "id": 423,
+   "id": 494,
    "key": "TUR:Ordu",
    "name": "Ordu",
    "owner": "TUR",
@@ -10747,14 +12565,14 @@
     884.0
    ],
    "neighbors": [
-    394,
-    427,
-    432,
-    434
+    465,
+    498,
+    503,
+    505
    ]
   },
   {
-   "id": 424,
+   "id": 495,
    "key": "TUR:Osmaniye",
    "name": "Osmaniye",
    "owner": "TUR",
@@ -10771,14 +12589,14 @@
     1137.6
    ],
    "neighbors": [
-    364,
-    393,
-    397,
-    402
+    435,
+    464,
+    468,
+    473
    ]
   },
   {
-   "id": 425,
+   "id": 496,
    "key": "TUR:Rize",
    "name": "Rize",
    "owner": "TUR",
@@ -10795,13 +12613,13 @@
     871.7
    ],
    "neighbors": [
-    373,
-    391,
-    435
+    444,
+    462,
+    506
    ]
   },
   {
-   "id": 426,
+   "id": 497,
    "key": "TUR:Sakarya",
    "name": "Sakarya",
    "owner": "TUR",
@@ -10818,15 +12636,15 @@
     873.8
    ],
    "neighbors": [
-    379,
-    382,
-    384,
-    387,
-    412
+    450,
+    453,
+    455,
+    458,
+    483
    ]
   },
   {
-   "id": 427,
+   "id": 498,
    "key": "TUR:Samsun",
    "name": "Samsun",
    "owner": "TUR",
@@ -10843,15 +12661,15 @@
     852.5
    ],
    "neighbors": [
-    369,
-    423,
-    430,
-    434,
-    444
+    440,
+    494,
+    501,
+    505,
+    515
    ]
   },
   {
-   "id": 428,
+   "id": 499,
    "key": "TUR:Sanliurfa",
    "name": "Sanliurfa",
    "owner": "TUR",
@@ -10868,17 +12686,17 @@
     1139.7
    ],
    "neighbors": [
-    349,
-    350,
-    357,
-    365,
-    386,
-    393,
-    417
+    419,
+    420,
+    427,
+    436,
+    457,
+    464,
+    488
    ]
   },
   {
-   "id": 429,
+   "id": 500,
    "key": "TUR:Siirt",
    "name": "Siirt",
    "owner": "TUR",
@@ -10895,15 +12713,15 @@
     1087.0
    ],
    "neighbors": [
-    377,
-    381,
-    417,
-    431,
-    438
+    448,
+    452,
+    488,
+    502,
+    509
    ]
   },
   {
-   "id": 430,
+   "id": 501,
    "key": "TUR:Sinop",
    "name": "Sinop",
    "owner": "TUR",
@@ -10920,13 +12738,13 @@
     820.9
    ],
    "neighbors": [
-    406,
-    427,
-    444
+    477,
+    498,
+    515
    ]
   },
   {
-   "id": 431,
+   "id": 502,
    "key": "TUR:Sirnak",
    "name": "Sirnak",
    "owner": "TUR",
@@ -10943,16 +12761,16 @@
     1118.9
    ],
    "neighbors": [
-    175,
-    357,
-    396,
-    417,
-    429,
-    438
+    213,
+    427,
+    467,
+    488,
+    500,
+    509
    ]
   },
   {
-   "id": 432,
+   "id": 503,
    "key": "TUR:Sivas",
    "name": "Sivas",
    "owner": "TUR",
@@ -10969,18 +12787,18 @@
     971.4
    ],
    "neighbors": [
-    390,
-    394,
-    402,
-    407,
-    415,
-    423,
-    434,
-    440
+    461,
+    465,
+    473,
+    478,
+    486,
+    494,
+    505,
+    511
    ]
   },
   {
-   "id": 433,
+   "id": 504,
    "key": "TUR:Tekirdag",
    "name": "Tekirdag",
    "owner": "TUR",
@@ -10997,14 +12815,14 @@
     832.7
    ],
    "neighbors": [
-    388,
-    399,
-    410,
-    442
+    459,
+    470,
+    481,
+    513
    ]
   },
   {
-   "id": 434,
+   "id": 505,
    "key": "TUR:Tokat",
    "name": "Tokat",
    "owner": "TUR",
@@ -11021,15 +12839,15 @@
     913.5
    ],
    "neighbors": [
-    369,
-    423,
-    427,
-    432,
-    440
+    440,
+    494,
+    498,
+    503,
+    511
    ]
   },
   {
-   "id": 435,
+   "id": 506,
    "key": "TUR:Trabzon",
    "name": "Trabzon",
    "owner": "TUR",
@@ -11046,14 +12864,14 @@
     882.8
    ],
    "neighbors": [
-    378,
-    394,
-    395,
-    425
+    449,
+    465,
+    466,
+    496
    ]
   },
   {
-   "id": 436,
+   "id": 507,
    "key": "TUR:Tunceli",
    "name": "Tunceli",
    "owner": "TUR",
@@ -11070,13 +12888,13 @@
     999.1
    ],
    "neighbors": [
-    380,
-    389,
-    390
+    451,
+    460,
+    461
    ]
   },
   {
-   "id": 437,
+   "id": 508,
    "key": "TUR:Usak",
    "name": "Usak",
    "owner": "TUR",
@@ -11093,14 +12911,14 @@
     1027.0
    ],
    "neighbors": [
-    366,
-    385,
-    414,
-    416
+    437,
+    456,
+    485,
+    487
    ]
   },
   {
-   "id": 438,
+   "id": 509,
    "key": "TUR:Van",
    "name": "Van",
    "owner": "TUR",
@@ -11117,16 +12935,16 @@
     1040.1
    ],
    "neighbors": [
-    161,
-    367,
-    381,
-    396,
-    429,
-    431
+    196,
+    438,
+    452,
+    467,
+    500,
+    502
    ]
   },
   {
-   "id": 439,
+   "id": 510,
    "key": "TUR:Yalova",
    "name": "Yalova",
    "owner": "TUR",
@@ -11143,12 +12961,12 @@
     878.2
    ],
    "neighbors": [
-    384,
-    412
+    455,
+    483
    ]
   },
   {
-   "id": 440,
+   "id": 511,
    "key": "TUR:Yozgat",
    "name": "Yozgat",
    "owner": "TUR",
@@ -11165,18 +12983,18 @@
     963.5
    ],
    "neighbors": [
-    369,
-    407,
-    409,
-    411,
-    421,
-    432,
-    434,
-    444
+    440,
+    478,
+    480,
+    482,
+    492,
+    503,
+    505,
+    515
    ]
   },
   {
-   "id": 441,
+   "id": 512,
    "key": "TUR:Zinguldak",
    "name": "Zinguldak",
    "owner": "TUR",
@@ -11193,14 +13011,14 @@
     839.2
    ],
    "neighbors": [
-    376,
-    382,
-    387,
-    403
+    447,
+    453,
+    458,
+    474
    ]
   },
   {
-   "id": 442,
+   "id": 513,
    "key": "TUR:Çanakkale",
    "name": "Çanakkale",
    "owner": "TUR",
@@ -11217,13 +13035,13 @@
     904.9
    ],
    "neighbors": [
-    375,
-    388,
-    433
+    446,
+    459,
+    504
    ]
   },
   {
-   "id": 443,
+   "id": 514,
    "key": "TUR:Çankiri",
    "name": "Çankiri",
    "owner": "TUR",
@@ -11240,16 +13058,16 @@
     886.3
    ],
    "neighbors": [
-    370,
-    382,
-    403,
-    406,
-    409,
-    444
+    441,
+    453,
+    474,
+    477,
+    480,
+    515
    ]
   },
   {
-   "id": 444,
+   "id": 515,
    "key": "TUR:Çorum",
    "name": "Çorum",
    "owner": "TUR",
@@ -11266,17 +13084,17 @@
     897.9
    ],
    "neighbors": [
-    369,
-    406,
-    409,
-    427,
-    430,
     440,
-    443
+    477,
+    480,
+    498,
+    501,
+    511,
+    514
    ]
   },
   {
-   "id": 445,
+   "id": 516,
    "key": "YEM:Abyan",
    "name": "Abyan",
    "owner": "YEM",
@@ -11293,13 +13111,41 @@
     2830.4
    ],
    "neighbors": [
-    301,
-    449,
-    451
+    371,
+    521,
+    523
    ]
   },
   {
-   "id": 446,
+   "id": 517,
+   "key": "YEM:Al Abr",
+   "name": "Al Abr",
+   "owner": "YEM",
+   "controller": "YEM",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 31934.9,
+   "pixels": 14484,
+   "center": [
+    2743.0,
+    2600.1
+   ],
+   "neighbors": [
+    361,
+    362,
+    373,
+    520,
+    522,
+    523,
+    526,
+    527
+   ]
+  },
+  {
+   "id": 518,
    "key": "YEM:Al Dali'",
    "name": "Al Dali'",
    "owner": "YEM",
@@ -11316,14 +13162,14 @@
     2825.9
    ],
    "neighbors": [
-    301,
-    309,
-    449,
-    452
+    371,
+    379,
+    521,
+    525
    ]
   },
   {
-   "id": 447,
+   "id": 519,
    "key": "YEM:Al Mahrah",
    "name": "Al Mahrah",
    "owner": "YEM",
@@ -11340,12 +13186,15 @@
     2568.3
    ],
    "neighbors": [
-    239,
-    448
+    275,
+    279,
+    520,
+    526,
+    527
    ]
   },
   {
-   "id": 448,
+   "id": 520,
    "key": "YEM:Hadramawt",
    "name": "Hadramawt",
    "owner": "YEM",
@@ -11355,24 +13204,21 @@
    "occupation_note": null,
    "power_center": null,
    "playable": true,
-   "area_km2": 167849.8,
-   "pixels": 76266,
+   "area_km2": 23157.0,
+   "pixels": 10694,
    "center": [
-    2857.9,
-    2594.9
+    2843.7,
+    2726.3
    ],
    "neighbors": [
-    239,
-    294,
-    298,
-    303,
-    447,
-    450,
-    451
+    517,
+    519,
+    523,
+    527
    ]
   },
   {
-   "id": 449,
+   "id": 521,
    "key": "YEM:Lahij",
    "name": "Lahij",
    "owner": "YEM",
@@ -11389,15 +13235,15 @@
     2880.7
    ],
    "neighbors": [
-    301,
-    445,
-    446,
-    452,
-    453
+    371,
+    516,
+    518,
+    525,
+    528
    ]
   },
   {
-   "id": 450,
+   "id": 522,
    "key": "YEM:Ma'rib",
    "name": "Ma'rib",
    "owner": "YEM",
@@ -11414,15 +13260,15 @@
     2702.2
    ],
    "neighbors": [
-    301,
-    303,
-    312,
-    448,
-    451
+    371,
+    373,
+    382,
+    517,
+    523
    ]
   },
   {
-   "id": 451,
+   "id": 523,
    "key": "YEM:Shabwah",
    "name": "Shabwah",
    "owner": "YEM",
@@ -11439,14 +13285,34 @@
     2748.1
    ],
    "neighbors": [
-    301,
-    445,
-    448,
-    450
+    371,
+    516,
+    517,
+    520,
+    522
    ]
   },
   {
-   "id": 452,
+   "id": 524,
+   "key": "YEM:Suqutra",
+   "name": "Suqutra",
+   "owner": "YEM",
+   "controller": "YEM",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 3814.9,
+   "pixels": 1814,
+   "center": [
+    3225.5,
+    2858.3
+   ],
+   "neighbors": []
+  },
+  {
+   "id": 525,
    "key": "YEM:Ta`izz",
    "name": "Ta`izz",
    "owner": "YEM",
@@ -11463,14 +13329,63 @@
     2866.0
    ],
    "neighbors": [
-    302,
-    309,
-    446,
-    449
+    372,
+    379,
+    518,
+    521
    ]
   },
   {
-   "id": 453,
+   "id": 526,
+   "key": "YEM:Thamud",
+   "name": "Thamud",
+   "owner": "YEM",
+   "controller": "YEM",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 73439.4,
+   "pixels": 33031,
+   "center": [
+    2894.8,
+    2508.7
+   ],
+   "neighbors": [
+    275,
+    361,
+    517,
+    519,
+    527
+   ]
+  },
+  {
+   "id": 527,
+   "key": "YEM:Wadi Hadramawt",
+   "name": "Wadi Hadramawt",
+   "owner": "YEM",
+   "controller": "YEM",
+   "occupier": null,
+   "occupied_share": 0.0,
+   "occupation_note": null,
+   "power_center": null,
+   "playable": true,
+   "area_km2": 35503.9,
+   "pixels": 16243,
+   "center": [
+    2853.5,
+    2649.7
+   ],
+   "neighbors": [
+    517,
+    519,
+    520,
+    526
+   ]
+  },
+  {
+   "id": 528,
    "key": "YEM:`Adan",
    "name": "`Adan",
    "owner": "YEM",
@@ -11487,11 +13402,11 @@
     2905.4
    ],
    "neighbors": [
-    449
+    521
    ]
   },
   {
-   "id": 454,
+   "id": 529,
    "key": "AFG:Afghanistan",
    "name": "Afghanistan",
    "owner": "AFG",
@@ -11508,15 +13423,20 @@
     1284.5
    ],
    "neighbors": [
-    156,
-    158,
-    159,
-    479,
-    489
+    163,
+    180,
+    182,
+    185,
+    191,
+    192,
+    195,
+    198,
+    554,
+    564
    ]
   },
   {
-   "id": 455,
+   "id": 530,
    "key": "ARM:Armenia",
    "name": "Armenia",
    "owner": "ARM",
@@ -11533,15 +13453,15 @@
     908.0
    ],
    "neighbors": [
-    137,
-    401,
-    405,
-    457,
-    470
+    158,
+    472,
+    476,
+    532,
+    545
    ]
   },
   {
-   "id": 456,
+   "id": 531,
    "key": "AUT:Austria",
    "name": "Austria",
    "owner": "AUT",
@@ -11558,20 +13478,20 @@
     249.8
    ],
    "neighbors": [
-    337,
-    340,
-    344,
-    345,
-    346,
-    462,
-    463,
-    471,
-    472,
-    487
+    407,
+    410,
+    414,
+    415,
+    416,
+    537,
+    538,
+    546,
+    547,
+    562
    ]
   },
   {
-   "id": 457,
+   "id": 532,
    "key": "AZE:Azerbaijan",
    "name": "Azerbaijan",
    "owner": "AZE",
@@ -11588,18 +13508,18 @@
     896.4
    ],
    "neighbors": [
-    134,
-    137,
-    140,
+    150,
+    158,
     161,
-    401,
-    455,
-    470,
-    481
+    196,
+    472,
+    530,
+    545,
+    556
    ]
   },
   {
-   "id": 458,
+   "id": 533,
    "key": "BRT:Bir Tawil",
    "name": "Bir Tawil",
    "owner": "BRT",
@@ -11616,12 +13536,12 @@
     2242.4
    ],
    "neighbors": [
-    75,
-    482
+    96,
+    557
    ]
   },
   {
-   "id": 459,
+   "id": 534,
    "key": "CAF:Central African Rep.",
    "name": "Central African Rep.",
    "owner": "CAF",
@@ -11638,12 +13558,12 @@
     3020.6
    ],
    "neighbors": [
-    482,
-    488
+    557,
+    563
    ]
   },
   {
-   "id": 460,
+   "id": 535,
    "key": "CMR:Cameroon",
    "name": "Cameroon",
    "owner": "CMR",
@@ -11660,12 +13580,12 @@
     2858.7
    ],
    "neighbors": [
-    478,
-    488
+    553,
+    563
    ]
   },
   {
-   "id": 461,
+   "id": 536,
    "key": "CNM:Cyprus U.N. Buffer Zone",
    "name": "Cyprus U.N. Buffer Zone",
    "owner": "CNM",
@@ -11682,16 +13602,16 @@
     1288.3
    ],
    "neighbors": [
-    68,
-    69,
     70,
+    71,
     72,
-    73,
-    469
+    74,
+    75,
+    544
    ]
   },
   {
-   "id": 462,
+   "id": 537,
    "key": "CZE:Czechia",
    "name": "Czechia",
    "owner": "CZE",
@@ -11708,14 +13628,14 @@
     112.1
    ],
    "neighbors": [
-    456,
-    463,
-    480,
-    487
+    531,
+    538,
+    555,
+    562
    ]
   },
   {
-   "id": 463,
+   "id": 538,
    "key": "DEU:Germany",
    "name": "Germany",
    "owner": "DEU",
@@ -11732,12 +13652,12 @@
     127.5
    ],
    "neighbors": [
-    456,
-    462
+    531,
+    537
    ]
   },
   {
-   "id": 464,
+   "id": 539,
    "key": "DJI:Djibouti",
    "name": "Djibouti",
    "owner": "DJI",
@@ -11754,13 +13674,13 @@
     2996.9
    ],
    "neighbors": [
-    466,
-    467,
-    485
+    541,
+    542,
+    560
    ]
   },
   {
-   "id": 465,
+   "id": 540,
    "key": "DZA:Algeria",
    "name": "Algeria",
    "owner": "DZA",
@@ -11777,12 +13697,12 @@
     1887.8
    ],
    "neighbors": [
-    475,
-    477
+    550,
+    552
    ]
   },
   {
-   "id": 466,
+   "id": 541,
    "key": "ERI:Eritrea",
    "name": "Eritrea",
    "owner": "ERI",
@@ -11799,13 +13719,13 @@
     2731.5
    ],
    "neighbors": [
-    464,
-    467,
-    482
+    539,
+    542,
+    557
    ]
   },
   {
-   "id": 467,
+   "id": 542,
    "key": "ETH:Ethiopia",
    "name": "Ethiopia",
    "owner": "ETH",
@@ -11822,14 +13742,14 @@
     2985.8
    ],
    "neighbors": [
-    464,
-    466,
-    482,
-    485
+    539,
+    541,
+    557,
+    560
    ]
   },
   {
-   "id": 468,
+   "id": 543,
    "key": "GBR:Akrotiri",
    "name": "Akrotiri",
    "owner": "GBR",
@@ -11846,11 +13766,11 @@
     1320.7
    ],
    "neighbors": [
-    71
+    73
    ]
   },
   {
-   "id": 469,
+   "id": 544,
    "key": "GBR:Dhekelia",
    "name": "Dhekelia",
    "owner": "GBR",
@@ -11867,14 +13787,14 @@
     1295.7
    ],
    "neighbors": [
-    68,
-    69,
     70,
-    461
+    71,
+    72,
+    536
    ]
   },
   {
-   "id": 470,
+   "id": 545,
    "key": "GEO:Georgia",
    "name": "Georgia",
    "owner": "GEO",
@@ -11891,15 +13811,15 @@
     775.8
    ],
    "neighbors": [
-    372,
-    373,
-    455,
-    457,
-    481
+    443,
+    444,
+    530,
+    532,
+    556
    ]
   },
   {
-   "id": 471,
+   "id": 546,
    "key": "HUN:Hungary",
    "name": "Hungary",
    "owner": "HUN",
@@ -11916,25 +13836,25 @@
     332.8
    ],
    "neighbors": [
-    119,
-    122,
-    123,
-    128,
-    247,
-    250,
-    279,
-    283,
-    328,
-    329,
-    334,
-    345,
-    456,
-    487,
-    491
+    133,
+    136,
+    137,
+    142,
+    288,
+    291,
+    320,
+    324,
+    398,
+    399,
+    404,
+    415,
+    531,
+    562,
+    566
    ]
   },
   {
-   "id": 472,
+   "id": 547,
    "key": "ITA:Italy",
    "name": "Italy",
    "owner": "ITA",
@@ -11951,16 +13871,16 @@
     642.1
    ],
    "neighbors": [
-    337,
-    338,
-    342,
-    456,
-    484,
-    493
+    407,
+    408,
+    412,
+    531,
+    559,
+    568
    ]
   },
   {
-   "id": 473,
+   "id": 548,
    "key": "KAB:Baikonur",
    "name": "Baikonur",
    "owner": "KAB",
@@ -11977,11 +13897,11 @@
     346.8
    ],
    "neighbors": [
-    474
+    549
    ]
   },
   {
-   "id": 474,
+   "id": 549,
    "key": "KAZ:Kazakhstan",
    "name": "Kazakhstan",
    "owner": "KAZ",
@@ -11998,14 +13918,14 @@
     322.6
    ],
    "neighbors": [
-    473,
-    481,
-    489,
-    492
+    548,
+    556,
+    564,
+    567
    ]
   },
   {
-   "id": 475,
+   "id": 550,
    "key": "LBY:Libya",
    "name": "Libya",
    "owner": "LBY",
@@ -12023,16 +13943,17 @@
    ],
    "neighbors": [
     86,
-    96,
-    465,
-    477,
-    482,
-    488,
-    490
+    94,
+    112,
+    540,
+    552,
+    557,
+    563,
+    565
    ]
   },
   {
-   "id": 476,
+   "id": 551,
    "key": "MLT:Malta",
    "name": "Malta",
    "owner": "MLT",
@@ -12051,7 +13972,7 @@
    "neighbors": []
   },
   {
-   "id": 477,
+   "id": 552,
    "key": "NER:Niger",
    "name": "Niger",
    "owner": "NER",
@@ -12068,14 +13989,14 @@
     2285.4
    ],
    "neighbors": [
-    465,
-    475,
-    478,
-    488
+    540,
+    550,
+    553,
+    563
    ]
   },
   {
-   "id": 478,
+   "id": 553,
    "key": "NGA:Nigeria",
    "name": "Nigeria",
    "owner": "NGA",
@@ -12092,13 +14013,13 @@
     2771.6
    ],
    "neighbors": [
-    460,
-    477,
-    488
+    535,
+    552,
+    563
    ]
   },
   {
-   "id": 479,
+   "id": 554,
    "key": "PAK:Pakistan",
    "name": "Pakistan",
    "owner": "PAK",
@@ -12115,12 +14036,14 @@
     1648.5
    ],
    "neighbors": [
-    158,
-    454
+    154,
+    187,
+    191,
+    529
    ]
   },
   {
-   "id": 480,
+   "id": 555,
    "key": "POL:Poland",
    "name": "Poland",
    "owner": "POL",
@@ -12137,13 +14060,13 @@
     132.5
    ],
    "neighbors": [
-    462,
-    487,
-    491
+    537,
+    562,
+    566
    ]
   },
   {
-   "id": 481,
+   "id": 556,
    "key": "RUS:Russia",
    "name": "Russia",
    "owner": "RUS",
@@ -12160,14 +14083,14 @@
     457.3
    ],
    "neighbors": [
-    457,
-    470,
-    474,
-    491
+    532,
+    545,
+    549,
+    566
    ]
   },
   {
-   "id": 482,
+   "id": 557,
    "key": "SDN:Sudan",
    "name": "Sudan",
    "owner": "SDN",
@@ -12184,20 +14107,21 @@
     2660.3
    ],
    "neighbors": [
-    75,
     86,
-    89,
-    458,
-    459,
-    466,
-    467,
-    475,
-    483,
-    488
+    96,
+    98,
+    111,
+    533,
+    534,
+    541,
+    542,
+    550,
+    558,
+    563
    ]
   },
   {
-   "id": 483,
+   "id": 558,
    "key": "SDS:S. Sudan",
    "name": "S. Sudan",
    "owner": "SDS",
@@ -12214,11 +14138,11 @@
     3067.5
    ],
    "neighbors": [
-    482
+    557
    ]
   },
   {
-   "id": 484,
+   "id": 559,
    "key": "SMR:San Marino",
    "name": "San Marino",
    "owner": "SMR",
@@ -12235,11 +14159,11 @@
     490.4
    ],
    "neighbors": [
-    472
+    547
    ]
   },
   {
-   "id": 485,
+   "id": 560,
    "key": "SOL:Somaliland",
    "name": "Somaliland",
    "owner": "SOL",
@@ -12256,13 +14180,13 @@
     3073.4
    ],
    "neighbors": [
-    464,
-    467,
-    486
+    539,
+    542,
+    561
    ]
   },
   {
-   "id": 486,
+   "id": 561,
    "key": "SOM:Somalia",
    "name": "Somalia",
    "owner": "SOM",
@@ -12279,11 +14203,11 @@
     3021.2
    ],
    "neighbors": [
-    485
+    560
    ]
   },
   {
-   "id": 487,
+   "id": 562,
    "key": "SVK:Slovakia",
    "name": "Slovakia",
    "owner": "SVK",
@@ -12300,15 +14224,15 @@
     220.4
    ],
    "neighbors": [
-    456,
-    462,
-    471,
-    480,
-    491
+    531,
+    537,
+    546,
+    555,
+    566
    ]
   },
   {
-   "id": 488,
+   "id": 563,
    "key": "TCD:Chad",
    "name": "Chad",
    "owner": "TCD",
@@ -12325,16 +14249,16 @@
     2563.4
    ],
    "neighbors": [
-    459,
-    460,
-    475,
-    477,
-    478,
-    482
+    534,
+    535,
+    550,
+    552,
+    553,
+    557
    ]
   },
   {
-   "id": 489,
+   "id": 564,
    "key": "TKM:Turkmenistan",
    "name": "Turkmenistan",
    "owner": "TKM",
@@ -12351,16 +14275,17 @@
     880.7
    ],
    "neighbors": [
-    141,
-    153,
-    156,
-    454,
-    474,
-    492
+    162,
+    181,
+    185,
+    186,
+    529,
+    549,
+    567
    ]
   },
   {
-   "id": 490,
+   "id": 565,
    "key": "TUN:Tunisia",
    "name": "Tunisia",
    "owner": "TUN",
@@ -12377,11 +14302,11 @@
     1227.0
    ],
    "neighbors": [
-    475
+    550
    ]
   },
   {
-   "id": 491,
+   "id": 566,
    "key": "UKR:Ukraine",
    "name": "Ukraine",
    "owner": "UKR",
@@ -12398,24 +14323,24 @@
     292.6
    ],
    "neighbors": [
-    216,
-    217,
-    218,
-    252,
-    264,
-    272,
-    279,
-    281,
-    284,
-    363,
-    471,
-    480,
-    481,
-    487
+    255,
+    256,
+    257,
+    293,
+    305,
+    313,
+    320,
+    322,
+    325,
+    434,
+    546,
+    555,
+    556,
+    562
    ]
   },
   {
-   "id": 492,
+   "id": 567,
    "key": "UZB:Uzbekistan",
    "name": "Uzbekistan",
    "owner": "UZB",
@@ -12432,12 +14357,12 @@
     617.6
    ],
    "neighbors": [
-    474,
-    489
+    549,
+    564
    ]
   },
   {
-   "id": 493,
+   "id": 568,
    "key": "VAT:Vatican",
    "name": "Vatican",
    "owner": "VAT",
@@ -12454,7 +14379,7 @@
     634.5
    ],
    "neighbors": [
-    472
+    547
    ]
   }
  ]

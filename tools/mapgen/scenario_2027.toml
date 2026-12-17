@@ -211,6 +211,279 @@ level = "weak_autonomy"
 provinces = ["As Suwayda'"]
 
 # ---------------------------------------------------------------------------
+# Çok büyük illerin bölünmesi (yaklaşık 60.000 km² üstü)
+#
+# Her parça bir merkezle (gerçek bir kasaba, [boylam, enlem]) tanımlanır.
+# İlçe verisi olan ülkelerde (Mısır, Yemen, Irak, Suriye, Ürdün) her ilçe en yakın
+# merkeze bütün olarak gider; yeni sınırlar gerçek ilçe sınırlarıdır. Diğerlerinde
+# (Suudi Arabistan, İran, Umman, BAE) il merkezlerin arasından bölünür.
+# İlk parça ilin adını korur ve il merkezini içerir.
+# ---------------------------------------------------------------------------
+[[split]]
+country = "SAU"
+province = "Ash Sharqiyah"
+parts = [
+  { name = "Ash Sharqiyah", at = [50.10, 26.43] },   # Dammam
+  { name = "Al Ahsa", at = [49.59, 25.38] },          # Hofuf
+  { name = "Hafar al Batin", at = [45.97, 28.43] },
+  { name = "An Nu'ayriyah", at = [48.48, 27.47] },
+  { name = "Yabrin", at = [48.95, 23.30] },
+  { name = "Shaybah", at = [54.03, 22.52] },
+  { name = "Rub' al Khali", at = [51.00, 19.80] },   # empty desert
+]
+
+[[split]]
+country = "SAU"
+province = "Ar Riyad"
+parts = [
+  { name = "Ar Riyad", at = [46.72, 24.69] },
+  { name = "Al Kharj", at = [47.31, 24.15] },
+  { name = "Al Majma'ah", at = [45.35, 25.90] },
+  { name = "Ad Dawadimi", at = [44.39, 24.51] },
+  { name = "Wadi ad Dawasir", at = [44.73, 20.47] },
+  { name = "Afif", at = [42.92, 23.92] },
+  { name = "Al Aflaj", at = [46.75, 22.28] },
+]
+
+[[split]]
+country = "SAU"
+province = "Al Madinah"
+parts = [
+  { name = "Al Madinah", at = [39.61, 24.47] },
+  { name = "Yanbu", at = [38.06, 24.09] },
+  { name = "Al Ula", at = [37.92, 26.62] },
+  { name = "Khaybar", at = [39.22, 25.70] },
+  { name = "Mahd adh Dhahab", at = [40.86, 23.50] },
+]
+
+[[split]]
+country = "SAU"
+province = "Makkah"
+parts = [
+  { name = "Makkah", at = [39.83, 21.42] },
+  { name = "Jeddah", at = [39.17, 21.54] },
+  { name = "At Ta'if", at = [40.42, 21.27] },
+  { name = "Al Khurmah", at = [42.05, 21.92] },
+  { name = "Al Qunfudhah", at = [41.08, 19.13] },
+]
+
+[[split]]
+country = "SAU"
+province = "Al Hudud ash Shamaliyah"
+parts = [
+  { name = "Al Hudud ash Shamaliyah", at = [41.03, 30.98] },  # Arar
+  { name = "Rafha", at = [43.49, 29.63] },
+  { name = "Turaif", at = [38.66, 31.67] },
+]
+
+[[split]]
+country = "SAU"
+province = "Ha'il"
+parts = [
+  { name = "Ha'il", at = [41.69, 27.52] },
+  { name = "Jubbah", at = [40.93, 28.02] },
+  { name = "Baq'a", at = [42.40, 27.89] },
+]
+
+[[split]]
+country = "SAU"
+province = "Al Jawf"
+parts = [
+  { name = "Al Jawf", at = [40.21, 29.97] },          # Sakakah
+  { name = "Al Qurayyat", at = [37.34, 31.33] },
+]
+
+[[split]]
+country = "SAU"
+province = "Tabuk"
+parts = [
+  { name = "Tabuk", at = [36.57, 28.38] },
+  { name = "Al Wajh", at = [36.45, 26.24] },
+  { name = "Tayma", at = [38.47, 27.63] },
+]
+
+[[split]]
+country = "SAU"
+province = "Najran"
+parts = [
+  { name = "Najran", at = [44.13, 17.49] },
+  { name = "Sharurah", at = [47.12, 17.47] },
+]
+
+[[split]]
+country = "SAU"
+province = "`Asir"
+parts = [
+  { name = "`Asir", at = [42.50, 18.22] },            # Abha
+  { name = "Bishah", at = [42.60, 20.00] },
+]
+
+[[split]]
+country = "EGY"
+province = "Al Wadi at Jadid"
+parts = [
+  { name = "Al Wadi at Jadid", at = [30.55, 25.44] }, # Kharga
+  { name = "Ad Dakhlah", at = [28.98, 25.50] },       # Mut
+  { name = "Al Farafirah", at = [27.97, 27.06] },
+  { name = "Baris", at = [30.61, 24.67] },
+  { name = "Al Jilf al Kabir", at = [25.80, 23.50] }, # Gilf Kebir plateau, inside Dakhla district
+  { name = "Sharq al Uwaynat", at = [28.70, 22.45] },
+]
+
+[[split]]
+country = "EGY"
+province = "Al Bahr al Ahmar"
+parts = [
+  { name = "Al Bahr al Ahmar", at = [33.81, 27.26] }, # Hurghada
+  { name = "Ras Gharib", at = [33.10, 28.36] },
+  { name = "Al Qusayr", at = [34.28, 26.10] },
+  { name = "Marsa Alam", at = [34.89, 25.07] },
+  { name = "Ash Shalatin", at = [35.59, 23.13] },
+]
+
+[[split]]
+country = "EGY"
+province = "Matruh"
+parts = [
+  { name = "Matruh", at = [27.24, 31.35] },           # Marsa Matruh
+  { name = "Siwa", at = [25.52, 29.20] },
+  { name = "As Sallum", at = [25.16, 31.55] },
+  { name = "Al Alamayn", at = [28.95, 30.83] },
+]
+
+[[split]]
+country = "YEM"
+province = "Hadramawt"
+parts = [
+  { name = "Hadramawt", at = [49.12, 14.54] },        # Mukalla
+  { name = "Wadi Hadramawt", at = [48.79, 15.94] },   # Sayun
+  { name = "Thamud", at = [49.88, 17.53] },
+  { name = "Al Abr", at = [47.25, 16.13] },
+  { name = "Suqutra", at = [53.83, 12.65] },          # Socotra, a separate governorate since 2013
+]
+
+[[split]]
+country = "IRQ"
+province = "Al-Anbar"
+parts = [
+  { name = "Al-Anbar", at = [43.30, 33.42] },         # Ramadi
+  { name = "Haditha", at = [42.38, 34.14] },
+  { name = "Al-Rutba", at = [40.28, 33.04] },
+  { name = "An Nukhayb", at = [42.28, 32.04] },
+]
+
+[[split]]
+country = "SYR"
+province = "Homs (Hims)"
+parts = [
+  { name = "Homs (Hims)", at = [36.72, 34.73] },
+  { name = "Tadmur", at = [38.27, 34.56] },           # Palmyra
+]
+
+[[split]]
+country = "IRN"
+province = "Kerman"
+parts = [
+  { name = "Kerman", at = [57.08, 30.28] },
+  { name = "Sirjan", at = [55.68, 29.45] },
+  { name = "Bam", at = [58.36, 29.11] },
+  { name = "Jiroft", at = [57.74, 28.68] },
+]
+
+[[split]]
+country = "IRN"
+province = "Sistan and Baluchestan"
+parts = [
+  { name = "Sistan and Baluchestan", at = [60.86, 29.50] },  # Zahedan
+  { name = "Zabol", at = [61.49, 31.03] },
+  { name = "Iranshahr", at = [60.68, 27.20] },
+  { name = "Chabahar", at = [60.64, 25.29] },
+  { name = "Saravan", at = [62.33, 27.37] },
+]
+
+[[split]]
+country = "IRN"
+province = "Razavi Khorasan"
+parts = [
+  { name = "Razavi Khorasan", at = [59.60, 36.30] },  # Mashhad
+  { name = "Sabzevar", at = [57.68, 36.21] },
+  { name = "Torbat-e Heydarieh", at = [59.22, 35.27] },
+  { name = "Gonabad", at = [58.68, 34.35] },
+]
+
+[[split]]
+country = "IRN"
+province = "Yazd"
+parts = [
+  { name = "Yazd", at = [54.37, 31.90] },
+  { name = "Bafq", at = [55.40, 31.60] },
+  { name = "Tabas", at = [56.92, 33.60] },
+]
+
+[[split]]
+country = "IRN"
+province = "Fars"
+parts = [
+  { name = "Fars", at = [52.53, 29.61] },             # Shiraz
+  { name = "Abadeh", at = [52.67, 31.16] },
+  { name = "Darab", at = [54.55, 28.75] },
+  { name = "Larestan", at = [54.33, 27.68] },         # Lar
+]
+
+[[split]]
+country = "IRN"
+province = "Esfahan"
+parts = [
+  { name = "Esfahan", at = [51.67, 32.65] },
+  { name = "Kashan", at = [51.44, 33.98] },
+  { name = "Na'in", at = [53.09, 32.86] },
+]
+
+[[split]]
+country = "IRN"
+province = "Semnan"
+parts = [
+  { name = "Semnan", at = [53.39, 35.58] },
+  { name = "Shahrud", at = [54.98, 36.42] },
+]
+
+[[split]]
+country = "IRN"
+province = "South Khorasan"
+parts = [
+  { name = "South Khorasan", at = [59.21, 32.87] },   # Birjand
+  { name = "Qaen", at = [59.18, 33.73] },
+  { name = "Nehbandan", at = [60.04, 31.54] },
+]
+
+[[split]]
+country = "IRN"
+province = "Khuzestan"
+parts = [
+  { name = "Khuzestan", at = [48.67, 31.32] },        # Ahvaz
+  { name = "Dezful", at = [48.40, 32.38] },
+  { name = "Abadan", at = [48.30, 30.34] },
+]
+
+[[split]]
+country = "OMN"
+province = "Dhofar"
+parts = [
+  { name = "Dhofar", at = [54.09, 17.02] },           # Salalah
+  { name = "Thumrait", at = [54.03, 17.67] },
+  { name = "Al Mazyunah", at = [52.64, 17.84] },
+]
+
+[[split]]
+country = "ARE"
+province = "Abu Dhabi"
+parts = [
+  { name = "Abu Dhabi", at = [54.37, 24.47] },
+  { name = "Al Ain", at = [55.76, 24.21] },
+  { name = "Al Dhafra", at = [53.70, 23.68] },        # Madinat Zayed
+]
+
+# ---------------------------------------------------------------------------
 # Harita dışı ama haritada görünen küçük birimler
 # ---------------------------------------------------------------------------
 [dependencies]

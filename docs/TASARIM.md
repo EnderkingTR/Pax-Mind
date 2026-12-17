@@ -254,7 +254,7 @@ Toplam 33 ülke. Macaristan ve Ukrayna gibi sınır komşuları harita kenarınd
 - `countries.json`: ülkeler
 
 **Harita:** 4096×3140 piksel, Lambert konik projeksiyon, piksel başına 1,52 km.
-- 453 oynanabilir il ve 40 harita dışı birim.
+- 528 oynanabilir il ve 40 harita dışı birim. (Bölmeden önce 453 ildi.)
 - Komşuluk ilişkileri rasterdan hesaplanıyor.
 
 **Godot tarafı:** `game/`
@@ -265,8 +265,18 @@ Toplam 33 ülke. Macaristan ve Ukrayna gibi sınır komşuları harita kenarınd
 - Kullanıcı etkileşimi: tekerlekle imlece doğru yakınlaştırma; sağ ya da orta tuşla sürükleyerek veya WASD ile kaydırma; il üzerine gelme ve tıklayıp seçme; seçili il için bilgi paneli.
 - Geliştirme için komut satırı seçenekleri: `-- --focus=x,y,zoom --select=id --shot=dosya.png`.
 
+**Büyük illerin bölünmesi (2026-12-17):**
+- **Neden:** Bazı iller çok büyüktü; örneğin Suudi Arabistan'ın Doğu Bölgesi 553 bin km²'ydi. 60 bin km²'den büyük 28 il bölündü ve oynanabilir il sayısı 453'ten 528'e çıktı.
+- **Senaryo dosyasında tanım:** Her parça `scenario_2027.toml` içindeki `[[split]]` bölümünde bir merkezle tanımlanıyor; merkez, gerçek bir kasabanın koordinatı. İlk parça ilin adını ve il merkezini koruyor.
+- **İlçe verisi olan ülkeler (karma yöntem):** Mısır, Yemen, Irak ve Suriye'de geoBoundaries ilçe sınırları kullanılıyor; lisansları CC BY 3.0 IGO. Ürdün'ün verisi kamu malı, indiriliyor ama henüz bölünecek il yok. Her ilçe en yakın merkeze bütün olarak bağlanıyor, böylece yeni sınırlar gerçek ilçe sınırları oluyor. Bir ilçenin içine birden fazla merkez düşerse yalnızca o ilçe kendi içinde bölünüyor (örneğin Mısır'daki Dahla ilçesi).
+- **İlçe verisi olmayan ülkeler:** Suudi Arabistan, İran, Umman ve BAE'de il, merkezlerin ortasından geçen çizgilerle (Voronoi) bölünüyor. Bu sınırlar gerçek idari sınır değil. Bu ülkeler için ticari kullanıma uygun açık lisanslı ilçe verisi yok: Suudi ve İran verisi OpenStreetMap kaynaklı ve paylaşımlı-aynı lisans (share-alike) şartı taşıyor, Umman'ın lisansı belirsiz, BAE'nin verisi yok.
+- **Yeni il:** Sokotra (Suqutra) Hadramut'tan ayrıldı; 2013'ten beri ayrı bir valilik.
+- **Hâlâ büyük kalan iller tamamen ıssız kum denizleri:** Rub'ül Hali 170 bin km², Gilf Kebir 126 bin, Dahla 119 bin, Şeybe ve Yabrin 107'şer bin. Buraları daha fazla bölmek oynanışa bir şey katmaz.
+- **Natural Earth'teki bir sınır hatası:** Firdevs, Güney Horasan yerine Razavi Horasan'ın içinde. Bu yüzden Güney Horasan'ın kuzey parçasının merkezi Kayen yapıldı.
+- **Atıf zorunlu:** CC BY lisansı, oyunda bir kaynaklar ekranı ister. Atıf metni `provinces.json` dosyasının `meta.attribution` alanında duruyor.
+
 **Bilinen eksikler ve sonraki işler:**
-- **İl büyüklükleri dengesiz.** En büyükleri: Suudi Arabistan'ın Doğu Bölgesi 553 bin km², Mısır'ın Yeni Vadi'si 453 bin km². Nüfusa göre bölünmeleri gerekiyor.
+- ~~İl büyüklükleri dengesiz.~~ **Çözüldü:** 60 bin km²'den büyük 28 il bölündü; aşağıdaki "Büyük illerin bölünmesi" bölümüne bak.
 - **İl adları İngilizce ya da yerel yazımla.** Türkçe adlar ve bakış açısına göre adlandırma (TARTISMALI_BOLGELER §5) henüz yok.
 - **Kısmi işgaller il bölünerek değil, oranla gösteriliyor** (Gazze, Batı Şeria, Kuneytra, Güney Lübnan). Haritada gerçek hatları göstermek K8 kapsamında ileride yapılacak.
 - **Bazı veriler doğrulanmalı:** Yemen cephesi valilik düzeyinde ve yaklaşık. İşgal oranları da tahmini. Doğrulanacaklar Açık Sorular'da.
@@ -392,6 +402,8 @@ Savaş operasyonel seviyede tutulur: bölgeler arası hareket eden ordular, ikma
 - [ ] Kesim eksenlerinin kesinleşmesi (Bölüm 6.1) ve ideoloji vektörünün boyutları
 - [ ] Ulusa sesleniş yapısının ayrıntıları (Bölüm 8)
 - [ ] Veri lisansları: BM nüfus verisi, World Values Survey
+- [ ] Oyunda kaynaklar (credits) ekranı: geoBoundaries ilçe verisi CC BY 3.0 IGO, atıf zorunlu (§9.3)
+- [ ] Suudi Arabistan, İran, Umman ve BAE'de il içi sınırlar yapay (merkezler arası çizgi). Lisansı uygun gerçek ilçe verisi bulunursa değiştirilmeli (§9.3)
 - [ ] Sanat stili kesinleşmesi
 - [ ] Oyunun kalıcı adı
 - [ ] Çok oyunculu mod olacak mı? (Olacaksa bilgisayarlar arası determinizm için sabit noktalı sayılar gerekebilir, Bölüm 10.4)
@@ -414,3 +426,5 @@ Savaş operasyonel seviyede tutulur: bölgeler arası hareket eden ordular, ikma
 - **2026-12-17:** Aşama 1'in ilk sürümü çalışıyor (§9.3). Proje git deposu oldu.
   - Çok küçük birimler birleştirildi: Slovenya, Kosova ve Kuzey Makedonya'da istatistik bölgeleri; Karadağ'da 3 bölge; Moldova'da 5 bölge; Bahreyn ve Katar tek il; Kuveyt 2 il; Beyrut, Şam ve Luksor komşularına katıldı.
   - Kısmi işgaller şimdilik il bölünerek değil, oranla gösteriliyor.
+
+- **2026-12-17:** 60 bin km²'den büyük 28 il bölündü (453 → 528 il). Karma yöntem seçildi: lisansı uygun ilçe verisi olan ülkelerde gerçek ilçe sınırları, diğerlerinde merkezler arası çizgi. OpenStreetMap kaynaklı, paylaşımlı-aynı lisans şartlı veri ticari sürüm riski nedeniyle kullanılmadı. GitHub deposu: EnderkingTR/Pax-Mind.

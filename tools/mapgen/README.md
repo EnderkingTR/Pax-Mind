@@ -22,3 +22,24 @@ Dosya şu sırayla yazılır:
 3. zlib ile sıkıştırılmış, her piksel için bir `u16` il kimliği (küçük endian). `0` deniz demek.
 
 Godot bu dosyayı bir RG8 dokusuna çevirir. Kırmızı kanal kimliğin alt baytını, yeşil kanal üst baytını taşır.
+
+## Büyük illerin bölünmesi
+
+60 bin km²'den büyük iller `scenario_2027.toml` dosyasındaki `[[split]]` bölümleriyle bölünüyor. Her parça bir merkezle, yani gerçek bir kasabanın `[boylam, enlem]` koordinatıyla tanımlanıyor.
+
+- **İlçe verisi olan ülkelerde** (`data/raw/geoboundaries/` altında dosyası olanlar) her ilçe en yakın merkeze bütün olarak gidiyor. Böylece yeni sınırlar gerçek ilçe sınırları oluyor.
+- **Diğer ülkelerde** il, merkezlerin ortasından geçen çizgilerle bölünüyor.
+
+Bir parçayı değiştirmek ya da yeni parça eklemek için yalnızca merkez listesini düzenle.
+
+## Kaynaklar ve lisanslar
+
+| Veri | Kaynak | Lisans |
+|---|---|---|
+| Ülke, il, tartışmalı bölge sınırları; şehirler | Natural Earth 10m | Kamu malı |
+| Mısır, Yemen, Irak, Suriye ilçe sınırları | geoBoundaries gbOpen ADM2. Asıl kaynaklar: CAPMAS, OCHA, ilgili ülkelerin istatistik kurumları | CC BY 3.0 IGO, **atıf zorunlu** |
+| Ürdün ilçe sınırları | geoBoundaries gbOpen ADM2 | Kamu malı |
+
+- `download.py` yalnızca bu lisanslara izin veriyor. Bir kaynağın lisansı değişirse indirmeyi reddediyor.
+- OpenStreetMap kaynaklı, paylaşımlı-aynı lisans şartlı veri bilerek kullanılmıyor.
+- Atıf metni `provinces.json` dosyasının `meta.attribution` alanına yazılıyor. Oyundaki kaynaklar ekranında gösterilmeli.
