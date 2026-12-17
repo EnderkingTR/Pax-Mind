@@ -11,7 +11,7 @@
 3. **Simülasyon deterministik ve tick tabanlı.** Gerçek saate bağlı değil. Tüm eylemler komut kuyruğundan girer. Duraklatılabilir gerçek zaman ve ileride eklenecek sıra tabanlı mod aynı çekirdeği kullanır.
 4. **Çekirdek motordan bağımsız, saf C#.** Godot 4 yalnızca görüntüleme ve arayüz katmanı. Çekirdek, arayüzsüz modda AI'a-karşı-AI testleri koşturabilmeli.
 5. **Yaşayan gerçek liderlerin isim ve yüzleri kullanılmaz.**
-6. **Öğrenmesi kolay, ustalaşması zor.** Az sistem, derin etkileşim. Yeni bir mekanik eklemeden önce mevcut sistemlerle çözülüp çözülemeyeceği sorulur.
+6. **Öğrenmesi kolay, ustalaşması zor.** Az sistem, derin etkileşim. Yeni bir mekanik eklemeden önce mevcut sistemlerle çözülüp çözülemeyeceği sorulur. Arayüzdeki her terim, üzerine gelince açıklanır (TASARIM.md §12.1); açıklamalar `game/assets/text/terms_tr.json` dosyasında.
 7. **AI ülkeler oyuncuyla aynı kurallara tabidir.** Hile ya da kural esnetme yok.
 8. **Performans baştan tasarlanır** (TASARIM.md §10.3). Kesimler ülke seviyesinde tutulur. Sistemler farklı hızlarda güncellenir. AI düşünmesi günlere yayılır. Her ülke yalnızca ilgili ülkeleri değerlendirir. Paralel hesaplama değişmez bir anlık görüntü üzerinden yapılır, komutlar sabit sırayla uygulanır. Performans headless runner ile sürekli ölçülür.
 9. **Esnek altyapı:** Yeni mekanik, sistem hattına eklenen yeni bir sistemdir. Tüm etkiler kaynağıyla birlikte modifier olarak kaydedilir, böylece açıklanabilir. İçerik koda değil veri dosyalarına yazılır.
@@ -36,7 +36,7 @@ Tartışmalı bölgeler politikası kararlaştırıldı (`docs/TARTISMALI_BOLGEL
 - **İdeoloji:** 3 eksen.
 - **Veri:** Sert sayılar açık verilerden gelir (BM, Dünya Bankası, GHSL). İdeoloji, güven ve talepler elle yazılır.
 
-Toplum verisi pipeline'ı çalışıyor (`tools/society/`, çıktı `game/assets/society/society.json`). Çekirdek bu veriyi okuyor: `WorldState.Society` hücreleri ve il nüfuslarını tutuyor, Godot seçili ilin ve ülkenin nüfus görünümlerini gösteriyor. Kimlik grupları taslak olarak eklendi (`tools/society/identity_2027.toml`, 28 ülkede 2–4 grup; kullanıcı gözden geçirecek). Kesimlerin başlangıç görüşleri (ideoloji, güven, aktivizm, medya, talepler) eklendi (`tools/society/opinion_2027.toml`): ortak farklar + ülke istisnası; 5 ülke kendi değerleriyle (TUR, IRN, EGY, GRC, ISR), kalan 27 ülke bölge varsayılanında. Sıradaki iş ülkenin siyasi yapısı (rejim, kurgusal lider, elitler) ve ardından ilk gerçek sistem olan haftalık kamuoyu, modifier altyapısıyla.
+Toplum verisi pipeline'ı çalışıyor (`tools/society/`, çıktı `game/assets/society/society.json`). Çekirdek bu veriyi okuyor: `WorldState.Society` hücreleri ve il nüfuslarını tutuyor, Godot seçili ilin ve ülkenin nüfus görünümlerini gösteriyor. Kimlik grupları taslak olarak eklendi (`tools/society/identity_2027.toml`, 28 ülkede 2–4 grup; kullanıcı gözden geçirecek). Kesimlerin başlangıç görüşleri (ideoloji, güven, aktivizm, medya, talepler) eklendi (`tools/society/opinion_2027.toml`): ortak farklar + ülke istisnası; 5 ülke kendi değerleriyle (TUR, IRN, EGY, GRC, ISR), kalan 27 ülke bölge varsayılanında. Siyasi yapının biçimi kesinleşti (TASARIM.md §6.6): rejim ayarları ve türetilen etiket, 7 elit türü ve seçmen blokları, kurgusal lider, iktidar ve muhalefet blokları. Sıradaki iş bunun uygulanması, ardından ilk gerçek sistem olan haftalık kamuoyu, modifier altyapısıyla. Arayüzdeki her terim açıklanır (§12.1).
 
 ## Proje Yapısı
 
@@ -47,7 +47,9 @@ Toplum verisi pipeline'ı çalışıyor (`tools/society/`, çıktı `game/assets
   - `scripts/Main.cs` — giriş noktası
   - `scripts/Map/` — harita verisi ve kamera
   - `shaders/map.gdshader` — harita çizimi
+  - `scripts/Ui/Glossary.cs` — terim açıklamaları (ipucu kutusu)
   - `assets/map/`, `assets/society/` — pipeline çıktıları; elle düzenlenmez
+  - `assets/text/` — arayüz metinleri (terim açıklamaları); elle yazılır
 - `core/` — saf C# simülasyon çekirdeği (Godot'ya bağımlı değil)
   - `PaxMind.Core/` — çekirdek kütüphane: `Simulation`, `WorldState`, komutlar, sistemler, AI arayüzü, toplum (`People/`)
   - `PaxMind.Runner/` — arayüzsüz çalıştırıcı (performans ve determinizm)
@@ -63,7 +65,7 @@ Toplum verisi pipeline'ı çalışıyor (`tools/society/`, çıktı `game/assets
 - **C# derlemek:** `game` içinde `dotnet build PaxMind.csproj`
 - **Testler:** kökte `dotnet test core/PaxMind.Core.Tests`
 - **Arayüzsüz çalıştırıcı:** kökte `dotnet run --project core/PaxMind.Runner -c Release -- --days 3650 --chaos --verify`
-- **Oyunu çalıştırıp ekran görüntüsü almak:** `game` içinde `<godot_console.exe> --path . -- --focus=x,y,zoom --select=id --chaos --days=N --shot=yol.png`
+- **Oyunu çalıştırıp ekran görüntüsü almak:** `game` içinde `<godot_console.exe> --path . -- --focus=x,y,zoom --select=id --chaos --days=N --tip=terim --shot=yol.png`
 
 ## Ortam
 

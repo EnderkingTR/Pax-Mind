@@ -10,6 +10,7 @@ using PaxMind.Core.Map;
 using PaxMind.Core.People;
 using PaxMind.Map;
 using PaxMind.Sim;
+using PaxMind.Ui;
 
 namespace PaxMind;
 
@@ -31,7 +32,10 @@ public partial class Main : Node2D
     private GameClock _clock = null!;
     private Sprite2D _map = null!;
     private ShaderMaterial _material = null!;
-    private Label _info = null!;
+    private RichTextLabel _info = null!;
+    private PanelContainer _tip = null!;
+    private Label _tipText = null!;
+    private Glossary _terms = null!;
     private Label _hover = null!;
     private Label _date = null!;
     private Button _pause = null!;
@@ -103,11 +107,12 @@ public partial class Main : Node2D
     ///   --select=id        select a province
     ///   --chaos            every playable country gets the ChaosBrain test brain
     ///   --days=N           simulate N days at start
+    ///   --tip=key          show the explanation of a glossary term (for screenshots)
     ///   --shot=path.png    save a screenshot after a few frames and quit
     /// </summary>
     private async void HandleDebugArgs(MapCamera camera)
     {
-        string? shot = null;
+        string? shot = null, tip = null;
         int days = 0;
         foreach (string arg in OS.GetCmdlineUserArgs())
         {
@@ -132,6 +137,10 @@ public partial class Main : Node2D
             {
                 days = int.Parse(arg["--days=".Length..], CultureInfo.InvariantCulture);
             }
+            else if (arg.StartsWith("--tip="))
+            {
+                tip = arg["--tip=".Length..];
+            }
             else if (arg.StartsWith("--shot="))
             {
                 shot = arg["--shot=".Length..];
@@ -139,6 +148,7 @@ public partial class Main : Node2D
         }
         _clock.Advance(days);
         ShowSelection();
+        if (tip is not null) ShowTip(tip);
         if (shot is null) return;
         for (int i = 0; i < 5; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         GetViewport().GetTexture().GetImage().SavePng(shot);
@@ -165,12 +175,29 @@ public partial class Main : Node2D
         AddChild(layer);
 
         // province info, top left
-        var panel = new PanelContainer { Position = new Vector2(16, 16), CustomMinimumSize = new Vector2(480, 0) };
+        var panel = new PanelContainer { Position = new Vector2(16, 16), CustomMinimumSize = new Vector2(540, 0) };
         panel.AddThemeStyleboxOverride("panel", PanelStyle());
         layer.AddChild(panel);
-        _info = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        _info.AddThemeColorOverride("font_color", Ink);
+        _terms = Glossary.Load("res://assets/text/terms_tr.json");
+        _info = new RichTextLabel
+        {
+            BbcodeEnabled = true,
+            FitContent = true,
+            ScrollActive = false,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            MetaUnderlined = true,
+        };
+        _info.AddThemeColorOverride("default_color", Ink);
+        _info.MetaHoverStarted += meta => ShowTip(meta.AsString());
+        _info.MetaHoverEnded += _ => _tip.Visible = false;
         panel.AddChild(_info);
+
+        // explanation of the term under the mouse (TASARIM.md §12.1)
+        _tip = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _tip.AddThemeStyleboxOverride("panel", PanelStyle());
+        _tipText = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(320, 0) };
+        _tipText.AddThemeColorOverride("font_color", Ink);
+        _tip.AddChild(_tipText);
 
         // hover line, bottom left
         var hoverPanel = new PanelContainer { Visible = false };
@@ -213,6 +240,19 @@ public partial class Main : Node2D
             _speedButtons[s].TooltipText = $"Hız {s} ({s} tuşu)";
             row.AddChild(_speedButtons[s]);
         }
+        layer.AddChild(_tip);
+    }
+
+    private void ShowTip(string key)
+    {
+        if (_terms.Get(key) is not { } term) return;
+        _tipText.Text = $"{term.Title}\n\n{term.Text}";
+        _tip.ResetSize();
+        var size = _tip.GetCombinedMinimumSize();
+        var view = GetViewport().GetVisibleRect().Size;
+        var at = GetViewport().GetMousePosition() + new Vector2(18, 18);
+        _tip.Position = new Vector2(Mathf.Min(at.X, view.X - size.X - 8), Mathf.Min(at.Y, view.Y - size.Y - 8));
+        _tip.Visible = true;
     }
 
     private Button ClockButton(string text, System.Action onPressed)
@@ -265,6 +305,11 @@ public partial class Main : Node2D
 
     private string CountryName(int country) => country < 0 ? "—" : Def.Countries[country].DisplayName;
 
+    /// <summary>Data text shown in the BBCode panel: a "[" would start a tag.</summary>
+    private static string Esc(string text) => text.Replace("[", "[lb]");
+
+    private string T(string key, string text) => _terms.Mark(key, text);
+
     private void ShowSelection()
     {
         _info.Text = _selected == 0
@@ -278,23 +323,23 @@ public partial class Main : Node2D
         var state = World.Provinces;
         int owner = state.Owner(id);
         var sb = new StringBuilder();
-        sb.Append(p.Name).Append('\n');
+        sb.Append(Esc(p.Name)).Append('\n');
         string kind = Def.Countries[owner].Kind switch
         {
             CountryKind.DeFacto => " (tanınmamış fiili devlet)",
             CountryKind.OffMap => " (harita dışı)",
             _ => "",
         };
-        sb.Append(CountryName(owner)).Append(kind).Append("\n\n");
+        sb.Append(Esc(CountryName(owner))).Append(kind).Append("\n\n");
         sb.Append($"Alan: {Thousands(p.AreaKm2)} km²\n");
         var people = World.Society;
         if (people.Has(owner))
         {
             double pop = people.ProvincePopulation(id);
-            sb.Append($"Nüfus: {People(pop)}");
+            sb.Append($"{T("population", "Nüfus")}: {People(pop)}");
             if (pop > 0) sb.Append($", kentli %{Percent(people.ProvinceUrban(id) / pop)}");
             sb.Append('\n');
-            if (pop > 0) sb.Append($"  Hükümete güven %{Percent(people.ProvinceMean(id, Opinion.Trust))}\n");
+            if (pop > 0) sb.Append($"  {T("province_trust", "Hükümete güven")} %{Percent(people.ProvinceMean(id, Opinion.Trust))}\n");
             var groups = _society.For(owner)!.Identities;
             if (groups.Count > 0)
             {
@@ -302,18 +347,18 @@ public partial class Main : Node2D
                 for (int g = 0; g < groups.Count; g++)
                 {
                     double share = people.ProvinceIdentityShare(id, g);
-                    if (share >= 0.01) parts.Add($"{groups[g].NameTr}\u00A0%{Percent(share)}");
+                    if (share >= 0.01) parts.Add($"{Esc(groups[g].NameTr)}\u00A0%{Percent(share)}");
                 }
-                sb.Append("  ").Append(string.Join(" · ", parts)).Append('\n');
+                sb.Append("  ").Append(T("identity", "Kimlik")).Append(": ").Append(string.Join(" · ", parts)).Append('\n');
             }
         }
         if (p.Playable) sb.Append($"Komşu il: {p.Neighbors.Length}\n");
         int occupier = state.Occupier(id);
         if (occupier != MapDefinition.None)
         {
-            sb.Append($"İşgal: {CountryName(occupier)}, %{state.OccupiedShare(id) * 100:0}\n");
+            sb.Append($"{T("occupation", "İşgal")}: {Esc(CountryName(occupier))}, %{state.OccupiedShare(id) * 100:0}\n");
             // the note describes the starting situation only
-            if (p.OccupationNote is not null && occupier == p.StartOccupier) sb.Append($"  {p.OccupationNote}\n");
+            if (p.OccupationNote is not null && occupier == p.StartOccupier) sb.Append($"  {Esc(p.OccupationNote)}\n");
         }
         if (p.PowerCenter != MapDefinition.None)
         {
@@ -324,9 +369,9 @@ public partial class Main : Node2D
                 PowerCenterLevel.StrongAutonomy => "güçlü özerk",
                 _ => "zayıf özerk",
             };
-            sb.Append($"Güç merkezi: {pc.Name} ({level})\n");
+            sb.Append($"{T("power_center", "Güç merkezi")}: {Esc(pc.Name)} ({level})\n");
         }
-        sb.Append($"İl kimliği: {p.Id}");
+        sb.Append($"İl no: {p.Id}");
         if (people.Has(owner)) DescribeCountry(sb, owner);
         return sb.ToString();
     }
@@ -335,7 +380,7 @@ public partial class Main : Node2D
     private void DescribeCountry(StringBuilder sb, int country)
     {
         var people = World.Society;
-        sb.Append($"\n\n{CountryName(country)}: {People(people.Population(country))}\n");
+        sb.Append($"\n\n{Esc(CountryName(country))}: {People(people.Population(country))}\n");
         string View(SocietyAxis axis, string[] labels)
         {
             Span<double> sums = stackalloc double[people.AxisSize(country, axis)];
@@ -346,13 +391,13 @@ public partial class Main : Node2D
             for (int i = 0; i < labels.Length; i++) parts[i] = $"{labels[i]}\u00A0%{Percent(sums[i] / total)}";
             return string.Join(" · ", parts);
         }
-        sb.Append("Yetişkinler\n");
-        sb.Append("  ").Append(View(SocietyAxis.Age, ["18–29", "30–44", "45–64", "65+"])).Append('\n');
-        sb.Append("  ").Append(View(SocietyAxis.Education, ["düşük", "orta", "yüksek"])).Append(" eğitim\n");
-        sb.Append("  ").Append(View(SocietyAxis.Settlement, ["kentli", "kırsal"]));
+        sb.Append(T("adults", "Yetişkinler")).Append('\n');
+        sb.Append("  Yaş: ").Append(View(SocietyAxis.Age, ["18–29", "30–44", "45–64", "65+"])).Append('\n');
+        sb.Append("  ").Append(T("education", "Eğitim")).Append(": ").Append(View(SocietyAxis.Education, ["düşük", "orta", "yüksek"])).Append('\n');
+        sb.Append("  ").Append(T("settlement", "Yerleşim")).Append(": ").Append(View(SocietyAxis.Settlement, ["kentli", "kırsal"]));
         var groups = _society.For(country)!.Identities;
         if (groups.Count > 0)
-            sb.Append("\n  ").Append(View(SocietyAxis.Identity, groups.Select(g => g.NameTr).ToArray()));
+            sb.Append("\n  ").Append(T("identity", "Kimlik")).Append(": ").Append(View(SocietyAxis.Identity, groups.Select(g => Esc(g.NameTr)).ToArray()));
         DescribeOpinion(sb, country);
     }
 
@@ -361,39 +406,44 @@ public partial class Main : Node2D
     {
         var people = World.Society;
         var def = _society.For(country)!;
-        sb.Append("\n\nKamuoyu");
-        if (def.Opinion.RegionDefault is not null) sb.Append(" (bölge varsayılanı)");
+        sb.Append("\n\n").Append(T("opinion", "Kamuoyu"));
+        if (def.Opinion.RegionDefault is not null) sb.Append(" (").Append(T("region_default", "bölge varsayılanı")).Append(')');
         sb.Append('\n');
-        sb.Append($"  Hükümete güven\u00A0%{Percent(people.Mean(country, Opinion.Trust))}");
-        sb.Append($" · aktivizm\u00A0%{Percent(people.Mean(country, Opinion.Activism))}\n");
+        sb.Append($"  {T("trust", "Hükümete güven")}\u00A0%{Percent(people.Mean(country, Opinion.Trust))}");
+        sb.Append($" · {T("activism", "aktivizm")}\u00A0%{Percent(people.Mean(country, Opinion.Activism))}\n");
         if (def.Identities.Count > 0 && def.Opinion.RegionDefault is null) // regional defaults treat every group alike
         {
             var trust = new double[Cells.MaxIdentities];
             people.MeanBy(country, SocietyAxis.Identity, Opinion.Trust, trust);
-            var parts = def.Identities.Select((g, i) => $"{g.NameTr}\u00A0%{Percent(trust[i])}");
-            sb.Append("  Güven: ").Append(string.Join(" · ", parts)).Append('\n');
+            var parts = def.Identities.Select((g, i) => $"{Esc(g.NameTr)}\u00A0%{Percent(trust[i])}");
+            sb.Append("  ").Append(T("group_trust", "Güven")).Append(": ").Append(string.Join(" · ", parts)).Append('\n');
         }
-        sb.Append("  ").Append(string.Join(" · ",
-            Lean(people.Mean(country, Opinion.Economy), "devletçi", "piyasacı"),
-            Lean(people.Mean(country, Opinion.Values), "geleneksel", "seküler"),
-            Lean(people.Mean(country, Opinion.Authority), "otoriter", "özgürlükçü"))).Append('\n');
+        // each lean explains its own axis
+        sb.Append("  Eğilim: ").Append(string.Join(" · ",
+            T("economy", Lean(people.Mean(country, Opinion.Economy), "devletçi", "piyasacı", "ekonomide")),
+            T("values", Lean(people.Mean(country, Opinion.Values), "geleneksel", "seküler", "değerlerde")),
+            T("authority", Lean(people.Mean(country, Opinion.Authority), "otoriter", "özgürlükçü", "otoritede")))).Append('\n');
 
         var weights = new double[people.IssueCount(country)];
         people.Demands(country, weights);
         var top = Enumerable.Range(0, weights.Length).OrderByDescending(i => weights[i]).Take(3);
-        sb.Append("  Öncelik: ").Append(string.Join(" · ",
+        sb.Append("  ").Append(T("priorities", "Öncelik")).Append(": ").Append(string.Join(" · ",
             top.Select(i => $"{def.Opinion.Issues[i].NameTr.ToLower(CultureInfo.GetCultureInfo("tr-TR"))}\u00A0%{Percent(weights[i])}"))).Append('\n');
 
         Span<double> media = stackalloc double[CountryOpinion.ChannelCount];
         people.MediaMix(country, media);
-        sb.Append($"  Haber: TV\u00A0%{Percent(media[0])} · sosyal medya\u00A0%{Percent(media[1])}");
+        sb.Append($"  {T("media", "Haber")}: TV\u00A0%{Percent(media[0])} · sosyal medya\u00A0%{Percent(media[1])}");
         sb.Append($" · basın\u00A0%{Percent(media[2])} · çevre\u00A0%{Percent(media[3])}");
     }
 
-    /// <summary>"devletçi 0,17", or "ortada" near zero.</summary>
-    private static string Lean(double v, string negative, string positive)
-        => Math.Abs(v) < 0.05 ? $"{negative}/{positive} ortada"
-         : $"{(v < 0 ? negative : positive)}\u00A0{Math.Abs(v).ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',')}";
+    /// <summary>An axis average in words: "ortada", "hafif devletçi", "belirgin seküler", "güçlü otoriter".</summary>
+    private static string Lean(double v, string negative, string positive, string axisLocative)
+    {
+        double a = Math.Abs(v);
+        if (a < 0.05) return $"{axisLocative}\u00A0ortada";
+        string side = v < 0 ? negative : positive;
+        return a < 0.2 ? $"hafif\u00A0{side}" : a < 0.45 ? $"belirgin\u00A0{side}" : $"güçlü\u00A0{side}";
+    }
 
     private static string Percent(double share) => Math.Round(share * 100).ToString(CultureInfo.InvariantCulture);
 

@@ -221,6 +221,33 @@ Güç merkezleri **aynı halkın desteği için yarışır**. Aynı kesimler, bi
 
 **Kapsam uyarısı:** İlk sürümde yalnızca Filistin (Filistin Yönetimi ve Hamas) tam olarak modellenir. Diğer güç merkezleri sade bir özerk bölge olarak başlar.
 
+### 6.6 Siyasi Yapı (kesinleşti, 2026-12-17; henüz uygulanmadı)
+
+Her ülkenin bir rejimi, bir lideri, bir kazanan koalisyonu (§4.1) ve siyasi blokları vardır.
+
+- **Rejim: ayarlar ve türetilen etiket.** Her ülkenin 0..1 arası birkaç ayarı olur:
+  - seçimlerin serbestliği
+  - basın özgürlüğü
+  - yargı bağımsızlığı
+  - kazanan koalisyonun genişliği
+
+  "Demokrasi", "rekabetçi otoriter", "mutlak monarşi" gibi etiketler bu ayarlardan türetilir ve yalnızca arayüz içindir. Ayarlar oyun içinde adım adım değişebilir: yavaş otoriterleşme ya da demokratikleşme. Sabit rejim türleri kullanılmaz.
+- **Kazanan koalisyon: elitler ve seçmen blokları.**
+  - **Elitler:** Sabit bir liste: ordu, güvenlik ve istihbarat, iş dünyası, din kurumu, iktidar partisi, aşiret ve aileler, sendikalar. Her ülke hangilerinin var olduğunu ve ne kadar güçlü olduğunu yazar. Her elitin iktidara bir sadakati vardır.
+  - **Seçmen blokları:** Halk kesimleri (§6.1) koalisyona seçmen blokları olarak girer.
+  - **Ağırlık:** Seçmenin ve elitlerin ağırlığı rejim ayarlarından gelir. Seçimler serbestse seçmen ağır basar; monarşide aileler ve güvenlik.
+  - **Sonuç:** Darbe, ordu baskısı ve sermayenin desteğini çekmesi bu yapıyla ifade edilir.
+- **Lider: kurgusal ad ve birkaç özellik.**
+  - Ad, ülkenin ad listesinden seed ile üretilir.
+  - Özellikler: makam, yaş, ideolojik konum (§6.2'deki 3 eksen), geldiği kesim.
+  - Portre yok ya da sade bir siluet var.
+  - Yaşayan gerçek liderlere benzememeli (Değişmez Kural 5).
+- **Siyasi bloklar: iktidar ve muhalefet.**
+  - Her ülkede iki-üç blok olur: iktidar, ana muhalefet, gerekirse üçüncü bir blok.
+  - Her bloğun ideolojik konumu ve hitap ettiği kesimler vardır.
+  - Adlar tanımlayıcıdır, örneğin "muhafazakâr iktidar" ya da "laik muhalefet". Gerçek parti adları kullanılmaz.
+  - Ayrıntılı parti sistemi sonraya kalır.
+
 ## 7. Bilgi Savaşı ve Dış Müdahale
 
 Ülkeler birbirinin iç işlerine karışabilir. Modern çağın ana aracı bilgidir.
@@ -503,6 +530,17 @@ Savaş operasyonel seviyede tutulur: bölgeler arası hareket eden ordular, ikma
 - **Olay ve konuşma metinleri:** Kısa ve kuru. Gerçek diplomatik telgraf üslubu, edebiyat yok.
 - **İsim:** "Pax Mind" geçici. "Mind" kelimesi bir AI ürününü çağrıştırabilir, ileride tekrar değerlendirilecek.
 
+### 12.1 Öğretme: Her Terim Açıklanır (kesinleşti, 2026-12-17)
+
+Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hükümete güven" satırını açıklanana kadar anlamadı; ders bu.
+- **Terim ipuçları:** Arayüzdeki her terim altı çizili gösterilir. Üzerine gelince kısa bir açıklama çıkar: ne olduğu ve nasıl okunacağı.
+- **Metinler veride:** Açıklamalar `game/assets/text/terms_tr.json` dosyasında. Kısa ve kuru; §12'deki üsluba uyar. Kod bilinmeyen bir terimi işaretlemeye kalkarsa hata verir, böylece açıklamasız terim kalmaz.
+- **Sayı yerine söz:** Oyuncunun yorumlaması zor olan sayılar sözle gösterilir. Örnek: ideoloji ortalaması "devletçi 0,17" değil, "hafif devletçi".
+- **Sonraki adımlar (henüz yok):**
+  - Değerin *neden* öyle olduğunu gösteren açıklama (kaynağıyla modifier'lar, §10.2).
+  - İlk oyunda kısa bir yönlendirme.
+  - Terimlerin toplandığı bir başvuru sayfası.
+
 ## 13. Yol Haritası
 
 | Aşama | İçerik | Çıktı |
@@ -536,7 +574,8 @@ Savaş operasyonel seviyede tutulur: bölgeler arası hareket eden ordular, ikma
 - [x] ~~Kesim eksenlerinin kesinleşmesi (Bölüm 6.1) ve ideoloji vektörünün boyutları~~: Kesinleşti (§6.1, §6.2).
 - [ ] Ulusa sesleniş yapısının ayrıntıları (Bölüm 8)
 - [x] ~~Veri lisansları: BM nüfus verisi, World Values Survey~~: Çözüldü (§6.1.1). BM CC BY 3.0 IGO; WVS ticari kullanıma kapalı, kullanılmıyor.
-- [ ] Elit aktörlerin listesi ve yapısı (ordu, güvenlik, iş dünyası, din adamları; §6.1, §4.1)
+- [x] ~~Elit aktörlerin listesi ve yapısı~~: Kesinleşti (§6.6). Ülke ülke değerleri yazılacak.
+- [ ] Eğitim (tutorial) tasarımı: ilk oyunda yönlendirme ve terim başvuru sayfası (§12.1)
 - [ ] Görüş değerleri taslağının gözden geçirilmesi: ortak farklar ve 5 ülke (§6.2, `tools/society/opinion_2027.toml`). Örneğin Türkiye'de Suriyelilerin hükümete güveni Türklerden biraz yüksek çıkıyor.
 - [ ] Kalan 27 ülkenin görüş değerleri. Şimdilik bölge varsayılanı kullanılıyor; bu ülkelerde kimlik grupları arasında görüş farkı yok (§6.2).
 - [ ] Grupların yaş yapısı farklı olmadığı için İsrail'de Haredi ve Arap nüfusunun gençliği, gençlerin görüşlerine kendiliğinden yansımıyor. Şimdilik yaş istisnasıyla karşılanıyor (§6.1, §6.2).
@@ -600,3 +639,10 @@ Savaş operasyonel seviyede tutulur: bölgeler arası hareket eden ordular, ikma
   - **Kapsam:** önce 5 ülke (Türkiye, İran, Mısır, Yunanistan, İsrail); diğerleri bölge varsayılanında.
   - Kullanıcı üç seçimi de yaptı; ilk ve üçüncüde önerilen seçenek seçildi.
   - Çekirdekte görüşler hücre başına tutuluyor. İl ortalaması kentli/kırsal nüfus ve kimlik paylarıyla hesaplanıyor. Godot panelinde "Kamuoyu" bölümü var.
+- **2026-12-17:** Arayüzdeki her terim açıklanır (§12.1), kullanıcının isteğiyle. Bilgi paneli zengin metne geçti. Terimlerin üzerine gelince `terms_tr.json` dosyasındaki açıklama çıkıyor. İdeoloji ortalamaları sayı yerine sözle gösteriliyor (hafif, belirgin, güçlü). Geliştirici argümanı `--tip=anahtar` eklendi. Panelde "İl kimliği" adı "İl no" oldu; kimlik gruplarıyla karışıyordu.
+- **2026-12-17:** Siyasi yapının biçimi kesinleşti (§6.6). Kullanıcı dört konuda da önerilen seçeneği seçti:
+  - Rejim: sabit türler yerine ayarlar ve türetilen etiket.
+  - Kazanan koalisyon: 7 elit türü ve seçmen blokları.
+  - Lider: kurgusal ad ve birkaç özellik.
+  - Partiler: gerçek parti adı yerine tanımlayıcı adlı iktidar ve muhalefet blokları.
+  Uygulama sıradaki iş.

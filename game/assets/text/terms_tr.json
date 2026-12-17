@@ -1,0 +1,77 @@
+{
+  "_note": "Panel terimlerinin açıklamaları (TASARIM.md §12.1). Kısa ve kuru; her biri ne olduğunu ve nasıl okunacağını söyler.",
+  "terms": {
+    "population": {
+      "title": "Nüfus",
+      "text": "İlde yaşayan herkes, çocuklar dahil. Kentli: ülkenin kendi tanımına göre şehirde yaşayanların payı."
+    },
+    "province_trust": {
+      "title": "İlde hükümete güven",
+      "text": "Bu ilde yaşayanların hükümete ortalama güveni. İlin kent-kır dengesinden ve kimlik gruplarından hesaplanır."
+    },
+    "identity": {
+      "title": "Kimlik grupları",
+      "text": "Ülke siyasetini bölen etnik, mezhepsel ya da yasal ayrım. Türkiye'de Kürtler, Lübnan'da mezhepler, Körfez'de yabancı işçiler. Her grubun kendi görüşleri ve talepleri vardır."
+    },
+    "occupation": {
+      "title": "İşgal",
+      "text": "İlin bir bölümü başka bir ülkenin askerî kontrolünde. Sahiplik değişmez; il hâlâ sahibinin sayılır."
+    },
+    "power_center": {
+      "title": "Güç merkezi",
+      "text": "Ülkenin içinde kendi yönetimi olan rakip otorite. Merkezî hükümetle aynı halkın desteği için yarışır."
+    },
+    "adults": {
+      "title": "Yetişkinler",
+      "text": "18 yaş ve üstü. Siyasette sayılan halk bunlardır. Her satır, yetişkinleri tek bir açıdan böler: yaş, eğitim, yerleşim, kimlik."
+    },
+    "education": {
+      "title": "Eğitim",
+      "text": "Düşük: ilkokul ya da altı. Orta: ortaokul ve lise. Yüksek: üniversite."
+    },
+    "settlement": {
+      "title": "Yerleşim",
+      "text": "Kentli ve kırsal yetişkinlerin payı. Ülkenin kendi kent tanımına göre."
+    },
+    "opinion": {
+      "title": "Kamuoyu",
+      "text": "Yetişkinlerin ortalama görüşleri. Her kesimin görüşü ayrı tutulur; burada ülke ortalaması görünür."
+    },
+    "region_default": {
+      "title": "Bölge varsayılanı",
+      "text": "Bu ülkenin görüşleri henüz tek tek yazılmadı. Bölgenin ortalaması kullanılıyor. Kimlik grupları arasında görüş farkı yok."
+    },
+    "trust": {
+      "title": "Hükümete güven",
+      "text": "Halkın iktidardaki kurumlara güveni: hükümet, bakanlıklar, güvenlik güçleri. Lidere onay değildir. Lider değişse de güven hemen değişmez. %0 hiç güvenmiyor, %100 tamamen güveniyor."
+    },
+    "activism": {
+      "title": "Aktivizm",
+      "text": "Oy verme, gösteriye katılma ve örgütlenme eğilimi. Aktivizmi yüksek kesimin sesi siyasette daha çok duyulur. Oy hakkı olmayanlarda düşüktür."
+    },
+    "group_trust": {
+      "title": "Gruplara göre güven",
+      "text": "Her kimlik grubunun hükümete güveni. Gruplar arasındaki fark, ülkedeki gerilimin ölçüsüdür."
+    },
+    "economy": {
+      "title": "Ekonomi ekseni",
+      "text": "Devletçi: devletin ekonomiyi yönlendirmesini, sübvansiyonu, kamu işletmelerini ister. Piyasacı: özel sektörü, düşük vergiyi, serbest ticareti ister. Hafif, belirgin ve güçlü, eğilimin şiddetini gösterir."
+    },
+    "values": {
+      "title": "Değerler ekseni",
+      "text": "Geleneksel: din, aile ve geleneğin kamusal hayatta yer almasını ister. Seküler: din ile devletin ayrı tutulmasını, yaşam tarzı serbestliğini ister."
+    },
+    "authority": {
+      "title": "Otorite ekseni",
+      "text": "Otoriter: düzeni, güçlü yönetimi ve güvenliği özgürlüğün önünde tutar. Özgürlükçü: ifade, basın ve toplanma özgürlüğünü, devletin sınırlanmasını ister."
+    },
+    "priorities": {
+      "title": "Öncelik",
+      "text": "Halkın en çok önemsediği üç konu ve ağırlığı. Tüm konuların ağırlıkları toplamı %100'dür."
+    },
+    "media": {
+      "title": "Haber kaynakları",
+      "text": "Halkın haberi nereden aldığı. Çevre: aile, komşu, cami, kahvehane; ağızdan ağıza. Bir mesaj yalnızca ulaştığı kanaldan etkiler."
+    }
+  }
+}
