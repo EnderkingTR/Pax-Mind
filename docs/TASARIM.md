@@ -112,8 +112,11 @@ Her ülkenin yetişkin nüfusu, birkaç eksenin kesişimiyle tanımlanan **hücr
 
 Bir hücre örneği: "kentli, yükseköğretimli, 18–29 yaş, Kürt". Ülke başına 24 (kimliksiz) ile 96 (4 kimlik grubu) arasında hücre olur.
 
-**Kimlik grupları (taslak, 2026-12-17):** `tools/society/identity_2027.toml` dosyasına elle yazılır. 32 ülkenin 25'inde 2–4 grup var. Grubu olmayan ülkeler: Arnavutluk, Kıbrıs, KKTC, Yunanistan, Filistin, Slovenya, Transdinyester.
-- **Grup türleri:** Etnik (Türkiye'de Kürtler), mezhepsel (Lübnan), yasal statü (Körfez'de yabancı işçiler), göçmen (Türkiye ve Ürdün'de Suriyeliler) ya da bölgesel (Yemen'de Kuzeyliler ve Güneyliler). Ülkenin siyasetinde hangi çizgi belirleyiciyse o seçilir.
+**Kimlik grupları (taslak, 2026-12-17):** `tools/society/identity_2027.toml` dosyasına elle yazılır. 32 ülkenin 28'inde 2–4 grup var. Grubu olmayan ülkeler ve gerekçeleri:
+  - Arnavutluk ve Slovenya: nüfus tek parça.
+  - Filistin: Gazze–Batı Şeria ayrımını güç merkezi katmanı taşıyor.
+  - Transdinyester: Rus, Moldovalı ve Ukraynalılar ortak, Rusça konuşan bir siyasi kimlikte buluşuyor.
+- **Grup türleri:** Etnik (Türkiye'de Kürtler), mezhepsel (Lübnan), yasal statü (Körfez'de yabancı işçiler, Kıbrıs'ta yabancılar), göçmen (Türkiye ve Ürdün'de Suriyeliler), köken (KKTC'de Türkiye kökenliler) ya da bölgesel (Yemen'de Kuzeyliler ve Güneyliler). Ülkenin siyasetinde hangi çizgi belirleyiciyse o seçilir.
 - **Nasıl yazılır:** Her grup için il payları yazılır. Ulusal pay il nüfuslarından çıkar, ayrıca yazılmaz. İlk grup diğerlerinden artan payı alır. Modellenmeyen küçük gruplar ona sayılır.
 - **Kaynak:** Sayım olan yerde sayım kullanılır (Bosna 2013, Kuzey Makedonya 2021, Sırbistan 2022, Karadağ 2023, Moldova 2024, Bulgaristan ve Romanya 2021, Hırvatistan 2021). Diğer yerlerde yaygın tahminler kullanılır. Her ülkenin kaynak notu dosyada.
 - **Varsayım:** Bir grubun yaş ve eğitim dağılımı, aynı yerleşim türünde ülke ortalamasıyla aynı kabul edilir. Gruplar arasında yalnızca kent/kır farkı var. Örneğin Körfez'deki yabancı işçilerin genç ve erkek ağırlıklı olması henüz modelde yok.
@@ -523,6 +526,8 @@ Savaş operasyonel seviyede tutulur: bölgeler arası hareket eden ordular, ikma
   - Suriyeliler Türkiye'de ayrı bir grup, Aleviler (Türkiye) ise grup değil.
   - Irak'ta Türkmenler ve İran'da Araplar beşinci grup sınırına takılıyor.
   - Lübnan'da Suriyeli mülteciler Sünni payını büyütüyor.
+  - KKTC'de Türkiye kökenlilerin payı (%42) tartışmalı bir tahmin.
+  - Batı Trakya azınlığının adı bakış açısına göre değişmeli: Yunanistan için "Müslüman azınlık", Türkiye için "Türk azınlığı". Şu an tarafsız bir ad kullanılıyor.
 - [ ] Kimlik gruplarının yaş ve eğitim farkları. Şu an grup içi dağılım ülke ortalaması; Körfez'deki yabancı işçiler gibi belirgin durumlar için grup başına düzeltme gerekebilir (§6.1).
 - [ ] Nüfus ızgarasını WorldPop'a geçirmek. Sunucusu 2026-12-17'de erişilemiyordu (§6.1.1, `tools/society/README.md`).
 - [ ] Natural Earth'te bazı il sınırları gerçek idari sınırdan dar. Örneğin Bağdat'ın sınırı yalnızca şehri kapsıyor ve banliyöleri komşu illere düşüyor. Daha iyi sınır verisiyle düzeltilmeli (§9.3).
@@ -566,3 +571,8 @@ Savaş operasyonel seviyede tutulur: bölgeler arası hareket eden ordular, ikma
   - **Bekleyen:** WorldPop'a geçiş (sunucusu erişilemiyordu).
 - **2026-12-17:** Toplum verisi çekirdekte (§10.5). `WorldState.Society` ülke başına 24 hücreyi, çocuk sayısını ve il nüfuslarını tutuyor. Arayüz hücreleri yalnızca eksen görünümleriyle gösteriyor. Ad alanı `PaxMind.Core.People`; `Society` adı `WorldState` özelliğiyle karışmasın diye seçildi.
 - **2026-12-17:** Kimlik grupları eklendi, taslak olarak (§6.1). 32 ülkenin 25'inde 2–4 grup var. Gruplar il paylarıyla `identity_2027.toml` dosyasına elle yazılıyor. Sayım olan Balkan ülkelerinde sayımdan, diğerlerinde yaygın tahminlerden alındı. Çekirdekte hücre sayısı artık ülkeye göre değişiyor (grup başına 24). İllerin kimlik payları bölgesel dağılımın parçası. Godot il ve ülke için kimlik dağılımını gösteriyor.
+- **2026-12-17:** Yunanistan, Kıbrıs ve KKTC'ye kimlik grupları eklendi (kullanıcı kararı):
+  - Yunanistan: Yunanlar, Batı Trakya azınlığı (Doğu Makedonya ve Trakya'da %20), göçmenler.
+  - Kıbrıs: Kıbrıslı Rumlar, yabancılar (%24).
+  - KKTC: Kıbrıslı Türkler, Türkiye kökenliler (%42).
+  Grup olan ülke sayısı 28'e çıktı.

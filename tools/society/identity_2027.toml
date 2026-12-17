@@ -12,7 +12,7 @@
 #             and `elsewhere` for provinces not listed (default 0).
 # Province names are the names on our map (game/assets/map/provinces.json). National shares are
 # not written down: they follow from province shares and province populations.
-# Countries not listed have one group (no identity split): ALB, CYP, CYN, GRC, PSE, SVN, TRN.
+# Countries not listed have one group (no identity split): ALB, PSE, SVN, TRN.
 
 [TUR]
 source = "hand estimates; Kurdish shares after KONDA surveys, Syrian figures after Turkish migration authority statistics (temporary protection, late 2025)"
@@ -208,4 +208,26 @@ source = "hand estimates; Zaydi and Shafi'i shares by governorate"
 groups = [
   { key = "zaydi", name = "Zaydis", name_tr = "Zeydiler" },
   { key = "shafii", name = "Shafi'is", name_tr = "Şafiiler", elsewhere = 0.1, provinces = { "Al Hudaydah" = 0.9, Ibb = 0.85, Raymah = 0.7, "Al Bayda'" = 0.6, Hajjah = 0.35, "Amanat Al Asimah" = 0.3, "Al Mahwit" = 0.3, Dhamar = 0.25, Amran = 0.05, "Sa`dah" = 0.02 } },
+]
+
+[GRC]
+source = "2021 census for foreign citizens by region, rounded; Thrace minority after common estimates (~110,000-120,000, mostly in Rodopi and Xanthi)"
+groups = [
+  { key = "greek", name = "Greeks", name_tr = "Yunanlar", note = "also holds Roma and others" },
+  { key = "thrace_minority", name = "Muslim minority of Thrace", name_tr = "Batı Trakya azınlığı", note = "Turks, Pomaks and Roma; Greece calls it the Muslim minority, Turkey the Turkish minority", elsewhere = 0.0, provinces = { "Anatoliki Makedonia kai Thraki" = 0.2, Attiki = 0.003 } },
+  { key = "immigrant", name = "Immigrants", name_tr = "Göçmenler", note = "foreign citizens, most of them Albanian", elsewhere = 0.06, provinces = { Attiki = 0.09, "Notio Aigaio" = 0.12, Kriti = 0.08, "Ionioi Nisoi" = 0.08, "Kentriki Makedonia" = 0.05, "Anatoliki Makedonia kai Thraki" = 0.04, "Dytiki Makedonia" = 0.04 } },
+]
+
+[CYP]
+source = "2021 census for non-Cypriot citizens by district, rounded"
+groups = [
+  { key = "greek_cypriot", name = "Greek Cypriots", name_tr = "Kıbrıslı Rumlar", note = "also holds the small Armenian, Maronite and Latin communities" },
+  { key = "foreign", name = "Foreign residents", name_tr = "Yabancılar", note = "EU citizens, Britons, Russians, Asian workers; most cannot vote in national elections", elsewhere = 0.22, provinces = { Paphos = 0.3, Limassol = 0.27, Famagusta = 0.25, Larnaca = 0.22, Nicosia = 0.16 } },
+]
+
+[CYN]
+source = "hand estimates; the share of people from Turkey is contested (one third to one half of residents). Turkish nationals without citizenship are counted with them"
+groups = [
+  { key = "turkish_cypriot", name = "Turkish Cypriots", name_tr = "Kıbrıslı Türkler", note = "also holds students and workers from third countries" },
+  { key = "from_turkey", name = "People from Turkey", name_tr = "Türkiye kökenliler", note = "settlers since 1974 and their descendants, and Turkish nationals living there", elsewhere = 0.42 },
 ]

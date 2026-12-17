@@ -96,7 +96,7 @@ public class SocietyTests
     {
         var society = TestMap.NewWorld().Society;
         var def = TestMap.Society();
-        int tur = Country("TUR"), grc = Country("GRC");
+        int tur = Country("TUR"), alb = Country("ALB");
         int kurd = def.For(tur)!.Identities.ToList().FindIndex(g => g.Key == "kurd");
         Assert.True(kurd > 0);
         Assert.Equal(3, society.IdentityCount(tur));
@@ -106,9 +106,10 @@ public class SocietyTests
         Assert.True(society.ProvinceIdentityShare(Province("TUR", "Konya"), kurd) < 0.1);
 
         // a country without groups has one implicit group holding everyone
-        Assert.Empty(def.For(grc)!.Identities);
-        Assert.Equal(1, society.IdentityCount(grc));
-        Assert.Equal(1.0, society.ProvinceIdentityShare(Province("GRC", "Attiki"), 0));
+        int albanian = TestMap.Get().Provinces.First(p => p.StartOwner == alb).Id;
+        Assert.Empty(def.For(alb)!.Identities);
+        Assert.Equal(1, society.IdentityCount(alb));
+        Assert.Equal(1.0, society.ProvinceIdentityShare(albanian, 0));
 
         // every province's identity shares add up to one
         foreach (var p in TestMap.Get().Provinces.Where(p => society.Has(p.StartOwner)))

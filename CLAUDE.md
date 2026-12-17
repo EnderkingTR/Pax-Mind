@@ -36,7 +36,7 @@ Tartışmalı bölgeler politikası kararlaştırıldı (`docs/TARTISMALI_BOLGEL
 - **İdeoloji:** 3 eksen.
 - **Veri:** Sert sayılar açık verilerden gelir (BM, Dünya Bankası, GHSL). İdeoloji, güven ve talepler elle yazılır.
 
-Toplum verisi pipeline'ı çalışıyor (`tools/society/`, çıktı `game/assets/society/society.json`). Çekirdek bu veriyi okuyor: `WorldState.Society` hücreleri ve il nüfuslarını tutuyor, Godot seçili ilin ve ülkenin nüfus görünümlerini gösteriyor. Kimlik grupları taslak olarak eklendi (`tools/society/identity_2027.toml`, 25 ülkede 2–4 grup; kullanıcı gözden geçirecek). Sıradaki iş elle yazılacak değerler (ideoloji, güven, talepler), ardından ilk gerçek sistem olan haftalık kamuoyu.
+Toplum verisi pipeline'ı çalışıyor (`tools/society/`, çıktı `game/assets/society/society.json`). Çekirdek bu veriyi okuyor: `WorldState.Society` hücreleri ve il nüfuslarını tutuyor, Godot seçili ilin ve ülkenin nüfus görünümlerini gösteriyor. Kimlik grupları taslak olarak eklendi (`tools/society/identity_2027.toml`, 28 ülkede 2–4 grup; kullanıcı gözden geçirecek). Sıradaki iş elle yazılacak değerler (ideoloji, güven, talepler), ardından ilk gerçek sistem olan haftalık kamuoyu.
 
 ## Proje Yapısı
 
