@@ -13,7 +13,7 @@ Harita pipeline'ının sanal ortamını kullanır (`tools/mapgen/.venv`). Harita
 ../mapgen/.venv/Scripts/python.exe build.py      # game/assets/society/society.json (~10 sn)
 ```
 
-Harita yeniden üretilirse (il sınırları veya adları değişirse) `build.py` da yeniden çalıştırılmalı. `society_2027.toml` içindeki il adları haritadaki adlarla aynı olmalı; uymazsa betik hata verir.
+Harita yeniden üretilirse (il sınırları veya adları değişirse) `build.py` da yeniden çalıştırılmalı. `society_2027.toml` ve `identity_2027.toml` içindeki il adları haritadaki adlarla aynı olmalı; uymazsa betik hata verir.
 
 ## Ne nereden geliyor
 
@@ -45,7 +45,7 @@ Harita yeniden üretilirse (il sınırları veya adları değişirse) `build.py`
    - Verisi olmayan ya da eski olan ülkelerde değerler elle yazılır, notuyla birlikte. Bu ülkeler Kosova, Katar, Umman ve Suriye.
 7. **Hücreler.** Her yaş × eğitim grubuna sabit oranlarla bir kentli payı verilir: eğitimliler ve gençler daha kentli. Ülke toplamı ulusal oranı tutacak şekilde kaydırılır. Sonuç, yetişkin nüfusun 24 hücreye dağılımıdır. Kimlik grupları henüz yok; sonra elle eklenecek.
 
-Varsayımların hepsi `society_2027.toml` dosyasında, gerekçeleriyle birlikte duruyor. Kodda hiçbir sayı ayarlanmıyor.
+Varsayımların hepsi veri dosyalarında, gerekçeleriyle birlikte duruyor: nüfus ve eğitim `society_2027.toml`, kimlik grupları `identity_2027.toml`, görüşler `opinion_2027.toml` dosyasında. Kodda hiçbir sayı ayarlanmıyor.
 
 ## Çıktı (`game/assets/society/society.json`)
 
@@ -58,6 +58,7 @@ Her ülke için:
 | `education` | Her yaş grubu için düşük, orta ve yüksek eğitim payları |
 | `education_source` | Eğitim verisinin kaynağı |
 | `urban_share`, `urban_source` | Kentli nüfusun payı ve kaynağı |
+| `opinion` | Hücre başına başlangıç görüşleri: `ideology` (her hücre için ekonomi, değerler, otorite; −1..1), `trust` ve `activism` (0..1), `media` (TV, sosyal medya, basın, çevre ağırlıkları), `demands` (ülkenin konularının ağırlıkları; konular `issues` içinde). `region_default` doluysa değerler bölge varsayılanıdır. Kaynak `opinion_2027.toml` |
 | `identities`, `identity_source` | Kimlik grupları (anahtar, İngilizce ve Türkçe ad) ve kaynak notu. Grubu olmayan ülkede boş |
 | `cells` | Yetişkinlerin hücrelere dağılımı, grup başına 24 hücre. Sıra: `kimlik * 24 + (yaş * 3 + eğitim) * 2 + yerleşim` |
 | `provinces` | Her il için `[il kimliği, kentli nüfus, kırsal nüfus]`, gruplu ülkelerde ardından her grubun il içindeki payı |
@@ -72,5 +73,6 @@ Her ülke için:
   - Natural Earth il sınırları. Örneğin Bağdat'ın sınırı yalnızca şehri kapsıyor; banliyöleri komşu illere düşüyor.
   - Daha iyi kaynak WorldPop (CC BY 4.0). İl toplamlarını resmi sayımlara oturtarak hesaplıyor ve 2027 yılı için hazır veri sunuyor. Ama dosya sunucusu (data.worldpop.org) 2026-12-17'de bu ağdan bağlantıyı kesiyordu. Sunucuya erişilebilince ızgara kaynağı değiştirilmeli.
 - **Eğitim illere göre değişmiyor.** Yalnızca kent/kır farkı var.
+- **Görüş değerleri taslak ve elle.** Yalnızca Türkiye, İran, Mısır, Yunanistan ve İsrail kendi değerlerine sahip; diğerleri bölge varsayılanında.
 - **Kimlik grupları taslak.** `identity_2027.toml` dosyasında elle yazılı il paylarından geliyor. Bir grubun yaş ve eğitim dağılımı, aynı yerleşim türünde ülke ortalamasıyla aynı kabul ediliyor.
 - **İsrail illeri biraz fazla çıkıyor.** İsrail'in BM nüfusu Doğu Kudüs ve Golan'ı da içeriyor ve bu nüfus İsrail'in kendi illerine dağıtılıyor.

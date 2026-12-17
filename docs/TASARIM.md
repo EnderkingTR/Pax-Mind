@@ -172,6 +172,20 @@ Pipeline `tools/society/` altında. Nasıl çalıştığı ve bilinen sorunları
 
 Kuşaklar arası zıtlık bu verilerden kendiliğinden doğar: farklı değerler, farklı medya kaynakları ve farklı ekonomik koşullar.
 
+**Başlangıç değerleri (kesinleşti, 2026-12-17; değerler taslak):** `tools/society/opinion_2027.toml` dosyasına elle yazılır.
+- **Ölçekler:**
+  - İdeoloji eksenleri −1..+1 arası.
+  - Güven (kurumlara; lidere değil) ve aktivizm 0..1 arası.
+  - Medya (TV, sosyal medya, basın, çevre) ve talepler ağırlıktır; her hücrede toplamları 1'dir.
+- **Ortak fark + ülke istisnası:** Hücrenin değeri = ülke tabanı + yaş farkı + eğitim farkı + yerleşim farkı + kimlik farkı.
+  - Yaş, eğitim ve yerleşim farkları bütün ülkeler için bir kez yazılır (örneğin gençler daha seküler ve sosyal medyada).
+  - Ülke yalnızca tabanını, kimlik gruplarının farklarını ve ortak kuraldan saptığı yerleri yazar. Örnek: İsrail'de gençler yaşlılardan daha dindar ve sağcı.
+  - Ülkeler arası birden çok kez görülen gruplar (yabancı işçiler, göçmenler, Suriyeliler) için ortak kimlik farkları var.
+- **Talepler:** 8 ortak konu var: ekonomi, güvenlik, özgürlükler, din ve değerler, göç, yolsuzluk, kimlik hakları, dış politika. Her ülke 1–2 kendi konusunu ekleyebilir; örneğin Mısır'da Nil suyu, İran'da yaptırımlar, İsrail'de Filistin meselesi.
+- **Kapsam:** İlk turda 5 ülke kendi değerleriyle yazıldı: Türkiye, İran, Mısır, Yunanistan, İsrail. Kalan 27 ülke şimdilik bölge varsayılanını (Balkanlar, Orta Doğu, Körfez) ve ortak farkları kullanıyor; arayüzde "bölge varsayılanı" diye işaretli.
+- **İl düzeyi:** Görüşler il başına tutulmaz. İl ortalaması, ülkenin hücrelerinin ilin kentli/kırsal nüfusu ve kimlik paylarıyla karıştırılmasından hesaplanır. Örnek: Diyarbakır'da güven %23, Türkiye genelinde %39.
+- **Henüz yok:** Liderin onay oranı. Lider ve hükümet tanımlanınca kamuoyu sistemi hesaplayacak.
+
 ### 6.3 Devlet Göstergeleri
 Ülke düzeyindeki göstergeler kesimlerden **toplanarak** hesaplanır, ayrıca tutulmaz:
 - Refah seviyesi
@@ -431,7 +445,7 @@ Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kü
     - her oynanabilir ülke var mı,
     - iller doğru ülkenin mi,
     - il toplamları ülke nüfusunu tutuyor mu.
-  - `WorldState.Society` (`SocietyTable`), değişen nüfusu düz dizilerde tutuyor: ülke başına 24–96 hücre (kimlik grubu başına 24), çocuk sayısı, il başına kentli ve kırsal nüfus ve kimlik payları.
+  - `WorldState.Society` (`SocietyTable`), değişen nüfusu düz dizilerde tutuyor: ülke başına 24–96 hücre (kimlik grubu başına 24), çocuk sayısı, il başına kentli ve kırsal nüfus ve kimlik payları. Her hücrenin görüşleri de burada: ideoloji, güven, aktivizm, medya ve talepler (§6.2). Görünümler için ağırlıklı ortalamalar (eksene göre, ülke ve il için) var.
   - `Aggregate` hücreleri tek bir eksende topluyor (§6.1'deki "görünüm"). Arayüz yalnızca bunu kullanıyor.
   - Toplum durumu durum özetine (`ComputeHash`) dahil.
   - Godot'da bir il seçilince ilin nüfusu ve kentli oranı, ayrıca ülkenin yaş, eğitim ve yerleşim görünümü gösteriliyor.
@@ -445,7 +459,7 @@ Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kü
 - İlk tick'teki ısınma maliyeti hariç en kötü tick yaklaşık 0,04 ms.
 - Paralel ve tek iş parçacıklı koşular aynı durum özetini veriyor.
 
-**Testler:** `core/PaxMind.Core.Tests` (24 test). Kapsadıkları:
+**Testler:** `core/PaxMind.Core.Tests` (27 test). Kapsadıkları:
 - harita yükleme ve tarih
 - komut sırası
 - işgalin sahipliği değiştirmemesi
@@ -460,12 +474,13 @@ Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kü
   - kentli oranının veriyle tutması
   - akla yatkınlık (örneğin gençlerin daha eğitimli olması)
   - kimlik gruplarının il paylarıyla ve ulusal paylarla tutması
+  - görüşlerin aralıkta kalması, ağırlıkların toplamının 1 olması, veriyle uyumu (örneğin Kürtlerin güveninin daha düşük olması, İsrail'deki yaş istisnası)
   - bozuk verinin reddedilmesi
 
 **Henüz yok, sıradakiler:**
 - Modifier altyapısı (kaynağı kayıtlı etkiler, §10.2). İlk gerçek sistemle birlikte gelecek.
 - Toplum modelinin devamı:
-  - ideoloji, güven ve talepler (elle, §6.2)
+  - kalan 27 ülkenin görüş değerleri (§6.2)
   - ilk gerçek sistem: haftalık kamuoyu
 - Kayıt ve yükleme.
 - Simülasyonu ayrı bir iş parçacığında çalıştırmak. Şu an Godot'nun ana iş parçacığında çalışıyor; tick'ler yeterince kısa.
@@ -522,6 +537,9 @@ Savaş operasyonel seviyede tutulur: bölgeler arası hareket eden ordular, ikma
 - [ ] Ulusa sesleniş yapısının ayrıntıları (Bölüm 8)
 - [x] ~~Veri lisansları: BM nüfus verisi, World Values Survey~~: Çözüldü (§6.1.1). BM CC BY 3.0 IGO; WVS ticari kullanıma kapalı, kullanılmıyor.
 - [ ] Elit aktörlerin listesi ve yapısı (ordu, güvenlik, iş dünyası, din adamları; §6.1, §4.1)
+- [ ] Görüş değerleri taslağının gözden geçirilmesi: ortak farklar ve 5 ülke (§6.2, `tools/society/opinion_2027.toml`). Örneğin Türkiye'de Suriyelilerin hükümete güveni Türklerden biraz yüksek çıkıyor.
+- [ ] Kalan 27 ülkenin görüş değerleri. Şimdilik bölge varsayılanı kullanılıyor; bu ülkelerde kimlik grupları arasında görüş farkı yok (§6.2).
+- [ ] Grupların yaş yapısı farklı olmadığı için İsrail'de Haredi ve Arap nüfusunun gençliği, gençlerin görüşlerine kendiliğinden yansımıyor. Şimdilik yaş istisnasıyla karşılanıyor (§6.1, §6.2).
 - [ ] Kimlik grupları taslağının gözden geçirilmesi (§6.1, `tools/society/identity_2027.toml`). Tartışmalı kararlar:
   - Suriyeliler Türkiye'de ayrı bir grup, Aleviler (Türkiye) ise grup değil.
   - Irak'ta Türkmenler ve İran'da Araplar beşinci grup sınırına takılıyor.
@@ -576,3 +594,9 @@ Savaş operasyonel seviyede tutulur: bölgeler arası hareket eden ordular, ikma
   - Kıbrıs: Kıbrıslı Rumlar, yabancılar (%24).
   - KKTC: Kıbrıslı Türkler, Türkiye kökenliler (%42).
   Grup olan ülke sayısı 28'e çıktı.
+- **2026-12-17:** Kesimlerin başlangıç görüşleri eklendi (§6.2):
+  - **Biçim:** ortak farklar + ülke istisnası.
+  - **Talepler:** 8 ortak konu + ülkeye özel konu.
+  - **Kapsam:** önce 5 ülke (Türkiye, İran, Mısır, Yunanistan, İsrail); diğerleri bölge varsayılanında.
+  - Kullanıcı üç seçimi de yaptı; ilk ve üçüncüde önerilen seçenek seçildi.
+  - Çekirdekte görüşler hücre başına tutuluyor. İl ortalaması kentli/kırsal nüfus ve kimlik paylarıyla hesaplanıyor. Godot panelinde "Kamuoyu" bölümü var.

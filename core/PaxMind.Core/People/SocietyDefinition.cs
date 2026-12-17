@@ -78,6 +78,7 @@ public sealed record CountrySociety(
     IReadOnlyList<double> CellShares,
     double UrbanShare,
     IReadOnlyList<ProvincePopulation> Provinces,
+    CountryOpinion Opinion,
     IReadOnlyDictionary<string, double> Demography,
     IReadOnlyDictionary<string, Indicator> Economy,
     string EducationSource,
@@ -129,10 +130,14 @@ public sealed class SocietyDefinition
     private sealed record SourceJson(string Tag, string Name, string Licence);
     private sealed record IndicatorJson(double Value, int Year);
     private sealed record IdentityJson(string Key, string Name, string NameTr, string? Note);
+    private sealed record IssueJson(string Key, string Name, string NameTr);
+    private sealed record OpinionJson(
+        string Source, string? RegionDefault, List<IssueJson> Issues,
+        double[] Ideology, double[] Trust, double[] Activism, double[] Media, double[] Demands);
     private sealed record CountryJson(
         string Tag, string Source, double Population, double Children,
         List<IdentityJson>? Identities, string? IdentitySource, double[] Cells, double UrbanShare,
-        double[][] Provinces, Dictionary<string, double>? Demography, Dictionary<string, IndicatorJson?>? Economy,
+        double[][] Provinces, OpinionJson? Opinion, Dictionary<string, double>? Demography, Dictionary<string, IndicatorJson?>? Economy,
         string? EducationSource, string? UrbanSource, string? ProvinceSource);
 
     /// <summary>Parses society.json and checks that it fits the map.</summary>
@@ -185,6 +190,8 @@ public sealed class SocietyDefinition
             if (Math.Abs(provinceSum - c.Population) > c.Population * 0.005)
                 throw new InvalidDataException($"society {c.Tag}: provinces add up to {provinceSum:F0}, country has {c.Population:F0}");
 
+            var opinion = ParseOpinion(c.Tag, c.Opinion, c.Cells.Length);
+
             var economy = new Dictionary<string, Indicator>();
             foreach (var (k, v) in c.Economy ?? [])
                 if (v is not null) economy[k] = new Indicator(v.Value, v.Year);
@@ -192,7 +199,7 @@ public sealed class SocietyDefinition
             byCountry[country.Index] = new CountrySociety(
                 country.Index, c.Source, c.Population, c.Children, identities, c.IdentitySource,
                 Array.AsReadOnly(c.Cells.Select(x => x / sum).ToArray()),
-                c.UrbanShare, provinces, c.Demography ?? [], economy,
+                c.UrbanShare, provinces, opinion, c.Demography ?? [], economy,
                 c.EducationSource ?? "", c.UrbanSource ?? "", c.ProvinceSource ?? "");
         }
 
@@ -205,4 +212,50 @@ public sealed class SocietyDefinition
     }
 
     public static SocietyDefinition Load(string path, MapDefinition map) => Parse(File.ReadAllText(path), map);
+
+    private static CountryOpinion ParseOpinion(string tag, OpinionJson? o, int cells)
+    {
+        if (o is null) throw new InvalidDataException($"society {tag}: no opinion");
+        void Check(string name, double[] values, int perCell, double min, double max)
+        {
+            if (values.Length != cells * perCell)
+                throw new InvalidDataException($"society {tag}: opinion {name} has {values.Length} values, expected {cells * perCell}");
+            if (values.Any(v => !(v >= min && v <= max)))
+                throw new InvalidDataException($"society {tag}: opinion {name} outside {min}..{max}");
+        }
+        void CheckSums(string name, double[] values, int perCell)
+        {
+            for (int i = 0; i < cells; i++)
+            {
+                double sum = 0;
+                for (int k = 0; k < perCell; k++) sum += values[i * perCell + k];
+                if (Math.Abs(sum - 1) > 0.01)
+                    throw new InvalidDataException($"society {tag}: opinion {name} of cell {i} adds up to {sum}, not 1");
+            }
+        }
+        if (o.Issues.Count == 0 || o.Issues.Select(i => i.Key).Distinct().Count() != o.Issues.Count)
+            throw new InvalidDataException($"society {tag}: opinion issues are empty or repeated");
+        Check("ideology", o.Ideology, 3, -1, 1);
+        Check("trust", o.Trust, 1, 0, 1);
+        Check("activism", o.Activism, 1, 0, 1);
+        Check("media", o.Media, CountryOpinion.ChannelCount, 0, 1);
+        Check("demands", o.Demands, o.Issues.Count, 0, 1);
+        CheckSums("media", o.Media, CountryOpinion.ChannelCount);
+        CheckSums("demands", o.Demands, o.Issues.Count);
+
+        var values = new double[cells * CountryOpinion.ValueCount];
+        for (int i = 0; i < cells; i++)
+        {
+            int v = i * CountryOpinion.ValueCount;
+            values[v + (int)Opinion.Economy] = o.Ideology[i * 3];
+            values[v + (int)Opinion.Values] = o.Ideology[i * 3 + 1];
+            values[v + (int)Opinion.Authority] = o.Ideology[i * 3 + 2];
+            values[v + (int)Opinion.Trust] = o.Trust[i];
+            values[v + (int)Opinion.Activism] = o.Activism[i];
+        }
+        return new CountryOpinion(
+            o.Source, o.RegionDefault,
+            o.Issues.Select(i => new Issue(i.Key, i.Name, i.NameTr)).ToList(),
+            Array.AsReadOnly(values), Array.AsReadOnly(o.Media), Array.AsReadOnly(o.Demands));
+    }
 }

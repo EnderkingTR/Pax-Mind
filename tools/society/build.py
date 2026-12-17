@@ -279,9 +279,126 @@ def identity_split(tag: str, cfg: dict | None, ids: list[int], names: dict[int, 
     return meta, shares
 
 
+CELLS_PER_IDENTITY = 24
+SCALARS = ("economy", "values", "authority", "trust", "activism")
+OFFSET_KEYS = {
+    "age": ["18-29", "30-44", "45-64", "65+"],
+    "education": ["low", "mid", "high"],
+    "settlement": ["urban", "rural"],
+}
+
+
+def check_fields(where: str, d: dict, media: list[str], issues: list[str]) -> None:
+    for k, v in d.items():
+        if k == "media":
+            bad = set(v) - set(media)
+        elif k == "demands":
+            bad = set(v) - set(issues)
+        elif k in SCALARS:
+            continue
+        else:
+            bad = {k}
+        if bad:
+            raise BuildError(f"opinion {where}: unknown {sorted(bad)}")
+
+
+def merged(common: dict, own: dict) -> dict:
+    """Country override on top of a common offset, field by field (and channel by channel)."""
+    out = {k: (dict(v) if isinstance(v, dict) else v) for k, v in common.items()}
+    for k, v in own.items():
+        if isinstance(v, dict):
+            out.setdefault(k, {}).update(v)
+        else:
+            out[k] = v
+    return out
+
+
+def opinion_cells(tag: str, cfg: dict, id_meta: list[dict]) -> dict:
+    """Starting opinions of every cell of a country (TASARIM.md §6.2): base plus the offsets of
+    the cell's age, education, settlement and identity. Cell order as in `cells`."""
+    media, common_issues = cfg["media"], cfg["issues"]
+    region = next((r for r, rc in cfg["region"].items() if tag in rc["countries"]), None)
+    own = cfg.get(tag)
+    if own is not None and region is not None:
+        raise BuildError(f"opinion {tag}: has its own section and is in region {region}")
+    if own is None and region is None:
+        raise BuildError(f"opinion {tag}: no section and no region")
+    src = own if own is not None else cfg["region"][region]
+    issues = common_issues + list(own.get("issues", [])) if own else list(common_issues)
+    issue_names = dict(cfg["issue_names"])
+    if own:
+        issue_names.update(own.get("issue_names", {}))
+    missing = [i for i in issues if i not in issue_names]
+    if missing:
+        raise BuildError(f"opinion {tag}: issues without names {missing}")
+
+    base = {**src["base"], "media": src["media"], "demands": src["demands"]}
+    check_fields(f"{tag} base", base, media, issues)
+    if set(src["base"]) != set(SCALARS):
+        raise BuildError(f"opinion {tag}: base needs exactly {SCALARS}")
+
+    axes = []
+    own_offsets = own.get("offsets", {}) if own else {}
+    for axis, keys in OFFSET_KEYS.items():
+        unknown = set(own_offsets.get(axis, {})) - set(keys)
+        if unknown:
+            raise BuildError(f"opinion {tag}: unknown {axis} keys {sorted(unknown)}")
+        row = []
+        for k in keys:
+            o = merged(cfg["offsets"][axis].get(k, {}), own_offsets.get(axis, {}).get(k, {}))
+            check_fields(f"{tag} {axis}.{k}", o, media, issues)
+            row.append(o)
+        axes.append(row)
+    own_identity = own.get("identity", {}) if own else {}
+    keys = [m["key"] for m in id_meta]
+    unknown = set(own_identity) - set(keys)
+    if unknown:
+        raise BuildError(f"opinion {tag}: identity offsets for unknown groups {sorted(unknown)}")
+    identity = [own_identity.get(k, cfg["offsets"]["identity"].get(k, {})) for k in keys] or [{}]
+    for k, o in zip(keys, identity):
+        check_fields(f"{tag} identity.{k}", o, media, issues)
+
+    n = len(identity) * CELLS_PER_IDENTITY
+    scal = np.zeros((n, len(SCALARS)))
+    med = np.zeros((n, len(media)))
+    dem = np.zeros((n, len(issues)))
+    i = 0
+    for g in range(len(identity)):
+        for a in range(4):
+            for e in range(3):
+                for st in range(2):
+                    parts = [base, axes[0][a], axes[1][e], axes[2][st], identity[g]]
+                    for part in parts:
+                        for j, f in enumerate(SCALARS):
+                            scal[i, j] += part.get(f, 0.0)
+                        for j, ch in enumerate(media):
+                            med[i, j] += part.get("media", {}).get(ch, 0.0)
+                        for j, issue in enumerate(issues):
+                            dem[i, j] += part.get("demands", {}).get(issue, 0.0)
+                    i += 1
+    scal[:, :3] = np.clip(scal[:, :3], -1, 1)
+    scal[:, 3:] = np.clip(scal[:, 3:], 0, 1)
+    med = np.clip(med, 0.01, None)
+    med /= med.sum(axis=1, keepdims=True)
+    dem = np.clip(dem, 0.0, None)
+    dem /= dem.sum(axis=1, keepdims=True)
+    r4 = lambda a: [round(float(x), 3) for x in a.ravel()]
+    return {
+        "source": own["source"] if own else f"regional default ({region}): common offsets only, no country values yet",
+        "region_default": region,
+        "issues": [{"key": k, **issue_names[k]} for k in issues],
+        "ideology": r4(scal[:, :3]),
+        "trust": r4(scal[:, 3]),
+        "activism": r4(scal[:, 4]),
+        "media": r4(med),
+        "demands": r4(dem),
+    }
+
+
 def main() -> int:
     sc = tomllib.loads((HERE / "society_2027.toml").read_text(encoding="utf-8"))
     identity_cfg = tomllib.loads((HERE / "identity_2027.toml").read_text(encoding="utf-8"))
+    opinion_cfg = tomllib.loads((HERE / "opinion_2027.toml").read_text(encoding="utf-8"))
     year = int(sc["year"])
     edu_cfg = sc["education"]
     overrides = edu_cfg.get("override", {})
@@ -410,6 +527,7 @@ def main() -> int:
     out_countries = []
     rows = []
     id_lines = []
+    op_lines = []
     for tag in playable:
         code = source[tag]
         ids = owned.get(tag, [])
@@ -466,6 +584,14 @@ def main() -> int:
             if id_meta:
                 r += [round(float(x), 4) for x in id_shares[row]]
             prov_rows.append(r)
+        op = opinion_cells(tag, opinion_cfg, id_meta)
+        w = full_cells.ravel()
+        ideo = np.array(op["ideology"]).reshape(-1, 3)
+        top = sorted(zip(np.array(op["demands"]).reshape(len(w), -1).T @ w, [i["key"] for i in op["issues"]]), reverse=True)[:3]
+        op_lines.append(f"{tag:4} {'(' + op['region_default'] + ')' if op['region_default'] else '':14} "
+                        f"eco {w @ ideo[:, 0]:+.2f} val {w @ ideo[:, 1]:+.2f} aut {w @ ideo[:, 2]:+.2f} "
+                        f"trust {w @ np.array(op['trust']):.2f} act {w @ np.array(op['activism']):.2f} | "
+                        + ", ".join(f"{k} {100 * v:.0f}%" for v, k in top))
         if id_meta:
             nat = by_settlement.sum(axis=1) / by_settlement.sum()
             id_lines.append(f"{tag}: " + ", ".join(f"{m['key']} {100 * x:.1f}%" for m, x in zip(id_meta, nat)))
@@ -495,6 +621,7 @@ def main() -> int:
             "identity_source": identity_cfg[tag]["source"] if tag in identity_cfg else None,
             "cells": [round(float(x), 6) for x in full_cells.ravel()],
             "provinces": prov_rows,
+            "opinion": op,
             "demography": demography[code],
             "economy": economy,
         })
@@ -510,6 +637,14 @@ def main() -> int:
             "axes": sc["axes"],
             "cell_order": "identity-major: index = identity * 24 + (age * 3 + education) * 2 + settlement; "
                           "countries without identities have one implicit group",
+            "opinion": {
+                "ideology": "per cell [economy, values, authority], each -1..1: statist..market, "
+                            "religious-traditional..secular-liberal, order-authoritarian..libertarian",
+                "trust": "per cell, 0..1 trust in the government",
+                "activism": "per cell, 0..1 tendency to vote, protest and organise",
+                "media": "per cell, weights of " + ", ".join(opinion_cfg["media"]) + " (sum 1)",
+                "demands": "per cell, weights of the country's issues in order (sum 1)",
+            },
             "province_row": "[id, urban, rural] or, with identities, [id, urban, rural, share of each identity]",
             "attribution": ATTRIBUTION,
             "economy_labels": {k: v["label"] for k, v in json.loads(WDI.read_text(encoding="utf-8")).items()},
@@ -526,6 +661,9 @@ def main() -> int:
     print(f"total {sum(r[1] for r in rows):.1f} M people in {len(rows)} countries")
     print("identity, national shares:")
     for line in id_lines:
+        print("  " + line)
+    print("opinion, national averages:")
+    for line in op_lines:
         print("  " + line)
     return 0
 

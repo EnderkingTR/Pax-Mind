@@ -36,13 +36,13 @@ Tartışmalı bölgeler politikası kararlaştırıldı (`docs/TARTISMALI_BOLGEL
 - **İdeoloji:** 3 eksen.
 - **Veri:** Sert sayılar açık verilerden gelir (BM, Dünya Bankası, GHSL). İdeoloji, güven ve talepler elle yazılır.
 
-Toplum verisi pipeline'ı çalışıyor (`tools/society/`, çıktı `game/assets/society/society.json`). Çekirdek bu veriyi okuyor: `WorldState.Society` hücreleri ve il nüfuslarını tutuyor, Godot seçili ilin ve ülkenin nüfus görünümlerini gösteriyor. Kimlik grupları taslak olarak eklendi (`tools/society/identity_2027.toml`, 28 ülkede 2–4 grup; kullanıcı gözden geçirecek). Sıradaki iş elle yazılacak değerler (ideoloji, güven, talepler), ardından ilk gerçek sistem olan haftalık kamuoyu.
+Toplum verisi pipeline'ı çalışıyor (`tools/society/`, çıktı `game/assets/society/society.json`). Çekirdek bu veriyi okuyor: `WorldState.Society` hücreleri ve il nüfuslarını tutuyor, Godot seçili ilin ve ülkenin nüfus görünümlerini gösteriyor. Kimlik grupları taslak olarak eklendi (`tools/society/identity_2027.toml`, 28 ülkede 2–4 grup; kullanıcı gözden geçirecek). Kesimlerin başlangıç görüşleri (ideoloji, güven, aktivizm, medya, talepler) eklendi (`tools/society/opinion_2027.toml`): ortak farklar + ülke istisnası; 5 ülke kendi değerleriyle (TUR, IRN, EGY, GRC, ISR), kalan 27 ülke bölge varsayılanında. Sıradaki iş ülkenin siyasi yapısı (rejim, kurgusal lider, elitler) ve ardından ilk gerçek sistem olan haftalık kamuoyu, modifier altyapısıyla.
 
 ## Proje Yapısı
 
 - `docs/` — tasarım (TASARIM.md) ve tartışmalı bölgeler (TARTISMALI_BOLGELER.md)
 - `tools/mapgen/` — harita pipeline'ı (Python). Kararlar `scenario_2027.toml` dosyasında, nasıl çalıştırılacağı README.md'de.
-- `tools/society/` — toplum verisi pipeline'ı (Python, mapgen'in sanal ortamını kullanır). Varsayımlar `society_2027.toml`, kimlik grupları `identity_2027.toml` dosyasında, açıklama README.md'de.
+- `tools/society/` — toplum verisi pipeline'ı (Python, mapgen'in sanal ortamını kullanır). Varsayımlar `society_2027.toml`, kimlik grupları `identity_2027.toml`, görüşler `opinion_2027.toml` dosyasında, açıklama README.md'de.
 - `game/` — Godot 4.8 C# projesi
   - `scripts/Main.cs` — giriş noktası
   - `scripts/Map/` — harita verisi ve kamera

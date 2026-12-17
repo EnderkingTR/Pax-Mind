@@ -1,0 +1,241 @@
+# Starting opinions of the cells (TASARIM.md §6.2). build.py reads this file.
+#
+# DRAFT, to be reviewed. All values are hand estimates. They follow the general picture of published
+# survey reports, but no number here is copied from a survey; raw survey data does not enter the game.
+#
+# Scales:
+#   economy    -1 statist ............... +1 market
+#   values     -1 religious-traditional . +1 secular-liberal
+#   authority  -1 order-authoritarian ... +1 libertarian
+#   trust       0..1  trust in the government (the institutions in power, not the leader)
+#   activism    0..1  tendency to vote, protest and organise
+#   media       weights of tv, social, print, word (word of mouth); normalised per cell
+#   demands     weights of the issues below plus the country's own; normalised per cell
+#
+# A cell's value = country base + age offset + education offset + settlement offset + identity offset.
+# The common offsets below hold for every country. A country overrides any of them field by field
+# under [<TAG>.offsets.<axis>.<key>], and gives its identity groups' offsets under [<TAG>.identity.<key>].
+# Ideology is clamped to -1..1, trust and activism to 0..1; media and demand weights are clamped at 0.
+#
+# Countries without their own section use their region's base and only the common offsets
+# (marked as a regional default in the output; to be written country by country later).
+
+media = ["tv", "social", "print", "word"]
+issues = ["economy", "security", "freedoms", "religion_values", "migration", "corruption", "identity_rights", "foreign_policy"]
+
+[issue_names]
+economy = { name = "Economy", name_tr = "Ekonomi" }
+security = { name = "Security", name_tr = "Güvenlik" }
+freedoms = { name = "Freedoms", name_tr = "Özgürlükler" }
+religion_values = { name = "Religion and values", name_tr = "Din ve değerler" }
+migration = { name = "Migration", name_tr = "Göç" }
+corruption = { name = "Corruption", name_tr = "Yolsuzluk" }
+identity_rights = { name = "Identity rights", name_tr = "Kimlik hakları" }
+foreign_policy = { name = "Foreign policy", name_tr = "Dış politika" }
+
+# ---- common offsets ---------------------------------------------------------------------------
+
+[offsets.age."18-29"]
+values = 0.2
+authority = 0.15
+trust = -0.05
+media = { tv = -0.2, social = 0.3, print = -0.03, word = -0.02 }
+demands = { economy = 0.1, freedoms = 0.08, security = -0.03, religion_values = -0.03 }
+
+[offsets.age."30-44"]
+values = 0.08
+authority = 0.05
+media = { tv = -0.08, social = 0.12 }
+demands = { economy = 0.08 }
+
+[offsets.age."45-64"]
+values = -0.05
+authority = -0.03
+media = { tv = 0.08, social = -0.08 }
+
+[offsets.age."65+"]
+values = -0.2
+authority = -0.15
+trust = 0.08
+activism = 0.05
+media = { tv = 0.25, social = -0.25, print = 0.05 }
+demands = { security = 0.06, economy = -0.05, religion_values = 0.03 }
+
+[offsets.education.low]
+economy = -0.1
+values = -0.15
+authority = -0.1
+media = { tv = 0.12, social = -0.08, print = -0.04 }
+demands = { economy = 0.05 }
+
+[offsets.education.mid]
+
+[offsets.education.high]
+economy = 0.1
+values = 0.25
+authority = 0.15
+trust = -0.05
+activism = 0.1
+media = { tv = -0.1, social = 0.05, print = 0.06 }
+demands = { freedoms = 0.08, corruption = 0.05, economy = -0.05 }
+
+[offsets.settlement.urban]
+values = 0.05
+media = { social = 0.04, word = -0.04 }
+
+[offsets.settlement.rural]
+values = -0.1
+authority = -0.05
+trust = 0.05
+media = { word = 0.08, social = -0.05 }
+demands = { economy = 0.03 }
+
+# Identity groups that recur across countries. A country's own [<TAG>.identity.<key>] replaces these.
+[offsets.identity.expat]
+activism = -0.45
+demands = { economy = 0.2, identity_rights = 0.05, freedoms = -0.05 }
+
+[offsets.identity.foreign]
+activism = -0.35
+demands = { economy = 0.1 }
+
+[offsets.identity.immigrant]
+activism = -0.35
+demands = { economy = 0.1, migration = 0.1 }
+
+[offsets.identity.syrian]
+activism = -0.4
+demands = { migration = 0.2, security = 0.05 }
+
+# ---- regional defaults ------------------------------------------------------------------------
+
+[region.balkans]
+countries = ["ALB", "BIH", "BGR", "HRV", "KOS", "MKD", "MDA", "TRN", "MNE", "ROU", "SRB", "SVN", "CYP", "CYN"]
+base = { economy = -0.05, values = 0.05, authority = 0.0, trust = 0.3, activism = 0.45 }
+media = { tv = 0.5, social = 0.3, print = 0.07, word = 0.13 }
+demands = { economy = 0.45, corruption = 0.15, migration = 0.1, security = 0.05, freedoms = 0.07, religion_values = 0.04, identity_rights = 0.07, foreign_policy = 0.07 }
+
+[region.middle_east]
+countries = ["IRQ", "SYR", "LBN", "JOR", "PSE", "YEM", "SNA"]
+base = { economy = -0.25, values = -0.4, authority = -0.2, trust = 0.3, activism = 0.4 }
+media = { tv = 0.45, social = 0.35, print = 0.03, word = 0.17 }
+demands = { economy = 0.4, security = 0.2, corruption = 0.12, freedoms = 0.05, religion_values = 0.08, migration = 0.03, identity_rights = 0.06, foreign_policy = 0.06 }
+
+[region.gulf]
+countries = ["SAU", "KWT", "QAT", "ARE", "OMN", "BHR"]
+base = { economy = -0.2, values = -0.45, authority = -0.35, trust = 0.65, activism = 0.15 }
+media = { tv = 0.3, social = 0.5, print = 0.05, word = 0.15 }
+demands = { economy = 0.35, security = 0.15, religion_values = 0.1, corruption = 0.05, freedoms = 0.05, migration = 0.1, identity_rights = 0.05, foreign_policy = 0.15 }
+
+# ---- countries --------------------------------------------------------------------------------
+
+[TUR]
+source = "hand estimates. Cost of living dominates; strong secular-religious gap by education; low Kurdish trust in the government; very high turnout"
+base = { economy = -0.15, values = -0.25, authority = -0.25, trust = 0.45, activism = 0.55 }
+media = { tv = 0.45, social = 0.35, print = 0.05, word = 0.15 }
+demands = { economy = 0.45, security = 0.1, freedoms = 0.08, religion_values = 0.07, migration = 0.12, corruption = 0.08, identity_rights = 0.04, foreign_policy = 0.06 }
+
+[TUR.offsets.education.high]
+values = 0.45
+trust = -0.15
+
+[TUR.identity.kurd]
+authority = 0.3
+trust = -0.25
+demands = { identity_rights = 0.25, migration = -0.05 }
+
+[TUR.identity.syrian]
+values = -0.15
+trust = 0.05
+activism = -0.45
+demands = { migration = 0.25, security = 0.05 }
+
+[IRN]
+source = "hand estimates. Wide gap between a largely secular urban youth and the system; low trust and low turnout; sanctions as a separate issue"
+issues = ["sanctions"]
+issue_names = { sanctions = { name = "Sanctions", name_tr = "Yaptırımlar" } }
+base = { economy = -0.2, values = 0.0, authority = 0.1, trust = 0.2, activism = 0.4 }
+media = { tv = 0.35, social = 0.4, print = 0.03, word = 0.22 }
+demands = { economy = 0.45, freedoms = 0.12, corruption = 0.1, security = 0.05, religion_values = 0.05, migration = 0.03, identity_rights = 0.05, foreign_policy = 0.05, sanctions = 0.1 }
+
+[IRN.offsets.age."18-29"]
+values = 0.3
+authority = 0.25
+
+[IRN.offsets.education.high]
+values = 0.35
+trust = -0.1
+
+[IRN.identity.azeri]
+demands = { identity_rights = 0.08 }
+
+[IRN.identity.kurd]
+authority = 0.2
+trust = -0.15
+demands = { identity_rights = 0.2 }
+
+[IRN.identity.baloch]
+values = -0.2
+trust = -0.25
+demands = { identity_rights = 0.2, security = 0.1, economy = 0.1 }
+
+[EGY]
+source = "hand estimates. Statist and religious-conservative majority; low political activity under a closed system; Nile water as its own issue"
+issues = ["nile_water"]
+issue_names = { nile_water = { name = "Nile water", name_tr = "Nil suyu" } }
+base = { economy = -0.3, values = -0.45, authority = -0.25, trust = 0.4, activism = 0.3 }
+media = { tv = 0.5, social = 0.3, print = 0.03, word = 0.17 }
+demands = { economy = 0.55, security = 0.1, freedoms = 0.04, religion_values = 0.08, migration = 0.02, corruption = 0.08, identity_rights = 0.02, foreign_policy = 0.04, nile_water = 0.07 }
+
+[EGY.offsets.education.high]
+values = 0.3
+
+[EGY.identity.copt]
+authority = -0.1
+trust = 0.1
+demands = { identity_rights = 0.15, security = 0.05, religion_values = -0.03 }
+
+[GRC]
+source = "hand estimates. Low trust in the government after rail-crash protests; corruption and Turkey as standing issues"
+base = { economy = -0.1, values = 0.15, authority = 0.15, trust = 0.3, activism = 0.5 }
+media = { tv = 0.45, social = 0.3, print = 0.1, word = 0.15 }
+demands = { economy = 0.35, corruption = 0.15, security = 0.05, freedoms = 0.05, religion_values = 0.03, migration = 0.12, identity_rights = 0.02, foreign_policy = 0.13 }
+
+[GRC.identity.thrace_minority]
+values = -0.25
+trust = -0.15
+demands = { identity_rights = 0.3, foreign_policy = 0.05 }
+
+[ISR]
+source = "hand estimates. Security first; young Jewish Israelis lean more religious and right-wing than their elders; Haredim rely on their own media; Arab citizens trust the government least"
+issues = ["palestinian_question"]
+issue_names = { palestinian_question = { name = "The Palestinian question", name_tr = "Filistin meselesi" } }
+base = { economy = 0.1, values = 0.1, authority = -0.15, trust = 0.3, activism = 0.7 }
+media = { tv = 0.4, social = 0.35, print = 0.1, word = 0.15 }
+demands = { security = 0.35, economy = 0.2, freedoms = 0.1, religion_values = 0.1, corruption = 0.07, migration = 0.02, identity_rights = 0.02, foreign_policy = 0.04, palestinian_question = 0.1 }
+
+# the reverse of the common age gap. Strong, because the model gives every group the country's
+# age mix, so the young Haredi and Arab populations do not pull the young to the religious side by themselves
+[ISR.offsets.age."18-29"]
+values = -0.2
+authority = -0.15
+
+[ISR.offsets.age."65+"]
+values = 0.0
+authority = 0.0
+
+[ISR.identity.haredi]
+economy = -0.3
+values = -0.8
+authority = -0.1
+trust = 0.05
+media = { tv = -0.3, social = -0.25, print = 0.15, word = 0.4 }
+demands = { religion_values = 0.35, security = -0.2, freedoms = -0.05 }
+
+[ISR.identity.arab]
+economy = -0.2
+values = -0.2
+authority = 0.25
+trust = -0.2
+activism = -0.15
+demands = { identity_rights = 0.25, economy = 0.1, palestinian_question = 0.1, security = 0.05 }

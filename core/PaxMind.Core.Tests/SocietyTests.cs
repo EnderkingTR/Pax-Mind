@@ -147,6 +147,79 @@ public class SocietyTests
     }
 
     [Fact]
+    public void Opinions_are_in_range_and_weights_add_up()
+    {
+        var society = TestMap.NewWorld().Society;
+        foreach (var def in TestMap.Society().Countries)
+        {
+            int c = def.Country;
+            for (int cell = 0; cell < society.CellsOf(c); cell++)
+            {
+                foreach (var o in new[] { Opinion.Economy, Opinion.Values, Opinion.Authority })
+                    Assert.InRange(society.Value(c, cell, o), -1, 1);
+                Assert.InRange(society.Value(c, cell, Opinion.Trust), 0, 1);
+                Assert.InRange(society.Value(c, cell, Opinion.Activism), 0, 1);
+                double media = Enum.GetValues<MediaChannel>().Sum(ch => society.Media(c, cell, ch));
+                Assert.Equal(1.0, media, 0.01);
+                double demands = Enumerable.Range(0, society.IssueCount(c)).Sum(i => society.Demand(c, cell, i));
+                Assert.Equal(1.0, demands, 0.01);
+            }
+        }
+    }
+
+    [Fact]
+    public void Opinions_follow_the_data()
+    {
+        var society = TestMap.NewWorld().Society;
+        var def = TestMap.Society();
+        int tur = Country("TUR"), isr = Country("ISR"), egy = Country("EGY");
+        int Group(int country, string key) => def.For(country)!.Identities.ToList().FindIndex(g => g.Key == key);
+        Span<double> v = stackalloc double[4];
+
+        // Kurds trust the Turkish government less than Turks do
+        society.MeanBy(tur, SocietyAxis.Identity, Opinion.Trust, v);
+        Assert.True(v[Group(tur, "kurd")] < v[Group(tur, "turk")] - 0.15);
+        // ...and it shows in the provinces where they live
+        Assert.True(society.ProvinceMean(Province("TUR", "Diyarbakir"), Opinion.Trust)
+                    < society.ProvinceMean(Province("TUR", "Konya"), Opinion.Trust) - 0.1);
+
+        // the common age gap: the young are more secular ...
+        society.MeanBy(tur, SocietyAxis.Age, Opinion.Values, v);
+        Assert.True(v[(int)AgeBand.From18To29] > v[(int)AgeBand.Over65] + 0.2);
+        // ... except where a country overrides it
+        society.MeanBy(isr, SocietyAxis.Age, Opinion.Values, v);
+        Assert.True(v[(int)AgeBand.From18To29] < v[(int)AgeBand.Over65]);
+        society.MeanBy(isr, SocietyAxis.Identity, Opinion.Values, v);
+        Assert.True(v[Group(isr, "haredi")] < v[Group(isr, "jewish")] - 0.5);
+
+        // the young follow social media, the old television
+        Assert.True(society.Media(tur, Cells.Index(AgeBand.From18To29, Education.Mid, Settlement.Urban), MediaChannel.Social)
+                    > society.Media(tur, Cells.Index(AgeBand.Over65, Education.Mid, Settlement.Urban), MediaChannel.Social) + 0.2);
+
+        // country issues and regional defaults
+        Assert.Contains(def.For(egy)!.Opinion.Issues, i => i.Key == "nile_water");
+        Assert.Equal(8, society.IssueCount(tur));
+        Assert.Null(def.For(tur)!.Opinion.RegionDefault);
+        Assert.Equal("middle_east", def.For(Country("IRQ"))!.Opinion.RegionDefault);
+        Assert.Equal("gulf", def.For(Country("QAT"))!.Opinion.RegionDefault);
+        Assert.True(society.Mean(Country("QAT"), Opinion.Activism) < 0.1); // mostly foreign workers
+    }
+
+    [Fact]
+    public void Broken_opinions_are_rejected()
+    {
+        var doc = JsonNode.Parse(TestMap.SocietyJson())!;
+        var tur = doc["countries"]!.AsArray().First(c => (string?)c!["tag"] == "TUR")!;
+        tur["opinion"]!["demands"]![0] = 0.9; // first cell's weights no longer add up to 1
+        Assert.Throws<InvalidDataException>(() => SocietyDefinition.Parse(doc.ToJsonString(), TestMap.Get()));
+
+        doc = JsonNode.Parse(TestMap.SocietyJson())!;
+        doc["countries"]!.AsArray().First(c => (string?)c!["tag"] == "GRC")!.AsObject().Remove("opinion");
+        var e = Assert.Throws<InvalidDataException>(() => SocietyDefinition.Parse(doc.ToJsonString(), TestMap.Get()));
+        Assert.Contains("GRC", e.Message);
+    }
+
+    [Fact]
     public void Missing_playable_country_is_rejected()
     {
         var doc = JsonNode.Parse(TestMap.SocietyJson())!;

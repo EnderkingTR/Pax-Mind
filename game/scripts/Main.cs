@@ -294,6 +294,7 @@ public partial class Main : Node2D
             sb.Append($"Nüfus: {People(pop)}");
             if (pop > 0) sb.Append($", kentli %{Percent(people.ProvinceUrban(id) / pop)}");
             sb.Append('\n');
+            if (pop > 0) sb.Append($"  Hükümete güven %{Percent(people.ProvinceMean(id, Opinion.Trust))}\n");
             var groups = _society.For(owner)!.Identities;
             if (groups.Count > 0)
             {
@@ -352,7 +353,47 @@ public partial class Main : Node2D
         var groups = _society.For(country)!.Identities;
         if (groups.Count > 0)
             sb.Append("\n  ").Append(View(SocietyAxis.Identity, groups.Select(g => g.NameTr).ToArray()));
+        DescribeOpinion(sb, country);
     }
+
+    /// <summary>The country's starting opinions (TASARIM.md §6.2), averaged over its adults.</summary>
+    private void DescribeOpinion(StringBuilder sb, int country)
+    {
+        var people = World.Society;
+        var def = _society.For(country)!;
+        sb.Append("\n\nKamuoyu");
+        if (def.Opinion.RegionDefault is not null) sb.Append(" (bölge varsayılanı)");
+        sb.Append('\n');
+        sb.Append($"  Hükümete güven\u00A0%{Percent(people.Mean(country, Opinion.Trust))}");
+        sb.Append($" · aktivizm\u00A0%{Percent(people.Mean(country, Opinion.Activism))}\n");
+        if (def.Identities.Count > 0 && def.Opinion.RegionDefault is null) // regional defaults treat every group alike
+        {
+            var trust = new double[Cells.MaxIdentities];
+            people.MeanBy(country, SocietyAxis.Identity, Opinion.Trust, trust);
+            var parts = def.Identities.Select((g, i) => $"{g.NameTr}\u00A0%{Percent(trust[i])}");
+            sb.Append("  Güven: ").Append(string.Join(" · ", parts)).Append('\n');
+        }
+        sb.Append("  ").Append(string.Join(" · ",
+            Lean(people.Mean(country, Opinion.Economy), "devletçi", "piyasacı"),
+            Lean(people.Mean(country, Opinion.Values), "geleneksel", "seküler"),
+            Lean(people.Mean(country, Opinion.Authority), "otoriter", "özgürlükçü"))).Append('\n');
+
+        var weights = new double[people.IssueCount(country)];
+        people.Demands(country, weights);
+        var top = Enumerable.Range(0, weights.Length).OrderByDescending(i => weights[i]).Take(3);
+        sb.Append("  Öncelik: ").Append(string.Join(" · ",
+            top.Select(i => $"{def.Opinion.Issues[i].NameTr.ToLower(CultureInfo.GetCultureInfo("tr-TR"))}\u00A0%{Percent(weights[i])}"))).Append('\n');
+
+        Span<double> media = stackalloc double[CountryOpinion.ChannelCount];
+        people.MediaMix(country, media);
+        sb.Append($"  Haber: TV\u00A0%{Percent(media[0])} · sosyal medya\u00A0%{Percent(media[1])}");
+        sb.Append($" · basın\u00A0%{Percent(media[2])} · çevre\u00A0%{Percent(media[3])}");
+    }
+
+    /// <summary>"devletçi 0,17", or "ortada" near zero.</summary>
+    private static string Lean(double v, string negative, string positive)
+        => Math.Abs(v) < 0.05 ? $"{negative}/{positive} ortada"
+         : $"{(v < 0 ? negative : positive)}\u00A0{Math.Abs(v).ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',')}";
 
     private static string Percent(double share) => Math.Round(share * 100).ToString(CultureInfo.InvariantCulture);
 
