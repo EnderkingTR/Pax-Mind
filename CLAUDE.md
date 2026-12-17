@@ -36,7 +36,7 @@ Tartışmalı bölgeler politikası kararlaştırıldı (`docs/TARTISMALI_BOLGEL
 - **İdeoloji:** 3 eksen.
 - **Veri:** Sert sayılar açık verilerden gelir (BM, Dünya Bankası, GHSL). İdeoloji, güven ve talepler elle yazılır.
 
-Toplum verisi pipeline'ı çalışıyor (`tools/society/`, çıktı `game/assets/society/society.json`). Sıradaki iş kesimlerin çekirdekte tutulması: veriyi okuyan tanım ve hücre dizileri.
+Toplum verisi pipeline'ı çalışıyor (`tools/society/`, çıktı `game/assets/society/society.json`). Çekirdek bu veriyi okuyor: `WorldState.Society` hücreleri ve il nüfuslarını tutuyor, Godot seçili ilin ve ülkenin nüfus görünümlerini gösteriyor. Sıradaki iş kimlik grupları ve elle yazılacak değerler (ideoloji, güven, talepler), ardından ilk gerçek sistem olan haftalık kamuoyu.
 
 ## Proje Yapısı
 
@@ -49,7 +49,7 @@ Toplum verisi pipeline'ı çalışıyor (`tools/society/`, çıktı `game/assets
   - `shaders/map.gdshader` — harita çizimi
   - `assets/map/`, `assets/society/` — pipeline çıktıları; elle düzenlenmez
 - `core/` — saf C# simülasyon çekirdeği (Godot'ya bağımlı değil)
-  - `PaxMind.Core/` — çekirdek kütüphane: `Simulation`, `WorldState`, komutlar, sistemler, AI arayüzü
+  - `PaxMind.Core/` — çekirdek kütüphane: `Simulation`, `WorldState`, komutlar, sistemler, AI arayüzü, toplum (`People/`)
   - `PaxMind.Runner/` — arayüzsüz çalıştırıcı (performans ve determinizm)
   - `PaxMind.Core.Tests/` — xUnit testleri
 - `game/scripts/Sim/GameClock.cs` — simülasyonu gerçek zamanda süren saat (duraklat, hız)

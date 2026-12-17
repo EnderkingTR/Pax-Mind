@@ -9,7 +9,7 @@ public class SimulationTests
     private static Simulation NewSim(bool parallel = true, ulong seed = 7, bool chaos = false)
     {
         var map = TestMap.Get();
-        var sim = new Simulation(new WorldState(map), seed, new SimulationOptions { Parallel = parallel, KeepJournal = true });
+        var sim = new Simulation(TestMap.NewWorld(), seed, new SimulationOptions { Parallel = parallel, KeepJournal = true });
         if (chaos)
             foreach (var c in map.Countries.Where(c => c.Playable))
                 sim.SetBrain(c.Index, new ChaosBrain());

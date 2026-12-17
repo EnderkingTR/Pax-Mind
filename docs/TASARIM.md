@@ -401,7 +401,7 @@ Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kü
 
 **Parçalar:**
 - **`MapDefinition`:** Oyun boyunca değişmeyen veri: iller, ülkeler, komşuluklar, güç merkezleri. Harita pipeline'ının JSON çıktısından okunuyor ve yüklenirken tutarlılığı denetleniyor (örneğin komşulukların karşılıklı olması).
-- **`WorldState`:** Oyun sırasında değişen her şey. İl ve ülke dizileri halinde tutuluyor (§10.3, kural 7). Şimdilik yalnızca il sahibi, kontrol eden ve işgal bilgisi var. Değişen iller işaretleniyor, böylece Godot yalnızca onları yeniden boyuyor. `ComputeHash()` tüm durumun özetini çıkarıyor.
+- **`WorldState`:** Oyun sırasında değişen her şey. İl ve ülke dizileri halinde tutuluyor (§10.3, kural 7). Şimdilik il sahibi, kontrol eden, işgal bilgisi ve toplum (aşağıda) var. Değişen iller işaretleniyor, böylece Godot yalnızca onları yeniden boyuyor. `ComputeHash()` tüm durumun özetini çıkarıyor.
 - **Komutlar:** Oyuncunun ve AI'ın her eylemi bir `Command`.
   - Komut, uygulanacağı anda, herkes için aynı kurallarla denetleniyor (kural 7); reddedilen komut hiçbir şeyi değiştirmiyor.
   - Gönderilen komutlar bir sonraki tick'in başında uygulanıyor. Sıra: önce gönderen ülke, sonra gönderiliş sırası.
@@ -417,6 +417,16 @@ Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kü
   - Kare başına en fazla 8 gün simüle ediliyor; böylece ağır bir gün kare hızını düşürmüyor.
   - Sıra tabanlı mod ileride aynı `Tick()` çağrısını "turu bitir" ile N kez yapacak.
 
+- **Toplum (`People/`):**
+  - `SocietyDefinition`, `society.json` dosyasını okuyor ve haritayla uyumunu denetliyor:
+    - her oynanabilir ülke var mı,
+    - iller doğru ülkenin mi,
+    - il toplamları ülke nüfusunu tutuyor mu.
+  - `WorldState.Society` (`SocietyTable`), değişen nüfusu düz dizilerde tutuyor: ülke başına 24 hücre, çocuk sayısı, il başına kentli ve kırsal nüfus.
+  - `Aggregate` hücreleri tek bir eksende topluyor (§6.1'deki "görünüm"). Arayüz yalnızca bunu kullanıyor.
+  - Toplum durumu durum özetine (`ComputeHash`) dahil.
+  - Godot'da bir il seçilince ilin nüfusu ve kentli oranı, ayrıca ülkenin yaş, eğitim ve yerleşim görünümü gösteriliyor.
+
 **Test amaçlı parçalar:**
 - `DebugSetController`: bir ilin kontrolünü bir ülkeye veren geliştirici komutu.
 - `ChaosBrain`: rastgele komşu il kapan bir test beyni. Gerçek AI değil; çalıştırıcı ve testlerin komut akışı üretmesi için var.
@@ -426,11 +436,28 @@ Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kü
 - İlk tick'teki ısınma maliyeti hariç en kötü tick yaklaşık 0,04 ms.
 - Paralel ve tek iş parçacıklı koşular aynı durum özetini veriyor.
 
-**Testler:** `core/PaxMind.Core.Tests` (12 test). Kapsadıkları: harita yükleme, tarih, komut sırası, işgalin sahipliği değiştirmemesi, reddedilen komutun bir şey değiştirmemesi, kademelendirme, paralel ve tek iş parçacıklı koşuların aynı sonucu vermesi, farklı seed'lerin farklı tarih üretmesi.
+**Testler:** `core/PaxMind.Core.Tests` (21 test). Kapsadıkları:
+- harita yükleme ve tarih
+- komut sırası
+- işgalin sahipliği değiştirmemesi
+- reddedilen komutun bir şey değiştirmemesi
+- kademelendirme
+- paralel ve tek iş parçacıklı koşuların aynı sonucu vermesi
+- farklı seed'lerin farklı tarih üretmesi
+- toplum verisi:
+  - hücre indeksi
+  - nüfus ve il toplamlarının tutması
+  - görünümlerin yetişkin sayısını vermesi
+  - kentli oranının veriyle tutması
+  - akla yatkınlık (örneğin gençlerin daha eğitimli olması)
+  - bozuk verinin reddedilmesi
 
 **Henüz yok, sıradakiler:**
 - Modifier altyapısı (kaynağı kayıtlı etkiler, §10.2). İlk gerçek sistemle birlikte gelecek.
-- Toplum modeli: önce kesim eksenleri (§6.1) ve veri kaynakları kararlaştırılacak.
+- Toplum modelinin devamı:
+  - kimlik grupları (elle, §6.1)
+  - ideoloji, güven ve talepler (elle, §6.2)
+  - ilk gerçek sistem: haftalık kamuoyu
 - Kayıt ve yükleme.
 - Simülasyonu ayrı bir iş parçacığında çalıştırmak. Şu an Godot'nun ana iş parçacığında çalışıyor; tick'ler yeterince kısa.
 
@@ -527,3 +554,4 @@ Savaş operasyonel seviyede tutulur: bölgeler arası hareket eden ordular, ikma
   - **Elle düzeltme:** Kına ve Dihok, kaynak notlarıyla.
   - **Eğitim:** Kosova, Katar, Umman ve Suriye için elle tahmin.
   - **Bekleyen:** WorldPop'a geçiş (sunucusu erişilemiyordu).
+- **2026-12-17:** Toplum verisi çekirdekte (§10.5). `WorldState.Society` ülke başına 24 hücreyi, çocuk sayısını ve il nüfuslarını tutuyor. Arayüz hücreleri yalnızca eksen görünümleriyle gösteriyor. Ad alanı `PaxMind.Core.People`; `Society` adı `WorldState` özelliğiyle karışmasın diye seçildi.

@@ -1,9 +1,11 @@
+using System;
 using System.Globalization;
 using System.Text;
 using Godot;
 using PaxMind.Core;
 using PaxMind.Core.Ai;
 using PaxMind.Core.Map;
+using PaxMind.Core.People;
 using PaxMind.Map;
 using PaxMind.Sim;
 
@@ -40,7 +42,8 @@ public partial class Main : Node2D
     public override void _Ready()
     {
         _data = MapData.Load("res://assets/map");
-        _sim = new Simulation(new WorldState(_data.Definition), seed: 1);
+        var society = SocietyDefinition.Parse(FileAccess.GetFileAsString("res://assets/society/society.json"), _data.Definition);
+        _sim = new Simulation(new WorldState(_data.Definition, society), seed: 1);
         _clock = new GameClock(_sim);
         AddChild(_clock);
         _clock.DaysAdvanced += OnDaysAdvanced;
@@ -159,7 +162,7 @@ public partial class Main : Node2D
         AddChild(layer);
 
         // province info, top left
-        var panel = new PanelContainer { Position = new Vector2(16, 16), CustomMinimumSize = new Vector2(360, 0) };
+        var panel = new PanelContainer { Position = new Vector2(16, 16), CustomMinimumSize = new Vector2(400, 0) };
         panel.AddThemeStyleboxOverride("panel", PanelStyle());
         layer.AddChild(panel);
         _info = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
@@ -280,7 +283,15 @@ public partial class Main : Node2D
             _ => "",
         };
         sb.Append(CountryName(owner)).Append(kind).Append("\n\n");
-        sb.Append($"Alan: {p.AreaKm2:N0} km²\n");
+        sb.Append($"Alan: {Thousands(p.AreaKm2)} km²\n");
+        var people = World.Society;
+        if (people.Has(owner))
+        {
+            double pop = people.ProvincePopulation(id);
+            sb.Append($"Nüfus: {People(pop)}");
+            if (pop > 0) sb.Append($", kentli %{Percent(people.ProvinceUrban(id) / pop)}");
+            sb.Append('\n');
+        }
         if (p.Playable) sb.Append($"Komşu il: {p.Neighbors.Length}\n");
         int occupier = state.Occupier(id);
         if (occupier != MapDefinition.None)
@@ -301,6 +312,41 @@ public partial class Main : Node2D
             sb.Append($"Güç merkezi: {pc.Name} ({level})\n");
         }
         sb.Append($"İl kimliği: {p.Id}");
+        if (people.Has(owner)) DescribeCountry(sb, owner);
         return sb.ToString();
     }
+
+    /// <summary>The country's people seen along each axis (the "views" of TASARIM.md §6.1).</summary>
+    private void DescribeCountry(StringBuilder sb, int country)
+    {
+        var people = World.Society;
+        sb.Append($"\n\n{CountryName(country)}: {People(people.Population(country))}\n");
+        string View(SocietyAxis axis, string[] labels)
+        {
+            Span<double> sums = stackalloc double[Cells.Size(axis)];
+            people.Aggregate(country, axis, sums);
+            double total = 0;
+            foreach (double v in sums) total += v;
+            var parts = new string[labels.Length];
+            for (int i = 0; i < labels.Length; i++) parts[i] = $"{labels[i]} %{Percent(sums[i] / total)}";
+            return string.Join(" · ", parts);
+        }
+        sb.Append("Yetişkinler\n");
+        sb.Append("  ").Append(View(SocietyAxis.Age, ["18–29", "30–44", "45–64", "65+"])).Append('\n');
+        sb.Append("  ").Append(View(SocietyAxis.Education, ["düşük", "orta", "yüksek"])).Append(" eğitim\n");
+        sb.Append("  ").Append(View(SocietyAxis.Settlement, ["kentli", "kırsal"]));
+    }
+
+    private static string Percent(double share) => Math.Round(share * 100).ToString(CultureInfo.InvariantCulture);
+
+    private static string Thousands(double v)
+        => Math.Round(v).ToString("#,0", CultureInfo.InvariantCulture).Replace(',', '.');
+
+    /// <summary>"14,6 milyon", "520 bin", "870".</summary>
+    private static string People(double v) => v switch
+    {
+        >= 1e6 => (v / 1e6).ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',') + " milyon",
+        >= 1e4 => Math.Round(v / 1e3).ToString(CultureInfo.InvariantCulture) + " bin",
+        _ => Thousands(v),
+    };
 }

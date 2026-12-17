@@ -1,4 +1,5 @@
 using PaxMind.Core.Map;
+using PaxMind.Core.People;
 
 namespace PaxMind.Core;
 
@@ -20,13 +21,19 @@ public sealed class WorldState
 
     public ProvinceTable Provinces { get; }
 
+    /// <summary>The people of every country, split into cells (TASARIM.md §6.1).</summary>
+    public SocietyTable Society { get; }
+
     private readonly bool[] _changed;
     private readonly List<int> _changedList = [];
 
-    public WorldState(MapDefinition map)
+    public WorldState(MapDefinition map, SocietyDefinition society)
     {
+        if (!ReferenceEquals(society.Map, map))
+            throw new ArgumentException("the society data was loaded for a different map", nameof(society));
         Map = map;
         Provinces = new ProvinceTable(map, this);
+        Society = new SocietyTable(society);
         _changed = new bool[map.ProvinceCount + 1];
     }
 
@@ -55,6 +62,7 @@ public sealed class WorldState
         var h = new StateHasher();
         h.Add(Day);
         Provinces.HashInto(ref h);
+        Society.HashInto(ref h);
         return h.Value;
     }
 }
@@ -129,6 +137,7 @@ internal struct StateHasher
 
     public void Add(int v) => Add((ulong)(uint)v);
     public void Add(float v) => Add((ulong)BitConverter.SingleToUInt32Bits(v));
+    public void Add(double v) => Add(BitConverter.DoubleToUInt64Bits(v));
 
     public void Add(ulong v)
     {
