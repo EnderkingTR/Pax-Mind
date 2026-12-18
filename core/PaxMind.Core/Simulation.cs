@@ -61,6 +61,7 @@ public sealed class Simulation
         {
             AddSystem(new PublicOpinionSystem());
             AddSystem(new EconomySystem());
+            AddSystem(new ElectionSystem());
         }
     }
 
@@ -85,6 +86,7 @@ public sealed class Simulation
         ApplyCommands();
         long t1 = Stopwatch.GetTimestamp();
         if (_systems.Count > 0) RunPerCountry(_systemPhase);
+        World.Events.Flush();
         long t2 = Stopwatch.GetTimestamp();
         RunPerCountry(_aiPhase);
         CollectAiCommands();

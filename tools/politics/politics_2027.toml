@@ -20,6 +20,43 @@
 # Rule 5: no living real leader. Name sets leave out the first names of the leaders in office
 # so that a drawn name cannot be read as one of them.
 
+# ---- elections (§6.10) ---------------------------------------------------------------------
+# The next national election after 1 January 2027 and the term in years. DRAFT: dates of elections
+# that are due but not yet called are estimates (marked "est."); check before release.
+#   next     YYYY-MM-DD
+#   term     years until the following one
+#   decides  true if it decides who leads (the leader of the panel); false for a parliament that
+#            does not choose the leader (Jordan, Bahrain, Lebanon's president, Iran's Supreme Leader)
+# Countries not listed hold no national election that matters in the game (Gulf monarchies
+# without one, Syria's transition, Palestine, Yemen, Sanaa).
+# Countries with elections but no blocs get two draft blocs from build.py: the ruling camp (the
+# leader's views) and the opposition (the other side of the leader's views).
+
+[elections]
+ALB = { next = "2029-05-13", term = 4, decides = true }
+BGR = { next = "2028-10-01", term = 4, decides = true }   # est.; snap elections are frequent
+BHR = { next = "2030-11-16", term = 4, decides = false }
+BIH = { next = "2030-10-06", term = 4, decides = true }
+CYN = { next = "2030-10-20", term = 5, decides = true }
+CYP = { next = "2028-02-06", term = 5, decides = true }
+EGY = { next = "2029-12-10", term = 6, decides = true }
+GRC = { next = "2027-06-27", term = 4, decides = true }   # est.; due by summer 2027
+HRV = { next = "2028-04-16", term = 4, decides = true }
+IRN = { next = "2028-06-16", term = 4, decides = false }  # president, not the Supreme Leader
+IRQ = { next = "2029-11-11", term = 4, decides = true }
+ISR = { next = "2030-10-29", term = 4, decides = true }
+JOR = { next = "2028-09-10", term = 4, decides = false }
+KOS = { next = "2029-12-02", term = 4, decides = true }   # est.
+LBN = { next = "2030-05-12", term = 4, decides = false }  # parliament; the president is chosen by it for six years
+MDA = { next = "2028-10-22", term = 4, decides = true }
+MKD = { next = "2028-05-07", term = 4, decides = true }
+MNE = { next = "2027-06-13", term = 4, decides = true }   # est.
+ROU = { next = "2030-05-05", term = 5, decides = true }
+SRB = { next = "2027-04-04", term = 5, decides = true }   # est.; presidential
+SVN = { next = "2030-03-24", term = 4, decides = true }
+TRN = { next = "2031-12-14", term = 5, decides = true }
+TUR = { next = "2028-05-14", term = 5, decides = true }
+
 # ---- name sets --------------------------------------------------------------------------------
 
 [names.turkish]

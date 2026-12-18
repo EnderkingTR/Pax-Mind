@@ -29,6 +29,12 @@ public sealed record Bloc(string Key, string Name, string NameTr, BlocRole Role,
     public int AppealMask { get; } = Appeal.Aggregate(0, (m, g) => m | 1 << g);
 }
 
+/// <summary>When a country votes (§6.10).</summary>
+/// <param name="Next">Date of the first election after the start.</param>
+/// <param name="TermYears">Years until the following one.</param>
+/// <param name="Decides">True if the vote decides who leads; false for a parliament that does not choose the leader.</param>
+public sealed record ElectionRule(DateOnly Next, int TermYears, bool Decides);
+
 public sealed record NameSet(IReadOnlyList<string> Male, IReadOnlyList<string> Female, IReadOnlyList<string> Last);
 
 /// <summary>Starting political structure of one country.</summary>
@@ -49,7 +55,8 @@ public sealed record CountryPolitics(
     int LeaderOrigin,
     NameSet Names,
     double FemaleChance,
-    IReadOnlyList<Bloc> Blocs);
+    IReadOnlyList<Bloc> Blocs,
+    ElectionRule? Election);
 
 /// <summary>A decision a government can switch on or off (§6.7). Its effects become modifiers.</summary>
 /// <param name="Issue">Key of a common issue (§6.2); the effects are stronger where people rank it high.</param>
@@ -108,10 +115,11 @@ public sealed class PoliticsDefinition
     private sealed record EliteJson(double Power, double Loyalty);
     private sealed record LeaderJson(double[] Ideology, int[] Age, string? Origin);
     private sealed record BlocJson(string Key, string Name, string NameTr, string Role, double[] Ideology, List<string>? Appeal);
+    private sealed record ElectionJson(string Next, int Term, bool Decides);
     private sealed record CountryJson(
         string Tag, string Source, string Title, string TitleTr, bool Monarch,
         Dictionary<string, double> Regime, Dictionary<string, EliteJson> Elites, LeaderJson Leader,
-        string Names, double Female, List<BlocJson>? Blocs);
+        string Names, double Female, List<BlocJson>? Blocs, ElectionJson? Election);
 
     /// <summary>Parses politics.json and checks it against the map and the society (identity groups).</summary>
     public static PoliticsDefinition Parse(string json, MapDefinition map, SocietyDefinition society)
@@ -171,6 +179,15 @@ public sealed class PoliticsDefinition
                 (b.Appeal ?? []).Select(Group).ToArray())).ToList();
             if (blocs.Count > 0 && blocs.Count(b => b.Role == BlocRole.Government) != 1)
                 throw new InvalidDataException($"politics {c.Tag}: needs exactly one government bloc");
+            ElectionRule? election = null;
+            if (c.Election is { } el)
+            {
+                if (!DateOnly.TryParse(el.Next, System.Globalization.CultureInfo.InvariantCulture, out var next) || next < map.StartDate)
+                    throw new InvalidDataException($"politics {c.Tag}: bad election date '{el.Next}'");
+                if (el.Term < 2 || el.Term > 7) throw new InvalidDataException($"politics {c.Tag}: election term {el.Term}");
+                if (blocs.Count < 2) throw new InvalidDataException($"politics {c.Tag}: an election needs at least two blocs");
+                election = new ElectionRule(next, el.Term, el.Decides);
+            }
 
             byCountry[country.Index] = new CountryPolitics(
                 country.Index, c.Source, c.Title, c.TitleTr, c.Monarch, regime,
@@ -178,7 +195,7 @@ public sealed class PoliticsDefinition
                 Ideology("leader ideology", c.Leader.Ideology), c.Leader.Age[0], c.Leader.Age[1],
                 c.Leader.Origin is null ? -1 : Group(c.Leader.Origin),
                 new NameSet(names.Male, names.Female ?? [], names.Last),
-                Unit("female", c.Female), blocs);
+                Unit("female", c.Female), blocs, election);
         }
 
         foreach (var c in map.Countries)

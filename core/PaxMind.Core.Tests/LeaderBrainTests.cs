@@ -80,7 +80,7 @@ public class LeaderBrainTests
         sim.SetBrain(tur, null); // the player's country: no AI
         Run(sim, 400);
 
-        var events = sim.World.Events.All;
+        var events = sim.World.Events.All.Where(e => e.Kind is EventKind.PolicyEnacted or EventKind.PolicyRepealed).ToList();
         Assert.NotEmpty(events);
         Assert.DoesNotContain(events, e => e.Country == tur);
         Assert.All(events, e => Assert.NotEqual(Motive.None, e.Motive));

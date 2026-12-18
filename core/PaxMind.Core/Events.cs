@@ -1,6 +1,14 @@
 namespace PaxMind.Core;
 
-public enum EventKind { PolicyEnacted, PolicyRepealed }
+public enum EventKind
+{
+    PolicyEnacted,
+    PolicyRepealed,
+    /// <summary>An election was held; Subject is the winning bloc's key.</summary>
+    Election,
+    /// <summary>The government changed hands; Subject is the new government bloc's key.</summary>
+    GovernmentChanged,
+}
 
 /// <summary>Why a government did something, as far as the decision maker says. The player gives none.</summary>
 public enum Motive { None, Support, Conviction, Budget }
@@ -18,6 +26,13 @@ public sealed class EventLog
     public const int Capacity = 1000;
 
     private readonly List<WorldEvent> _events = [];
+    private readonly List<WorldEvent>[] _pending; // per country, from the parallel phases
+
+    internal EventLog(int countries)
+    {
+        _pending = new List<WorldEvent>[countries];
+        for (int c = 0; c < countries; c++) _pending[c] = [];
+    }
 
     /// <summary>Events ever recorded, including dropped ones.</summary>
     public long Total { get; private set; }
@@ -36,6 +51,19 @@ public sealed class EventLog
         if (_events.Count == Capacity) _events.RemoveAt(0);
         _events.Add(e);
         Total++;
+    }
+
+    /// <summary>Records an event from a per-country phase. It joins the log at <see cref="Flush"/>.</summary>
+    internal void Post(int country, WorldEvent e) => _pending[country].Add(e);
+
+    /// <summary>Moves posted events into the log in country order, so the order never depends on threads.</summary>
+    internal void Flush()
+    {
+        foreach (var list in _pending)
+        {
+            foreach (var e in list) Add(e);
+            list.Clear();
+        }
     }
 
     internal void HashInto(ref StateHasher h)

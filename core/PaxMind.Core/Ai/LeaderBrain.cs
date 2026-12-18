@@ -22,10 +22,7 @@ public static class Coalition
         int n = soc.CellsOf(country);
         double width = pol.Settings(country).Coalition;
         var leader = pol.LeaderOf(country)!;
-        int government = -1;
-        var blocs = pol.Definition.For(country)!.Blocs;
-        for (int b = 0; b < blocs.Count; b++)
-            if (blocs[b].Role == BlocRole.Government) government = b;
+        int government = pol.GovernmentBloc(country);
 
         double people = 0, backing = 0;
         for (int i = 0; i < n; i++) people += soc.People(country, i);

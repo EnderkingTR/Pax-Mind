@@ -156,6 +156,14 @@
     "budget_pressure": {
       "title": "Bütçe baskısı",
       "text": "Paranın hükümet için ne kadar değerli olduğu. Açık %3'ün, borç %60'ın üstüne çıktıkça artar. Baskı yüksekse liderler pahalı politikalardan kaçınır, gerekirse kaldırır."
+    },
+    "election": {
+      "title": "Seçim",
+      "text": "Ülkenin bir sonraki ulusal seçimi. İnsanlar oy niyetlerine göre oy verir; aktif kesimler sandığa daha çok gider. En çok oyu alan blok kazanır. Kazanan iktidarda değilse hükümet el değiştirir ve bloğun lideri göreve gelir. Bazı seçimler lideri belirlemez: krallıklarda meclis ya da İran'da cumhurbaşkanı seçimi gibi."
+    },
+    "announced_result": {
+      "title": "Gerçek oylar ve açıklanan sonuç",
+      "text": "Seçimler ne kadar az serbestse açıklanan sonuç iktidar lehine o kadar kayar: baskı, medya, sayım. Kayma, rejimin seçim ayarına göre hesaplanır. Serbest bir seçimde ikisi aynıdır."
     }
   }
 }

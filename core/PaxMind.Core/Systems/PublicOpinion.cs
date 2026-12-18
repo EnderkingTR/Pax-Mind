@@ -86,7 +86,7 @@ public static class PublicOpinion
                 double d = (Math.Abs(e - bloc.Ideology[0]) + Math.Abs(val - bloc.Ideology[1]) + Math.Abs(a - bloc.Ideology[2])) / 3;
                 double w = Math.Exp(-BlocSharpness * d);
                 if (bloc.AppealMask != 0) w *= (bloc.AppealMask >> identity & 1) != 0 ? AppealBonus : OutsiderFactor;
-                if (bloc.Role == Politics.BlocRole.Government) w *= GovernmentFloor + GovernmentSlope * approval;
+                if (b == world.Politics.GovernmentBloc(country)) w *= GovernmentFloor + GovernmentSlope * approval;
                 weights[b] = w;
                 sum += w;
             }

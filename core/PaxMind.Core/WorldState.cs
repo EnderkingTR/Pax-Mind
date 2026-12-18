@@ -38,7 +38,7 @@ public sealed class WorldState
     public ModifierTable Modifiers { get; }
 
     /// <summary>What has happened lately: policies enacted and repealed...</summary>
-    public EventLog Events { get; } = new();
+    public EventLog Events { get; }
 
     private readonly bool[] _changed;
     private readonly List<int> _changedList = [];
@@ -57,6 +57,7 @@ public sealed class WorldState
         Society = new SocietyTable(society, politics);
         Politics = new PoliticsTable(politics, seed);
         Modifiers = new ModifierTable(map.CountryCount);
+        Events = new EventLog(map.CountryCount);
         Economy = new EconomyTable(economy);
         // approval and bloc support start where views and trust put them
         for (int c = 0; c < map.CountryCount; c++) PublicOpinion.Step(this, c, settle: true);

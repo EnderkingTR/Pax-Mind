@@ -561,8 +561,38 @@ public partial class Main : Node2D
     {
         EventKind.PolicyEnacted => $"{Esc(PolicyName(e.Subject))} yürürlüğe kondu",
         EventKind.PolicyRepealed => $"{Esc(PolicyName(e.Subject))} kaldırıldı",
+        EventKind.Election => $"seçimde {Esc(BlocName(e.Country, e.Subject))} birinci",
+        EventKind.GovernmentChanged => $"iktidar değişti, {Esc(BlocName(e.Country, e.Subject))} göreve başladı",
         _ => e.Subject,
     };
+
+    private string BlocName(int country, string key) => _politics.For(country)?.Blocs.FirstOrDefault(b => b.Key == key)?.NameTr ?? key;
+
+    /// <summary>Next and last election of a country (§6.10), with the true votes where the result was bent.</summary>
+    private void DescribeElections(StringBuilder sb, int country)
+    {
+        var pol = World.Politics;
+        var def = _politics.For(country)!;
+        if (def.Election is not { } rule)
+        {
+            sb.Append($"{T("election", "Seçim")}: yapılmıyor\n\n");
+            return;
+        }
+        string faint = InkFaint.ToHtml(false);
+        sb.Append($"{T("election", "Sonraki seçim")}: {FormatDate(Def.StartDate.AddDays(pol.NextElectionDay(country)))}");
+        if (!rule.Decides) sb.Append($" [color=#{faint}](lideri belirlemez)[/color]");
+        sb.Append('\n');
+        if (pol.LastElection(country) is { } r)
+        {
+            string Shares(IReadOnlyList<double> v) => string.Join(" · ", def.Blocs.Select((b, i) => $"{Esc(b.NameTr)}\u00A0%{Percent(v[i])}"));
+            sb.Append($"Son seçim, {FormatDate(Def.StartDate.AddDays(r.Day))}: katılım %{Percent(r.Turnout)}\n");
+            sb.Append($"  {Shares(r.Announced)}\n");
+            if (r.Votes.Zip(r.Announced).Any(x => Math.Abs(x.First - x.Second) >= 0.01))
+                sb.Append($"  [color=#{faint}]{T("announced_result", "gerçek oylar")}: {Shares(r.Votes)}[/color]\n");
+            if (r.Changed) sb.Append("  İktidar el değiştirdi.\n");
+        }
+        sb.Append('\n');
+    }
 
     private string PolicyName(string key) => _politics.FindPolicy(key)?.NameTr ?? key;
 
@@ -684,6 +714,7 @@ public partial class Main : Node2D
         sb.Append($"  {Leanings(leader.Ideology[0], leader.Ideology[1], leader.Ideology[2])}\n");
         sb.Append($"  {T("conviction", "inanç")}\u00A0%{Percent(leader.Conviction)}");
         sb.Append(country == _player ? " · yönetimde sen varsın\n\n" : " · yapay zekâ yönetiyor\n\n");
+        DescribeElections(sb, country);
         sb.Append(T("elites", "Elitler")).Append('\n');
         foreach (var k in Enum.GetValues<EliteKind>().Where(k => pol.HasElite(country, k)).OrderByDescending(k => pol.ElitePower(country, k)))
             sb.Append($"  {EliteNames[k]}: güç\u00A0%{Percent(pol.ElitePower(country, k))} · sadakat\u00A0%{Percent(pol.EliteLoyalty(country, k))}\n");
@@ -773,7 +804,7 @@ public partial class Main : Node2D
             sb.Append('\n').Append(T("vote_intention", "Oy niyeti")).Append('\n');
             for (int i = 0; i < blocs.Count; i++)
             {
-                string role = blocs[i].Role == BlocRole.Government ? " (iktidar)" : "";
+                string role = i == World.Politics.GovernmentBloc(country) ? " (iktidar)" : "";
                 sb.Append($"  {Esc(blocs[i].NameTr)}{role}\u00A0%{Percent(people.MeanSupport(country, i))}\n");
             }
         }

@@ -388,6 +388,36 @@ Kullanıcı dört konuda da önerilen seçeneği seçti:
 - Ekonomi sekmesi: GSYİH ve kişi başı, büyüme, enflasyon, işsizlik (gençler dahil), bütçe, açık, borç ve bütçe baskısı. Değer başlangıçtan ayrıldıysa başlangıç değeri de gösterilir.
 - Politika listesinde maliyetler, ipucunda maliyet ve büyüme etkisi yer alır.
 
+### 6.10 Seçimler (kesinleşti ve ilk sürümü uygulandı, 2026-12-18; takvim ve sayılar taslak)
+
+Kullanıcı dört konuda da önerilen seçeneği seçti:
+- Seçimi olan her ülkede seçim var; bloğu yazılmamış ülkelere taslak bloklar türetilir.
+- Takvim gerçek, veri dosyasında yazılı.
+- Oyuncu seçimi kaybederse oyun sürer, yeni hükümet gelir (şimdilik Devlet Modu gibi).
+- Rejim ayarı açıklanan sonucu çarpıtır.
+
+**Takvim** (`politics_2027.toml`, `[elections]`): 23 ülkede bir sonraki ulusal seçim, dönem süresi ve `decides` alanı.
+- `decides = false`: seçim lideri belirlemez. Ürdün ve Bahreyn'de meclis, Lübnan'da meclis (cumhurbaşkanını o seçer), İran'da cumhurbaşkanı seçimi (Dinî Lider değişmez).
+- Seçimi olmayan ülkeler: Körfez monarşileri (Bahreyn dışında), geçiş dönemindeki Suriye, Filistin, Yemen ve Sana.
+- Tarihi henüz belli olmayan seçimler tahmindir ("est.").
+- Erken seçim ileride bir karar olarak eklenebilir.
+
+**Taslak bloklar:** Bloğu yazılmamış ve seçimi olan 18 ülkede `build.py` iki kamp türetir. Biri liderin görüşü, öteki onun karşı tarafı (−0,6 × liderin görüşü). Adları, iki kampın en çok ayrıştığı eksenden gelir: "Muhafazakâr kamp" / "Laik-liberal kamp", "Devletçi" / "Piyasacı", "Düzen yanlısı" / "Özgürlükçü". Adlar iktidar ya da muhalefet demez, çünkü seçimle yer değiştirebilirler. Gerçek bloklar yazıldıkça taslaklar kalkar.
+
+**Model** (`Systems/Elections.cs`):
+- İnsanlar oy niyetlerine göre oy verir.
+- Katılım = 0,45 + 0,5 × aktivizm. Aktif kesimler sandığa daha çok gider.
+- **Çarpıtma:** İktidar bloğu, kalan oyların 0,8 × (1 − seçim ayarı)² kadarını kazanır; diğerleri orantılı küçülür. Örnekler: Yunanistan (0,9) neredeyse hiç kaymaz; Türkiye (0,45) %53 → %64; Mısır (0,15) %71 → %88; İran (0,15) %18 → %65.
+- En çok açıklanan oyu alan blok kazanır. Koalisyon pazarlığı yok; çoğunluk ve meclis aritmetiği sonra gelebilir.
+- **İktidar değişimi:** Seçim lideri belirliyorsa ve kazanan iktidarda değilse, kazanan blok iktidara geçer. Bloğun görüşleriyle yeni bir kurgusal lider çekilir (seed ile). Politikalar kalır; yeni lider ayda bir onları yeniden tartar.
+- Sonuç ve iktidar değişimi olay kaydına yazılır. Olaylar ülke başına biriktirilip ülke sırasıyla kayda geçer, böylece paralel çalışma sonucu değiştirmez.
+
+**Arayüz:**
+- Yönetim sekmesinde sonraki seçim tarihi, son seçimin açıklanan sonucu ve katılımı görünür. Sonuç çarpıtılmışsa gerçek oylar soluk renkle altında yazar.
+- Seçimler ve iktidar değişimleri haber panelinde de çıkar.
+
+**İlk on yılda (AI liderlerle):** Balkan demokrasilerinde iktidar sık değişiyor; Yunanistan'da üç seçimde iki kez. Türkiye'de ittifak kazanıyor; Mısır, İran ve Transdinyester'de sonuç çarpıtma sayesinde değişmiyor. Kuzey Makedonya'da iktidara gelen laik-liberal kamp din eğitimini kaldırdı.
+
 ## 7. Bilgi Savaşı ve Dış Müdahale
 
 Ülkeler birbirinin iç işlerine karışabilir. Modern çağın ana aracı bilgidir.
@@ -626,7 +656,7 @@ Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kü
 - İlk tick'teki ısınma maliyeti hariç en kötü tick yaklaşık 0,04 ms.
 - Paralel ve tek iş parçacıklı koşular aynı durum özetini veriyor.
 
-**Testler:** `core/PaxMind.Core.Tests` (61 test). Kapsadıkları:
+**Testler:** `core/PaxMind.Core.Tests` (64 test). Kapsadıkları:
 - harita yükleme ve tarih
 - komut sırası
 - işgalin sahipliği değiştirmemesi
@@ -723,6 +753,11 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - [ ] Bütçe tahminlerinin (gelir, harcama, borç) gözden geçirilmesi ve mümkünse açık bir kaynağa dayandırılması (§6.9, `tools/economy/economy_2027.toml`)
 - [ ] Ekonomi modelinin sayıları taslak. Enflasyon kendiliğinden düşmüyor; para politikası yok. Türkiye ve İran'da %35–42 enflasyon olduğu gibi kalıyor (§6.9).
 - [ ] Ekonomi verisi 2025 değerleri; 2027'ye taşınmadı. Oyun çıkmadan önce güncellenmeli (§6.9).
+- [ ] Seçim takvimi taslak; tarihi belli olmayan seçimler tahmin (§6.10). Bulgaristan'da erken seçimler sık.
+- [ ] 18 ülkenin blokları türetilmiş taslak; gerçek siyasi kamplar yazılmalı (§6.10).
+- [ ] Seçimlerde koalisyon ve meclis aritmetiği yok; en çok oyu alan kazanıyor. İsrail ve Balkanlar için yetersiz (§6.10).
+- [ ] Çarpıtılmış seçime tepki (protesto, meşruiyet kaybı) ve erken seçim kararı yok (§6.10).
+- [ ] Lider/İktidar Modu'nda seçim kaybı oyunu bitirmeli; mod seçimi henüz yok (§5.1).
 - [ ] AI liderin karar sayıları (365 günlük ufuk, 0,4 puan eşiği, inanç ağırlığı 0,5, 90 günlük bekleme) taslak; gözlemci moduyla ayarlanmalı (§6.8)
 - [ ] Siyasi yapı taslağının gözden geçirilmesi (§6.6, `tools/politics/politics_2027.toml`): rejim ayarları ve etiketleri, elitlerin gücü ve sadakati
 - [ ] İsrail'de iktidar kampı Ocak 2027 için kontrol edilmeli (seçimler Ekim 2026'ya kadar). Haritadaki gibi diğer ülkelerin durumu da çıkıştan önce güncellenmeli (§6.6).
@@ -809,3 +844,4 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 
   Ayrıca bir politikaya değiştirildikten sonra 90 gün dokunulamıyor; kural oyuncu ve AI için aynı. Kararlar gerekçesiyle olay kaydına yazılıyor ve arayüzde görünüyor. Çalıştırıcıya `--ai`, Godot'ya `--player=` eklendi. 56 test geçiyor, simülasyon deterministik.
 - **2026-12-18:** Aylık ekonomi uygulandı (§6.9). Kullanıcı dört konuda da önerilen seçeneği seçti: bütçe ve üç gösterge, hissedilen koşullar modifier olarak, açık veri, seçimler sonraki oturumda. IMF verisi, ticari kullanım için yazılı izin istediği için kullanılmadı; sert sayılar Dünya Bankası'ndan, bütçe elle yazılmış taslak. Politikaların maliyeti var. AI liderler maliyeti hem halkın hissedeceği enflasyon üzerinden hem de bütçe baskısıyla tartıyor; karar gerekçelerine "bütçe için" eklendi. Godot'da Ekonomi sekmesi var. 61 test geçiyor, simülasyon deterministik, ortalama tick 0,3 ms'nin altında.
+- **2026-12-18:** Seçimler uygulandı (§6.10). Kullanıcı dört konuda da önerilen seçeneği seçti: seçimi olan her ülkede seçim ve eksik bloklar için türetilmiş taslak, gerçek takvim veri dosyasında, kaybedince oyunun sürmesi ve yeni hükümet, rejim ayarına göre çarpıtılan sonuç. İktidar bloğu artık değişebilir (`PoliticsTable.GovernmentBloc`). Sistemler olayları ülke başına biriktirir, ülke sırasıyla kayda geçirir. Taslak kampların adları iktidar ya da muhalefet değil görüş bildirir, çünkü seçimle yer değiştirebilirler. 64 test geçiyor, simülasyon deterministik.

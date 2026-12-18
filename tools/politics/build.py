@@ -106,6 +106,43 @@ def country(tag: str, c: dict, name_sets: dict, identities: list[str]) -> dict:
     }
 
 
+def election(tag: str, e: dict | None) -> dict | None:
+    if e is None:
+        return None
+    if set(e) != {"next", "term", "decides"}:
+        raise BuildError(f"elections.{tag}: needs next, term, decides")
+    import datetime
+    try:
+        day = datetime.date.fromisoformat(e["next"])
+    except (TypeError, ValueError):
+        raise BuildError(f"elections.{tag}: next must be YYYY-MM-DD")
+    if not datetime.date(2027, 1, 1) <= day <= datetime.date(2035, 12, 31):
+        raise BuildError(f"elections.{tag}: {day} is outside 2027-2035")
+    if not isinstance(e["term"], int) or not 2 <= e["term"] <= 7:
+        raise BuildError(f"elections.{tag}: term must be 2..7 years")
+    return {"next": day.isoformat(), "term": e["term"], "decides": bool(e["decides"])}
+
+
+CAMP_NAMES = (  # by the axis on which the two camps differ most: (negative side, positive side)
+    (("statist", "Statist camp", "Devletçi kamp"), ("market", "Market camp", "Piyasacı kamp")),
+    (("conservative", "Conservative camp", "Muhafazakâr kamp"), ("secular", "Secular-liberal camp", "Laik-liberal kamp")),
+    (("order", "Law-and-order camp", "Düzen yanlısı kamp"), ("liberty", "Liberty camp", "Özgürlükçü kamp")),
+)
+
+
+def draft_blocs(leader: list[float]) -> list[dict]:
+    """Two camps for a country whose blocs are not written yet: the leader's and the other side.
+    Names say what a camp stands for, not whether it rules, because elections can swap them."""
+    other = [round(max(-1.0, min(1.0, -0.6 * x)), 2) for x in leader]
+    axis = max(range(3), key=lambda i: abs(leader[i] - other[i]))
+    out = []
+    for role, ideo in (("government", list(leader)), ("opposition", other)):
+        key, name, name_tr = CAMP_NAMES[axis][1 if ideo[axis] > (leader[axis] + other[axis]) / 2 else 0]
+        out.append({"key": key, "name": name, "name_tr": name_tr, "role": role,
+                    "ideology": ideo, "appeal": [], "draft": True})
+    return out
+
+
 def effect(where: str, e: dict, identities: set[str]) -> dict:
     known = {"stat", "value", "lean", "target", "fade", "lasting"}
     if set(e) - known:
@@ -157,6 +194,7 @@ def policies(cfg: dict, issues: set[str], identities: set[str]) -> list[dict]:
 def main() -> int:
     cfg = tomllib.loads((HERE / "politics_2027.toml").read_text(encoding="utf-8"))
     name_sets = cfg.pop("names")
+    elections = cfg.pop("elections", {})
     for key, s in name_sets.items():
         for part in ("male", "last"):
             if not s.get(part):
@@ -170,7 +208,13 @@ def main() -> int:
     if unknown or missing:
         raise BuildError(f"countries: unknown {sorted(unknown)}, missing {sorted(missing)}")
 
+    if set(elections) - set(playable):
+        raise BuildError(f"elections: unknown countries {sorted(set(elections) - set(playable))}")
     out = [country(tag, cfg[tag], name_sets, society.get(tag, [])) for tag in playable]
+    for c in out:
+        c["election"] = election(c["tag"], elections.get(c["tag"]))
+        if c["election"] and not c["blocs"]:
+            c["blocs"] = draft_blocs(c["leader"]["ideology"])
     used = {c["names"] for c in out}
     # an issue every country shares; a policy on a local issue would need a country filter
     common = set.intersection(*({i["key"] for i in c["opinion"]["issues"]} for c in society_doc["countries"]))

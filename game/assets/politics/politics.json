@@ -606,7 +606,39 @@
    },
    "names": "albanian",
    "female": 0.2,
-   "blocs": []
+   "blocs": [
+    {
+     "key": "secular",
+     "name": "Secular-liberal camp",
+     "name_tr": "Laik-liberal kamp",
+     "role": "government",
+     "ideology": [
+      0.0,
+      0.2,
+      -0.1
+     ],
+     "appeal": [],
+     "draft": true
+    },
+    {
+     "key": "conservative",
+     "name": "Conservative camp",
+     "name_tr": "Muhafazakâr kamp",
+     "role": "opposition",
+     "ideology": [
+      -0.0,
+      -0.12,
+      0.06
+     ],
+     "appeal": [],
+     "draft": true
+    }
+   ],
+   "election": {
+    "next": "2029-05-13",
+    "term": 4,
+    "decides": true
+   }
   },
   {
    "tag": "ARE",
@@ -656,7 +688,8 @@
    },
    "names": "arabic",
    "female": 0.0,
-   "blocs": []
+   "blocs": [],
+   "election": null
   },
   {
    "tag": "BGR",
@@ -710,7 +743,39 @@
    },
    "names": "bulgarian",
    "female": 0.2,
-   "blocs": []
+   "blocs": [
+    {
+     "key": "market",
+     "name": "Market camp",
+     "name_tr": "Piyasacı kamp",
+     "role": "government",
+     "ideology": [
+      0.1,
+      0.0,
+      -0.1
+     ],
+     "appeal": [],
+     "draft": true
+    },
+    {
+     "key": "statist",
+     "name": "Statist camp",
+     "name_tr": "Devletçi kamp",
+     "role": "opposition",
+     "ideology": [
+      -0.06,
+      -0.0,
+      0.06
+     ],
+     "appeal": [],
+     "draft": true
+    }
+   ],
+   "election": {
+    "next": "2028-10-01",
+    "term": 4,
+    "decides": true
+   }
   },
   {
    "tag": "BHR",
@@ -760,7 +825,39 @@
    },
    "names": "arabic",
    "female": 0.0,
-   "blocs": []
+   "blocs": [
+    {
+     "key": "order",
+     "name": "Law-and-order camp",
+     "name_tr": "Düzen yanlısı kamp",
+     "role": "government",
+     "ideology": [
+      0.0,
+      -0.3,
+      -0.9
+     ],
+     "appeal": [],
+     "draft": true
+    },
+    {
+     "key": "liberty",
+     "name": "Liberty camp",
+     "name_tr": "Özgürlükçü kamp",
+     "role": "opposition",
+     "ideology": [
+      -0.0,
+      0.18,
+      0.54
+     ],
+     "appeal": [],
+     "draft": true
+    }
+   ],
+   "election": {
+    "next": "2030-11-16",
+    "term": 4,
+    "decides": false
+   }
   },
   {
    "tag": "BIH",
@@ -814,7 +911,39 @@
    },
    "names": "bosniak",
    "female": 0.1,
-   "blocs": []
+   "blocs": [
+    {
+     "key": "conservative",
+     "name": "Conservative camp",
+     "name_tr": "Muhafazakâr kamp",
+     "role": "government",
+     "ideology": [
+      -0.1,
+      -0.2,
+      -0.2
+     ],
+     "appeal": [],
+     "draft": true
+    },
+    {
+     "key": "secular",
+     "name": "Secular-liberal camp",
+     "name_tr": "Laik-liberal kamp",
+     "role": "opposition",
+     "ideology": [
+      0.06,
+      0.12,
+      0.12
+     ],
+     "appeal": [],
+     "draft": true
+    }
+   ],
+   "election": {
+    "next": "2030-10-06",
+    "term": 4,
+    "decides": true
+   }
   },
   {
    "tag": "CYN",
@@ -868,7 +997,39 @@
    },
    "names": "turkish",
    "female": 0.1,
-   "blocs": []
+   "blocs": [
+    {
+     "key": "secular",
+     "name": "Secular-liberal camp",
+     "name_tr": "Laik-liberal kamp",
+     "role": "government",
+     "ideology": [
+      -0.1,
+      0.3,
+      0.1
+     ],
+     "appeal": [],
+     "draft": true
+    },
+    {
+     "key": "conservative",
+     "name": "Conservative camp",
+     "name_tr": "Muhafazakâr kamp",
+     "role": "opposition",
+     "ideology": [
+      0.06,
+      -0.18,
+      -0.06
+     ],
+     "appeal": [],
+     "draft": true
+    }
+   ],
+   "election": {
+    "next": "2030-10-20",
+    "term": 5,
+    "decides": true
+   }
   },
   {
    "tag": "CYP",
@@ -922,7 +1083,39 @@
    },
    "names": "greek",
    "female": 0.15,
-   "blocs": []
+   "blocs": [
+    {
+     "key": "market",
+     "name": "Market camp",
+     "name_tr": "Piyasacı kamp",
+     "role": "government",
+     "ideology": [
+      0.2,
+      -0.1,
+      0.0
+     ],
+     "appeal": [],
+     "draft": true
+    },
+    {
+     "key": "statist",
+     "name": "Statist camp",
+     "name_tr": "Devletçi kamp",
+     "role": "opposition",
+     "ideology": [
+      -0.12,
+      0.06,
+      -0.0
+     ],
+     "appeal": [],
+     "draft": true
+    }
+   ],
+   "election": {
+    "next": "2028-02-06",
+    "term": 5,
+    "decides": true
+   }
   },
   {
    "tag": "EGY",
@@ -1005,7 +1198,12 @@
      ],
      "appeal": []
     }
-   ]
+   ],
+   "election": {
+    "next": "2029-12-10",
+    "term": 6,
+    "decides": true
+   }
   },
   {
    "tag": "GRC",
@@ -1096,7 +1294,12 @@
      ],
      "appeal": []
     }
-   ]
+   ],
+   "election": {
+    "next": "2027-06-27",
+    "term": 4,
+    "decides": true
+   }
   },
   {
    "tag": "HRV",
@@ -1150,7 +1353,39 @@
    },
    "names": "croatian",
    "female": 0.15,
-   "blocs": []
+   "blocs": [
+    {
+     "key": "conservative",
+     "name": "Conservative camp",
+     "name_tr": "Muhafazakâr kamp",
+     "role": "government",
+     "ideology": [
+      0.2,
+      -0.3,
+      -0.1
+     ],
+     "appeal": [],
+     "draft": true
+    },
+    {
+     "key": "secular",
+     "name": "Secular-liberal camp",
+     "name_tr": "Laik-liberal kamp",
+     "role": "opposition",
+     "ideology": [
+      -0.12,
+      0.18,
+      0.06
+     ],
+     "appeal": [],
+     "draft": true
+    }
+   ],
+   "election": {
+    "next": "2028-04-16",
+    "term": 4,
+    "decides": true
+   }
   },
   {
    "tag": "IRN",
@@ -1225,7 +1460,12 @@
      ],
      "appeal": []
     }
-   ]
+   ],
+   "election": {
+    "next": "2028-06-16",
+    "term": 4,
+    "decides": false
+   }
   },
   {
    "tag": "IRQ",
@@ -1283,7 +1523,39 @@
    },
    "names": "arabic",
    "female": 0.0,
-   "blocs": []
+   "blocs": [
+    {
+     "key": "conservative",
+     "name": "Conservative camp",
+     "name_tr": "Muhafazakâr kamp",
+     "role": "government",
+     "ideology": [
+      -0.3,
+      -0.5,
+      -0.3
+     ],
+     "appeal": [],
+     "draft": true
+    },
+    {
+     "key": "secular",
+     "name": "Secular-liberal camp",
+     "name_tr": "Laik-liberal kamp",
+     "role": "opposition",
+     "ideology": [
+      0.18,
+      0.3,
+      0.18
+     ],
+     "appeal": [],
+     "draft": true
+    }
+   ],
+   "election": {
+    "next": "2029-11-11",
+    "term": 4,
+    "decides": true
+   }
   },
   {
    "tag": "ISR",
@@ -1378,7 +1650,12 @@
       "arab"
      ]
     }
-   ]
+   ],
+   "election": {
+    "next": "2030-10-29",
+    "term": 4,
+    "decides": true
+   }
   },
   {
    "tag": "JOR",
@@ -1436,7 +1713,39 @@
    },
    "names": "arabic",
    "female": 0.0,
-   "blocs": []
+   "blocs": [
+    {
+     "key": "order",
+     "name": "Law-and-order camp",
+     "name_tr": "Düzen yanlısı kamp",
+     "role": "government",
+     "ideology": [
+      -0.1,
+      -0.3,
+      -0.5
+     ],
+     "appeal": [],
+     "draft": true
+    },
+    {
+     "key": "liberty",
+     "name": "Liberty camp",
+     "name_tr": "Özgürlükçü kamp",
+     "role": "opposition",
+     "ideology": [
+      0.06,
+      0.18,
+      0.3
+     ],
+     "appeal": [],
+     "draft": true
+    }
+   ],
+   "election": {
+    "next": "2028-09-10",
+    "term": 4,
+    "decides": false
+   }
   },
   {
    "tag": "KOS",
@@ -1490,7 +1799,39 @@
    },
    "names": "albanian",
    "female": 0.25,
-   "blocs": []
+   "blocs": [
+    {
+     "key": "statist",
+     "name": "Statist camp",
+     "name_tr": "Devletçi kamp",
+     "role": "government",
+     "ideology": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "appeal": [],
+     "draft": true
+    },
+    {
+     "key": "market",
+     "name": "Market camp",
+     "name_tr": "Piyasacı kamp",
+     "role": "opposition",
+     "ideology": [
+      0.12,
+      -0.0,
+      -0.0
+     ],
+     "appeal": [],
+     "draft": true
+    }
+   ],
+   "election": {
+    "next": "2029-12-02",
+    "term": 4,
+    "decides": true
+   }
   },
   {
    "tag": "KWT",
@@ -1544,7 +1885,8 @@
    },
    "names": "arabic",
    "female": 0.0,
-   "blocs": []
+   "blocs": [],
+   "election": null
   },
   {
    "tag": "LBN",
@@ -1602,7 +1944,39 @@
    },
    "names": "arabic",
    "female": 0.0,
-   "blocs": []
+   "blocs": [
+    {
+     "key": "order",
+     "name": "Law-and-order camp",
+     "name_tr": "Düzen yanlısı kamp",
+     "role": "government",
+     "ideology": [
+      0.1,
+      -0.1,
+      -0.2
+     ],
+     "appeal": [],
+     "draft": true
+    },
+    {
+     "key": "liberty",
+     "name": "Liberty camp",
+     "name_tr": "Özgürlükçü kamp",
+     "role": "opposition",
+     "ideology": [
+      -0.06,
+      0.06,
+      0.12
+     ],
+     "appeal": [],
+     "draft": true
+    }
+   ],
+   "election": {
+    "next": "2030-05-12",
+    "term": 4,
+    "decides": false
+   }
   },
   {
    "tag": "MDA",
@@ -1656,7 +2030,39 @@
    },
    "names": "romanian",
    "female": 0.4,
-   "blocs": []
+   "blocs": [
+    {
+     "key": "secular",
+     "name": "Secular-liberal camp",
+     "name_tr": "Laik-liberal kamp",
+     "role": "government",
+     "ideology": [
+      0.2,
+      0.3,
+      0.3
+     ],
+     "appeal": [],
+     "draft": true
+    },
+    {
+     "key": "conservative",
+     "name": "Conservative camp",
+     "name_tr": "Muhafazakâr kamp",
+     "role": "opposition",
+     "ideology": [
+      -0.12,
+      -0.18,
+      -0.18
+     ],
+     "appeal": [],
+     "draft": true
+    }
+   ],
+   "election": {
+    "next": "2028-10-22",
+    "term": 4,
+    "decides": true
+   }
   },
   {
    "tag": "MKD",
@@ -1710,7 +2116,39 @@
    },
    "names": "macedonian",
    "female": 0.2,
-   "blocs": []
+   "blocs": [
+    {
+     "key": "conservative",
+     "name": "Conservative camp",
+     "name_tr": "Muhafazakâr kamp",
+     "role": "government",
+     "ideology": [
+      0.1,
+      -0.2,
+      -0.2
+     ],
+     "appeal": [],
+     "draft": true
+    },
+    {
+     "key": "secular",
+     "name": "Secular-liberal camp",
+     "name_tr": "Laik-liberal kamp",
+     "role": "opposition",
+     "ideology": [
+      -0.06,
+      0.12,
+      0.12
+     ],
+     "appeal": [],
+     "draft": true
+    }
+   ],
+   "election": {
+    "next": "2028-05-07",
+    "term": 4,
+    "decides": true
+   }
   },
   {
    "tag": "MNE",
@@ -1764,7 +2202,39 @@
    },
    "names": "montenegrin",
    "female": 0.15,
-   "blocs": []
+   "blocs": [
+    {
+     "key": "market",
+     "name": "Market camp",
+     "name_tr": "Piyasacı kamp",
+     "role": "government",
+     "ideology": [
+      0.1,
+      0.1,
+      0.0
+     ],
+     "appeal": [],
+     "draft": true
+    },
+    {
+     "key": "statist",
+     "name": "Statist camp",
+     "name_tr": "Devletçi kamp",
+     "role": "opposition",
+     "ideology": [
+      -0.06,
+      -0.06,
+      -0.0
+     ],
+     "appeal": [],
+     "draft": true
+    }
+   ],
+   "election": {
+    "next": "2027-06-13",
+    "term": 4,
+    "decides": true
+   }
   },
   {
    "tag": "OMN",
@@ -1814,7 +2284,8 @@
    },
    "names": "arabic",
    "female": 0.0,
-   "blocs": []
+   "blocs": [],
+   "election": null
   },
   {
    "tag": "PSE",
@@ -1868,7 +2339,8 @@
    },
    "names": "arabic",
    "female": 0.0,
-   "blocs": []
+   "blocs": [],
+   "election": null
   },
   {
    "tag": "QAT",
@@ -1918,7 +2390,8 @@
    },
    "names": "arabic",
    "female": 0.0,
-   "blocs": []
+   "blocs": [],
+   "election": null
   },
   {
    "tag": "ROU",
@@ -1972,7 +2445,39 @@
    },
    "names": "romanian",
    "female": 0.15,
-   "blocs": []
+   "blocs": [
+    {
+     "key": "market",
+     "name": "Market camp",
+     "name_tr": "Piyasacı kamp",
+     "role": "government",
+     "ideology": [
+      0.2,
+      0.1,
+      0.0
+     ],
+     "appeal": [],
+     "draft": true
+    },
+    {
+     "key": "statist",
+     "name": "Statist camp",
+     "name_tr": "Devletçi kamp",
+     "role": "opposition",
+     "ideology": [
+      -0.12,
+      -0.06,
+      -0.0
+     ],
+     "appeal": [],
+     "draft": true
+    }
+   ],
+   "election": {
+    "next": "2030-05-05",
+    "term": 5,
+    "decides": true
+   }
   },
   {
    "tag": "SAU",
@@ -2022,7 +2527,8 @@
    },
    "names": "arabic",
    "female": 0.0,
-   "blocs": []
+   "blocs": [],
+   "election": null
   },
   {
    "tag": "SNA",
@@ -2076,7 +2582,8 @@
    },
    "names": "arabic",
    "female": 0.0,
-   "blocs": []
+   "blocs": [],
+   "election": null
   },
   {
    "tag": "SRB",
@@ -2130,7 +2637,39 @@
    },
    "names": "serbian",
    "female": 0.1,
-   "blocs": []
+   "blocs": [
+    {
+     "key": "order",
+     "name": "Law-and-order camp",
+     "name_tr": "Düzen yanlısı kamp",
+     "role": "government",
+     "ideology": [
+      -0.1,
+      -0.3,
+      -0.6
+     ],
+     "appeal": [],
+     "draft": true
+    },
+    {
+     "key": "liberty",
+     "name": "Liberty camp",
+     "name_tr": "Özgürlükçü kamp",
+     "role": "opposition",
+     "ideology": [
+      0.06,
+      0.18,
+      0.36
+     ],
+     "appeal": [],
+     "draft": true
+    }
+   ],
+   "election": {
+    "next": "2027-04-04",
+    "term": 5,
+    "decides": true
+   }
   },
   {
    "tag": "SVN",
@@ -2184,7 +2723,39 @@
    },
    "names": "slovene",
    "female": 0.35,
-   "blocs": []
+   "blocs": [
+    {
+     "key": "secular",
+     "name": "Secular-liberal camp",
+     "name_tr": "Laik-liberal kamp",
+     "role": "government",
+     "ideology": [
+      -0.1,
+      0.4,
+      0.3
+     ],
+     "appeal": [],
+     "draft": true
+    },
+    {
+     "key": "conservative",
+     "name": "Conservative camp",
+     "name_tr": "Muhafazakâr kamp",
+     "role": "opposition",
+     "ideology": [
+      0.06,
+      -0.24,
+      -0.18
+     ],
+     "appeal": [],
+     "draft": true
+    }
+   ],
+   "election": {
+    "next": "2030-03-24",
+    "term": 4,
+    "decides": true
+   }
   },
   {
    "tag": "SYR",
@@ -2238,7 +2809,8 @@
    },
    "names": "arabic",
    "female": 0.0,
-   "blocs": []
+   "blocs": [],
+   "election": null
   },
   {
    "tag": "TRN",
@@ -2292,7 +2864,39 @@
    },
    "names": "russian",
    "female": 0.0,
-   "blocs": []
+   "blocs": [
+    {
+     "key": "order",
+     "name": "Law-and-order camp",
+     "name_tr": "Düzen yanlısı kamp",
+     "role": "government",
+     "ideology": [
+      -0.2,
+      -0.1,
+      -0.6
+     ],
+     "appeal": [],
+     "draft": true
+    },
+    {
+     "key": "liberty",
+     "name": "Liberty camp",
+     "name_tr": "Özgürlükçü kamp",
+     "role": "opposition",
+     "ideology": [
+      0.12,
+      0.06,
+      0.36
+     ],
+     "appeal": [],
+     "draft": true
+    }
+   ],
+   "election": {
+    "next": "2031-12-14",
+    "term": 5,
+    "decides": true
+   }
   },
   {
    "tag": "TUR",
@@ -2385,7 +2989,12 @@
       "kurd"
      ]
     }
-   ]
+   ],
+   "election": {
+    "next": "2028-05-14",
+    "term": 5,
+    "decides": true
+   }
   },
   {
    "tag": "YEM",
@@ -2439,7 +3048,8 @@
    },
    "names": "arabic",
    "female": 0.0,
-   "blocs": []
+   "blocs": [],
+   "election": null
   }
  ],
  "policies": [

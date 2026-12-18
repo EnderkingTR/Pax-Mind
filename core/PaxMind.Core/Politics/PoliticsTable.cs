@@ -42,6 +42,14 @@ public static class Regime
 /// <param name="Conviction">0..1: how much the leader acts on its own views rather than on what is popular.</param>
 public sealed record Leader(string Name, bool Female, int AgeAtStart, IReadOnlyList<double> Ideology, int Origin, double Conviction);
 
+/// <summary>Outcome of one election (§6.10). Shares are per bloc and add up to 1.</summary>
+/// <param name="Votes">What people voted.</param>
+/// <param name="Announced">The official result: the votes, bent towards the government where elections are not free.</param>
+/// <param name="Turnout">Share of adults who voted.</param>
+/// <param name="Changed">True if the government changed hands.</param>
+public sealed record ElectionResult(int Day, IReadOnlyList<double> Votes, IReadOnlyList<double> Announced, double Turnout,
+    int Winner, int GovernmentBefore, bool Changed);
+
 /// <summary>
 /// Political state of every country during play: regime settings, elites and the leader.
 /// Countries without politics (off-map) have empty slots.
@@ -56,6 +64,9 @@ public sealed class PoliticsTable
     private readonly bool[] _has;
     private readonly bool[] _policyOn;     // country * policy count
     private readonly int[] _policyChanged; // country * policy count: day of the last change
+    private readonly int[] _government;    // bloc in power, or -1 where no blocs are modelled
+    private readonly int[] _nextElection;  // day, or int.MaxValue
+    private readonly ElectionResult?[] _lastElection;
 
     /// <summary>A policy cannot be switched again sooner than this (same rule for everyone).</summary>
     public const int PolicyCooldownDays = 90;
@@ -76,6 +87,11 @@ public sealed class PoliticsTable
         EliteLoyaltyArr = new double[n * PoliticsDefinition.EliteKinds];
         Array.Fill(ElitePowerArr, -1);
         _leaders = new Leader?[n];
+        _government = new int[n];
+        Array.Fill(_government, -1);
+        _nextElection = new int[n];
+        Array.Fill(_nextElection, int.MaxValue);
+        _lastElection = new ElectionResult?[n];
         _monarch = new bool[n];
         _has = new bool[n];
         ulong purpose = Rng.HashName("leader");
@@ -95,11 +111,14 @@ public sealed class PoliticsTable
             }
             // one stream per country, so a country's leader does not depend on the others
             var rng = Rng.For(seed, 0, c, purpose);
-            _leaders[c] = DrawLeader(p, ref rng);
+            _leaders[c] = DrawLeader(p, p.LeaderIdeology, p.LeaderOrigin, ref rng);
+            for (int b = 0; b < p.Blocs.Count; b++)
+                if (p.Blocs[b].Role == BlocRole.Government) _government[c] = b;
+            if (p.Election is { } e) _nextElection[c] = e.Next.DayNumber - map.StartDate.DayNumber;
         }
     }
 
-    private static Leader DrawLeader(CountryPolitics p, ref Rng rng)
+    internal static Leader DrawLeader(CountryPolitics p, IReadOnlyList<double> ideology, int origin, ref Rng rng)
     {
         bool female = p.Names.Female.Count > 0 && rng.Chance((float)p.FemaleChance);
         var firsts = female ? p.Names.Female : p.Names.Male;
@@ -107,7 +126,7 @@ public sealed class PoliticsTable
         string last = p.Names.Last[rng.Next(p.Names.Last.Count)];
         int age = p.LeaderMinAge + rng.Next(p.LeaderMaxAge - p.LeaderMinAge + 1);
         double conviction = 0.2 + rng.Next(81) / 100.0; // 0.20..1.00, drawn last so names stay as before
-        return new Leader(p.Monarch ? first : $"{first} {last}", female, age, p.LeaderIdeology, p.LeaderOrigin, conviction);
+        return new Leader(p.Monarch ? first : $"{first} {last}", female, age, ideology, origin, conviction);
     }
 
     public bool Has(int country) => _has[country];
@@ -133,6 +152,27 @@ public sealed class PoliticsTable
 
     public Leader? LeaderOf(int country) => _leaders[country];
 
+    /// <summary>Index of the bloc in power, or -1 where no blocs are modelled.</summary>
+    public int GovernmentBloc(int country) => _government[country];
+
+    /// <summary>Day of the next election, or int.MaxValue if the country holds none.</summary>
+    public int NextElectionDay(int country) => _nextElection[country];
+
+    public ElectionResult? LastElection(int country) => _lastElection[country];
+
+    internal void RecordElection(int country, ElectionResult result, int nextDay)
+    {
+        _lastElection[country] = result;
+        _nextElection[country] = nextDay;
+    }
+
+    /// <summary>A new government: the bloc takes power and its leader takes office.</summary>
+    internal void ChangeGovernment(int country, int bloc, Leader leader)
+    {
+        _government[country] = bloc;
+        _leaders[country] = leader;
+    }
+
     /// <summary>True if the country has the policy (index into <see cref="PoliticsDefinition.Policies"/>) in force.</summary>
     public bool PolicyActive(int country, int policy) => _policyOn[country * Definition.Policies.Count + policy];
 
@@ -155,6 +195,15 @@ public sealed class PoliticsTable
         foreach (double v in EliteLoyaltyArr) h.Add(v);
         foreach (bool on in _policyOn) h.Add(on ? 1 : 0);
         foreach (int d in _policyChanged) h.Add(d);
+        foreach (int g in _government) h.Add(g);
+        foreach (int d in _nextElection) h.Add(d);
+        foreach (var r in _lastElection)
+        {
+            if (r is null) { h.Add(-1); continue; }
+            h.Add(r.Day);
+            h.Add(r.Winner);
+            foreach (double v in r.Announced) h.Add(v);
+        }
         foreach (var l in _leaders)
         {
             if (l is null) { h.Add(0); continue; }

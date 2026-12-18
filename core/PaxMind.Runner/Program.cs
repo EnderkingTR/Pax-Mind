@@ -82,6 +82,19 @@ if (report)
         var s0 = w.Economy.Start(c.Index);
         Console.WriteLine($"     growth {s0.Growth:F1}->{e.Growth:F1}, inflation {s0.Inflation:F1}->{e.Inflation:F1}, unemployment {s0.Unemployment:F1}->{e.Unemployment:F1}, deficit {-s0.Balance:F1}->{e.Deficit:F1}, debt {s0.Debt:F0}->{e.Debt:F0}");
     }
+    Console.WriteLine("elections:");
+    foreach (var e in w.Events.All.Where(e => e.Kind is EventKind.Election or EventKind.GovernmentChanged))
+    {
+        var r = e.Kind == EventKind.Election ? w.Politics.LastElection(e.Country) : null;
+        Console.WriteLine($"  day {e.Day,4} {map.Countries[e.Country].Tag} {e.Kind} {e.Subject}");
+    }
+    foreach (var c in map.Countries.Where(c => c.Playable))
+        if (w.Politics.LastElection(c.Index) is { } r)
+        {
+            var blocs = politics.For(c.Index)!.Blocs;
+            string Shares(IReadOnlyList<double> v) => string.Join(" ", blocs.Select((b, i) => $"{b.Key} {v[i]:F2}"));
+            Console.WriteLine($"  last {c.Tag} day {r.Day}: votes {Shares(r.Votes)} | announced {Shares(r.Announced)} | turnout {r.Turnout:F2}");
+        }
     Console.WriteLine($"events: {w.Events.Total}; first ones:");
     foreach (var e in w.Events.All.Take(25))
         Console.WriteLine($"  day {e.Day,4} {map.Countries[e.Country].Tag} {e.Kind} {e.Subject} ({e.Motive})");
