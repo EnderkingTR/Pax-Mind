@@ -3,7 +3,7 @@ namespace PaxMind.Core;
 public enum EventKind { PolicyEnacted, PolicyRepealed }
 
 /// <summary>Why a government did something, as far as the decision maker says. The player gives none.</summary>
-public enum Motive { None, Support, Conviction }
+public enum Motive { None, Support, Conviction, Budget }
 
 /// <summary>Something that happened in a country, for the news line of the interface and for replays.</summary>
 /// <param name="Subject">What it was about, e.g. a policy key.</param>

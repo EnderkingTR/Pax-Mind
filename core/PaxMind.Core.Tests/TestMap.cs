@@ -1,3 +1,4 @@
+using PaxMind.Core.Economy;
 using PaxMind.Core.Map;
 using PaxMind.Core.People;
 using PaxMind.Core.Politics;
@@ -17,7 +18,12 @@ public static class TestMap
     private static readonly Lazy<PoliticsDefinition> PoliticsDef =
         new(() => PoliticsDefinition.Load(Path.Combine(Assets.Value, "politics", "politics.json"), Map.Value, SocietyDef.Value));
 
+    private static readonly Lazy<EconomyDefinition> EconomyDef =
+        new(() => EconomyDefinition.Load(Path.Combine(Assets.Value, "economy", "economy.json"), Map.Value));
+
     public static SocietyDefinition Society() => SocietyDef.Value;
+
+    public static EconomyDefinition Economy() => EconomyDef.Value;
 
     public static PoliticsDefinition Politics() => PoliticsDef.Value;
 
@@ -26,7 +32,7 @@ public static class TestMap
     public static string SocietyJson() => File.ReadAllText(Path.Combine(Assets.Value, "society", "society.json"));
 
     /// <summary>A fresh world in its starting state.</summary>
-    public static WorldState NewWorld(ulong seed = 1) => new(Map.Value, SocietyDef.Value, PoliticsDef.Value, seed);
+    public static WorldState NewWorld(ulong seed = 1) => new(Map.Value, SocietyDef.Value, PoliticsDef.Value, EconomyDef.Value, seed);
 
     private static string FindAssets()
     {

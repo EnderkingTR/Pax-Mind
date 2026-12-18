@@ -1,3 +1,4 @@
+using PaxMind.Core.Economy;
 using PaxMind.Core.Map;
 using PaxMind.Core.Modifiers;
 using PaxMind.Core.People;
@@ -30,6 +31,9 @@ public sealed class WorldState
     /// <summary>Regimes, elites and leaders (TASARIM.md §6.6).</summary>
     public PoliticsTable Politics { get; }
 
+    /// <summary>Growth, prices, jobs, budget and debt of every country (TASARIM.md §6.9).</summary>
+    public EconomyTable Economy { get; }
+
     /// <summary>Everything that pushes on people's opinion, with its cause (§10.2).</summary>
     public ModifierTable Modifiers { get; }
 
@@ -40,17 +44,20 @@ public sealed class WorldState
     private readonly List<int> _changedList = [];
 
     /// <param name="seed">Draws what the data leaves open at game start, such as the leaders' names.</param>
-    public WorldState(MapDefinition map, SocietyDefinition society, PoliticsDefinition politics, ulong seed)
+    public WorldState(MapDefinition map, SocietyDefinition society, PoliticsDefinition politics, EconomyDefinition economy, ulong seed)
     {
         if (!ReferenceEquals(society.Map, map))
             throw new ArgumentException("the society data was loaded for a different map", nameof(society));
         if (!ReferenceEquals(politics.Map, map))
             throw new ArgumentException("the politics data was loaded for a different map", nameof(politics));
+        if (!ReferenceEquals(economy.Map, map))
+            throw new ArgumentException("the economy data was loaded for a different map", nameof(economy));
         Map = map;
         Provinces = new ProvinceTable(map, this);
         Society = new SocietyTable(society, politics);
         Politics = new PoliticsTable(politics, seed);
         Modifiers = new ModifierTable(map.CountryCount);
+        Economy = new EconomyTable(economy);
         // approval and bloc support start where views and trust put them
         for (int c = 0; c < map.CountryCount; c++) PublicOpinion.Step(this, c, settle: true);
         _changed = new bool[map.ProvinceCount + 1];
@@ -83,6 +90,7 @@ public sealed class WorldState
         Provinces.HashInto(ref h);
         Society.HashInto(ref h);
         Politics.HashInto(ref h);
+        Economy.HashInto(ref h);
         Modifiers.HashInto(ref h);
         Events.HashInto(ref h);
         return h.Value;

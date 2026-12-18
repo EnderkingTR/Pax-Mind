@@ -2449,6 +2449,8 @@
    "name_tr": "Akaryakıt sübvansiyonu",
    "note_tr": "Fiyatları düşük tutar. Hemen hissedilir, alışılınca etkisi azalır. Kaldırmak, hiç koymamaktan daha çok kızdırır.",
    "issue": "economy",
+   "cost": 1.0,
+   "growth": 0.0,
    "effects": [
     {
      "stat": "approval",
@@ -2512,6 +2514,8 @@
    "name_tr": "Asgari ücret desteği",
    "note_tr": "Devlet düşük ücretlerin bir kısmını üstlenir. Daha az eğitimli çalışanlar en çok fark eder.",
    "issue": "economy",
+   "cost": 0.5,
+   "growth": 0.0,
    "effects": [
     {
      "stat": "approval",
@@ -2567,6 +2571,8 @@
    "name_tr": "Sosyal medya kısıtlaması",
    "note_tr": "Platformlar yavaşlatılır, içerik kaldırma artar. Gençler ve özgürlükçüler tepki gösterir, otoriter eğilimliler destekler.",
    "issue": "freedoms",
+   "cost": 0.0,
+   "growth": -0.1,
    "effects": [
     {
      "stat": "approval",
@@ -2622,6 +2628,8 @@
    "name_tr": "Sığınmacıların geri gönderilmesi",
    "note_tr": "Sığınmacıların ülkelerine dönüşü hızlandırılır. Göçü dert edenler destekler, sığınmacılar devlete güvenini yitirir.",
    "issue": "migration",
+   "cost": 0.1,
+   "growth": 0.0,
    "effects": [
     {
      "stat": "approval",
@@ -2676,6 +2684,8 @@
    "name_tr": "Okullarda din eğitiminin artırılması",
    "note_tr": "Din dersleri artırılır. Gelenekçiler destekler, sekülerler ve dinî azınlıklar karşı çıkar.",
    "issue": "religion_values",
+   "cost": 0.1,
+   "growth": 0.0,
    "effects": [
     {
      "stat": "approval",
@@ -2717,6 +2727,8 @@
    "name_tr": "Yolsuzlukla mücadele kampanyası",
    "note_tr": "Soruşturmalar ve denetimler başlatılır. Güveni artırır ama sonuç görülmezse etkisi söner; durdurmak kötü görünür.",
    "issue": "corruption",
+   "cost": 0.1,
+   "growth": 0.1,
    "effects": [
     {
      "stat": "approval",

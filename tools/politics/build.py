@@ -137,7 +137,7 @@ def effect(where: str, e: dict, identities: set[str]) -> dict:
 def policies(cfg: dict, issues: set[str], identities: set[str]) -> list[dict]:
     out = []
     for key, p in cfg.items():
-        known = {"name", "name_tr", "note_tr", "issue", "effects", "on_remove"}
+        known = {"name", "name_tr", "note_tr", "issue", "effects", "on_remove", "cost", "growth"}
         if set(p) - known:
             raise BuildError(f"policy {key}: unknown fields {sorted(set(p) - known)}")
         if p.get("issue") not in issues:
@@ -146,6 +146,8 @@ def policies(cfg: dict, issues: set[str], identities: set[str]) -> list[dict]:
             raise BuildError(f"policy {key}: no effects")
         out.append({
             "key": key, "name": p["name"], "name_tr": p["name_tr"], "note_tr": p["note_tr"], "issue": p["issue"],
+            "cost": unit(f"policy {key}.cost", p.get("cost", 0), 0, 5),
+            "growth": unit(f"policy {key}.growth", p.get("growth", 0), -1, 1),
             "effects": [effect(f"policy {key}.effects[{i}]", e, identities) for i, e in enumerate(p["effects"])],
             "on_remove": [effect(f"policy {key}.on_remove[{i}]", e, identities) for i, e in enumerate(p.get("on_remove", []))],
         })

@@ -1,0 +1,649 @@
+{
+ "meta": {
+  "scenario": "2027",
+  "units": "gdp: billion US$ at the latest year's prices; growth, trend, inflation, unemployment: %; revenue, spending, debt: % of GDP",
+  "sources": "World Bank WDI (CC BY 4.0) for gdp, growth, trend, inflation, unemployment; budget hand-written (tools/economy/economy_2027.toml)"
+ },
+ "countries": [
+  {
+   "tag": "ALB",
+   "gdp": 30.51,
+   "growth": 3.66,
+   "trend": 3.58,
+   "inflation": 2.15,
+   "unemployment": 10.93,
+   "youth_unemployment": 25.57,
+   "revenue": 27.0,
+   "spending": 29.0,
+   "debt": 56.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "ARE",
+   "gdp": 614.4,
+   "growth": 6.23,
+   "trend": 4.0,
+   "inflation": 1.25,
+   "unemployment": 2.17,
+   "youth_unemployment": 6.45,
+   "revenue": 30.0,
+   "spending": 25.0,
+   "debt": 32.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "BGR",
+   "gdp": 131.37,
+   "growth": 3.02,
+   "trend": 2.9,
+   "inflation": 4.58,
+   "unemployment": 3.54,
+   "youth_unemployment": 10.15,
+   "revenue": 38.0,
+   "spending": 41.0,
+   "debt": 24.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "BHR",
+   "gdp": 48.97,
+   "growth": 3.48,
+   "trend": 3.66,
+   "inflation": -0.14,
+   "unemployment": 1.1,
+   "youth_unemployment": 5.42,
+   "revenue": 22.0,
+   "spending": 29.0,
+   "debt": 125.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "BIH",
+   "gdp": 33.51,
+   "growth": 2.43,
+   "trend": 3.13,
+   "inflation": 3.98,
+   "unemployment": 11.04,
+   "youth_unemployment": 28.2,
+   "revenue": 41.0,
+   "spending": 42.0,
+   "debt": 28.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "CYN",
+   "gdp": 6.0,
+   "growth": 3.0,
+   "trend": 3.0,
+   "inflation": 35.0,
+   "unemployment": 7.0,
+   "youth_unemployment": 15.0,
+   "revenue": 30.0,
+   "spending": 34.0,
+   "debt": 40.0,
+   "years": {
+    "gdp": "override",
+    "growth": "override",
+    "inflation": "override",
+    "unemployment": "override",
+    "youth_unemployment": "override",
+    "trend": "override"
+   }
+  },
+  {
+   "tag": "CYP",
+   "gdp": 43.29,
+   "growth": 4.79,
+   "trend": 3.5,
+   "inflation": 0.13,
+   "unemployment": 4.92,
+   "youth_unemployment": 12.71,
+   "revenue": 43.0,
+   "spending": 39.0,
+   "debt": 65.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "override"
+   }
+  },
+  {
+   "tag": "EGY",
+   "gdp": 365.25,
+   "growth": 4.39,
+   "trend": 4.57,
+   "inflation": 14.07,
+   "unemployment": 6.78,
+   "youth_unemployment": 18.29,
+   "revenue": 18.0,
+   "spending": 25.0,
+   "debt": 90.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "GRC",
+   "gdp": 280.64,
+   "growth": 2.07,
+   "trend": 2.2,
+   "inflation": 2.48,
+   "unemployment": 8.54,
+   "youth_unemployment": 21.39,
+   "revenue": 50.0,
+   "spending": 49.0,
+   "debt": 150.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "HRV",
+   "gdp": 106.25,
+   "growth": 3.54,
+   "trend": 4.02,
+   "inflation": 3.69,
+   "unemployment": 5.0,
+   "youth_unemployment": 16.47,
+   "revenue": 46.0,
+   "spending": 48.0,
+   "debt": 58.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "IRN",
+   "gdp": 443.23,
+   "growth": -0.98,
+   "trend": 2.27,
+   "inflation": 42.17,
+   "unemployment": 8.3,
+   "youth_unemployment": 21.9,
+   "revenue": 13.0,
+   "spending": 18.0,
+   "debt": 32.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "IRQ",
+   "gdp": 229.23,
+   "growth": -2.16,
+   "trend": 3.0,
+   "inflation": 0.3,
+   "unemployment": 15.48,
+   "youth_unemployment": 32.01,
+   "revenue": 36.0,
+   "spending": 41.0,
+   "debt": 45.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "override"
+   }
+  },
+  {
+   "tag": "ISR",
+   "gdp": 616.59,
+   "growth": 3.49,
+   "trend": 3.67,
+   "inflation": 3.04,
+   "unemployment": 3.49,
+   "youth_unemployment": 6.03,
+   "revenue": 36.0,
+   "spending": 42.0,
+   "debt": 69.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "JOR",
+   "gdp": 61.61,
+   "growth": 2.83,
+   "trend": 2.45,
+   "inflation": 1.77,
+   "unemployment": 16.54,
+   "youth_unemployment": 38.88,
+   "revenue": 26.0,
+   "spending": 32.0,
+   "debt": 90.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "KOS",
+   "gdp": 12.48,
+   "growth": 3.78,
+   "trend": 4.41,
+   "inflation": 3.86,
+   "unemployment": 10.9,
+   "youth_unemployment": 21.0,
+   "revenue": 30.0,
+   "spending": 31.0,
+   "debt": 18.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": "override",
+    "youth_unemployment": "override",
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "KWT",
+   "gdp": 157.21,
+   "growth": 2.73,
+   "trend": 1.2,
+   "inflation": 2.36,
+   "unemployment": 2.18,
+   "youth_unemployment": 15.06,
+   "revenue": 50.0,
+   "spending": 53.0,
+   "debt": 4.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "LBN",
+   "gdp": 36.88,
+   "growth": 4.22,
+   "trend": 2.0,
+   "inflation": 14.6,
+   "unemployment": 10.98,
+   "youth_unemployment": 22.74,
+   "revenue": 14.0,
+   "spending": 13.0,
+   "debt": 160.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2023,
+    "youth_unemployment": 2023,
+    "trend": "override"
+   }
+  },
+  {
+   "tag": "MDA",
+   "gdp": 20.35,
+   "growth": 2.42,
+   "trend": 1.96,
+   "inflation": 7.76,
+   "unemployment": 1.5,
+   "youth_unemployment": 4.2,
+   "revenue": 33.0,
+   "spending": 37.0,
+   "debt": 37.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "MKD",
+   "gdp": 20.22,
+   "growth": 3.85,
+   "trend": 3.04,
+   "inflation": 4.07,
+   "unemployment": 12.26,
+   "youth_unemployment": 28.75,
+   "revenue": 32.0,
+   "spending": 36.0,
+   "debt": 55.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "MNE",
+   "gdp": 9.34,
+   "growth": 3.33,
+   "trend": 4.56,
+   "inflation": 3.9,
+   "unemployment": 13.57,
+   "youth_unemployment": 24.44,
+   "revenue": 43.0,
+   "spending": 45.0,
+   "debt": 60.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "OMN",
+   "gdp": 109.73,
+   "growth": 2.32,
+   "trend": 2.35,
+   "inflation": 0.97,
+   "unemployment": 3.25,
+   "youth_unemployment": 13.88,
+   "revenue": 33.0,
+   "spending": 30.0,
+   "debt": 36.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "PSE",
+   "gdp": 17.17,
+   "growth": 4.34,
+   "trend": 1.0,
+   "inflation": 9.81,
+   "unemployment": 35.0,
+   "youth_unemployment": 50.0,
+   "revenue": 22.0,
+   "spending": 30.0,
+   "debt": 30.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": "override",
+    "youth_unemployment": "override",
+    "trend": "override"
+   }
+  },
+  {
+   "tag": "QAT",
+   "gdp": 215.56,
+   "growth": 1.87,
+   "trend": 1.75,
+   "inflation": 1.3,
+   "unemployment": 0.13,
+   "youth_unemployment": 0.56,
+   "revenue": 32.0,
+   "spending": 30.0,
+   "debt": 42.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": "override",
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "ROU",
+   "gdp": 431.7,
+   "growth": 0.76,
+   "trend": 3.75,
+   "inflation": 7.19,
+   "unemployment": 5.99,
+   "youth_unemployment": 24.54,
+   "revenue": 33.0,
+   "spending": 42.0,
+   "debt": 55.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "SAU",
+   "gdp": 1273.55,
+   "growth": 4.59,
+   "trend": 3.44,
+   "inflation": 2.04,
+   "unemployment": 3.04,
+   "youth_unemployment": 10.01,
+   "revenue": 30.0,
+   "spending": 33.0,
+   "debt": 30.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "SNA",
+   "gdp": 10.0,
+   "growth": -1.0,
+   "trend": 0.0,
+   "inflation": 15.0,
+   "unemployment": 30.0,
+   "youth_unemployment": 40.0,
+   "revenue": 8.0,
+   "spending": 10.0,
+   "debt": 10.0,
+   "years": {
+    "gdp": "override",
+    "growth": "override",
+    "inflation": "override",
+    "unemployment": "override",
+    "youth_unemployment": "override",
+    "trend": "override"
+   }
+  },
+  {
+   "tag": "SRB",
+   "gdp": 101.55,
+   "growth": 2.15,
+   "trend": 3.42,
+   "inflation": 3.89,
+   "unemployment": 7.12,
+   "youth_unemployment": 20.93,
+   "revenue": 41.0,
+   "spending": 44.0,
+   "debt": 46.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "SVN",
+   "gdp": 80.42,
+   "growth": 1.54,
+   "trend": 3.12,
+   "inflation": 2.37,
+   "unemployment": 3.17,
+   "youth_unemployment": 9.54,
+   "revenue": 44.0,
+   "spending": 45.0,
+   "debt": 67.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "SYR",
+   "gdp": 21.0,
+   "growth": 1.0,
+   "trend": 1.0,
+   "inflation": 15.0,
+   "unemployment": 13.57,
+   "youth_unemployment": 33.1,
+   "revenue": 10.0,
+   "spending": 14.0,
+   "debt": 100.0,
+   "years": {
+    "gdp": "override",
+    "growth": "override",
+    "inflation": "override",
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "override"
+   }
+  },
+  {
+   "tag": "TRN",
+   "gdp": 1.3,
+   "growth": -2.0,
+   "trend": 0.5,
+   "inflation": 10.0,
+   "unemployment": 5.0,
+   "youth_unemployment": 12.0,
+   "revenue": 25.0,
+   "spending": 35.0,
+   "debt": 40.0,
+   "years": {
+    "gdp": "override",
+    "growth": "override",
+    "inflation": "override",
+    "unemployment": "override",
+    "youth_unemployment": "override",
+    "trend": "override"
+   }
+  },
+  {
+   "tag": "TUR",
+   "gdp": 1602.86,
+   "growth": 3.74,
+   "trend": 4.2,
+   "inflation": 34.88,
+   "unemployment": 8.52,
+   "youth_unemployment": 16.04,
+   "revenue": 31.0,
+   "spending": 36.0,
+   "debt": 26.0,
+   "years": {
+    "gdp": 2025,
+    "growth": 2025,
+    "inflation": 2025,
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "2016-2025"
+   }
+  },
+  {
+   "tag": "YEM",
+   "gdp": 9.0,
+   "growth": -1.5,
+   "trend": 0.0,
+   "inflation": 25.0,
+   "unemployment": 17.32,
+   "youth_unemployment": 32.6,
+   "revenue": 8.0,
+   "spending": 13.0,
+   "debt": 60.0,
+   "years": {
+    "gdp": "override",
+    "growth": "override",
+    "inflation": "override",
+    "unemployment": 2025,
+    "youth_unemployment": 2025,
+    "trend": "override"
+   }
+  }
+ ]
+}

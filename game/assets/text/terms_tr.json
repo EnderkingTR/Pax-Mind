@@ -124,6 +124,38 @@
     "news": {
       "title": "Son kararlar",
       "text": "Bölgedeki hükümetlerin son politika değişiklikleri, en yenisi üstte. Yapay zekâ liderler ayda en çok bir karar verir ve oyuncuyla aynı kurallara uyar."
+    },
+    "gdp": {
+      "title": "GSYİH",
+      "text": "Gayrisafi yurt içi hasıla: ülkede bir yılda üretilen her şeyin değeri, ABD doları olarak. Kişi başına düşen değer, ülkenin ne kadar zengin olduğunu gösterir. Başlangıç değeri Dünya Bankası verisidir."
+    },
+    "growth": {
+      "title": "Büyüme",
+      "text": "GSYİH'nin bir yılda yüzde kaç arttığı. Kendi haline bırakılınca ülkenin uzun dönem ortalamasına döner. Bütçe açığı onu biraz hızlandırır. Yüksek borç ve yükselen enflasyon yavaşlatır. Halk büyümeyi oyunun başındaki hızla karşılaştırır."
+    },
+    "inflation": {
+      "title": "Enflasyon",
+      "text": "Fiyatların bir yılda yüzde kaç arttığı. Bütçe açığı büyüyünce yükselir, borç ne kadar yüksekse o kadar çok yükselir. Halk enflasyonu oyunun başındaki düzeyle karşılaştırır. Artışı en çok düşük eğitimliler ve 65 yaş üstü hisseder."
+    },
+    "unemployment": {
+      "title": "İşsizlik",
+      "text": "İş arayıp bulamayanların iş gücüne oranı. Büyüme ülkenin olağan hızının altına düşünce artar. Artışı en çok gençler hisseder. Gençlerdeki oran, genel oranla birlikte değişir."
+    },
+    "budget": {
+      "title": "Bütçe",
+      "text": "Devletin bir yıldaki geliri ve harcaması, GSYİH'ye oranla. Politikaların maliyeti harcamaya eklenir. Gelir ve politikasız harcama şimdilik sabittir; vergi ve kesinti kararları sonra gelecek. Bütçe rakamları yaklaşık tahminlerdir."
+    },
+    "deficit": {
+      "title": "Açık / fazla",
+      "text": "Harcamanın gelirden fazlası açıktır, azı fazladır. Açık borçla kapanır. Başlangıçtakinden büyük bir açık enflasyonu yükseltir."
+    },
+    "debt": {
+      "title": "Borç",
+      "text": "Devletin toplam borcu, GSYİH'ye oranla. Açık oldukça artar. Ekonomi büyüdükçe ve fiyatlar yükseldikçe oranı erir. Başlangıçtakinden fazla borç ek faiz getirir. %60'ın üstündeki borç büyümeyi yavaşlatır."
+    },
+    "budget_pressure": {
+      "title": "Bütçe baskısı",
+      "text": "Paranın hükümet için ne kadar değerli olduğu. Açık %3'ün, borç %60'ın üstüne çıktıkça artar. Baskı yüksekse liderler pahalı politikalardan kaçınır, gerekirse kaldırır."
     }
   }
 }

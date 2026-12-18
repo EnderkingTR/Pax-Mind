@@ -7,6 +7,7 @@ using Godot;
 using PaxMind.Core;
 using PaxMind.Core.Ai;
 using PaxMind.Core.Commands;
+using PaxMind.Core.Economy;
 using PaxMind.Core.Map;
 using PaxMind.Core.Modifiers;
 using PaxMind.Core.People;
@@ -60,10 +61,10 @@ public partial class Main : Node2D
     private int _selected;
     private int _hovered;
 
-    private enum InfoTab { Province, Government, People, Opinion }
+    private enum InfoTab { Province, Government, People, Opinion, Economy }
 
     private static readonly (InfoTab Tab, string Title)[] TabTitles =
-        [(InfoTab.Province, "İl"), (InfoTab.Government, "Yönetim"), (InfoTab.People, "Halk"), (InfoTab.Opinion, "Kamuoyu")];
+        [(InfoTab.Province, "İl"), (InfoTab.Government, "Yönetim"), (InfoTab.People, "Halk"), (InfoTab.Opinion, "Kamuoyu"), (InfoTab.Economy, "Ekonomi")];
 
     private MapDefinition Def => _data.Definition;
     private WorldState World => _sim.World;
@@ -74,7 +75,8 @@ public partial class Main : Node2D
         _society = SocietyDefinition.Parse(FileAccess.GetFileAsString("res://assets/society/society.json"), _data.Definition);
         var politics = PoliticsDefinition.Parse(FileAccess.GetFileAsString("res://assets/politics/politics.json"), _data.Definition, _society);
         _politics = politics;
-        _sim = new Simulation(new WorldState(_data.Definition, _society, politics, seed: 1), seed: 1);
+        var economy = EconomyDefinition.Parse(FileAccess.GetFileAsString("res://assets/economy/economy.json"), _data.Definition);
+        _sim = new Simulation(new WorldState(_data.Definition, _society, politics, economy, seed: 1), seed: 1);
         // every country is run by an AI leader until the player takes one over (rule 7: same rules)
         foreach (var c in _data.Definition.Countries)
             if (c.Playable) _sim.SetBrain(c.Index, new LeaderBrain());
@@ -130,8 +132,9 @@ public partial class Main : Node2D
 
     private static string FormatDate(System.DateOnly d) => $"{d.Day} {Months[d.Month - 1]} {d.Year}";
 
-    /// <summary>"20 Haz", for news lines.</summary>
-    private static string ShortDate(System.DateOnly d) => $"{d.Day} {Months[d.Month - 1][..3]}";
+    /// <summary>"20 Haz" for news lines; "20 Haz 2027" if not this year.</summary>
+    private string ShortDate(System.DateOnly d)
+        => d.Year == World.Today.Year ? $"{d.Day} {Months[d.Month - 1][..3]}" : $"{d.Day} {Months[d.Month - 1][..3]} {d.Year}";
 
     /// <summary>
     /// Development helpers, passed after "--" on the command line:
@@ -142,7 +145,7 @@ public partial class Main : Node2D
     ///   --days=N           simulate N days at start
     ///   --tip=key          show the explanation of a glossary term (for screenshots)
     ///   --policy=TAG:key   switch a policy on for a country at start (e.g. TUR:social_media_limits)
-    ///   --tab=name         open a tab of the left panel: il, yonetim, halk, kamuoyu
+    ///   --tab=name         open a tab of the left panel: il, yonetim, halk, kamuoyu, ekonomi
     ///   --shot=path.png    save a screenshot after a few frames and quit
     /// </summary>
     private async void HandleDebugArgs(MapCamera camera)
@@ -187,6 +190,7 @@ public partial class Main : Node2D
                     "yonetim" => InfoTab.Government,
                     "halk" => InfoTab.People,
                     "kamuoyu" => InfoTab.Opinion,
+                    "ekonomi" => InfoTab.Economy,
                     _ => InfoTab.Province,
                 };
             }
@@ -395,7 +399,9 @@ public partial class Main : Node2D
             string how = country == _player ? "Açmak ya da kapatmak için tıkla."
                 : _player < 0 ? "Bir ülke seçip oynamaya başlayınca onun politikalarını değiştirebilirsin."
                 : "Bu ülkeyi yapay zekâ yönetiyor.";
-            _tipText.Text = $"{policy.NameTr}\n\n{policy.NoteTr}\n\n{how}";
+            string cost = policy.Cost > 0 ? $"Yıllık maliyet: GSYİH'ye oranla %{Dec(policy.Cost)}." : "Bütçeye maliyeti yok.";
+            if (policy.Growth != 0) cost += $" Büyümeye etkisi: {(policy.Growth > 0 ? "+" : "−")}{Dec(Math.Abs(policy.Growth))} puan.";
+            _tipText.Text = $"{policy.NameTr}\n\n{policy.NoteTr}\n\n{cost}\n\n{how}";
         }
         else if (_terms.Get(key) is { } term) _tipText.Text = $"{term.Title}\n\n{term.Text}";
         else return;
@@ -478,6 +484,7 @@ public partial class Main : Node2D
             _tabButtons[InfoTab.Government].Visible = politics;
             _tabButtons[InfoTab.People].Visible = people;
             _tabButtons[InfoTab.Opinion].Visible = people;
+            _tabButtons[InfoTab.Economy].Visible = World.Economy.Has(owner);
             if (!_tabButtons[_tab].Visible) _tab = InfoTab.Province;
             _tabRow.Visible = true;
             StyleTabs();
@@ -488,6 +495,7 @@ public partial class Main : Node2D
                 case InfoTab.Government: DescribeGovernment(sb, owner); break;
                 case InfoTab.People: DescribePeople(sb, owner); break;
                 case InfoTab.Opinion: DescribeOpinion(sb, owner); break;
+                case InfoTab.Economy: DescribeEconomy(sb, owner); break;
                 default: DescribeProvince(sb, _selected); break;
             }
             _info.Text = sb.ToString().TrimEnd('\n');
@@ -518,6 +526,7 @@ public partial class Main : Node2D
                 : on ? "yürürlükte" : "";
             string color = on ? Ink.ToHtml(false) : InkFaint.ToHtml(false);
             sb.Append($"  [url=policy:{p.Key}][color=#{color}]{Esc(p.NameTr)}[/color][/url]");
+            if (p.Cost > 0) sb.Append($" [color=#{faint}]%{Dec(p.Cost)}[/color]");
             if (state != "") sb.Append($"  [color=#{InkFaint.ToHtml(false)}]{state}[/color]");
             sb.Append('\n');
         }
@@ -684,7 +693,7 @@ public partial class Main : Node2D
         sb.Append('\n').Append(T("decisions", "Kararları")).Append('\n');
         foreach (var e in mine)
         {
-            string why = e.Motive switch { Motive.Support => " — destek için", Motive.Conviction => " — inancı gereği", _ => "" };
+            string why = e.Motive switch { Motive.Support => " — destek için", Motive.Conviction => " — inancı gereği", Motive.Budget => " — bütçe için", _ => "" };
             sb.Append($"  {FormatDate(Def.StartDate.AddDays(e.Day))}: {EventText(e)}[color=#{InkFaint.ToHtml(false)}]{why}[/color]\n");
         }
     }
@@ -802,6 +811,36 @@ public partial class Main : Node2D
     }
 
     private static string Percent(double share) => Math.Round(share * 100).ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>One decimal, Turkish style: "3,7".</summary>
+    private static string Dec(double v) => v.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',');
+
+    /// <summary>The economy (§6.9): where it stands, where it started, and the budget.</summary>
+    private void DescribeEconomy(StringBuilder sb, int country)
+    {
+        var eco = World.Economy;
+        var e = eco.Of(country);
+        var s = eco.Start(country);
+        string faint = InkFaint.ToHtml(false);
+        string Was(double start, double now) => Math.Abs(now - start) < 0.05 ? "" : $" [color=#{faint}](başta %{Dec(start)})[/color]";
+        string gdp = e.Gdp >= 1000 ? $"{Dec(e.Gdp / 1000)} trilyon $" : $"{Math.Round(e.Gdp).ToString(CultureInfo.InvariantCulture)} milyar $";
+        double perPerson = World.Society.Has(country) ? eco.GdpPerPerson(country, World.Society.Population(country)) : 0;
+        sb.Append($"{T("gdp", "GSYİH")}: {gdp}");
+        if (perPerson > 0) sb.Append($" · kişi başı {Thousands(perPerson)} $");
+        sb.Append('\n');
+        sb.Append($"{T("growth", "Büyüme")}: %{Dec(e.Growth)}{Was(s.Growth, e.Growth)}\n");
+        sb.Append($"{T("inflation", "Enflasyon")}: %{Dec(e.Inflation)}{Was(s.Inflation, e.Inflation)}\n");
+        sb.Append($"{T("unemployment", "İşsizlik")}: %{Dec(e.Unemployment)}{Was(s.Unemployment, e.Unemployment)}");
+        sb.Append($" · gençlerde %{Dec(eco.YouthUnemployment(country))}\n\n");
+
+        sb.Append(T("budget", "Bütçe")).Append(" (GSYİH'ye oranla)\n");
+        sb.Append($"  gelir %{Dec(s.Revenue)} · harcama %{Dec(e.Deficit + s.Revenue - e.PolicyCost)} · politikalar %{Dec(e.PolicyCost)}\n");
+        string balance = e.Deficit >= 0 ? $"{T("deficit", "açık")} %{Dec(e.Deficit)}" : $"{T("deficit", "fazla")} %{Dec(-e.Deficit)}";
+        sb.Append($"  {balance} · {T("debt", "borç")} %{Dec(e.Debt)}{Was(s.Debt, e.Debt)}\n");
+        double pressure = LeaderBrain.BudgetPressure(World, country);
+        string level = pressure < 1.3 ? "düşük" : pressure < 2 ? "orta" : "yüksek";
+        sb.Append($"  {T("budget_pressure", "bütçe baskısı")}: {level}\n");
+    }
 
     private static string Thousands(double v)
         => Math.Round(v).ToString("#,0", CultureInfo.InvariantCulture).Replace(',', '.');

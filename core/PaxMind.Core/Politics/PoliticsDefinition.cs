@@ -54,9 +54,11 @@ public sealed record CountryPolitics(
 /// <summary>A decision a government can switch on or off (§6.7). Its effects become modifiers.</summary>
 /// <param name="Issue">Key of a common issue (§6.2); the effects are stronger where people rank it high.</param>
 /// <param name="OnRemove">Effects added once when the policy is switched off.</param>
+/// <param name="Cost">Yearly cost while in force, % of GDP (§6.9).</param>
+/// <param name="Growth">Change of GDP growth while in force, points.</param>
 public sealed record Policy(
     int Index, string Key, string Name, string NameTr, string NoteTr, string Issue,
-    IReadOnlyList<EffectSpec> Effects, IReadOnlyList<EffectSpec> OnRemove)
+    IReadOnlyList<EffectSpec> Effects, IReadOnlyList<EffectSpec> OnRemove, double Cost, double Growth)
 {
     /// <summary>Source key of the modifiers the policy adds.</summary>
     public string Source => "policy:" + Key;
@@ -101,7 +103,7 @@ public sealed class PoliticsDefinition
 
     private sealed record FileJson(Dictionary<string, NameSetJson> Names, List<CountryJson> Countries, List<PolicyJson>? Policies);
     private sealed record EffectJson(string Stat, double Value, double[]? Lean, Dictionary<string, List<string>>? Target, int Fade, double Lasting);
-    private sealed record PolicyJson(string Key, string Name, string NameTr, string NoteTr, string Issue, List<EffectJson> Effects, List<EffectJson>? OnRemove);
+    private sealed record PolicyJson(string Key, string Name, string NameTr, string NoteTr, string Issue, List<EffectJson> Effects, List<EffectJson>? OnRemove, double Cost, double Growth);
     private sealed record NameSetJson(List<string> Male, List<string>? Female, List<string> Last);
     private sealed record EliteJson(double Power, double Loyalty);
     private sealed record LeaderJson(double[] Ideology, int[] Age, string? Origin);
@@ -193,7 +195,7 @@ public sealed class PoliticsDefinition
             if (p.Effects.Count == 0) throw new InvalidDataException($"policy {p.Key} has no effects");
             policies.Add(new Policy(policies.Count, p.Key, p.Name, p.NameTr, p.NoteTr, p.Issue,
                 p.Effects.Select(e => Effect($"policy {p.Key}", e)).ToArray(),
-                (p.OnRemove ?? []).Select(e => Effect($"policy {p.Key}", e)).ToArray()));
+                (p.OnRemove ?? []).Select(e => Effect($"policy {p.Key}", e)).ToArray(), p.Cost, p.Growth));
         }
         return new PoliticsDefinition(map, byCountry, policies);
     }

@@ -104,11 +104,11 @@ public class OpinionTests
         var mods = sim.World.Modifiers.Of(tur);
         Assert.DoesNotContain(mods, m => m.Source == "policy:fuel_subsidy");
         Assert.Contains(mods, m => m.Source == "policy-removed:fuel_subsidy");
-        var reason = PublicOpinion.Reasons(sim.World, tur, Stat.Approval, CellSelector.All).Single();
+        var reason = PublicOpinion.Reasons(sim.World, tur, Stat.Approval, CellSelector.All).Single(r => r.Source.StartsWith("policy"));
         Assert.True(reason.Effect < -0.05);
         Assert.EndsWith("kaldırıldı", reason.LabelTr);
         Run(sim, 160);
-        Assert.Empty(sim.World.Modifiers.Of(tur)); // spent effects are dropped
+        Assert.DoesNotContain(sim.World.Modifiers.Of(tur), m => m.Source.StartsWith("policy")); // spent effects are dropped
     }
 
     [Fact]

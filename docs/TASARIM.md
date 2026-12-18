@@ -341,7 +341,52 @@ Politika `SetPolicy` komutuyla açılıp kapatılır; AI da aynı komutu kullan�
 - Sosyal medya kısıtlamasını yalnızca dar koalisyonlu rejimler açıyor (Körfez, Suriye, Sana).
 - Din eğitimini geleneksel liderler açıyor.
 
-Ekonomi sistemi politikalara bütçe maliyeti getirince seçimler gerçek bir ödünleşmeye dönüşecek.
+Ekonomi sistemi politikalara bütçe maliyeti getirince seçimler gerçek bir ödünleşmeye dönüşecek. (2026-12-18: geldi, §6.9.)
+
+### 6.9 Ekonomi (kesinleşti ve ilk sürümü uygulandı, 2026-12-18; sayılar taslak)
+
+Kullanıcı dört konuda da önerilen seçeneği seçti:
+- Kapsam: bütçe ve üç gösterge (büyüme, enflasyon, işsizlik). Sektörler yok.
+- Halka etkisi: hissedilen koşullar modifier olarak.
+- Veri: açık veri.
+- Seçimler sonraki oturuma kaldı.
+
+**Veri** (`tools/economy/`):
+- GSYİH, büyüme, enflasyon ve işsizlik Dünya Bankası WDI'dan gelir (CC BY 4.0). Çoğu ülkede 2025 değeri var; 2027'ye taşınmadı.
+- IMF World Economic Outlook kullanılmadı: kullanım koşulları IMF verisinin ticari kullanımı için yazılı izin istiyor.
+- Trend büyüme, 2016–2025 ortalamasıdır; salgın yılları (2020, 2021) hariç.
+- Bütçe (gelir, harcama, borç) elle yazılmış, yuvarlak tahminlerdir. Dünya Bankası'nın bütçe verisi bölgenin yarısında eski ya da eksik; Körfez'de yalnızca merkezi bütçeyi kapsıyor.
+- Verisi olmayan ya da başka bir toprağı anlatan ülkeler elle yazılır (`override`): KKTC, Transdinyester, Sana yönetimi, Yemen, Suriye, Kosova ve Filistin işsizliği.
+
+**Model** (`Economy/EconomyModel.cs`, aylık):
+- Açık = harcama + politika maliyetleri + yeni borcun faizi − gelir.
+- Başlangıçtakinden büyük açık enflasyonu yükseltir. Puan başına 0,8 + borç/100 puan; borç yüksekse açık daha çok fiyatlara yansır.
+- Büyüme, trend + açığın küçük bir itişi + politikaların etkisi yönünde kayar. Başlangıçtan fazla borç (%60 üstü) ve enflasyon büyümeyi yavaşlatır.
+- İşsizlik büyümeyi izler (Okun yasası).
+- Borç açıkla artar. Ekonomi büyüdükçe ve fiyatlar yükseldikçe oranı erir. Enflasyonun eritme etkisi %8 ile sınırlı, çünkü yüksek enflasyonlu ülkelerin borcunun çoğu dolar cinsinden.
+- Gelir ve politika dışı harcama şimdilik sabit. Vergi, kesinti ve para politikası sonra gelecek.
+
+**Hissedilen ekonomi:** Halk ekonomiyi oyunun başındaki durumla karşılaştırır, mutlak düzeyle değil. Başlangıç görüşleri o günün ekonomisini zaten içeriyor. Etkiler her ay `economy:` kaynaklı modifier olarak yenilenir:
+- Enflasyondaki her puanlık artış onayı 0,8 puan düşürür. Düşük eğitimliler ve 65 yaş üstü yarısı kadar daha fazla hisseder.
+- İşsizlikteki her puanlık artış onayı 1,5 puan düşürür. Gençler %60 daha fazla hisseder.
+- Büyümedeki her puanlık değişim onayı 0,8 puan değiştirir.
+- Ekonomiyi öncelik sayan kesimlerde etki büyür (§6.2 talepleri).
+
+**Politika maliyetleri:** `policies_2027.toml` içinde `cost` (GSYİH'nin yüzdesi, yıllık) ve `growth` (büyümeye etki, puan) alanları:
+- akaryakıt sübvansiyonu %1,0
+- asgari ücret desteği %0,5
+- sosyal medya kısıtlaması büyümeye −0,1
+- yolsuzlukla mücadele büyümeye +0,1
+- diğerleri %0,1
+
+**AI:** Lider tahmininde politikanın 12 ay içinde fiyatlara, işlere ve büyümeye etkisini de hesaba katar (§6.8). Ayrıca para lider için doğrudan değerlidir: halka giden para, koalisyona dağıtılamaz (selectorate theory). Bu değeri **bütçe baskısı** belirler:
+- Formül: 1 + (açık − 3)/3 + (borç − 60)/60, her terim sıfırın altına inmez.
+- Baskı yüksekse lider pahalı politikadan kaçınır, gerekirse "bütçe için" kaldırır.
+- On yıllık denemede Yunanistan, Romanya, İsrail, Bahreyn, Moldova ve Transdinyester pahalı politikalardan kaçındı. Körfez ve dar koalisyonlu rejimler sübvansiyonları açtı.
+
+**Arayüz:**
+- Ekonomi sekmesi: GSYİH ve kişi başı, büyüme, enflasyon, işsizlik (gençler dahil), bütçe, açık, borç ve bütçe baskısı. Değer başlangıçtan ayrıldıysa başlangıç değeri de gösterilir.
+- Politika listesinde maliyetler, ipucunda maliyet ve büyüme etkisi yer alır.
 
 ## 7. Bilgi Savaşı ve Dış Müdahale
 
@@ -581,7 +626,7 @@ Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kü
 - İlk tick'teki ısınma maliyeti hariç en kötü tick yaklaşık 0,04 ms.
 - Paralel ve tek iş parçacıklı koşular aynı durum özetini veriyor.
 
-**Testler:** `core/PaxMind.Core.Tests` (56 test). Kapsadıkları:
+**Testler:** `core/PaxMind.Core.Tests` (61 test). Kapsadıkları:
 - harita yükleme ve tarih
 - komut sırası
 - işgalin sahipliği değiştirmemesi
@@ -674,7 +719,10 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - [ ] Eğitim (tutorial) tasarımı: ilk oyunda yönlendirme ve terim başvuru sayfası (§12.1)
 - [ ] Kamuoyu modelinin sayılarının (onay formülü, kayma hızları, blok çekimi) ve politika etkilerinin gerçek anketlerle ayarlanması (§6.7)
 - [x] ~~Oyuncu ülkesi seçimi~~: Haritadan tıkla ve onayla (§6.8).
-- [ ] Politikaların maliyeti: AI şimdilik sevilen politikaların çoğunu açıyor; ekonomi sistemi gelince ödünleşme doğacak (§6.8)
+- [x] ~~Politikaların maliyeti~~: Ekonomiyle geldi (§6.9). Bol bütçeli ve dar koalisyonlu ülkeler hâlâ çoğu politikayı açıyor; vergi ve kesinti kararları gelince yeniden bakılmalı.
+- [ ] Bütçe tahminlerinin (gelir, harcama, borç) gözden geçirilmesi ve mümkünse açık bir kaynağa dayandırılması (§6.9, `tools/economy/economy_2027.toml`)
+- [ ] Ekonomi modelinin sayıları taslak. Enflasyon kendiliğinden düşmüyor; para politikası yok. Türkiye ve İran'da %35–42 enflasyon olduğu gibi kalıyor (§6.9).
+- [ ] Ekonomi verisi 2025 değerleri; 2027'ye taşınmadı. Oyun çıkmadan önce güncellenmeli (§6.9).
 - [ ] AI liderin karar sayıları (365 günlük ufuk, 0,4 puan eşiği, inanç ağırlığı 0,5, 90 günlük bekleme) taslak; gözlemci moduyla ayarlanmalı (§6.8)
 - [ ] Siyasi yapı taslağının gözden geçirilmesi (§6.6, `tools/politics/politics_2027.toml`): rejim ayarları ve etiketleri, elitlerin gücü ve sadakati
 - [ ] İsrail'de iktidar kampı Ocak 2027 için kontrol edilmeli (seçimler Ekim 2026'ya kadar). Haritadaki gibi diğer ülkelerin durumu da çıkıştan önce güncellenmeli (§6.6).
@@ -760,3 +808,4 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
   - AI, kamuoyu modeliyle tam bilgiyle tahmin yapıyor; algı hatası sonraya kaldı.
 
   Ayrıca bir politikaya değiştirildikten sonra 90 gün dokunulamıyor; kural oyuncu ve AI için aynı. Kararlar gerekçesiyle olay kaydına yazılıyor ve arayüzde görünüyor. Çalıştırıcıya `--ai`, Godot'ya `--player=` eklendi. 56 test geçiyor, simülasyon deterministik.
+- **2026-12-18:** Aylık ekonomi uygulandı (§6.9). Kullanıcı dört konuda da önerilen seçeneği seçti: bütçe ve üç gösterge, hissedilen koşullar modifier olarak, açık veri, seçimler sonraki oturumda. IMF verisi, ticari kullanım için yazılı izin istediği için kullanılmadı; sert sayılar Dünya Bankası'ndan, bütçe elle yazılmış taslak. Politikaların maliyeti var. AI liderler maliyeti hem halkın hissedeceği enflasyon üzerinden hem de bütçe baskısıyla tartıyor; karar gerekçelerine "bütçe için" eklendi. Godot'da Ekonomi sekmesi var. 61 test geçiyor, simülasyon deterministik, ortalama tick 0,3 ms'nin altında.

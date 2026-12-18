@@ -43,13 +43,14 @@ The United States, Russia, the EU and China act from off the map.
 | Political structure | Each country has regime settings, and the regime's label is derived from them. Seven kinds of elite each have a power and a loyalty. Each country has a fictional leader. Five countries have government and opposition blocs. |
 | Public opinion | Updated weekly. Approval, trust and vote intention move slowly towards their targets. Policies act through modifiers that record their source, and the interface lists the reasons. |
 | Policies | Six policies can be switched on and off. Some effects fade, and removing a benefit causes anger. A changed policy is locked for 90 days. |
-| AI leaders | The player picks a country on the map; AI leaders run the rest. Once a month each leader weighs every policy by the approval of its winning coalition, which is wide in a democracy and narrow in an autocracy, and by its own convictions. It acts through the same command as the player, and its decisions appear in the news with their motive. |
+| Economy | Updated monthly: GDP, growth, inflation, unemployment, budget and debt, starting from World Bank figures. Policies cost a share of GDP; a larger deficit pushes prices and debt up. People judge the economy against how it was at the start: rising prices hit the old and the less educated hardest, lost jobs the young. |
+| AI leaders | The player picks a country on the map; AI leaders run the rest. Once a month each leader weighs every policy by the approval of its winning coalition, which is wide in a democracy and narrow in an autocracy, by its own convictions, and by what the policy costs when the budget is tight. It acts through the same command as the player, and its decisions appear in the news with their motive. |
 | Interface | The info panel has tabs: Province, Government, People, Opinion. The interface is in Turkish only for now. |
 
 ![Iran selected, government tab open](docs/images/government.png)
 
 Most numbers are drafts and need calibrating against surveys. Not built yet:
-- economy
+- taxes, monetary policy and trade
 - elections
 - diplomacy
 - AI decisions beyond policies (diplomacy, repression, alliances)
@@ -99,6 +100,7 @@ Only sources that allow commercial use are used. Each one is credited in the gen
 | District borders: Jordan | geoBoundaries gbOpen | Public domain |
 | Population by single year of age, 2027 | UN World Population Prospects 2024 | CC BY 3.0 IGO |
 | Education, urban share, economy | World Bank WDI | CC BY 4.0 |
+| Budget and debt | Hand-written estimates (`tools/economy/economy_2027.toml`) | — |
 | Population grid | GHSL GHS-POP, EU Joint Research Centre | CC BY 4.0 |
 
 Identity groups, opinions, regimes and policies are hand-written estimates with source notes. They are not survey data.

@@ -1,0 +1,107 @@
+# Starting economy of each playable country (TASARIM.md §6.9). Draft values.
+#
+# Hard numbers come from the World Bank (download.py): GDP, growth, inflation, unemployment.
+# The latest year is used as is (mostly 2025); it is not projected to 2027.
+# Trend growth is the average growth of 2016-2025 without 2020 and 2021 (the pandemic years).
+#
+# The budget is hand-written: the World Bank's government finance series is old or missing for
+# half of the region, and for the Gulf it covers only the federal or central budget. Values are
+# rounded general government figures, % of GDP, around 2024-2025. Treat them as estimates.
+#   revenue    taxes, oil income, other income
+#   spending   all spending except the policies of the game (interest included)
+#   debt       gross government debt
+#
+# [override.TAG] replaces World Bank numbers that are missing, too old, or describe another
+# territory (Yemen's World Bank figures cover the whole country before the split). Fields:
+# gdp (billion US$), growth, trend, inflation, unemployment, youth_unemployment (all %).
+
+[budget]
+ALB = { revenue = 27, spending = 29, debt = 56 }
+ARE = { revenue = 30, spending = 25, debt = 32 }
+BGR = { revenue = 38, spending = 41, debt = 24 }
+BHR = { revenue = 22, spending = 29, debt = 125 }
+BIH = { revenue = 41, spending = 42, debt = 28 }
+CYN = { revenue = 30, spending = 34, debt = 40 }
+CYP = { revenue = 43, spending = 39, debt = 65 }
+EGY = { revenue = 18, spending = 25, debt = 90 }
+GRC = { revenue = 50, spending = 49, debt = 150 }
+HRV = { revenue = 46, spending = 48, debt = 58 }
+IRN = { revenue = 13, spending = 18, debt = 32 }
+IRQ = { revenue = 36, spending = 41, debt = 45 }
+ISR = { revenue = 36, spending = 42, debt = 69 }
+JOR = { revenue = 26, spending = 32, debt = 90 }
+KOS = { revenue = 30, spending = 31, debt = 18 }
+KWT = { revenue = 50, spending = 53, debt = 4 }
+LBN = { revenue = 14, spending = 13, debt = 160 }
+MDA = { revenue = 33, spending = 37, debt = 37 }
+MKD = { revenue = 32, spending = 36, debt = 55 }
+MNE = { revenue = 43, spending = 45, debt = 60 }
+OMN = { revenue = 33, spending = 30, debt = 36 }
+PSE = { revenue = 22, spending = 30, debt = 30 }
+QAT = { revenue = 32, spending = 30, debt = 42 }
+ROU = { revenue = 33, spending = 42, debt = 55 }
+SAU = { revenue = 30, spending = 33, debt = 30 }
+SNA = { revenue = 8, spending = 10, debt = 10 }
+SRB = { revenue = 41, spending = 44, debt = 46 }
+SVN = { revenue = 44, spending = 45, debt = 67 }
+SYR = { revenue = 10, spending = 14, debt = 100 }
+TRN = { revenue = 25, spending = 35, debt = 40 }
+TUR = { revenue = 31, spending = 36, debt = 26 }
+YEM = { revenue = 8, spending = 13, debt = 60 }
+
+[override.CYN]  # Northern Cyprus: no World Bank data. The lira ties its inflation to Turkey's.
+gdp = 6.0
+growth = 3.0
+trend = 3.0
+inflation = 35
+unemployment = 7
+youth_unemployment = 15
+
+[override.TRN]  # Transnistria: no World Bank data; the 2025 gas cut-off hit industry.
+gdp = 1.3
+growth = -2.0
+trend = 0.5
+inflation = 10
+unemployment = 5
+youth_unemployment = 12
+
+[override.SNA]  # Sanaa authorities (north Yemen): no data of their own; rough share of Yemen.
+gdp = 10
+growth = -1.0
+trend = 0.0
+inflation = 15
+unemployment = 30
+youth_unemployment = 40
+
+[override.YEM]  # Government-held Yemen: World Bank figures are from 2018 and cover all of Yemen.
+gdp = 9
+growth = -1.5
+trend = 0.0
+inflation = 25
+
+[override.SYR]  # Syria: World Bank GDP ends in 2022, inflation in 2019.
+gdp = 21
+growth = 1.0
+trend = 1.0
+inflation = 15
+
+[override.LBN]  # Lebanon: trend after the 2019 collapse, not the average across it.
+trend = 2.0
+
+[override.IRQ]  # Iraq: 2025 growth reflects oil output cuts; trend from non-oil growth.
+trend = 3.0
+
+[override.QAT]  # Qatar: 2025 inflation missing; 2024 used.
+inflation = 1.3
+
+[override.KOS]  # Kosovo: not in the ILO estimates; national labour force survey, 2023.
+unemployment = 10.9
+youth_unemployment = 21
+
+[override.PSE]  # Palestine: ILO estimates end in 2022, before the war; rough 2025 level.
+unemployment = 35
+youth_unemployment = 50
+trend = 1.0  # the 2023-2024 collapse drags the average below zero
+
+[override.CYP]  # Cyprus: 2022-2025 boom lifts the average; long-run trend.
+trend = 3.5

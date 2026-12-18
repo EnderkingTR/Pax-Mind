@@ -13,6 +13,7 @@ using System.Diagnostics;
 using System.Globalization;
 using PaxMind.Core;
 using PaxMind.Core.Ai;
+using PaxMind.Core.Economy;
 using PaxMind.Core.Map;
 using PaxMind.Core.People;
 using PaxMind.Core.Politics;
@@ -45,11 +46,12 @@ var load = Stopwatch.StartNew();
 var map = MapDefinition.Load(mapDir);
 var society = SocietyDefinition.Load(Path.Combine(mapDir, "..", "society", "society.json"), map);
 var politics = PoliticsDefinition.Load(Path.Combine(mapDir, "..", "politics", "politics.json"), map, society);
+var economy = EconomyDefinition.Load(Path.Combine(mapDir, "..", "economy", "economy.json"), map);
 Console.WriteLine($"map: {map.ProvinceCount} provinces, {map.CountryCount} countries, start {map.StartDate:yyyy-MM-dd}; " +
                   $"society: {society.Countries.Count()} countries, {society.Countries.Sum(c => c.Population) / 1e6:F1} M people " +
                   $"(loaded in {load.ElapsedMilliseconds} ms)");
 
-var (hash, sim) = Run(map, society, politics, seed, days, threads, chaos, ai);
+var (hash, sim) = Run(map, society, politics, economy, seed, days, threads, chaos, ai);
 var s = sim.Stats;
 Console.WriteLine($"simulated {days} days to {sim.World.Today:yyyy-MM-dd} with {threads} thread(s){(chaos ? ", chaos brains" : "")}");
 Console.WriteLine($"tick: avg {s.AverageMs:F3} ms, p99 {s.Percentile(0.99):F3} ms, max {s.MaxMs:F3} ms " +
@@ -76,6 +78,9 @@ if (report)
         var on = politics.Policies.Where(p => w.Politics.PolicyActive(c.Index, p.Index)).Select(p => p.Key);
         var leader = w.Politics.LeaderOf(c.Index)!;
         Console.WriteLine($"     conviction {leader.Conviction:F2}, coalition {w.Politics.Settings(c.Index).Coalition:F2}, policies: {string.Join(", ", on)}");
+        var e = w.Economy.Of(c.Index);
+        var s0 = w.Economy.Start(c.Index);
+        Console.WriteLine($"     growth {s0.Growth:F1}->{e.Growth:F1}, inflation {s0.Inflation:F1}->{e.Inflation:F1}, unemployment {s0.Unemployment:F1}->{e.Unemployment:F1}, deficit {-s0.Balance:F1}->{e.Deficit:F1}, debt {s0.Debt:F0}->{e.Debt:F0}");
     }
     Console.WriteLine($"events: {w.Events.Total}; first ones:");
     foreach (var e in w.Events.All.Take(25))
@@ -84,16 +89,16 @@ if (report)
 
 if (verify)
 {
-    var (single, _) = Run(map, society, politics, seed, days, 1, chaos, ai);
+    var (single, _) = Run(map, society, politics, economy, seed, days, 1, chaos, ai);
     bool same = single == hash;
     Console.WriteLine($"single-thread hash: {single:X16} -> {(same ? "DETERMINISTIC" : "MISMATCH")}");
     if (!same) return 1;
 }
 return 0;
 
-static (ulong Hash, Simulation Sim) Run(MapDefinition map, SocietyDefinition society, PoliticsDefinition politics, ulong seed, int days, int threads, bool chaos, bool ai)
+static (ulong Hash, Simulation Sim) Run(MapDefinition map, SocietyDefinition society, PoliticsDefinition politics, EconomyDefinition economy, ulong seed, int days, int threads, bool chaos, bool ai)
 {
-    var sim = new Simulation(new WorldState(map, society, politics, seed), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads });
+    var sim = new Simulation(new WorldState(map, society, politics, economy, seed), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads });
     if (chaos)
         foreach (var c in map.Countries)
             if (c.Playable) sim.SetBrain(c.Index, new ChaosBrain());

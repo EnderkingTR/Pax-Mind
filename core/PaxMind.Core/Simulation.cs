@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using PaxMind.Core.Ai;
 using PaxMind.Core.Commands;
+using PaxMind.Core.Economy;
 using PaxMind.Core.Systems;
 
 namespace PaxMind.Core;
@@ -56,7 +57,11 @@ public sealed class Simulation
         for (int c = 0; c < n; c++) _buffers[c] = new CommandBuffer();
         _systemPhase = SystemPhase;
         _aiPhase = AiPhase;
-        if (_options.StandardSystems) AddSystem(new PublicOpinionSystem());
+        if (_options.StandardSystems)
+        {
+            AddSystem(new PublicOpinionSystem());
+            AddSystem(new EconomySystem());
+        }
     }
 
     /// <summary>Applied and rejected commands, oldest first (only with <see cref="SimulationOptions.KeepJournal"/>).</summary>
