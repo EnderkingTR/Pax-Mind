@@ -107,7 +107,7 @@ public class OpinionTests
         var reason = PublicOpinion.Reasons(sim.World, tur, Stat.Approval, CellSelector.All).Single(r => r.Source.StartsWith("policy"));
         Assert.True(reason.Effect < -0.05);
         Assert.EndsWith("kaldırıldı", reason.LabelTr);
-        Run(sim, 160);
+        Run(sim, 190); // the unions' anger lasts longest: 180 days
         Assert.DoesNotContain(sim.World.Modifiers.Of(tur), m => m.Source.StartsWith("policy")); // spent effects are dropped
     }
 

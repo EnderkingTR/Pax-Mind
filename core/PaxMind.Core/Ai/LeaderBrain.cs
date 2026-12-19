@@ -49,15 +49,17 @@ public static class Coalition
 }
 
 /// <summary>
-/// A leader that switches policies (§6.7, §4.1). Once a month it weighs every policy it could
-/// switch: the change in approval among its coalition over the next year, a little for trust,
-/// and, by the leader's conviction, whether the policy fits its own views. The forecast includes
-/// what the policy's cost does to prices, jobs and growth (§6.9), so a leader with an empty
-/// treasury thinks twice about a popular subsidy. Money also matters to the leader directly:
-/// what goes to the public cannot go to the coalition, and a large deficit or debt makes every
-/// point of GDP dearer (budget pressure). It acts on the best
-/// one if that is worth it. It uses the same opinion model the player sees and the same command
-/// the player uses (rule 7). One decision a month keeps leaders from lurching.
+/// A leader that switches policies and takes actions (§6.7, §6.11, §4.1). Once a month it weighs
+/// every policy it could switch and every action it could take: the change in approval among its
+/// coalition over the next year, a little for trust, and, by the leader's conviction, whether the
+/// policy fits its own views. The forecast includes what the cost does to prices, jobs and growth
+/// (§6.9), so a leader with an empty treasury thinks twice about a popular subsidy. Money also
+/// matters directly: what goes to the public cannot go to the coalition, and a large deficit or
+/// debt makes every point of GDP dearer (budget pressure). Staying in power weighs too: the
+/// chance of a coup or a revolution within a year, and, the narrower the coalition, the loyalty
+/// of the elites themselves. It acts on the best option if that is worth it. It uses the same
+/// models the player sees and the same commands the player uses (rule 7). One decision a month
+/// keeps leaders from lurching.
 /// </summary>
 public sealed class LeaderBrain : ICountryBrain
 {
@@ -72,19 +74,35 @@ public sealed class LeaderBrain : ICountryBrain
     /// <summary>Utility of one point of GDP a year, at no budget pressure.</summary>
     public const double BudgetWeight = 0.008;
 
+    /// <summary>Utility of a lower yearly risk of losing power: 1% less risk is worth one approval point among the coalition.</summary>
+    public const double SafetyWeight = 1.0;
+
+    /// <summary>Utility of elite loyalty for a ruler of a narrow coalition: power · loyalty change · (1 - coalition width) · this.</summary>
+    public const double EliteWeight = 0.15;
+
     public Schedule Schedule { get; } = Schedule.Monthly;
 
     public void Think(WorldState world, in BrainContext ctx, CommandBuffer output)
     {
         if (Best(world, ctx.Country, world.Day) is { } choice && choice.Utility > Threshold)
-            output.Add(new SetPolicy(choice.Policy.Key, choice.Enact, choice.Motive));
+            output.Add(choice.ToCommand());
     }
 
-    /// <summary>One option the leader weighed.</summary>
+    /// <summary>One option the leader weighed: a policy to switch or an action to take.</summary>
+    /// <param name="Elite">The elite an action is aimed at, or -1.</param>
     /// <param name="Support">Change in coalition approval (plus a share for trust).</param>
     /// <param name="Belief">How much the leader's own views favour the change, before conviction.</param>
     /// <param name="Budget">Utility of the money the change saves (positive) or spends (negative).</param>
-    public sealed record Option(Policy Policy, bool Enact, double Support, double Belief, double Budget, double Utility, Motive Motive);
+    /// <param name="Power">Utility of a firmer hold on power: less risk, more loyal elites.</param>
+    public sealed record Option(Policy? Policy, ActionDef? Action, int Elite, bool Enact,
+        double Support, double Belief, double Budget, double Power, double Utility, Motive Motive)
+    {
+        public string Key => Policy?.Key ?? Action!.Key;
+
+        public Command ToCommand() => Policy is { } p
+            ? new SetPolicy(p.Key, Enact, Motive)
+            : new TakeAction(Action!.Key, Elite >= 0 ? (EliteKind)Elite : null, Motive);
+    }
 
     /// <summary>
     /// How dear money is to a government: 1 when the budget is sound, more with a deficit above
@@ -97,38 +115,74 @@ public sealed class LeaderBrain : ICountryBrain
         return 1 + Math.Max(0, e.Deficit - 3) / 3 + Math.Max(0, e.Debt - 60) / 60;
     }
 
-    /// <summary>Every policy the leader could switch today, best first. For the brain, tests and a future "advisor" view.</summary>
+    /// <summary>Every policy and action the leader could use today, best first. For the brain, tests and a future "advisor" view.</summary>
     public static List<Option> Options(WorldState world, int country, int day)
     {
         var pol = world.Politics;
         var options = new List<Option>();
         if (!pol.Has(country) || !world.Society.Has(country)) return options;
         var leader = pol.LeaderOf(country)!;
-        Span<double> weights = stackalloc double[world.Society.CellsOf(country)];
+        var weights = new double[world.Society.CellsOf(country)];
         Coalition.Weights(world, country, weights);
         var (cost, growth) = EconomyModel.PolicyEffects(world, country);
         double pressure = BudgetPressure(world, country);
-        var now = PublicOpinion.Forecast(world, country, weights, WithEconomy(world, country, world.Modifiers.Of(country), cost, growth, day), day, HorizonDays);
+        double narrow = 1 - pol.Settings(country).Coalition;
+        var baseMods = WithEconomy(world, country, world.Modifiers.Of(country), cost, growth, day, out var baseEco);
+        var now = PublicOpinion.Forecast(world, country, weights, baseMods, day, HorizonDays);
+        var safeNow = Stability.Assess(world, country, baseMods, now, baseEco, day, HorizonDays);
+
+        // options that only move elites (concessions) share one opinion forecast per cost
+        var onlyElites = new Dictionary<(double, double), Outlook>();
+        void Weigh(Policy? policy, ActionDef? action, int elite, bool enact, IReadOnlyList<Modifier> changed, double extraCost, double extraGrowth, double belief,
+            bool peopleUnchanged = false)
+        {
+            var mods = WithEconomy(world, country, changed, cost + extraCost, growth + extraGrowth, day, out var eco);
+            Outlook after;
+            if (!peopleUnchanged || !onlyElites.TryGetValue((extraCost, extraGrowth), out after))
+            {
+                after = PublicOpinion.Forecast(world, country, weights, mods, day, HorizonDays);
+                if (peopleUnchanged) onlyElites[(extraCost, extraGrowth)] = after;
+            }
+            var safe = Stability.Assess(world, country, mods, after, eco, day, HorizonDays);
+            double support = after.Approval - now.Approval + TrustWeight * (after.Trust - now.Trust);
+            double conviction = ConvictionWeight * leader.Conviction * belief;
+            double budget = -extraCost * BudgetWeight * pressure;
+            double elites = 0;
+            foreach (var k in Enum.GetValues<EliteKind>())
+                if (pol.HasElite(country, k)) elites += pol.ElitePower(country, k) * (safe.Loyalty[(int)k] - safeNow.Loyalty[(int)k]);
+            double power = SafetyWeight * (safeNow.Risk.Total - safe.Risk.Total) + EliteWeight * narrow * elites;
+            // the motive is the biggest reason for the change
+            var motive = Motive.Support;
+            double best = support;
+            if (conviction > best) { motive = Motive.Conviction; best = conviction; }
+            if (budget > best) { motive = Motive.Budget; best = budget; }
+            if (power > best) motive = Motive.Power;
+            options.Add(new Option(policy, action, elite, enact, support, belief, budget, power, support + conviction + budget + power, motive));
+        }
 
         foreach (var p in pol.Definition.Policies)
         {
             if (!pol.CanChangePolicy(country, p.Index, day)) continue;
             bool enact = !pol.PolicyActive(country, p.Index);
             double sign = enact ? 1 : -1;
-            var mods = WithEconomy(world, country, SetPolicy.ModifiersAfter(world, country, p, enact, day),
-                cost + sign * p.Cost, growth + sign * p.Growth, day);
-            var after = PublicOpinion.Forecast(world, country, weights, mods, day, HorizonDays);
-            double support = after.Approval - now.Approval + TrustWeight * (after.Trust - now.Trust);
-            double belief = Fit(p, leader.Ideology) * (enact ? 1 : -1);
-            double conviction = ConvictionWeight * leader.Conviction * belief;
-            double budget = -sign * p.Cost * BudgetWeight * pressure;
-            // the motive is the biggest reason for the change
-            var motive = Motive.Support;
-            if (conviction > support && conviction >= budget) motive = Motive.Conviction;
-            else if (budget > support) motive = Motive.Budget;
-            options.Add(new Option(p, enact, support, belief, budget, support + conviction + budget, motive));
+            Weigh(p, null, -1, enact, SetPolicy.ModifiersAfter(world, country, p, enact, day), sign * p.Cost, sign * p.Growth,
+                Fit(p.Effects, leader.Ideology) * sign);
         }
-        options.Sort((a, b) => b.Utility != a.Utility ? b.Utility.CompareTo(a.Utility) : a.Policy.Index.CompareTo(b.Policy.Index));
+        foreach (var a in pol.Definition.Actions)
+        {
+            if (!a.TargetsElite)
+            {
+                if (pol.CanTakeAction(country, a.Index, -1, day))
+                    Weigh(null, a, -1, true, TakeAction.ModifiersAfter(world, country, a, -1, day), a.Cost, 0, 0); // actions are tools: taken for what they do, not on principle
+                continue;
+            }
+            bool peopleUnchanged = a.Effects.All(e => e.Stat == Stat.Loyalty);
+            foreach (var k in Enum.GetValues<EliteKind>())
+                if (pol.HasElite(country, k) && pol.CanTakeAction(country, a.Index, (int)k, day))
+                    Weigh(null, a, (int)k, true, TakeAction.ModifiersAfter(world, country, a, (int)k, day), a.Cost, 0, 0, peopleUnchanged);
+        }
+        options.Sort((x, y) => y.Utility != x.Utility ? y.Utility.CompareTo(x.Utility)
+            : string.CompareOrdinal(x.Key, y.Key) != 0 ? string.CompareOrdinal(x.Key, y.Key) : x.Elite.CompareTo(y.Elite));
         return options;
     }
 
@@ -136,26 +190,34 @@ public sealed class LeaderBrain : ICountryBrain
 
     /// <summary>
     /// The modifiers with today's economic ones swapped for those the economy would cause over the
-    /// horizon if the policies in force cost this much: the economic side of a forecast.
+    /// horizon if the government's measures cost this much: the economic side of a forecast.
     /// </summary>
-    private static List<Modifier> WithEconomy(WorldState world, int country, IReadOnlyList<Modifier> mods, double cost, double growth, int day)
+    private static List<Modifier> WithEconomy(WorldState world, int country, IReadOnlyList<Modifier> mods, double cost, double growth, int day,
+        out Indicators? eco)
     {
         var list = mods.Where(m => !m.Source.StartsWith(EconomyModel.SourcePrefix, StringComparison.Ordinal)).ToList();
+        eco = null;
         if (world.Economy.Has(country))
-            list.AddRange(EconomyModel.Felt(world, country, EconomyModel.Forecast(world, country, cost, growth, HorizonDays / 30), day));
+        {
+            var forecast = EconomyModel.Forecast(world, country, cost, growth, HorizonDays / 30);
+            eco = forecast;
+            list.AddRange(EconomyModel.Felt(world, country, forecast, day));
+        }
         return list;
     }
 
     /// <summary>
-    /// How well a policy suits these views: what the policy's approval effects would do to a
-    /// person who thinks like the leader. Uses the policy's own data, nothing extra.
+    /// How well a policy or action suits these views: what its approval effects would do to a
+    /// person who thinks like the leader. Uses the data's own effects, nothing extra.
     /// </summary>
-    public static double Fit(Policy policy, IReadOnlyList<double> ideology)
+    public static double Fit(IEnumerable<EffectSpec> effects, IReadOnlyList<double> ideology)
     {
         double fit = 0;
-        foreach (var e in policy.Effects)
+        foreach (var e in effects)
             if (e.Stat == Stat.Approval)
                 fit += e.Lean[0] * ideology[0] + e.Lean[1] * ideology[1] + e.Lean[2] * ideology[2];
         return fit;
     }
+
+    public static double Fit(Policy policy, IReadOnlyList<double> ideology) => Fit(policy.Effects, ideology);
 }

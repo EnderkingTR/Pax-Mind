@@ -52,10 +52,14 @@ public static class EconomyModel
     /// <summary>Source key prefix of the modifiers the economy adds.</summary>
     public const string SourcePrefix = "economy:";
 
-    /// <summary>Yearly cost (% of GDP) and growth effect (points) of the policies a country has in force.</summary>
+    /// <summary>
+    /// Yearly cost (% of GDP) and growth effect (points) of what the government does: the policies
+    /// in force and the actions still being paid for (§6.11). Protests cost growth too.
+    /// </summary>
     public static (double Cost, double Growth) PolicyEffects(WorldState world, int country)
     {
-        double cost = 0, growth = 0;
+        double cost = world.Politics.ActionCost(country, world.Day);
+        double growth = world.Society.Has(country) ? -Systems.Stability.ProtestDrag * world.Society.MeanProtest(country) : 0;
         foreach (var p in world.Politics.Definition.Policies)
             if (world.Politics.PolicyActive(country, p.Index))
             {

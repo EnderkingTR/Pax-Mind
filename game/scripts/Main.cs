@@ -48,6 +48,7 @@ public partial class Main : Node2D
     private RichTextLabel _policies = null!;
     private PanelContainer _policyPanel = null!;
     private readonly HashSet<string> _pendingPolicies = [];
+    private int _protestWeek = -1;
     private RichTextLabel _news = null!;
     private long _newsSeen = -1;
     private int _player = -1; // the country the player runs; -1 until chosen
@@ -124,6 +125,11 @@ public partial class Main : Node2D
     private void OnDaysAdvanced()
     {
         _data.Refresh(World, World.DrainChangedProvinces());
+        if (World.Day / 7 != _protestWeek)
+        {
+            _protestWeek = World.Day / 7; // protests move weekly; the map marks them (§6.11)
+            _data.RefreshAll(World);
+        }
         _date.Text = FormatDate(World.Today);
         _pendingPolicies.Clear(); // commands apply at the start of a tick
         ShowSelection();
@@ -530,9 +536,38 @@ public partial class Main : Node2D
             if (state != "") sb.Append($"  [color=#{InkFaint.ToHtml(false)}]{state}[/color]");
             sb.Append('\n');
         }
+        if (country == _player) DescribeActions(sb, country);
         if (_player < 0 && Def.Countries[country].Playable)
             sb.Append($"\n[url=play:{country}]» Bu ülkeyle oyna[/url]");
         _policies.Text = sb.ToString().TrimEnd('\n');
+    }
+
+    /// <summary>The player's one-off actions (§6.11): a crackdown, a concession to each elite, with cost and cool-down.</summary>
+    private void DescribeActions(StringBuilder sb, int country)
+    {
+        var pol = World.Politics;
+        string faint = InkFaint.ToHtml(false);
+        string Choice(ActionDef a, int elite, string label)
+        {
+            string key = elite >= 0 ? $"{a.Key}:{PoliticsDefinition.EliteKey((EliteKind)elite)}" : a.Key;
+            int wait = pol.ActionDay(country, a.Index, elite) + a.Cooldown - World.Day;
+            if (_pendingPolicies.Contains("action:" + key)) return $"[color=#{faint}]{label} (sırada)[/color]";
+            if (wait > 0) return $"[color=#{faint}]{label} ({wait} gün)[/color]";
+            return $"[url=action:{key}]{label}[/url]";
+        }
+        sb.Append('\n').Append(T("actions", "Eylemler")).Append('\n');
+        foreach (var a in _politics.Actions)
+        {
+            sb.Append($"  {T(a.Key, a.NameTr)}");
+            if (a.Cost > 0) sb.Append($" [color=#{faint}]%{Dec(a.Cost)}[/color]");
+            if (!a.TargetsElite)
+            {
+                sb.Append(": ").Append(Choice(a, -1, "uygula")).Append('\n');
+                continue;
+            }
+            var elites = Enum.GetValues<EliteKind>().Where(k => pol.HasElite(country, k)).OrderByDescending(k => pol.ElitePower(country, k));
+            sb.Append(": ").Append(string.Join(" · ", elites.Select(k => Choice(a, (int)k, EliteNames[k])))).Append('\n');
+        }
     }
 
     /// <summary>The player takes over a country: its AI leader stands down, the player decides instead.</summary>
@@ -563,8 +598,31 @@ public partial class Main : Node2D
         EventKind.PolicyRepealed => $"{Esc(PolicyName(e.Subject))} kaldırıldı",
         EventKind.Election => $"seçimde {Esc(BlocName(e.Country, e.Subject))} birinci",
         EventKind.GovernmentChanged => $"iktidar değişti, {Esc(BlocName(e.Country, e.Subject))} göreve başladı",
+        EventKind.ActionTaken => ActionText(e.Subject),
+        EventKind.Coup => $"{EliteWho(e.Subject)} yönetime el koydu",
+        EventKind.CoupFailed => $"{EliteWho(e.Subject)} içinden darbe girişimi bastırıldı",
+        EventKind.Revolution => e.Subject == "" ? "kitlesel gösteriler hükümeti devirdi"
+            : $"kitlesel gösteriler hükümeti devirdi, {Esc(BlocName(e.Country, e.Subject))} yönetimi devraldı",
         _ => e.Subject,
     };
+
+    private static string EliteWho(string key)
+        => Enum.TryParse<EliteKind>(key, ignoreCase: true, out var k) ? EliteNames[k].ToLowerInvariant() switch
+        {
+            "ordu" => "ordu",
+            "güvenlik" => "güvenlik güçleri",
+            var s => s,
+        } : key;
+
+    private string ActionText(string subject)
+    {
+        var parts = subject.Split(':');
+        var a = _politics.FindAction(parts[0]);
+        if (a is null) return subject;
+        if (parts.Length > 1 && Enum.TryParse<EliteKind>(parts[1], ignoreCase: true, out var k))
+            return $"{EliteNames[k].ToLowerInvariant()} için ödün verildi";
+        return a.Key == "repression" ? "gösteriler bastırıldı" : a.NameTr.ToLowerInvariant();
+    }
 
     private string BlocName(int country, string key) => _politics.For(country)?.Blocs.FirstOrDefault(b => b.Key == key)?.NameTr ?? key;
 
@@ -603,6 +661,11 @@ public partial class Main : Node2D
             ChoosePlayer(int.Parse(meta["play:".Length..], CultureInfo.InvariantCulture));
             return;
         }
+        if (meta.StartsWith("action:") && _selected != 0)
+        {
+            TakeAction(meta);
+            return;
+        }
         if (!meta.StartsWith("policy:") || _selected == 0) return;
         string key = meta["policy:".Length..];
         int country = World.Provinces.Owner(_selected);
@@ -610,6 +673,18 @@ public partial class Main : Node2D
         if (!World.Politics.CanChangePolicy(country, policy.Index, World.Day)) return;
         _sim.Commands.Submit(country, new SetPolicy(key, !World.Politics.PolicyActive(country, policy.Index)));
         _pendingPolicies.Add(key);
+        ShowPolicies();
+    }
+
+    private void TakeAction(string meta)
+    {
+        int country = World.Provinces.Owner(_selected);
+        var parts = meta["action:".Length..].Split(':');
+        if (country != _player || _pendingPolicies.Contains(meta) || _politics.FindAction(parts[0]) is not { } action) return;
+        EliteKind? elite = parts.Length > 1 && Enum.TryParse<EliteKind>(parts[1], ignoreCase: true, out var k) ? k : null;
+        if (!World.Politics.CanTakeAction(country, action.Index, elite is { } e ? (int)e : -1, World.Day)) return;
+        _sim.Commands.Submit(country, new TakeAction(action.Key, elite));
+        _pendingPolicies.Add(meta);
         ShowPolicies();
     }
 
@@ -644,6 +719,8 @@ public partial class Main : Node2D
             if (pop > 0 && World.Politics.Has(owner))
                 sb.Append($"{T("approval", "Lidere onay")}\u00A0%{Percent(people.ProvinceApproval(id))}\n");
             if (pop > 0) sb.Append($"{T("province_trust", "Hükümete güven")}\u00A0%{Percent(people.ProvinceMean(id, Opinion.Trust))}\n");
+            if (pop > 0 && World.Politics.Has(owner))
+                sb.Append($"{T("protest", "Protesto")}: {ProtestLevel(people.ProvinceProtest(id))}\n");
             var groups = _society.For(owner)!.Identities;
             if (groups.Count > 0)
             {
@@ -710,24 +787,69 @@ public partial class Main : Node2D
         sb.Append($" · yargı\u00A0%{Percent(r.Courts)} · koalisyon\u00A0%{Percent(r.Coalition)}\n\n");
         var leader = pol.LeaderOf(country)!;
         int age = leader.AgeAtStart + World.Day / 365;
-        sb.Append($"{T("leader", "Lider")}: {Esc(def.TitleTr)} {Esc(leader.Name)}, {age}\n");
+        sb.Append($"{T("leader", "Lider")}: {Esc(def.TitleTr)} {Esc(leader.Name)}, {age}");
+        if (World.Events.All.LastOrDefault(e => e.Country == country && e.Kind is EventKind.Coup or EventKind.Revolution or EventKind.GovernmentChanged)
+            is { Kind: EventKind.Coup }) sb.Append(" (askerî yönetim)");
+        sb.Append('\n');
         sb.Append($"  {Leanings(leader.Ideology[0], leader.Ideology[1], leader.Ideology[2])}\n");
         sb.Append($"  {T("conviction", "inanç")}\u00A0%{Percent(leader.Conviction)}");
         sb.Append(country == _player ? " · yönetimde sen varsın\n\n" : " · yapay zekâ yönetiyor\n\n");
         DescribeElections(sb, country);
+        DescribeStability(sb, country);
+        string faint = InkFaint.ToHtml(false);
         sb.Append(T("elites", "Elitler")).Append('\n');
         foreach (var k in Enum.GetValues<EliteKind>().Where(k => pol.HasElite(country, k)).OrderByDescending(k => pol.ElitePower(country, k)))
-            sb.Append($"  {EliteNames[k]}: güç\u00A0%{Percent(pol.ElitePower(country, k))} · sadakat\u00A0%{Percent(pol.EliteLoyalty(country, k))}\n");
+        {
+            double loyalty = pol.EliteLoyalty(country, k), target = Stability.LoyaltyTarget(World, country, k);
+            string trend = target > loyalty + 0.02 ? " ↑" : target < loyalty - 0.02 ? " ↓" : "";
+            sb.Append($"  {EliteNames[k]}: güç\u00A0%{Percent(pol.ElitePower(country, k))} · {T("loyalty", "sadakat")}\u00A0%{Percent(loyalty)}{trend}\n");
+            var why = Stability.Reasons(World, country, k).Where(r => Math.Abs(r.Effect) >= 0.01).Take(3)
+                .Select(r => $"{Esc(r.LabelTr)} {(r.Effect > 0 ? "+" : "−")}{Percent(Math.Abs(r.Effect))}").ToList();
+            if (why.Count > 0) sb.Append($"    [color=#{faint}]{string.Join(" · ", why)}[/color]\n");
+        }
 
         var mine = World.Events.All.Where(e => e.Country == country).Reverse().Take(5).ToList();
         if (mine.Count == 0) return;
         sb.Append('\n').Append(T("decisions", "Kararları")).Append('\n');
         foreach (var e in mine)
         {
-            string why = e.Motive switch { Motive.Support => " — destek için", Motive.Conviction => " — inancı gereği", Motive.Budget => " — bütçe için", _ => "" };
+            string why = e.Motive switch
+            {
+                Motive.Support => " — destek için",
+                Motive.Conviction => " — inancı gereği",
+                Motive.Budget => " — bütçe için",
+                Motive.Power => " — iktidarını korumak için",
+                _ => "",
+            };
             sb.Append($"  {FormatDate(Def.StartDate.AddDays(e.Day))}: {EventText(e)}[color=#{InkFaint.ToHtml(false)}]{why}[/color]\n");
         }
     }
+
+    /// <summary>Protest and the yearly risks of losing power, with the odds (§6.11).</summary>
+    private void DescribeStability(StringBuilder sb, int country)
+    {
+        var risk = Stability.Current(World, country);
+        sb.Append($"{T("protest", "Protesto")}: {ProtestLevel(World.Society.MeanProtest(country))}\n");
+        sb.Append($"{T("coup_risk", "Darbe riski")}: {RiskLevel(risk.Coup)} · {T("revolution_risk", "devrim riski")}: {RiskLevel(risk.Revolution)}\n\n");
+    }
+
+    /// <summary>A share of people in the streets in words, with the number.</summary>
+    private static string ProtestLevel(double share) => share switch
+    {
+        < 0.005 => "sakin",
+        < 0.02 => $"küçük gösteriler (%{Dec(share * 100)})",
+        < 0.05 => $"büyük gösteriler (%{Dec(share * 100)})",
+        _ => $"kitlesel gösteriler (%{Dec(share * 100)})",
+    };
+
+    /// <summary>A yearly chance in words, with the number.</summary>
+    private static string RiskLevel(double yearly) => yearly switch
+    {
+        < 0.005 => "yok",
+        < 0.05 => $"düşük (yılda %{Dec(yearly * 100)})",
+        < 0.20 => $"orta (yılda %{Percent(yearly)})",
+        _ => $"yüksek (yılda %{Percent(yearly)})",
+    };
 
     /// <summary>The country's adults along each axis (the "views" of TASARIM.md §6.1) and their lasting traits (§6.2).</summary>
     private void DescribePeople(StringBuilder sb, int country)

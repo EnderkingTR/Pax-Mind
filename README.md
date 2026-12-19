@@ -45,7 +45,8 @@ The United States, Russia, the EU and China act from off the map.
 | Policies | Six policies can be switched on and off. Some effects fade, and removing a benefit causes anger. A changed policy is locked for 90 days. |
 | Economy | Updated monthly: GDP, growth, inflation, unemployment, budget and debt, starting from World Bank figures. Policies cost a share of GDP; a larger deficit pushes prices and debt up. People judge the economy against how it was at the start: rising prices hit the old and the less educated hardest, lost jobs the young. |
 | Elections | 23 countries vote on their real calendar. People vote by their bloc support, and the more active groups turn out more. Where elections are not free, the announced result leans towards the government, and the panel shows the true votes beside it. A government that loses hands power to the winning bloc and a new fictional leader. Countries without hand-written blocs get two draft camps. |
-| AI leaders | The player picks a country on the map; AI leaders run the rest. Once a month each leader weighs every policy by the approval of its winning coalition, which is wide in a democracy and narrow in an autocracy, by its own convictions, and by what the policy costs when the budget is tight. It acts through the same command as the player, and its decisions appear in the news with their motive. |
+| Elites and the street | Seven kinds of elite (army, security, business, clergy, party, tribes, unions) each have power and loyalty. Loyalty moves with policies, the economy, the leader's support and protests, and the panel says why. People protest when approval is low, an election was bent or a benefit was taken away; fear keeps them home where the press and courts are not free. Powerful, disloyal armed forces may stage a coup, and mass protests can topple a ruler whose forces waver. The odds are shown. A ruler can buy an elite's loyalty or crack down, at a price. |
+| AI leaders | The player picks a country on the map; AI leaders run the rest. Once a month each leader weighs every policy by the approval of its winning coalition, which is wide in a democracy and narrow in an autocracy, by its own convictions, by what the policy costs when the budget is tight, and by the risk of losing power. It acts through the same commands as the player, and its decisions appear in the news with their motive. |
 | Interface | The info panel has tabs: Province, Government, People, Opinion. The interface is in Turkish only for now. |
 
 ![Iran selected, government tab open](docs/images/government.png)
@@ -54,7 +55,7 @@ Most numbers are drafts and need calibrating against surveys. Not built yet:
 - taxes, monetary policy and trade
 - coalition bargaining and parliaments
 - diplomacy
-- AI decisions beyond policies (diplomacy, repression, alliances)
+- AI decisions beyond policies and the two domestic actions (diplomacy, alliances)
 - saving and loading
 
 ## Architecture

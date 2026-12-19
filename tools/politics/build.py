@@ -1,5 +1,5 @@
-"""Checks politics_2027.toml and policies_2027.toml and writes game/assets/politics/politics.json
-(TASARIM.md §6.6, §6.7).
+"""Checks politics_2027.toml, policies_2027.toml and actions_2027.toml and writes
+game/assets/politics/politics.json (TASARIM.md §6.6, §6.7, §6.11).
 
 Hand-written data only; no downloads. Run after the society data is built, because identity
 group keys are checked against game/assets/society/society.json.
@@ -18,7 +18,7 @@ SOCIETY = ROOT / "game" / "assets" / "society" / "society.json"
 REGIME = ("elections", "press", "courts", "coalition")
 ELITES = ("army", "security", "business", "clergy", "party", "tribes", "unions")
 ROLES = ("government", "opposition")
-STATS = ("approval", "trust")
+STATS = ("approval", "trust", "unrest", "loyalty")
 AXES = {
     "age": ("18-29", "30-44", "45-64", "65+"),
     "education": ("low", "mid", "high"),
@@ -143,12 +143,24 @@ def draft_blocs(leader: list[float]) -> list[dict]:
     return out
 
 
-def effect(where: str, e: dict, identities: set[str]) -> dict:
-    known = {"stat", "value", "lean", "target", "fade", "lasting"}
+def effect(where: str, e: dict, identities: set[str], target_elite: bool = False) -> dict:
+    """One effect. Loyalty effects name an elite (or "target", the one an action is aimed at)
+    and reach no cells, so they take no target or lean."""
+    known = {"stat", "value", "lean", "target", "fade", "lasting", "elite"}
     if set(e) - known:
         raise BuildError(f"{where}: unknown fields {sorted(set(e) - known)}")
     if e.get("stat") not in STATS:
         raise BuildError(f"{where}: stat must be one of {STATS}")
+    elite = None
+    if e["stat"] == "loyalty":
+        elite = e.get("elite")
+        allowed = ELITES + (("target",) if target_elite else ())
+        if elite not in allowed:
+            raise BuildError(f"{where}: a loyalty effect needs elite = one of {allowed}")
+        if "target" in e or "lean" in e:
+            raise BuildError(f"{where}: a loyalty effect reaches an elite, not people: no target or lean")
+    elif "elite" in e:
+        raise BuildError(f"{where}: only loyalty effects name an elite")
     target = {}
     for axis, keys in e.get("target", {}).items():
         allowed = identities if axis == "identity" else AXES.get(axis)
@@ -168,7 +180,36 @@ def effect(where: str, e: dict, identities: set[str]) -> dict:
         "target": target,
         "fade": fade,
         "lasting": unit(f"{where}.lasting", e.get("lasting", 1.0)),
+        "elite": elite,
     }
+
+
+def actions(cfg: dict, issues: set[str], identities: set[str]) -> list[dict]:
+    out = []
+    for key, a in cfg.items():
+        known = {"name", "name_tr", "note_tr", "issue", "effects", "cost", "cooldown", "target_elite", "power"}
+        if set(a) - known:
+            raise BuildError(f"action {key}: unknown fields {sorted(set(a) - known)}")
+        if "issue" in a and a["issue"] not in issues:
+            raise BuildError(f"action {key}: issue '{a['issue']}' is not one of {sorted(issues)}")
+        if not a.get("effects"):
+            raise BuildError(f"action {key}: no effects")
+        targeted = bool(a.get("target_elite", False))
+        power = a.get("power", {})
+        for k, v in power.items():
+            if k not in ELITES + (("target",) if targeted else ()):
+                raise BuildError(f"action {key}: unknown elite '{k}' in power")
+            unit(f"action {key}.power.{k}", v, -0.5, 0.5)
+        cooldown = a.get("cooldown", 90)
+        if not isinstance(cooldown, int) or not 30 <= cooldown <= 730:
+            raise BuildError(f"action {key}: cooldown must be 30..730 days")
+        out.append({
+            "key": key, "name": a["name"], "name_tr": a["name_tr"], "note_tr": a["note_tr"], "issue": a.get("issue"),
+            "cost": unit(f"action {key}.cost", a.get("cost", 0), 0, 3),
+            "cooldown": cooldown, "target_elite": targeted, "power": power,
+            "effects": [effect(f"action {key}.effects[{i}]", e, identities, targeted) for i, e in enumerate(a["effects"])],
+        })
+    return out
 
 
 def policies(cfg: dict, issues: set[str], identities: set[str]) -> list[dict]:
@@ -220,18 +261,21 @@ def main() -> int:
     common = set.intersection(*({i["key"] for i in c["opinion"]["issues"]} for c in society_doc["countries"]))
     pols = policies(tomllib.loads((HERE / "policies_2027.toml").read_text(encoding="utf-8")),
                     common, {k for keys in society.values() for k in keys})
+    acts = actions(tomllib.loads((HERE / "actions_2027.toml").read_text(encoding="utf-8")),
+                   common, {k for keys in society.values() for k in keys})
     doc = {
         "meta": {
             "scenario": "2027",
             "regime": "0..1: " + ", ".join(REGIME),
             "elites": list(ELITES),
-            "policy_effect": "stat approval|trust; value and lean on the 0..1 scale; effect = (value + lean . ideology) "
+            "policy_effect": "stat approval|trust|unrest|loyalty (loyalty names an elite); value and lean on the 0..1 scale; effect = (value + lean . ideology) "
                              "* issue salience * (lasting + (1 - lasting) * max(0, 1 - age / fade))",
         },
         "names": {k: {"male": v["male"], "female": v.get("female", []), "last": v["last"]}
                   for k, v in name_sets.items() if k in used},
         "countries": out,
         "policies": pols,
+        "actions": acts,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -244,7 +288,8 @@ def main() -> int:
               f"{', '.join(f'{k} {v['power']:.2f}' for k, v in top):34} {len(c['blocs'])}")
     for p in pols:
         print(f"policy {p['key']:20} {p['issue']:16} {len(p['effects'])} effects, {len(p['on_remove'])} on removal")
-    print(f"wrote {OUT.relative_to(ROOT)}: {len(out)} countries, {len(doc['names'])} name sets, {len(pols)} policies")
+    print(f"wrote {OUT.relative_to(ROOT)}: {len(out)} countries, {len(doc['names'])} name sets, "
+          f"{len(pols)} policies, {len(acts)} actions")
     return 0
 
 

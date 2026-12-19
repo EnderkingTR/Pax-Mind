@@ -35,6 +35,7 @@ public sealed class SocietyTable
     internal readonly double[] ApprovalArr;         // per cell: approval of the leader
     internal readonly double[] BaseTrustArr;        // per cell: trust at the start, where trust returns to
     internal readonly double[] SupportArr;          // SupportOffset[country] + local cell * BlocCount + bloc
+    internal readonly double[] ProtestArr;          // per cell: share of the people in the streets (§6.11)
     internal readonly int[] SupportOffset;
     internal readonly int[] BlocCountArr;
 
@@ -77,6 +78,7 @@ public sealed class SocietyTable
         }
         DemandArr = new double[demands];
         ApprovalArr = new double[total];
+        ProtestArr = new double[total];
         BaseTrustArr = new double[total];
         SupportOffset = new int[map.CountryCount];
         BlocCountArr = new int[map.CountryCount];
@@ -128,6 +130,8 @@ public sealed class SocietyTable
         => new(ValueArr, Offset[country] * CountryOpinion.ValueCount + (int)opinion, CountryOpinion.ValueCount);
 
     private Column ApprovalColumn(int country) => new(ApprovalArr, Offset[country], 1);
+
+    private Column ProtestColumn(int country) => new(ProtestArr, Offset[country], 1);
 
     private Column SupportColumn(int country, int bloc)
     {
@@ -312,6 +316,26 @@ public sealed class SocietyTable
         return country == MapDefinition.None ? 0 : ProvinceMeanOf(province, country, ApprovalColumn(country));
     }
 
+    /// <summary>Share of a cell that protests (0..1).</summary>
+    public double Protest(int country, int cell)
+    {
+        if ((uint)cell >= (uint)CellCount[country]) throw new ArgumentOutOfRangeException(nameof(cell));
+        return ProtestArr[Offset[country] + cell];
+    }
+
+    /// <summary>Share of the country's adults that protests (§6.11).</summary>
+    public double MeanProtest(int country) => MeanOf(country, ProtestColumn(country));
+
+    /// <summary>Protest at each position of an axis.</summary>
+    public void MeanProtestBy(int country, SocietyAxis axis, Span<double> into) => MeanByOf(country, axis, ProtestColumn(country), into);
+
+    /// <summary>Share of a province's people that protests (see <see cref="ProvinceMean"/>).</summary>
+    public double ProvinceProtest(int province)
+    {
+        int country = ProvinceCountry[province];
+        return country == MapDefinition.None ? 0 : ProvinceMeanOf(province, country, ProtestColumn(country));
+    }
+
     /// <summary>Political blocs people choose between; 0 where blocs are not modelled yet.</summary>
     public int BlocCount(int country) => BlocCountArr[country];
 
@@ -396,5 +420,6 @@ public sealed class SocietyTable
         foreach (double v in DemandArr) h.Add(v);
         foreach (double v in ApprovalArr) h.Add(v);
         foreach (double v in SupportArr) h.Add(v);
+        foreach (double v in ProtestArr) h.Add(v);
     }
 }

@@ -114,7 +114,10 @@ public sealed class MapData
         int owner = p.Owner(id), occupier = p.Occupier(id);
         int x = id % 256, y = id / 256;
         _colorImage.SetPixel(x, y, _countryColor[owner]);
-        float flags = (Definition.Province(id).Playable ? 1 : 0) / 255f;
+        // bit 0: playable; bits 1-2: protest level (§6.11), drawn as red dots
+        double protest = world.Society.Has(owner) && world.Politics.Has(owner) ? world.Society.ProvinceProtest(id) : 0;
+        int level = protest >= 0.05 ? 3 : protest >= 0.035 ? 2 : protest >= 0.02 ? 1 : 0; // large, larger, mass: as the panel words it
+        float flags = ((Definition.Province(id).Playable ? 1 : 0) | level << 1) / 255f;
         _infoImage.SetPixel(x, y, new Color((owner + 1) / 255f, (occupier + 1) / 255f, p.OccupiedShare(id), flags));
     }
 }

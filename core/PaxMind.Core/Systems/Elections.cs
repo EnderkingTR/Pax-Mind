@@ -1,3 +1,4 @@
+using PaxMind.Core.Modifiers;
 using PaxMind.Core.People;
 using PaxMind.Core.Politics;
 
@@ -33,6 +34,11 @@ public static class Elections
 
     /// <summary>How far an unfree election moves the result: share of the opposition's votes moved at elections = 0.</summary>
     public const double Distortion = 0.8;
+
+    /// <summary>Unrest per point of the government's share that the count added.</summary>
+    public const double StolenUnrest = 0.5;
+
+    public const string StolenSource = "election:bent";
 
     /// <summary>The true votes of a country now: shares per bloc and turnout.</summary>
     public static (double[] Shares, double Turnout) Votes(WorldState world, int country)
@@ -83,6 +89,13 @@ public static class Elections
         int next = start.AddDays(world.Day).AddYears(rule.TermYears).DayNumber - start.DayNumber;
         pol.RecordElection(country, new ElectionResult(world.Day, votes, announced, turnout, winner, government, changed), next);
         world.Events.Post(country, new WorldEvent(world.Day, country, EventKind.Election, def.Blocs[winner].Key, Motive.None));
+
+        // a result bent towards the government angers people (§6.11): the more it was bent, the more
+        world.Modifiers.RemoveSource(country, StolenSource);
+        double bent = government >= 0 ? announced[government] - votes[government] : 0;
+        if (bent > 0.02)
+            world.Modifiers.Add(country, new Modifier(StolenSource, "Seçime hile şüphesi", Stat.Unrest, StolenUnrest * bent,
+                [0, 0, 0], -1, CellSelector.All, world.Day, 240, 0));
 
         if (!changed) return;
         var bloc = def.Blocs[winner];

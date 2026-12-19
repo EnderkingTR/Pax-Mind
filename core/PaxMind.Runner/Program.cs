@@ -80,10 +80,16 @@ if (report)
         Console.WriteLine($"     conviction {leader.Conviction:F2}, coalition {w.Politics.Settings(c.Index).Coalition:F2}, policies: {string.Join(", ", on)}");
         var e = w.Economy.Of(c.Index);
         var s0 = w.Economy.Start(c.Index);
+        var risk = PaxMind.Core.Systems.Stability.Current(w, c.Index);
+        string elites = string.Join(" ", Enum.GetValues<PaxMind.Core.Politics.EliteKind>().Where(k => w.Politics.HasElite(c.Index, k))
+            .Select(k => $"{PaxMind.Core.Politics.PoliticsDefinition.EliteKey(k)} {w.Politics.ElitePower(c.Index, k):F2}/{w.Politics.EliteLoyalty(c.Index, k):F2}"));
+        Console.WriteLine($"     protest {w.Society.MeanProtest(c.Index) * 100:F1}%, coup {risk.Coup * 100:F1}%/y, revolution {risk.Revolution * 100:F1}%/y; elites {elites}");
         Console.WriteLine($"     growth {s0.Growth:F1}->{e.Growth:F1}, inflation {s0.Inflation:F1}->{e.Inflation:F1}, unemployment {s0.Unemployment:F1}->{e.Unemployment:F1}, deficit {-s0.Balance:F1}->{e.Deficit:F1}, debt {s0.Debt:F0}->{e.Debt:F0}");
     }
-    Console.WriteLine("elections:");
-    foreach (var e in w.Events.All.Where(e => e.Kind is EventKind.Election or EventKind.GovernmentChanged))
+    Console.WriteLine("actions: " + string.Join(", ", w.Events.All.Where(e => e.Kind == EventKind.ActionTaken)
+        .GroupBy(e => $"{map.Countries[e.Country].Tag} {e.Subject}").OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => $"{g.Key} x{g.Count()}")));
+    Console.WriteLine("elections and changes of power:");
+    foreach (var e in w.Events.All.Where(e => e.Kind is EventKind.Election or EventKind.GovernmentChanged or EventKind.Coup or EventKind.CoupFailed or EventKind.Revolution))
     {
         var r = e.Kind == EventKind.Election ? w.Politics.LastElection(e.Country) : null;
         Console.WriteLine($"  day {e.Day,4} {map.Countries[e.Country].Tag} {e.Kind} {e.Subject}");

@@ -58,6 +58,14 @@ void fragment() {
 			col = mix(col, occ_col, stripe * (0.30 + 0.55 * share));
 		}
 
+		// protests: red dots in screen space, larger for more people in the streets
+		int protest = (int(round(info.a * 255.0)) >> 1) & 3;
+		if (protest > 0) {
+			vec2 cell = fract(px / (11.0 * step_px)) - 0.5;
+			float dot = step(length(cell), 0.10 + 0.07 * float(protest));
+			col = mix(col, vec3(0.62, 0.13, 0.10), dot * 0.85);
+		}
+
 		if (id == hover_id) {
 			col = mix(col, vec3(1.0), 0.18);
 		}

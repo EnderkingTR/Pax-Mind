@@ -164,6 +164,34 @@
     "announced_result": {
       "title": "Gerçek oylar ve açıklanan sonuç",
       "text": "Seçimler ne kadar az serbestse açıklanan sonuç iktidar lehine o kadar kayar: baskı, medya, sayım. Kayma, rejimin seçim ayarına göre hesaplanır. Serbest bir seçimde ikisi aynıdır."
+    },
+    "protest": {
+      "title": "Protesto",
+      "text": "Sokağa çıkan yetişkinlerin payı. Lidere onayı düşük ve aktif kesimler protesto eder. Hileli seçim, bir hakkın geri alınması ya da bastırmanın öfkesi bunu artırır. Basın ve yargı özgür değilse insanlar korkudan evde kalır. Protestolar büyümeyi düşürür, güvenlik güçlerini ve iş dünyasını yorar. Haritada kırmızı noktalarla gösterilir."
+    },
+    "coup_risk": {
+      "title": "Darbe riski",
+      "text": "Bir yıl içinde ordunun ya da güvenlik güçlerinin yönetime el koymaya kalkışma ihtimali. Güçlü ama sadakatsiz silahlı güçler risk yaratır; sokaktaki kargaşa riski artırır. Darbe ayda bir, oyunun tohumuyla zar atılarak gerçekleşir. Başarısız darbe tasfiye ve sertleşme getirir, başarılı darbe askerî yönetim getirir."
+    },
+    "revolution_risk": {
+      "title": "Devrim riski",
+      "text": "Bir yıl içinde kitlesel gösterilerin hükümeti devirme ihtimali. Bunun için yetişkinlerin yaklaşık %5'inden fazlasının sokakta olması ve silahlı güçlerin ateş açmaktan çekinmesi (düşük sadakat) gerekir. Devrimden sonra en güçlü muhalefet bloğu yönetimi alır ve rejim açılır."
+    },
+    "loyalty": {
+      "title": "Sadakat",
+      "text": "Bir elitin yönetene bağlılığı. Kendi başlangıç değerine doğru döner, ama politikalar, ödünler ve genel koşullar onu iter: iş dünyası ve sendikalar ekonomiye, ordu ve iktidar partisi liderin halk desteğine, güvenlik güçleri protestolara bakar. Ok işareti sadakatin yönünü, altındaki satır nedenlerini gösterir."
+    },
+    "actions": {
+      "title": "Eylemler",
+      "text": "Politikalardan farklı olarak açılıp kapanmaz; bir kez yapılır, etkisi zamanla söner. Aynı eylem bekleme süresi dolmadan tekrarlanamaz. Yapay zekâ liderler de aynı kurallarla kullanır."
+    },
+    "concession": {
+      "title": "Elite ödün",
+      "text": "Seçilen elite para, makam ya da ayrıcalık verilir. Sadakati yükselir, sonra yavaş yavaş geri iner. Bir yıl boyunca bütçeye yük olur. Her elit için ayrı bekleme süresi vardır. Dar bir koalisyona dayanan yöneticiler elitlere öder; geniş koalisyonlu bir lider herkesi satın alamaz."
+    },
+    "repression": {
+      "title": "Bastırma",
+      "text": "Polis gösterileri dağıtır, örgütleyenler gözaltına alınır. Protesto hemen azalır, ama hükümete güven düşer; gençler ve eğitimliler öfkelenir ve bu öfke bir yıl sürer. Güvenlik güçlerinin gücü kalıcı olarak artar: rejim onlara daha bağımlı olur."
     }
   }
 }

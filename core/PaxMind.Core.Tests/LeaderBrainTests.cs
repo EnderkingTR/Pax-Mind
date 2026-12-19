@@ -1,5 +1,6 @@
 using PaxMind.Core.Ai;
 using PaxMind.Core.Commands;
+using PaxMind.Core.Politics;
 
 namespace PaxMind.Core.Tests;
 
@@ -47,20 +48,22 @@ public class LeaderBrainTests
         int tur = Country("TUR");
         var sim = NewSim();
         var first = LeaderBrain.Options(sim.World, tur, sim.World.Day);
-        Assert.Equal(sim.World.Politics.Definition.Policies.Count, first.Count);
+        Assert.Equal(sim.World.Politics.Definition.Policies.Count, first.Count(o => o.Policy is not null));
+        Assert.Contains(first, o => o.Key == "repression");
+        Assert.Contains(first, o => o.Key == "concession" && o.Elite == (int)EliteKind.Army);
         Assert.True(first.Zip(first.Skip(1)).All(p => p.First.Utility >= p.Second.Utility));
 
         sim.Commands.Submit(tur, new SetPolicy("wage_support", true));
         sim.Tick();
         var after = LeaderBrain.Options(sim.World, tur, sim.World.Day);
-        Assert.DoesNotContain(after, o => o.Policy.Key == "wage_support");
+        Assert.DoesNotContain(after, o => o.Key == "wage_support");
 
         // the same rule holds for commands, and it ends after the cool-down
         sim.Commands.Submit(tur, new SetPolicy("wage_support", false));
         sim.Tick();
         Assert.Equal("changed too recently", sim.Journal[^1].Result.Reason);
         Run(sim, 90);
-        Assert.Contains(LeaderBrain.Options(sim.World, tur, sim.World.Day), o => o.Policy.Key == "wage_support");
+        Assert.Contains(LeaderBrain.Options(sim.World, tur, sim.World.Day), o => o.Key == "wage_support");
     }
 
     [Fact]
@@ -80,7 +83,7 @@ public class LeaderBrainTests
         sim.SetBrain(tur, null); // the player's country: no AI
         Run(sim, 400);
 
-        var events = sim.World.Events.All.Where(e => e.Kind is EventKind.PolicyEnacted or EventKind.PolicyRepealed).ToList();
+        var events = sim.World.Events.All.Where(e => e.Kind is EventKind.PolicyEnacted or EventKind.PolicyRepealed or EventKind.ActionTaken).ToList();
         Assert.NotEmpty(events);
         Assert.DoesNotContain(events, e => e.Country == tur);
         Assert.All(events, e => Assert.NotEqual(Motive.None, e.Motive));

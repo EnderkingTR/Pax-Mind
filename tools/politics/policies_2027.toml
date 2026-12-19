@@ -13,7 +13,8 @@
 #   growth          change of GDP growth while in force, points; 0 if left out
 #
 # Effect fields:
-#   stat      approval (of the leader) | trust (in institutions)
+#   stat      approval (of the leader) | trust (in institutions) | unrest (readiness to protest, §6.11)
+#             | loyalty (of an elite to the ruler, §6.11; then `elite` names it and target/lean are left out)
 #   value     change of the target value, on the 0..1 scale (0.04 = 4 points)
 #   lean      [economy, values, authority]: adds lean · the cell's ideology, so people react
 #             by their views. [0, -0.1, 0]: traditional cells (values -0.5) +0.05, secular -0.05.
@@ -35,10 +36,14 @@ cost = 1.0
 effects = [
   { stat = "approval", value = 0.03, lean = [-0.06, 0, 0], fade = 180, lasting = 0.4 },
   { stat = "approval", value = 0.015, target = { settlement = ["rural"] }, fade = 180, lasting = 0.4 },
+  { stat = "loyalty", elite = "unions", value = 0.03, fade = 0, lasting = 1 },
+  { stat = "loyalty", elite = "tribes", value = 0.03, fade = 0, lasting = 1 },
 ]
 on_remove = [
   { stat = "approval", value = -0.07, fade = 150, lasting = 0 },
   { stat = "trust", value = -0.03, fade = 150, lasting = 0 },
+  { stat = "unrest", value = 0.04, target = { education = ["low", "mid"] }, fade = 120, lasting = 0 },
+  { stat = "loyalty", elite = "unions", value = -0.06, fade = 180, lasting = 0 },
 ]
 
 [wage_support]
@@ -49,6 +54,8 @@ issue = "economy"
 cost = 0.5
 effects = [
   { stat = "approval", value = 0.04, lean = [-0.05, 0, 0], target = { education = ["low", "mid"], age = ["18-29", "30-44", "45-64"] }, fade = 120, lasting = 0.3 },
+  { stat = "loyalty", elite = "unions", value = 0.08, fade = 0, lasting = 1 },
+  { stat = "loyalty", elite = "business", value = -0.04, fade = 0, lasting = 1 },
 ]
 on_remove = [
   { stat = "approval", value = -0.04, target = { education = ["low", "mid"], age = ["18-29", "30-44", "45-64"] }, fade = 120, lasting = 0 },
@@ -64,6 +71,9 @@ effects = [
   { stat = "approval", value = -0.02, lean = [0, 0, -0.08], fade = 365, lasting = 0.7 },
   { stat = "approval", value = -0.04, target = { age = ["18-29", "30-44"] }, fade = 365, lasting = 0.7 },
   { stat = "trust", value = -0.03, target = { education = ["high"] }, fade = 365, lasting = 0.8 },
+  { stat = "unrest", value = 0.02, target = { age = ["18-29"] }, fade = 180, lasting = 0 },
+  { stat = "loyalty", elite = "security", value = 0.03, fade = 0, lasting = 1 },
+  { stat = "loyalty", elite = "business", value = -0.03, fade = 0, lasting = 1 },
 ]
 
 [refugee_returns]
@@ -76,6 +86,7 @@ effects = [
   { stat = "approval", value = 0.03, lean = [0, -0.03, -0.03], fade = 365, lasting = 0.6 },
   { stat = "approval", value = -0.30, target = { identity = ["syrian"] }, fade = 365, lasting = 0.9 },
   { stat = "trust", value = -0.20, target = { identity = ["syrian"] }, fade = 365, lasting = 0.9 },
+  { stat = "loyalty", elite = "business", value = -0.03, fade = 0, lasting = 1 },  # cheap labour leaves
 ]
 
 [religious_education]
@@ -87,6 +98,10 @@ cost = 0.1
 effects = [
   { stat = "approval", value = 0.0, lean = [0, -0.10, 0], fade = 365, lasting = 0.8 },
   { stat = "approval", value = -0.06, target = { identity = ["copt", "christian", "druze", "alawite"] }, fade = 365, lasting = 0.8 },
+  { stat = "loyalty", elite = "clergy", value = 0.08, fade = 0, lasting = 1 },
+]
+on_remove = [
+  { stat = "loyalty", elite = "clergy", value = -0.10, fade = 365, lasting = 0.3 },
 ]
 
 [anti_corruption]
@@ -99,6 +114,9 @@ growth = 0.1  # less leakage, more investment
 effects = [
   { stat = "approval", value = 0.03, fade = 270, lasting = 0.25 },
   { stat = "trust", value = 0.05, fade = 270, lasting = 0.4 },
+  { stat = "loyalty", elite = "party", value = -0.08, fade = 0, lasting = 1 },     # its own people are investigated
+  { stat = "loyalty", elite = "business", value = 0.03, fade = 0, lasting = 1 },
+  { stat = "loyalty", elite = "tribes", value = -0.04, fade = 0, lasting = 1 },
 ]
 on_remove = [
   { stat = "approval", value = -0.02, fade = 90, lasting = 0 },

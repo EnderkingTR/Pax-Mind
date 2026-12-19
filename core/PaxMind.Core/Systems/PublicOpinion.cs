@@ -17,6 +17,13 @@ public sealed class PublicOpinionSystem : ISystem
     public void Update(WorldState world, in SystemContext ctx, int country) => PublicOpinion.Step(world, country, settle: false);
 }
 
+/// <summary>Where a country's people are heading, as a leader forecasts it.</summary>
+/// <param name="Approval">Approval among the coalition (weighted).</param>
+/// <param name="Trust">Trust among the coalition.</param>
+/// <param name="PeopleApproval">Approval among all adults.</param>
+/// <param name="Protest">Share of adults in the streets.</param>
+public readonly record struct Outlook(double Approval, double Trust, double PeopleApproval, double Protest);
+
 /// <summary>One cause of a value, for the "why?" lines of the interface.</summary>
 /// <param name="Effect">Average change of the target it causes, on the 0..1 scale.</param>
 public sealed record Reason(string Source, string LabelTr, double Effect);
@@ -34,6 +41,21 @@ public static class PublicOpinion
     private const double BlocSharpness = 4, AppealBonus = 3, OutsiderFactor = 0.25, GovernmentFloor = 0.4, GovernmentSlope = 1.2;
 
     private const int VC = CountryOpinion.ValueCount;
+
+    // Protest (§6.11): low approval makes people angry, unrest modifiers (a stolen election, a
+    // crackdown) add to it or hold it down, activism decides who goes out, fear keeps them home.
+    public const double ProtestRate = 0.3;
+    private const double GrievanceFrom = 0.5, GrievanceWeight = 0.12, FearFloor = 0.4;
+
+    /// <summary>Share of a cell that protests once things settle.</summary>
+    public static double ProtestTarget(double activism, double approval, double unrest, double fear)
+    {
+        double grievance = Math.Clamp((GrievanceFrom - approval) * 2, 0, 1);
+        return activism * Math.Clamp(GrievanceWeight * grievance + unrest, 0, 1) * fear;
+    }
+
+    /// <summary>1 where people speak freely; lower where the press and courts are not free, so fewer dare to protest.</summary>
+    public static double Fear(Politics.RegimeSettings r) => FearFloor + (1 - FearFloor) * (r.Press + r.Courts) / 2;
 
     /// <summary>Approval with no modifiers: what people think of the leader on views and trust alone.</summary>
     public static double BaseApproval(double economy, double values, double authority, double trust, IReadOnlyList<double> leader)
@@ -65,16 +87,19 @@ public static class PublicOpinion
         Span<double> weights = stackalloc double[Math.Max(nb, 1)];
         int o = soc.Offset[country], so = soc.SupportOffset[country];
         var values = soc.ValueArr;
+        double fear = Fear(pol.Settings(country));
 
         for (int i = 0; i < soc.CellCount[country]; i++)
         {
-            Targets(world, country, i, mods, strength, out double targetApproval, out double targetTrust);
+            Targets(world, country, i, mods, strength, out double targetApproval, out double targetTrust, out double unrest);
             int v = (o + i) * VC;
             double trust = values[v + (int)Opinion.Trust];
             values[v + (int)Opinion.Trust] = settle ? targetTrust : trust + TrustRate * (targetTrust - trust);
             double approval = soc.ApprovalArr[o + i];
             approval = settle ? targetApproval : approval + ApprovalRate * (targetApproval - approval);
             soc.ApprovalArr[o + i] = approval;
+            double protest = ProtestTarget(values[v + (int)Opinion.Activism], approval, unrest, fear);
+            soc.ProtestArr[o + i] = settle ? protest : soc.ProtestArr[o + i] + ProtestRate * (protest - soc.ProtestArr[o + i]);
             if (nb == 0) continue;
 
             double e = values[v + (int)Opinion.Economy], val = values[v + (int)Opinion.Values], a = values[v + (int)Opinion.Authority];
@@ -101,20 +126,25 @@ public static class PublicOpinion
 
     /// <summary>The values one cell is drifting towards: base values plus every modifier on it.</summary>
     private static void Targets(WorldState world, int country, int cell, IReadOnlyList<Modifier> mods, ReadOnlySpan<double> strength,
-        out double approval, out double trust)
+        out double approval, out double trust, out double unrest)
     {
         var soc = world.Society;
         int v = (soc.Offset[country] + cell) * VC;
         double e = soc.ValueArr[v + (int)Opinion.Economy], val = soc.ValueArr[v + (int)Opinion.Values];
         double a = soc.ValueArr[v + (int)Opinion.Authority];
         double modApproval = 0, modTrust = 0;
+        unrest = 0;
         for (int k = 0; k < mods.Count; k++)
         {
             var m = mods[k];
-            if (!m.Target.Matches(cell)) continue;
+            if (m.Stat == Stat.Loyalty || !m.Target.Matches(cell)) continue;
             double effect = m.On(e, val, a, CellSalience(soc, country, cell, m.Issue)) * strength[k];
-            if (m.Stat == Stat.Approval) modApproval += effect;
-            else modTrust += effect;
+            switch (m.Stat)
+            {
+                case Stat.Approval: modApproval += effect; break;
+                case Stat.Trust: modTrust += effect; break;
+                default: unrest += effect; break;
+            }
         }
         trust = Math.Clamp(soc.BaseTrustArr[soc.Offset[country] + cell] + modTrust, 0, 1);
         approval = Math.Clamp(BaseApproval(e, val, a, soc.ValueArr[v + (int)Opinion.Trust], world.Politics.LeaderOf(country)!.Ideology) + modApproval, 0, 1);
@@ -124,24 +154,30 @@ public static class PublicOpinion
         => issue < 0 ? 1 : Salience(soc.Demand(country, cell, issue), soc.IssueCount(country));
 
     /// <summary>
-    /// Weighted average approval and trust targets over the next <paramref name="days"/> days if the
-    /// country had these modifiers: what a leader expects from a decision. Effects count with their
+    /// Where opinion heads over the next <paramref name="days"/> days if the country had these
+    /// modifiers: what a leader expects from a decision. Approval and trust are weighted by the
+    /// coalition, approval and protest also counted among all adults. Effects count with their
     /// average strength over the period, so a boost that fades counts for less than a lasting one.
     /// </summary>
-    public static (double Approval, double Trust) Forecast(WorldState world, int country, ReadOnlySpan<double> weights,
+    public static Outlook Forecast(WorldState world, int country, ReadOnlySpan<double> weights,
         IReadOnlyList<Modifier> mods, int day, int days)
     {
+        var soc = world.Society;
         var strength = new double[mods.Count];
         for (int k = 0; k < mods.Count; k++) strength[k] = mods[k].AverageStrength(day, days);
-        double approval = 0, trust = 0;
-        for (int i = 0; i < world.Society.CellsOf(country); i++)
+        double fear = Fear(world.Politics.Settings(country));
+        double approval = 0, trust = 0, people = 0, peopleApproval = 0, protest = 0;
+        for (int i = 0; i < soc.CellsOf(country); i++)
         {
-            if (weights[i] <= 0) continue;
-            Targets(world, country, i, mods, strength, out double a, out double t);
+            Targets(world, country, i, mods, strength, out double a, out double t, out double u);
             approval += weights[i] * a;
             trust += weights[i] * t;
+            double n = soc.People(country, i);
+            people += n;
+            peopleApproval += n * a;
+            protest += n * ProtestTarget(soc.Value(country, i, Opinion.Activism), a, u, fear);
         }
-        return (approval, trust);
+        return people > 0 ? new Outlook(approval, trust, peopleApproval / people, protest / people) : new Outlook(approval, trust, 0, 0);
     }
 
     /// <summary>Average target of a stat among some of a country's people: where the value is heading.</summary>
@@ -154,9 +190,9 @@ public static class PublicOpinion
         for (int i = 0; i < soc.CellsOf(country); i++)
         {
             if (!who.Matches(i)) continue;
-            Targets(world, country, i, mods, strength, out double approval, out double trust);
+            Targets(world, country, i, mods, strength, out double approval, out double trust, out double unrest);
             double n = soc.People(country, i);
-            sum += n * (stat == Stat.Approval ? approval : trust);
+            sum += n * (stat == Stat.Approval ? approval : stat == Stat.Trust ? trust : unrest);
             people += n;
         }
         return people > 0 ? sum / people : 0;

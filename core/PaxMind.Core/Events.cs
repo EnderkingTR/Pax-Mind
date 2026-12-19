@@ -8,10 +8,26 @@ public enum EventKind
     Election,
     /// <summary>The government changed hands; Subject is the new government bloc's key.</summary>
     GovernmentChanged,
+    /// <summary>A ruler took an action (§6.11); Subject is the action key, then ":" and the elite key if it has one.</summary>
+    ActionTaken,
+    /// <summary>A coup failed; Subject is the elite key of the plotters.</summary>
+    CoupFailed,
+    /// <summary>A coup took power; Subject is the elite key.</summary>
+    Coup,
+    /// <summary>Protests brought the ruler down; Subject is the new government bloc's key, or empty.</summary>
+    Revolution,
 }
 
 /// <summary>Why a government did something, as far as the decision maker says. The player gives none.</summary>
-public enum Motive { None, Support, Conviction, Budget }
+public enum Motive
+{
+    None,
+    Support,
+    Conviction,
+    Budget,
+    /// <summary>To stay in power: the elites' loyalty, the risk of a coup or of the streets.</summary>
+    Power,
+}
 
 /// <summary>Something that happened in a country, for the news line of the interface and for replays.</summary>
 /// <param name="Subject">What it was about, e.g. a policy key.</param>

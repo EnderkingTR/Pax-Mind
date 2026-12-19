@@ -2,8 +2,18 @@ using PaxMind.Core.People;
 
 namespace PaxMind.Core.Modifiers;
 
-/// <summary>What a modifier pushes on (§6.7). Each one moves the target the cell drifts towards.</summary>
-public enum Stat { Approval, Trust }
+/// <summary>What a modifier pushes on (§6.7, §6.11). Each one moves the target its value drifts towards.</summary>
+public enum Stat
+{
+    /// <summary>Approval of the leader, per cell.</summary>
+    Approval,
+    /// <summary>Trust in institutions, per cell.</summary>
+    Trust,
+    /// <summary>Readiness to protest, per cell, on top of what low approval causes.</summary>
+    Unrest,
+    /// <summary>Loyalty of one elite to the ruler; reaches no cells.</summary>
+    Loyalty,
+}
 
 /// <summary>
 /// Which cells of a country an effect reaches: one bit per position on each axis, so "the young
@@ -45,11 +55,15 @@ public readonly record struct CellSelector(byte Age, byte Education, byte Settle
 /// <param name="Identities">Group keys, or null for every group.</param>
 /// <param name="Fade">Days until the effect settles at <paramref name="Lasting"/>; 0 = it never fades.</param>
 /// <param name="Lasting">Share of the effect left after <paramref name="Fade"/> days (0 = it passes).</param>
+/// <param name="Elite">For loyalty: the elite (an <c>EliteKind</c>), or <see cref="TargetElite"/>; otherwise -1.</param>
 public sealed record EffectSpec(
     Stat Stat, double Value, IReadOnlyList<double> Lean,
     byte AgeMask, byte EducationMask, byte SettlementMask, IReadOnlyList<string>? Identities,
-    int Fade, double Lasting)
+    int Fade, double Lasting, int Elite = -1)
 {
+    /// <summary>The elite an action is aimed at, chosen when it is taken.</summary>
+    public const int TargetElite = -2;
+
     /// <summary>The cells this effect reaches in a country with these identity groups.</summary>
     public CellSelector Resolve(IReadOnlyList<IdentityGroup> groups)
     {
@@ -72,9 +86,10 @@ public sealed record EffectSpec(
 /// <param name="LabelTr">The cause as the interface names it.</param>
 /// <param name="Issue">Index into the country's issues; the effect is stronger where people rank it high. -1 = none.</param>
 /// <param name="StartDay">Day the effect began; it fades from there.</param>
+/// <param name="Elite">For <see cref="Stat.Loyalty"/>: the elite (an <c>EliteKind</c>); otherwise -1.</param>
 public sealed record Modifier(
     string Source, string LabelTr, Stat Stat, double Value, IReadOnlyList<double> Lean, int Issue,
-    CellSelector Target, int StartDay, int Fade, double Lasting)
+    CellSelector Target, int StartDay, int Fade, double Lasting, int Elite = -1)
 {
     /// <summary>How much of the effect is left on a day: 1 at the start, <see cref="Lasting"/> after the fade.</summary>
     public double Strength(int day)
@@ -100,8 +115,17 @@ public sealed record Modifier(
     public double On(double economy, double values, double authority, double salience)
         => (Value + Lean[0] * economy + Lean[1] * values + Lean[2] * authority) * salience;
 
-    public static Modifier From(EffectSpec e, string source, string labelTr, int issue, IReadOnlyList<IdentityGroup> groups, int day)
-        => new(source, labelTr, e.Stat, e.Value, e.Lean, issue, e.Resolve(groups), day, e.Fade, e.Lasting);
+    /// <param name="target">The elite an action is aimed at, for effects on <see cref="EffectSpec.TargetElite"/>.</param>
+    public static Modifier From(EffectSpec e, string source, string labelTr, int issue, IReadOnlyList<IdentityGroup> groups, int day, int target = -1)
+        => new(source, labelTr, e.Stat, e.Value, e.Lean, issue,
+            e.Stat == Stat.Loyalty ? CellSelector.None : e.Resolve(groups), day, e.Fade, e.Lasting,
+            e.Elite == EffectSpec.TargetElite ? target : e.Elite);
+
+    /// <summary>A modifier that reaches no cells and pushes one elite's loyalty.</summary>
+    public static Modifier OnElite(string source, string labelTr, int elite, double value, int day, int fade, double lasting)
+        => new(source, labelTr, Stat.Loyalty, value, NoLean, -1, CellSelector.None, day, fade, lasting, elite);
+
+    private static readonly double[] NoLean = [0, 0, 0];
 }
 
 /// <summary>The modifiers on every country's people. Only the country's own phase changes its list.</summary>
@@ -138,6 +162,7 @@ public sealed class ModifierTable
             {
                 h.Add(Rng.HashName(m.Source));
                 h.Add((int)m.Stat);
+                h.Add(m.Elite);
                 h.Add(m.Value);
                 h.Add(m.StartDay);
             }

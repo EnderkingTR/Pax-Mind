@@ -1,6 +1,7 @@
 using PaxMind.Core.Ai;
 using PaxMind.Core.Commands;
 using PaxMind.Core.Economy;
+using PaxMind.Core.Systems;
 using PaxMind.Core.Modifiers;
 
 namespace PaxMind.Core.Tests;
@@ -44,7 +45,8 @@ public class EconomyTests
         Run(sim, 730);
         var e = sim.World.Economy.Of(tur);
         Assert.InRange(e.Inflation, start.Inflation - 0.5, start.Inflation + 0.5); // only extra interest on new debt moves it
-        Assert.Equal(start.Trend, e.Growth, 1);
+        // trend growth, less what the protests cost
+        Assert.Equal(start.Trend - Stability.ProtestDrag * sim.World.Society.MeanProtest(tur), e.Growth, 1);
         Assert.True(e.Gdp > start.Gdp * 1.07, "two years of growth");
         Assert.DoesNotContain(sim.World.Modifiers.Of(tur), m => m.Source == "economy:inflation");
     }
@@ -78,7 +80,7 @@ public class EconomyTests
         int gulf = Country("ARE"), greece = Country("GRC");
         Assert.Equal(1, LeaderBrain.BudgetPressure(w, gulf), 9);
         Assert.True(LeaderBrain.BudgetPressure(w, greece) > 2, "Greek debt is high");
-        double Budget(int c) => LeaderBrain.Options(w, c, 0).Single(o => o.Policy.Key == "fuel_subsidy").Budget;
+        double Budget(int c) => LeaderBrain.Options(w, c, 0).Single(o => o.Key == "fuel_subsidy").Budget;
         Assert.True(Budget(greece) < Budget(gulf) * 2, "the same subsidy weighs more on Greece");
     }
 

@@ -418,6 +418,66 @@ Kullanıcı dört konuda da önerilen seçeneği seçti:
 
 **İlk on yılda (AI liderlerle):** Balkan demokrasilerinde iktidar sık değişiyor; Yunanistan'da üç seçimde iki kez. Türkiye'de ittifak kazanıyor; Mısır, İran ve Transdinyester'de sonuç çarpıtma sayesinde değişmiyor. Kuzey Makedonya'da iktidara gelen laik-liberal kamp din eğitimini kaldırdı.
 
+### 6.11 Elitler, protesto ve iktidar kaybı (kesinleşti ve ilk sürümü uygulandı, 2026-12-18; sayılar taslak)
+
+Selectorate theory'nin öteki yarısı: lider yalnızca halkı değil, devleti ayakta tutanları da gözetir. Kullanıcı dört konuda da önerilen seçeneği seçti:
+- Sadakat politika verisiyle ve birkaç genel etkenle değişir.
+- Darbe görünür bir risktir; ayda bir zar atılır.
+- Protestonun yoğunluğu var ve devrim yolu açık.
+- Liderin iki aracı var: elite ödün ve bastırma.
+
+**Modifier türleri:** Onay ve güvene ek olarak iki yeni etki türü var:
+- `unrest`: hücrenin protestoya hazırlığı.
+- `loyalty`: bir elitin sadakati; hiçbir hücreye dokunmaz.
+
+Hepsi kaynağıyla kaydedilir, "neden?" sorusu elitler için de yanıtlanır.
+
+**Sadakat** (`Systems/Stability.cs`, aylık): Her elitin sadakati kendi taban değerine artı modifier'lara doğru ayda farkın 1/4'ü kadar kayar. Kaynaklar:
+- Politikalar (`policies_2027.toml`): din eğitimi din kurumunu, asgari ücret desteği sendikaları memnun eder, iş dünyasını kızdırır. Yolsuzlukla mücadele iktidar partisini kızdırır.
+- Genel etkenler, her ay yeniden hesaplanır:
+  - İş dünyası enflasyona, büyümeye ve işsizliğe tepki verir; sendikalar fiyatlara ve işsizliğe.
+  - Ordu ve iktidar partisi liderin halk desteğine bakar.
+  - Güvenlik güçleri protestoları bastırmaktan yorulur; ordu ve iş dünyası sokak olaylarından rahatsız olur.
+- Eylemler (ödün).
+
+**Protesto** (haftalık, kamuoyuyla birlikte): Hücrenin sokaktaki payı = aktivizm × (0,12 × kızgınlık + huzursuzluk) × korku.
+- Kızgınlık: onay %50'nin altına indikçe artar.
+- Huzursuzluk: `unrest` modifier'larının toplamı.
+- Korku = 0,4 + 0,6 × (basın + yargı) / 2. Özgür olmayan ülkede insanlar evde kalır.
+- Çarpıtılmış seçim huzursuzluk ekler: iktidara eklenen her oy puanı için 0,5, 240 günde söner. İran'da büyük, Türkiye'de orta etki.
+- Protesto büyümeyi düşürür: sokaktaki her %1 için 0,1 puan.
+- Arayüz düzeyleri: sakin (<%0,5), küçük (<%2), büyük (<%5), kitlesel. Haritada %2'nin üstündeki iller kırmızı noktalı.
+
+**Darbe:** Ordu ve güvenlik güçleri için aylık ihtimal = 0,08 × güç × ((0,5 − sadakat) / 0,3)² × (1 + 10 × protesto).
+- Sadakat %50'nin üstündeyse risk yok.
+- Başarı şansı silahlı elitin gücüyle artar, öteki silahlı elitin gücü × sadakatiyle azalır, kargaşayla artar.
+- **Başarılı darbe:** Askerî lider (liderin görüşleri, otorite ekseni −0,8). İktidar bloğu yok. Rejim sertleşir: seçim −0,3, basın ve yargı −0,25, koalisyon yarıya iner. İktidar partisinin gücü yarıya iner. Seçim en az üç yıl ertelenir.
+- **Başarısız darbe:** Tasfiye (darbecilerin gücü ×0,6, yerine gelenler sadık). Öteki silahlı elit güçlenir. Rejim sertleşir. Lidere onay geçici olarak artar.
+
+**Devrim:** Aylık ihtimal = 0,5 × sokak × (0,1 + 0,9 × kaçış).
+- Sokak: protesto %5'ten %15'e çıktıkça 0'dan 1'e.
+- Kaçış: silahlı elitlerin sadakati %55'in altına indikçe güçleriyle ağırlıklı artar.
+- Sonuç: En güçlü muhalefet bloğu yönetime gelir (blok yoksa ortalama vatandaş gibi düşünen bir lider). Rejim açılır: seçim ve basın +0,3, yargı +0,15, koalisyon +0,3. Bir yıl içinde seçim yapılır. Silahlı elitlerin sadakati %50'den başlar.
+
+Tüm zarlar her ay aynı sırayla çekilir; böylece rastgele akış olaylara bağlı kalmaz ve oyun aynen tekrar oynanır.
+
+**Eylemler** (`tools/politics/actions_2027.toml`): Politikadan farkı, açılıp kapanmaz; bir kez yapılır ve etkisi söner. Bekleme süreli ve bir yıl boyunca bütçeye yük olur.
+- **Elite ödün:** Seçilen elitin sadakati +0,20; 365 günde %30'una iner. Maliyeti GSYH'nin %0,3'ü. Her elit için ayrı 180 gün bekleme.
+- **Bastırma:** Huzursuzluk −0,25 (120 günde söner). Gençler ve eğitimliler bir yıl öfkeli kalır. Güven −0,04. Otorite yanlıları onaylar, özgürlükçüler karşı çıkar. Güvenlik güçlerinin gücü kalıcı +0,03. Bekleme süresi 90 gün.
+
+**AI:** Lider artık iki şeyi daha tartar:
+- Bir yıl içinde iktidarı kaybetme riskinin değişimi: %1 daha az risk, koalisyonda 1 puan onay değerinde.
+- Dar koalisyonlarda elitlerin sadakati: güç × sadakat değişimi × (1 − koalisyon genişliği) × 0,15.
+
+Eylemlerde liderin inancı hesaba katılmaz; eylem bir araçtır, ilkeden yapılmaz. İlk denemede çok otoriter ve inançlı liderler protesto yokken her 90 günde bir bastırıyordu.
+
+**İlk on yılda:**
+- Birkaç ödün var (İran ve BAE güvenlik güçlerine, Umman aşiretlere). Gereksiz bastırma yok.
+- Darbe ya da devrim olmadı. Elitlerin başlangıç sadakati yüksek ve İran'daki protesto (%3) devrim eşiğinin altında.
+- Testler zorlanmış durumlarda darbenin ve devrimin işlediğini gösteriyor.
+
+**Performans:** AI her ay daha çok seçenek tartıyor (politikalar, bastırma, her elite ödün). Yalnızca elitleri etkileyen ödünler tek bir kamuoyu tahminini paylaşır. Aynı makine yükü altında tick süresi son commit'e göre yaklaşık 1,5–2 kat. Ölçüm sırasında makine meşguldü (%70 işlemci); boş makinede ilk ölçüm 0,67 ms idi. Bütçe 5 ms.
+
 ## 7. Bilgi Savaşı ve Dış Müdahale
 
 Ülkeler birbirinin iç işlerine karışabilir. Modern çağın ana aracı bilgidir.
@@ -656,7 +716,7 @@ Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kü
 - İlk tick'teki ısınma maliyeti hariç en kötü tick yaklaşık 0,04 ms.
 - Paralel ve tek iş parçacıklı koşular aynı durum özetini veriyor.
 
-**Testler:** `core/PaxMind.Core.Tests` (64 test). Kapsadıkları:
+**Testler:** `core/PaxMind.Core.Tests` (70 test). Kapsadıkları:
 - harita yükleme ve tarih
 - komut sırası
 - işgalin sahipliği değiştirmemesi
@@ -756,7 +816,12 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - [ ] Seçim takvimi taslak; tarihi belli olmayan seçimler tahmin (§6.10). Bulgaristan'da erken seçimler sık.
 - [ ] 18 ülkenin blokları türetilmiş taslak; gerçek siyasi kamplar yazılmalı (§6.10).
 - [ ] Seçimlerde koalisyon ve meclis aritmetiği yok; en çok oyu alan kazanıyor. İsrail ve Balkanlar için yetersiz (§6.10).
-- [ ] Çarpıtılmış seçime tepki (protesto, meşruiyet kaybı) ve erken seçim kararı yok (§6.10).
+- [x] ~~Çarpıtılmış seçime tepki~~: Huzursuzluk olarak eklendi (§6.11). Erken seçim kararı hâlâ yok (§6.10).
+- [ ] Elitlerin başlangıç sadakati taslak ve çoğu yüksek; on yılda darbe olmuyor. Gözden geçirilmeli (§6.11).
+- [ ] Askerî yönetimde seçim çarpıtılmıyor (iktidar bloğu yok); cunta seçimi nasıl yönetir? (§6.11)
+- [ ] Seçim kuralı olmayan bir ülkede devrim seçim getirmiyor; geçiş seçimi kuralı gerekli (§6.11).
+- [ ] Liderin ölümü ya da yaşlanması yok; İran'daki Dinî Lider 2033'te 90 yaşında (§6.11).
+- [ ] Eylemler iki tane; ileride ulusa sesleniş, erken seçim ve af gibi eylemler aynı yapıya eklenebilir (§6.11, §8).
 - [ ] Lider/İktidar Modu'nda seçim kaybı oyunu bitirmeli; mod seçimi henüz yok (§5.1).
 - [ ] AI liderin karar sayıları (365 günlük ufuk, 0,4 puan eşiği, inanç ağırlığı 0,5, 90 günlük bekleme) taslak; gözlemci moduyla ayarlanmalı (§6.8)
 - [ ] Siyasi yapı taslağının gözden geçirilmesi (§6.6, `tools/politics/politics_2027.toml`): rejim ayarları ve etiketleri, elitlerin gücü ve sadakati
@@ -845,3 +910,4 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
   Ayrıca bir politikaya değiştirildikten sonra 90 gün dokunulamıyor; kural oyuncu ve AI için aynı. Kararlar gerekçesiyle olay kaydına yazılıyor ve arayüzde görünüyor. Çalıştırıcıya `--ai`, Godot'ya `--player=` eklendi. 56 test geçiyor, simülasyon deterministik.
 - **2026-12-18:** Aylık ekonomi uygulandı (§6.9). Kullanıcı dört konuda da önerilen seçeneği seçti: bütçe ve üç gösterge, hissedilen koşullar modifier olarak, açık veri, seçimler sonraki oturumda. IMF verisi, ticari kullanım için yazılı izin istediği için kullanılmadı; sert sayılar Dünya Bankası'ndan, bütçe elle yazılmış taslak. Politikaların maliyeti var. AI liderler maliyeti hem halkın hissedeceği enflasyon üzerinden hem de bütçe baskısıyla tartıyor; karar gerekçelerine "bütçe için" eklendi. Godot'da Ekonomi sekmesi var. 61 test geçiyor, simülasyon deterministik, ortalama tick 0,3 ms'nin altında.
 - **2026-12-18:** Seçimler uygulandı (§6.10). Kullanıcı dört konuda da önerilen seçeneği seçti: seçimi olan her ülkede seçim ve eksik bloklar için türetilmiş taslak, gerçek takvim veri dosyasında, kaybedince oyunun sürmesi ve yeni hükümet, rejim ayarına göre çarpıtılan sonuç. İktidar bloğu artık değişebilir (`PoliticsTable.GovernmentBloc`). Sistemler olayları ülke başına biriktirir, ülke sırasıyla kayda geçirir. Taslak kampların adları iktidar ya da muhalefet değil görüş bildirir, çünkü seçimle yer değiştirebilirler. 64 test geçiyor, simülasyon deterministik.
+- **2026-12-18:** Elitler, protesto ve iktidar kaybı uygulandı (§6.11). Kullanıcı dört konuda da önerilen seçeneği seçti: sadakat politika verisi ve genel etkenlerle değişir; darbe görünür risk ve aylık zar; protesto yoğunluğu ve devrim yolu; liderin araçları elite ödün ve bastırma. Sadakat ve protesto da modifier'la çalışır (`loyalty`, `unrest`), böylece açıklanabilir. Eylemler yeni bir veri dosyasında (`actions_2027.toml`). AI eylemleri ilkeden değil sonuçlarından ötürü yapar. 70 test geçiyor, simülasyon deterministik.

@@ -35,6 +35,22 @@ public sealed record Bloc(string Key, string Name, string NameTr, BlocRole Role,
 /// <param name="Decides">True if the vote decides who leads; false for a parliament that does not choose the leader.</param>
 public sealed record ElectionRule(DateOnly Next, int TermYears, bool Decides);
 
+/// <summary>
+/// Something a ruler can do once (§6.11): a concession to an elite, a crackdown. Its effects fade;
+/// it can be repeated after <see cref="Cooldown"/> days.
+/// </summary>
+/// <param name="Issue">Key of a common issue, or null.</param>
+/// <param name="Cost">% of GDP a year, paid for one year.</param>
+/// <param name="TargetsElite">True: the ruler picks an elite, and effects on <see cref="EffectSpec.TargetElite"/> reach it.</param>
+/// <param name="Power">Permanent change of elite power, per <see cref="EliteKind"/>; index <see cref="PoliticsDefinition.EliteKinds"/> = the target.</param>
+public sealed record ActionDef(
+    int Index, string Key, string Name, string NameTr, string NoteTr, string? Issue, double Cost, int Cooldown,
+    bool TargetsElite, IReadOnlyList<EffectSpec> Effects, IReadOnlyList<double> Power)
+{
+    /// <summary>Source key of the modifiers the action adds; with the target elite where it has one.</summary>
+    public string Source(int elite) => elite >= 0 ? $"action:{Key}:{elite}" : "action:" + Key;
+}
+
 public sealed record NameSet(IReadOnlyList<string> Male, IReadOnlyList<string> Female, IReadOnlyList<string> Last);
 
 /// <summary>Starting political structure of one country.</summary>
@@ -84,12 +100,21 @@ public sealed class PoliticsDefinition
     public MapDefinition Map { get; }
     private readonly CountryPolitics?[] _byCountry;
 
-    private PoliticsDefinition(MapDefinition map, CountryPolitics?[] byCountry, IReadOnlyList<Policy> policies)
+    private PoliticsDefinition(MapDefinition map, CountryPolitics?[] byCountry, IReadOnlyList<Policy> policies, IReadOnlyList<ActionDef> actions)
     {
         Map = map;
         _byCountry = byCountry;
         Policies = policies;
+        Actions = actions;
     }
+
+    /// <summary>One-off actions every ruler can take (§6.11), in data order.</summary>
+    public IReadOnlyList<ActionDef> Actions { get; }
+
+    public ActionDef? FindAction(string key) => Actions.FirstOrDefault(a => a.Key == key);
+
+    /// <summary>The data key of an elite kind, e.g. "army".</summary>
+    public static string EliteKey(EliteKind kind) => kind.ToString().ToLowerInvariant();
 
     /// <summary>Policies every government can use, in data order.</summary>
     public IReadOnlyList<Policy> Policies { get; }
@@ -108,8 +133,10 @@ public sealed class PoliticsDefinition
         PropertyNameCaseInsensitive = true,
     };
 
-    private sealed record FileJson(Dictionary<string, NameSetJson> Names, List<CountryJson> Countries, List<PolicyJson>? Policies);
-    private sealed record EffectJson(string Stat, double Value, double[]? Lean, Dictionary<string, List<string>>? Target, int Fade, double Lasting);
+    private sealed record FileJson(Dictionary<string, NameSetJson> Names, List<CountryJson> Countries, List<PolicyJson>? Policies, List<ActionJson>? Actions);
+    private sealed record EffectJson(string Stat, double Value, double[]? Lean, Dictionary<string, List<string>>? Target, int Fade, double Lasting, string? Elite);
+    private sealed record ActionJson(string Key, string Name, string NameTr, string NoteTr, string? Issue, double Cost, int Cooldown,
+        bool TargetElite, Dictionary<string, double>? Power, List<EffectJson> Effects);
     private sealed record PolicyJson(string Key, string Name, string NameTr, string NoteTr, string Issue, List<EffectJson> Effects, List<EffectJson>? OnRemove, double Cost, double Growth);
     private sealed record NameSetJson(List<string> Male, List<string>? Female, List<string> Last);
     private sealed record EliteJson(double Power, double Loyalty);
@@ -214,7 +241,22 @@ public sealed class PoliticsDefinition
                 p.Effects.Select(e => Effect($"policy {p.Key}", e)).ToArray(),
                 (p.OnRemove ?? []).Select(e => Effect($"policy {p.Key}", e)).ToArray(), p.Cost, p.Growth));
         }
-        return new PoliticsDefinition(map, byCountry, policies);
+        var actions = new List<ActionDef>();
+        foreach (var a in file.Actions ?? [])
+        {
+            if (actions.Any(q => q.Key == a.Key)) throw new InvalidDataException($"action {a.Key} is listed twice");
+            if (a.Issue is not null)
+                foreach (var s in society.Countries)
+                    if (!s.Opinion.Issues.Any(i => i.Key == a.Issue))
+                        throw new InvalidDataException($"action {a.Key}: issue '{a.Issue}' is missing in {map.Countries[s.Country].Tag}");
+            var power = new double[EliteKinds + 1];
+            foreach (var (k, v) in a.Power ?? [])
+                power[k == "target" && a.TargetElite ? EliteKinds : (int)ParseElite($"action {a.Key}", k)] = v;
+            var effects = a.Effects.Select(e => Effect($"action {a.Key}", e, a.TargetElite)).ToArray();
+            if (effects.Length == 0 || a.Cooldown < 1) throw new InvalidDataException($"action {a.Key}: no effects or no cool-down");
+            actions.Add(new ActionDef(actions.Count, a.Key, a.Name, a.NameTr, a.NoteTr, a.Issue, a.Cost, a.Cooldown, a.TargetElite, effects, power));
+        }
+        return new PoliticsDefinition(map, byCountry, policies, actions);
     }
 
     private static readonly Dictionary<string, string[]> AxisKeys = new()
@@ -224,14 +266,26 @@ public sealed class PoliticsDefinition
         ["settlement"] = ["urban", "rural"],
     };
 
-    private static EffectSpec Effect(string where, EffectJson e)
+    private static EliteKind ParseElite(string where, string key)
+        => Enum.TryParse<EliteKind>(key, ignoreCase: true, out var kind) && key == EliteKey(kind) ? kind
+            : throw new InvalidDataException($"{where}: unknown elite '{key}'");
+
+    private static EffectSpec Effect(string where, EffectJson e, bool targetAllowed = false)
     {
         var stat = e.Stat switch
         {
             "approval" => Stat.Approval,
             "trust" => Stat.Trust,
+            "unrest" => Stat.Unrest,
+            "loyalty" => Stat.Loyalty,
             _ => throw new InvalidDataException($"{where}: unknown stat '{e.Stat}'"),
         };
+        int elite = -1;
+        if (stat == Stat.Loyalty)
+            elite = e.Elite == "target" && targetAllowed ? EffectSpec.TargetElite
+                : e.Elite is null ? throw new InvalidDataException($"{where}: a loyalty effect needs an elite")
+                : (int)ParseElite(where, e.Elite);
+        else if (e.Elite is not null) throw new InvalidDataException($"{where}: only loyalty effects name an elite");
         var lean = e.Lean ?? [0, 0, 0];
         if (lean.Length != 3 || lean.Any(x => x < -1 || x > 1) || e.Value < -1 || e.Value > 1)
             throw new InvalidDataException($"{where}: value or lean out of range");
@@ -252,7 +306,7 @@ public sealed class PoliticsDefinition
             throw new InvalidDataException($"{where}: unknown target axis '{bad}'");
         List<string>? identities = null;
         e.Target?.TryGetValue("identity", out identities);
-        return new EffectSpec(stat, e.Value, lean, Mask("age"), Mask("education"), Mask("settlement"), identities, e.Fade, e.Lasting);
+        return new EffectSpec(stat, e.Value, lean, Mask("age"), Mask("education"), Mask("settlement"), identities, e.Fade, e.Lasting, elite);
     }
 
     public static PoliticsDefinition Load(string path, MapDefinition map, SocietyDefinition society)

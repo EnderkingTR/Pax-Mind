@@ -59,6 +59,8 @@ public sealed class PoliticsTable
     internal readonly double[] RegimeArr;      // country * 4: elections, press, courts, coalition
     internal readonly double[] ElitePowerArr;  // country * EliteKinds; negative = no weight there
     internal readonly double[] EliteLoyaltyArr;
+    internal readonly double[] EliteBaseArr;   // loyalty without modifiers; where loyalty returns to
+    private readonly int[] _actionDay;          // (country * actions + action) * (EliteKinds + 1) + elite, or slot EliteKinds when untargeted
     private readonly Leader?[] _leaders;
     private readonly bool[] _monarch;
     private readonly bool[] _has;
@@ -85,7 +87,10 @@ public sealed class PoliticsTable
         RegimeArr = new double[n * 4];
         ElitePowerArr = new double[n * PoliticsDefinition.EliteKinds];
         EliteLoyaltyArr = new double[n * PoliticsDefinition.EliteKinds];
+        EliteBaseArr = new double[n * PoliticsDefinition.EliteKinds];
         Array.Fill(ElitePowerArr, -1);
+        _actionDay = new int[n * def.Actions.Count * (PoliticsDefinition.EliteKinds + 1)];
+        Array.Fill(_actionDay, int.MinValue / 2);
         _leaders = new Leader?[n];
         _government = new int[n];
         Array.Fill(_government, -1);
@@ -108,6 +113,7 @@ public sealed class PoliticsTable
             {
                 ElitePowerArr[c * PoliticsDefinition.EliteKinds + k] = p.ElitePower[k];
                 EliteLoyaltyArr[c * PoliticsDefinition.EliteKinds + k] = p.EliteLoyalty[k];
+                EliteBaseArr[c * PoliticsDefinition.EliteKinds + k] = p.EliteLoyalty[k];
             }
             // one stream per country, so a country's leader does not depend on the others
             var rng = Rng.For(seed, 0, c, purpose);
@@ -152,6 +158,61 @@ public sealed class PoliticsTable
 
     public Leader? LeaderOf(int country) => _leaders[country];
 
+    /// <summary>Loyalty an elite returns to when nothing pushes it.</summary>
+    public double EliteBaseLoyalty(int country, EliteKind kind) => EliteBaseArr[country * PoliticsDefinition.EliteKinds + (int)kind];
+
+    internal void SetElite(int country, EliteKind kind, double power, double loyalty, double baseLoyalty)
+    {
+        int i = country * PoliticsDefinition.EliteKinds + (int)kind;
+        if (ElitePowerArr[i] < 0) return;
+        ElitePowerArr[i] = Math.Clamp(power, 0.02, 1);
+        EliteLoyaltyArr[i] = Math.Clamp(loyalty, 0, 1);
+        EliteBaseArr[i] = Math.Clamp(baseLoyalty, 0, 1);
+    }
+
+    internal void SetLoyalty(int country, EliteKind kind, double loyalty)
+        => EliteLoyaltyArr[country * PoliticsDefinition.EliteKinds + (int)kind] = Math.Clamp(loyalty, 0, 1);
+
+    internal void SetRegime(int country, RegimeSettings r)
+    {
+        RegimeArr[country * 4] = Math.Clamp(r.Elections, 0, 1);
+        RegimeArr[country * 4 + 1] = Math.Clamp(r.Press, 0, 1);
+        RegimeArr[country * 4 + 2] = Math.Clamp(r.Courts, 0, 1);
+        RegimeArr[country * 4 + 3] = Math.Clamp(r.Coalition, 0.02, 1);
+    }
+
+    private int ActionSlot(int country, int action, int elite)
+        => (country * Definition.Actions.Count + action) * (PoliticsDefinition.EliteKinds + 1) + (elite < 0 ? PoliticsDefinition.EliteKinds : elite);
+
+    /// <summary>Day the action (on this elite, or -1) was last taken; far in the past if never.</summary>
+    public int ActionDay(int country, int action, int elite) => _actionDay[ActionSlot(country, action, elite)];
+
+    /// <summary>True if the cool-down since the action was last taken (on the same elite) is over.</summary>
+    public bool CanTakeAction(int country, int action, int elite, int day)
+        => day - ActionDay(country, action, elite) >= Definition.Actions[action].Cooldown;
+
+    internal void RecordAction(int country, int action, int elite, int day) => _actionDay[ActionSlot(country, action, elite)] = day;
+
+    /// <summary>Yearly cost (% of GDP) of the actions still being paid for: each costs for one year.</summary>
+    public double ActionCost(int country, int day)
+    {
+        double cost = 0;
+        foreach (var a in Definition.Actions)
+            for (int e = -1; e < PoliticsDefinition.EliteKinds; e++)
+                if (day - ActionDay(country, a.Index, e) < 365) cost += a.Cost;
+        return cost;
+    }
+
+    /// <summary>A new ruler, without an election: a coup or a revolution. Bloc -1 = none (rule by the army).</summary>
+    internal void ReplaceRuler(int country, int bloc, Leader leader)
+    {
+        _government[country] = bloc;
+        _leaders[country] = leader;
+    }
+
+    /// <summary>Moves the next election (a junta suspends it, a revolution calls one).</summary>
+    internal void SetNextElection(int country, int day) => _nextElection[country] = day;
+
     /// <summary>Index of the bloc in power, or -1 where no blocs are modelled.</summary>
     public int GovernmentBloc(int country) => _government[country];
 
@@ -193,6 +254,8 @@ public sealed class PoliticsTable
         foreach (double v in RegimeArr) h.Add(v);
         foreach (double v in ElitePowerArr) h.Add(v);
         foreach (double v in EliteLoyaltyArr) h.Add(v);
+        foreach (double v in EliteBaseArr) h.Add(v);
+        foreach (int d in _actionDay) h.Add(d);
         foreach (bool on in _policyOn) h.Add(on ? 1 : 0);
         foreach (int d in _policyChanged) h.Add(d);
         foreach (int g in _government) h.Add(g);

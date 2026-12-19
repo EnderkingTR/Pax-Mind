@@ -11,7 +11,7 @@
    "tribes",
    "unions"
   ],
-  "policy_effect": "stat approval|trust; value and lean on the 0..1 scale; effect = (value + lean . ideology) * issue salience * (lasting + (1 - lasting) * max(0, 1 - age / fade))"
+  "policy_effect": "stat approval|trust|unrest|loyalty (loyalty names an elite); value and lean on the 0..1 scale; effect = (value + lean . ideology) * issue salience * (lasting + (1 - lasting) * max(0, 1 - age / fade))"
  },
  "names": {
   "turkish": {
@@ -3072,7 +3072,8 @@
      ],
      "target": {},
      "fade": 180,
-     "lasting": 0.4
+     "lasting": 0.4,
+     "elite": null
     },
     {
      "stat": "approval",
@@ -3088,7 +3089,34 @@
       ]
      },
      "fade": 180,
-     "lasting": 0.4
+     "lasting": 0.4,
+     "elite": null
+    },
+    {
+     "stat": "loyalty",
+     "value": 0.03,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 0,
+     "lasting": 1.0,
+     "elite": "unions"
+    },
+    {
+     "stat": "loyalty",
+     "value": 0.03,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 0,
+     "lasting": 1.0,
+     "elite": "tribes"
     }
    ],
    "on_remove": [
@@ -3102,7 +3130,8 @@
      ],
      "target": {},
      "fade": 150,
-     "lasting": 0.0
+     "lasting": 0.0,
+     "elite": null
     },
     {
      "stat": "trust",
@@ -3114,7 +3143,39 @@
      ],
      "target": {},
      "fade": 150,
-     "lasting": 0.0
+     "lasting": 0.0,
+     "elite": null
+    },
+    {
+     "stat": "unrest",
+     "value": 0.04,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "education": [
+       "low",
+       "mid"
+      ]
+     },
+     "fade": 120,
+     "lasting": 0.0,
+     "elite": null
+    },
+    {
+     "stat": "loyalty",
+     "value": -0.06,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 180,
+     "lasting": 0.0,
+     "elite": "unions"
     }
    ]
   },
@@ -3147,7 +3208,34 @@
       ]
      },
      "fade": 120,
-     "lasting": 0.3
+     "lasting": 0.3,
+     "elite": null
+    },
+    {
+     "stat": "loyalty",
+     "value": 0.08,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 0,
+     "lasting": 1.0,
+     "elite": "unions"
+    },
+    {
+     "stat": "loyalty",
+     "value": -0.04,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 0,
+     "lasting": 1.0,
+     "elite": "business"
     }
    ],
    "on_remove": [
@@ -3171,7 +3259,8 @@
       ]
      },
      "fade": 120,
-     "lasting": 0.0
+     "lasting": 0.0,
+     "elite": null
     }
    ]
   },
@@ -3194,7 +3283,8 @@
      ],
      "target": {},
      "fade": 365,
-     "lasting": 0.7
+     "lasting": 0.7,
+     "elite": null
     },
     {
      "stat": "approval",
@@ -3211,7 +3301,8 @@
       ]
      },
      "fade": 365,
-     "lasting": 0.7
+     "lasting": 0.7,
+     "elite": null
     },
     {
      "stat": "trust",
@@ -3227,7 +3318,51 @@
       ]
      },
      "fade": 365,
-     "lasting": 0.8
+     "lasting": 0.8,
+     "elite": null
+    },
+    {
+     "stat": "unrest",
+     "value": 0.02,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "age": [
+       "18-29"
+      ]
+     },
+     "fade": 180,
+     "lasting": 0.0,
+     "elite": null
+    },
+    {
+     "stat": "loyalty",
+     "value": 0.03,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 0,
+     "lasting": 1.0,
+     "elite": "security"
+    },
+    {
+     "stat": "loyalty",
+     "value": -0.03,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 0,
+     "lasting": 1.0,
+     "elite": "business"
     }
    ],
    "on_remove": []
@@ -3251,7 +3386,8 @@
      ],
      "target": {},
      "fade": 365,
-     "lasting": 0.6
+     "lasting": 0.6,
+     "elite": null
     },
     {
      "stat": "approval",
@@ -3267,7 +3403,8 @@
       ]
      },
      "fade": 365,
-     "lasting": 0.9
+     "lasting": 0.9,
+     "elite": null
     },
     {
      "stat": "trust",
@@ -3283,7 +3420,21 @@
       ]
      },
      "fade": 365,
-     "lasting": 0.9
+     "lasting": 0.9,
+     "elite": null
+    },
+    {
+     "stat": "loyalty",
+     "value": -0.03,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 0,
+     "lasting": 1.0,
+     "elite": "business"
     }
    ],
    "on_remove": []
@@ -3307,7 +3458,8 @@
      ],
      "target": {},
      "fade": 365,
-     "lasting": 0.8
+     "lasting": 0.8,
+     "elite": null
     },
     {
      "stat": "approval",
@@ -3326,10 +3478,38 @@
       ]
      },
      "fade": 365,
-     "lasting": 0.8
+     "lasting": 0.8,
+     "elite": null
+    },
+    {
+     "stat": "loyalty",
+     "value": 0.08,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 0,
+     "lasting": 1.0,
+     "elite": "clergy"
     }
    ],
-   "on_remove": []
+   "on_remove": [
+    {
+     "stat": "loyalty",
+     "value": -0.1,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 365,
+     "lasting": 0.3,
+     "elite": "clergy"
+    }
+   ]
   },
   {
    "key": "anti_corruption",
@@ -3350,7 +3530,8 @@
      ],
      "target": {},
      "fade": 270,
-     "lasting": 0.25
+     "lasting": 0.25,
+     "elite": null
     },
     {
      "stat": "trust",
@@ -3362,7 +3543,47 @@
      ],
      "target": {},
      "fade": 270,
-     "lasting": 0.4
+     "lasting": 0.4,
+     "elite": null
+    },
+    {
+     "stat": "loyalty",
+     "value": -0.08,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 0,
+     "lasting": 1.0,
+     "elite": "party"
+    },
+    {
+     "stat": "loyalty",
+     "value": 0.03,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 0,
+     "lasting": 1.0,
+     "elite": "business"
+    },
+    {
+     "stat": "loyalty",
+     "value": -0.04,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 0,
+     "lasting": 1.0,
+     "elite": "tribes"
     }
    ],
    "on_remove": [
@@ -3376,7 +3597,8 @@
      ],
      "target": {},
      "fade": 90,
-     "lasting": 0.0
+     "lasting": 0.0,
+     "elite": null
     },
     {
      "stat": "trust",
@@ -3388,7 +3610,124 @@
      ],
      "target": {},
      "fade": 180,
-     "lasting": 0.0
+     "lasting": 0.0,
+     "elite": null
+    }
+   ]
+  }
+ ],
+ "actions": [
+  {
+   "key": "concession",
+   "name": "Concession to an elite",
+   "name_tr": "Elite ödün",
+   "note_tr": "Seçilen elite para, makam ya da ayrıcalık verilir. Sadakati artar, etkisi zamanla azalır. Bir yıl boyunca bütçeye yük olur.",
+   "issue": null,
+   "cost": 0.3,
+   "cooldown": 180,
+   "target_elite": true,
+   "power": {},
+   "effects": [
+    {
+     "stat": "loyalty",
+     "value": 0.2,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 365,
+     "lasting": 0.3,
+     "elite": "target"
+    }
+   ]
+  },
+  {
+   "key": "repression",
+   "name": "Crackdown",
+   "name_tr": "Bastırma",
+   "note_tr": "Polis gösterileri dağıtır, örgütleyenler gözaltına alınır. Protesto hemen azalır ama güven düşer; gençler ve eğitimliler öfkelenir. Rejim güvenlik güçlerine daha bağımlı olur.",
+   "issue": "freedoms",
+   "cost": 0.05,
+   "cooldown": 90,
+   "target_elite": false,
+   "power": {
+    "security": 0.03
+   },
+   "effects": [
+    {
+     "stat": "unrest",
+     "value": -0.25,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 120,
+     "lasting": 0.0,
+     "elite": null
+    },
+    {
+     "stat": "unrest",
+     "value": 0.06,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "age": [
+       "18-29"
+      ]
+     },
+     "fade": 365,
+     "lasting": 0.0,
+     "elite": null
+    },
+    {
+     "stat": "unrest",
+     "value": 0.04,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "education": [
+       "high"
+      ]
+     },
+     "fade": 365,
+     "lasting": 0.0,
+     "elite": null
+    },
+    {
+     "stat": "trust",
+     "value": -0.04,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 365,
+     "lasting": 0.5,
+     "elite": null
+    },
+    {
+     "stat": "approval",
+     "value": -0.02,
+     "lean": [
+      0.0,
+      0.0,
+      -0.04
+     ],
+     "target": {},
+     "fade": 180,
+     "lasting": 0.3,
+     "elite": null
     }
    ]
   }
