@@ -103,7 +103,7 @@ if (report)
         $"by experience: {w.Events.All.Count(e => e.Motive == Motive.Experience)}; memories now: {all.Count(m => m.Kind == MemoryKind.Lesson)} lessons, " +
         $"{all.Count(m => m.Kind == MemoryKind.Distrust)} grudges");
     Console.WriteLine("decisions: " + string.Join(", ", Enum.GetValues<EventKind>()
-        .Select(k => (k, n: w.Events.All.Count(e => e.Kind == k))).Where(x => x.n > 0).Select(x => $"{x.k} {x.n}")) +
+        .Select(k => (k, n: w.Events.TotalOf(k))).Where(x => x.n > 0).Select(x => $"{x.k} {x.n}")) +
         $"; by blocs: {w.Events.All.Count(e => e.Kind is EventKind.BillSubmitted && e.Subject.Count(ch => ch == ':') == 2)}" +
         $" (last {w.Events.All.Count} of {w.Events.Total} events)");
     var dip = w.Diplomacy;
@@ -118,6 +118,18 @@ if (report)
         dip.Treaties.Where(t => t.Day >= 0).Select(t => $"{(t.Kind == PaxMind.Core.Diplomacy.TreatyKind.Trade ? "T" : "S")} {map.Countries[t.A].Tag}-{map.Countries[t.B].Tag} {map.StartDate.AddDays(t.Day):yyyy}")));
     Console.WriteLine("  statements by issuer: " + string.Join(" ", w.Events.All.Where(e => e.Kind == EventKind.Statement)
         .GroupBy(e => map.Countries[e.Country].Tag).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}")));
+    var info = w.Information;
+    Console.WriteLine("addresses, promises and operations:");
+    var addresses = w.Events.All.Where(e => e.Kind == EventKind.Address).ToList();
+    Console.WriteLine("  addresses by topic: " + string.Join(" ", addresses.GroupBy(e => e.Subject.Split(':')[0]).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}")));
+    Console.WriteLine("  tones: " + string.Join(" ", addresses.GroupBy(e => e.Subject.Split(':')[2]).Select(g => $"{g.Key} {g.Count()}"))
+        + "; channels: " + string.Join(" ", addresses.GroupBy(e => e.Subject.Split(':')[4]).Select(g => $"{g.Key} {g.Count()}"))
+        + $"; with a promise {addresses.Count(e => e.Subject.Split(':').Length > 5)}");
+    Console.WriteLine("  credibility: " + string.Join(" ", map.Countries.Where(c => w.Politics.Has(c.Index)).Select(c => $"{c.Tag} {info.Credibility(c.Index):0.00}")));
+    foreach (var e in w.Events.All.Where(e => e.Kind is EventKind.OperationExposed or EventKind.PromiseBroken).Take(20))
+        Console.WriteLine($"  {map.StartDate.AddDays(e.Day):yyyy-MM-dd} {map.Countries[e.Country].Tag} {e.Kind} {e.Subject}");
+    Console.WriteLine("  operations running: " + string.Join(", ", map.Countries.SelectMany(c => info.OperationsIn(c.Index))
+        .Select(o => $"{map.Countries[o.Issuer].Tag}>{map.Countries[o.Target].Tag} ({info.Definition.Channels[o.Channel].Key})")));
     Console.WriteLine("elections and changes of power:");
     foreach (var e in w.Events.All.Where(e => e.Kind is EventKind.Election or EventKind.GovernmentChanged or EventKind.Coup or EventKind.CoupFailed or EventKind.Revolution))
     {

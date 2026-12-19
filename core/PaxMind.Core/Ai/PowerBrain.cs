@@ -1,5 +1,6 @@
 using PaxMind.Core.Commands;
 using PaxMind.Core.Diplomacy;
+using PaxMind.Core.Information;
 using PaxMind.Core.Systems;
 
 namespace PaxMind.Core.Ai;
@@ -86,6 +87,18 @@ public sealed class PowerBrain : ICountryBrain
                 return Add(commands, new ForeignMove(MoveKind.ProposeSecurity, Tag(c), Motive: Motive.Standing));
             if (interest >= 0.3 && o >= 0.25 && Allowed(new Move(MoveKind.ProposeTrade, c)))
                 return Add(commands, new ForeignMove(MoveKind.ProposeTrade, Tag(c), Motive: Motive.Standing));
+        }
+
+        // secret operations (§7.2): ended where relations mend, started against a hostile government it cares about
+        foreach (var op in world.Information.OperationsBy(me).OrderBy(o => o.Id))
+            if (dip.Opinion(me, op.Target) > -0.2) return Add(commands, new StopOperation(op.Id, Motive.Standing));
+        foreach (var (c, interest) in cared)
+        {
+            if (interest < 0.5 || dip.Opinion(me, c) > -0.4 || !world.Society.Has(c)) continue;
+            int channel = LeaderBrain.BestChannel(world, c, null, foreign: true);
+            var plan = Speeches.PlanOperation(world, me, c, channel, Speeches.All, Narrative.Against, day);
+            if (plan.Rejected is null && plan.Strength >= 0.1)
+                return Add(commands, new LaunchOperation(Tag(c), world.Information.Definition.Channels[channel].Key, Speeches.All, Narrative.Against, Motive.Standing));
         }
 
         // a statement when its view of a country has clearly moved since the start

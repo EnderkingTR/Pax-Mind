@@ -1,6 +1,6 @@
-"""Checks politics_2027.toml, policies_2027.toml, actions_2027.toml, leaders_2027.toml and
-institutions_2027.toml and writes game/assets/politics/politics.json (TASARIM.md §6.6, §6.7,
-§6.11, §6.12, §6.13).
+"""Checks politics_2027.toml, policies_2027.toml, actions_2027.toml, leaders_2027.toml,
+institutions_2027.toml and speech_2027.toml and writes game/assets/politics/politics.json
+(TASARIM.md §6.6, §6.7, §6.11, §6.12, §6.13, §7, §8).
 
 Hand-written data only; no downloads. Run after the society data is built, because identity
 group keys are checked against game/assets/society/society.json.
@@ -234,6 +234,71 @@ def actions(cfg: dict, issues: set[str], identities: set[str]) -> list[dict]:
     return out
 
 
+CHANNELS = ("tv", "social", "print", "word")
+
+
+def selector(where: str, target: dict) -> dict:
+    out = {}
+    for axis, keys in target.items():
+        allowed = AXES.get(axis)
+        if allowed is None or not keys or set(keys) - set(allowed):
+            raise BuildError(f"{where}: bad target {axis} = {keys}")
+        out[axis] = list(keys)
+    return out
+
+
+def speech(cfg: dict, issues: set[str], policy_levels: dict[str, int]) -> dict:
+    """Addresses, channels and propaganda (§7, §8)."""
+    if set(cfg) != {"settings", "channels", "tones", "audiences", "topics", "operations"}:
+        raise BuildError(f"speech: needs exactly settings, channels, tones, audiences, topics, operations; got {sorted(cfg)}")
+    s = cfg["settings"]
+    for k in ("cooldown", "repeat_days", "fade", "promise_days", "promise_max"):
+        if not isinstance(s.get(k), int) or s[k] <= 0:
+            raise BuildError(f"speech.settings.{k}: a positive whole number")
+    unit("speech.settings.credibility_start", s["credibility_start"])
+    unit("speech.settings.promise_boost", s["promise_boost"], 1, 3)
+    for k in ("kept", "broken"):
+        unit(f"speech.settings.{k}.credibility", s[k]["credibility"], -1, 1)
+        unit(f"speech.settings.{k}.approval", s[k]["approval"], -0.2, 0.2)
+    if list(cfg["channels"]) != list(CHANNELS):
+        raise BuildError(f"speech.channels: must be {CHANNELS} in this order")
+    channels = []
+    for key, c in cfg["channels"].items():
+        control = c.get("control", {})
+        for k, v in control.items():
+            if k != "press" and k not in policy_levels:
+                raise BuildError(f"speech.channels.{key}: control '{k}' is neither press nor a policy")
+            unit(f"speech.channels.{key}.control.{k}", v)
+        if control and abs(sum(control.values()) - 1) > 1e-6:
+            raise BuildError(f"speech.channels.{key}: control weights must add up to 1")
+        channels.append({"key": key, "name_tr": c["name_tr"], "control": control,
+                         "shutdown_cut": unit(f"speech.channels.{key}.shutdown_cut", c.get("shutdown_cut", 0)),
+                         "foreign": unit(f"speech.channels.{key}.foreign", c.get("foreign", 1))})
+    tones = []
+    for key, t in cfg["tones"].items():
+        tones.append({"key": key, "name_tr": t["name_tr"], "value": unit(f"tone {key}.value", t["value"], -0.1, 0.1),
+                      "lean_scale": unit(f"tone {key}.lean_scale", t["lean_scale"], 0, 3),
+                      "outsiders": unit(f"tone {key}.outsiders", t["outsiders"], -0.1, 0.1)})
+    audiences = [{"key": k, "name_tr": a["name_tr"], "target": selector(f"audience {k}", a.get("target", {}))}
+                 for k, a in cfg["audiences"].items()]
+    if set(cfg["topics"]) != issues:
+        raise BuildError(f"speech.topics: must be the common issues {sorted(issues)}")
+    topics = []
+    for key, t in cfg["topics"].items():
+        stances = []
+        for i, st in enumerate(t["stances"]):
+            if set(st) != {"key", "name_tr", "text_tr", "lean"}:
+                raise BuildError(f"topic {key}.stances[{i}]: needs key, name_tr, text_tr, lean")
+            stances.append({**st, "lean": ideology(f"topic {key}.stances[{i}].lean", st["lean"])})
+        if len(stances) < 2:
+            raise BuildError(f"topic {key}: needs at least two stances")
+        topics.append({"key": key, "name_tr": t["name_tr"], "stances": stances})
+    o = cfg["operations"]
+    if set(o["education"]) != set(AXES["education"]):
+        raise BuildError("speech.operations.education: one factor per education level")
+    return {"settings": s, "channels": channels, "tones": tones, "audiences": audiences, "topics": topics, "operations": o}
+
+
 def level(where: str, lv: dict, identities: set[str]) -> dict:
     known = {"name_tr", "effects", "cost", "growth"}
     if set(lv) - known or "name_tr" not in lv:
@@ -384,6 +449,8 @@ def main() -> int:
         "areas": [{"key": k, "name_tr": v} for k, v in areas.items()],
         "policies": pols,
         "actions": acts,
+        "speech": speech(tomllib.loads((HERE / "speech_2027.toml").read_text(encoding="utf-8")), common,
+                         {p["key"]: len(p["levels"]) for p in pols}),
         "leader_traits": leader_traits(tomllib.loads((HERE / "leaders_2027.toml").read_text(encoding="utf-8"))),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)

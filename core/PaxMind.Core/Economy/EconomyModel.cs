@@ -70,7 +70,8 @@ public static class EconomyModel
         }
         // aid, trade and sanctions, also against the start (§6.14)
         var (foreignCost, foreignGrowth) = world.Diplomacy.EconomicEffects(country);
-        return (cost + foreignCost, growth + foreignGrowth);
+        // secret operations abroad are paid from the budget too (§7.2)
+        return (cost + foreignCost + world.Information.CostOf(country), growth + foreignGrowth);
     }
 
     /// <summary>The economy one month on.</summary>

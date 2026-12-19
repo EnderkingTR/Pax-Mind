@@ -280,6 +280,38 @@
     "foreign_opinion": {
       "title": "Bakış",
       "text": "Bu hükümetin karşı tarafa bakışı, −1 (düşmanca) ile +1 (yakın) arası. \"Onlar\" karşı tarafın bu ülkeye bakışıdır; ikisi farklı olabilir. Altındaki satır en büyük nedenleri gösterir: açıklamaların etkisi zamanla tamamen söner, eylemlerinki kısmen kalır."
+    },
+    "credibility": {
+      "title": "Güvenilirlik",
+      "text": "Halkın liderin sözlerine ne kadar inandığı. Her seslenişin etkisini çarpar. Tutulan söz artırır, tutulmayan söz sert biçimde düşürür; zamanla başlangıç düzeyine geri kayar. Yeni lider temiz sayfayla başlar."
+    },
+    "address": {
+      "title": "Ulusa sesleniş",
+      "text": "Lider bir konuda, bir tutumla halka seslenir. Kesimler kendi görüşlerine ve o konuya ne kadar önem verdiklerine göre tepki verir. Etkisi dört ayda söner. Ayda bir yapılabilir; aynı konuya altı ay içinde dönmek etkiyi yarıya indirir."
+    },
+    "tone": {
+      "title": "Ton",
+      "text": "Birleştirici ton herkese biraz hitap eder, görüş farkı az önemlidir. Kutuplaştırıcı ton, aynı görüşte olanları çok daha fazla kazanır, karşıt görüştekileri kaybeder; kitle dışında kalanlar da soğur."
+    },
+    "audience": {
+      "title": "Hedef kitle",
+      "text": "Seslenişin kime yönelik olduğu: bütün halk, bir yaş, eğitim ya da yerleşim kesimi, ya da bir kimlik grubu. Etki yalnızca kitleye ulaşır; kutuplaştırıcı tonda dışarıda kalanlar olumsuz etkilenir."
+    },
+    "channel": {
+      "title": "Kanal",
+      "text": "Seslenişin yapıldığı yer. Her kesim haberini farklı yerden alır: gençler sosyal medyadan, yaşlılar televizyondan. Kesime ulaşan etki, o kesimin kanalı kullanma oranıyla çarpılır. Yanındaki yüzde kanalın gücüdür: devletin denetlediği kanal hükümetin sesini daha çok taşır, internet kesintisi sosyal medyayı zayıflatır."
+    },
+    "promise": {
+      "title": "Söz",
+      "text": "Seslenişte bir politikayı bir yıl içinde belli bir seviyeye getirme sözü. Sesleniş daha güçlü etki eder. Süre dolmadan tutulursa güvenilirlik ve kitlenin onayı artar; tutulmazsa ikisi de düşer. Aynı anda en çok üç açık söz olabilir."
+    },
+    "propaganda": {
+      "title": "Propaganda operasyonu",
+      "text": "Başka bir ülkenin bir kanalında, halkı hükümetine karşı ya da bizim lehimize çeviren gizli yayınlar. Yanındaki yüzde ne kadarının ulaştığıdır: hedefin kanalı denetlemesi ve karşı istihbaratı azaltır. Az eğitimliler daha çok etkilenir. Her ay ifşa olabilir; ifşa hedef hükümeti ve halkı bize karşı çevirir, halkı hükümetinin arkasında toplar."
+    },
+    "channel_control": {
+      "title": "Devlet denetimi",
+      "text": "Devletin her kanal üzerindeki hâkimiyeti. Basın özgürlüğünden ve medya politikalarından (devlet medyası, basına lisans, sosyal medya kısıtlaması, internet kesintisi) gelir. Denetlenen kanal hükümetin sesini taşır, yabancı propagandayı dışarıda tutar."
     }
   }
 }

@@ -164,9 +164,10 @@ public sealed class PoliticsDefinition
     private readonly Dictionary<string, double[][]> _traitRanges;
 
     private PoliticsDefinition(MapDefinition map, CountryPolitics?[] byCountry, IReadOnlyList<Policy> policies, IReadOnlyList<PolicyArea> areas,
-        IReadOnlyList<ActionDef> actions, Dictionary<string, double[][]> traitRanges)
+        IReadOnlyList<ActionDef> actions, Dictionary<string, double[][]> traitRanges, Information.SpeechDefinition speech)
     {
         Map = map;
+        Speech = speech;
         _byCountry = byCountry;
         Policies = policies;
         Areas = areas;
@@ -193,6 +194,9 @@ public sealed class PoliticsDefinition
         if (rise != Rise.Start) Apply(rise.ToString().ToLowerInvariant());
         return ranges;
     }
+
+    /// <summary>Addresses to the nation, channels and propaganda (§7, §8).</summary>
+    public Information.SpeechDefinition Speech { get; }
 
     /// <summary>One-off actions every ruler can take (§6.11), in data order.</summary>
     public IReadOnlyList<ActionDef> Actions { get; }
@@ -235,7 +239,7 @@ public sealed class PoliticsDefinition
     };
 
     private sealed record FileJson(Dictionary<string, NameSetJson> Names, List<CountryJson> Countries, List<PolicyJson>? Policies, List<ActionJson>? Actions,
-        Dictionary<string, Dictionary<string, double[]>>? LeaderTraits, List<AreaJson>? Areas);
+        Dictionary<string, Dictionary<string, double[]>>? LeaderTraits, List<AreaJson>? Areas, JsonElement? Speech);
     private sealed record AreaJson(string Key, string NameTr);
     private sealed record LevelJson(string NameTr, double Cost, double Growth, List<EffectJson>? Effects);
     private sealed record LegislatureJson(string Name, string NameTr, int Seats, string System, double Threshold, string Role, int Debate);
@@ -423,10 +427,14 @@ public sealed class PoliticsDefinition
         }
         if (!traits.TryGetValue("default", out var def) || def.Any(r => r.Length != 2))
             throw new InvalidDataException("leader traits: the default table needs every trait");
-        return new PoliticsDefinition(map, byCountry, policies, areas, actions, traits);
+        var societies = society.Countries.ToList();
+        var common = societies.Count == 0 ? [] : societies[0].Opinion.Issues.Where(i => societies.All(s => s.Opinion.Issues.Any(x => x.Key == i.Key))).ToList();
+        var speech = file.Speech is { ValueKind: JsonValueKind.Object } sp
+            ? Information.SpeechDefinition.Parse(sp, Json, policies, common) : Information.SpeechDefinition.None;
+        return new PoliticsDefinition(map, byCountry, policies, areas, actions, traits, speech);
     }
 
-    private static readonly Dictionary<string, string[]> AxisKeys = new()
+    internal static readonly Dictionary<string, string[]> AxisKeys = new()
     {
         ["age"] = ["18-29", "30-44", "45-64", "65+"],
         ["education"] = ["low", "mid", "high"],

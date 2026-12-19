@@ -1,6 +1,7 @@
 using PaxMind.Core.Commands;
 using PaxMind.Core.Diplomacy;
 using PaxMind.Core.Economy;
+using PaxMind.Core.Information;
 using PaxMind.Core.Modifiers;
 using PaxMind.Core.People;
 using PaxMind.Core.Politics;
@@ -114,6 +115,12 @@ public sealed class LeaderBrain : ICountryBrain
     /// <summary>Belief per point of the leader's own opinion of the other side: leaders like to back friends and hit rivals.</summary>
     public const double ForeignBelief = 0.01;
 
+    /// <summary>Utility of keeping a promise, and twice that lost by moving away from it (§8).</summary>
+    public const double PromiseWeight = 0.02;
+
+    /// <summary>Belief per point of how well a stance fits the leader's views: words cost less than laws.</summary>
+    public const double AddressBelief = 0.2;
+
     public void Think(WorldState world, in BrainContext ctx, CommandBuffer output)
     {
         int country = ctx.Country;
@@ -128,14 +135,21 @@ public sealed class LeaderBrain : ICountryBrain
                 output.Add(new VetoBill(bill.Id, o.Motive));
         }
         // offers of treaties: answered every time, yes if the treaty is worth having and the other side is trusted
+        // operations against a government it no longer minds are not worth the risk (§7.2)
+        foreach (var op in world.Information.OperationsBy(country).ToList())
+            if (world.Diplomacy.Opinion(country, op.Target) > -0.3) output.Add(new StopOperation(op.Id, Motive.Standing));
         foreach (var p in world.Diplomacy.ProposalsTo(country))
         {
             var o = Weigh(world, country, world.Day, [], actions: false, [new Move(MoveKind.Accept, p.From, Id: p.Id)]).FirstOrDefault();
             bool yes = o is not null && o.Utility > ThresholdFor(leader) && world.Diplomacy.Trust(country, p.From) > 0.25;
             output.Add(new ForeignMove(yes ? MoveKind.Accept : MoveKind.Decline, Id: p.Id, Motive: o?.Motive ?? Motive.Standing));
         }
-        if (Best(world, country, world.Day) is { } choice && choice.Utility > ThresholdFor(leader))
+        // a decision, and separately an address: speaking does not take the place of governing
+        var options = Options(world, country, world.Day);
+        if (options.FirstOrDefault(o => o.Custom is not GiveAddress) is { } choice && choice.Utility > ThresholdFor(leader))
             output.Add(choice.ToCommand());
+        if (options.FirstOrDefault(o => o.Custom is GiveAddress) is { } speech && speech.Utility > ThresholdFor(leader))
+            output.Add(speech.ToCommand());
     }
 
     /// <summary>
@@ -228,14 +242,14 @@ public sealed class LeaderBrain : ICountryBrain
     /// <param name="Standing">Utility of how other governments will see the country after the step.</param>
     public sealed record Option(Policy? Policy, ActionDef? Action, int Elite, int Level, bool Enact,
         double Support, double Belief, double Budget, double Power, double Memory, double Utility, Motive Motive, double Misjudged,
-        Move? Foreign = null, double Standing = 0, string ForeignTag = "")
+        Move? Foreign = null, double Standing = 0, string ForeignTag = "", Command? Custom = null, string? CustomKey = null)
     {
-        public string Key => Policy?.Key ?? Action?.Key ?? $"foreign:{Foreign!.Kind}:{ForeignTag}";
+        public string Key => CustomKey ?? Policy?.Key ?? Action?.Key ?? $"foreign:{Foreign!.Kind}:{ForeignTag}";
 
         /// <summary>The decision's key as memories name it.</summary>
         public string Subject => Policy is { } p ? Decisions.Policy(p.Key) : Action is not null ? Decisions.Action(Action.Key, Elite) : Key;
 
-        public Command ToCommand() => Policy is { } p
+        public Command ToCommand() => Custom is not null ? Custom : Policy is { } p
             ? new SetPolicy(p.Key, Level, Motive, Misjudged)
             : Action is not null
                 ? new TakeAction(Action.Key, Elite >= 0 ? (EliteKind)Elite : null, Motive, Misjudged)
@@ -282,7 +296,8 @@ public sealed class LeaderBrain : ICountryBrain
         // options that only move elites (concessions) share one opinion forecast per cost
         var onlyElites = new Dictionary<(double, double), Outlook>();
         void Weigh(Policy? policy, ActionDef? action, int elite, int level, bool enact, IReadOnlyList<Modifier> changed, double extraCost, double extraGrowth, double belief,
-            bool peopleUnchanged = false, Move? move = null, double standing = 0, double chance = 1)
+            bool peopleUnchanged = false, Move? move = null, double standing = 0, double chance = 1, double promise = 0,
+            Command? custom = null, string? customKey = null)
         {
             var mods = WithEconomy(world, country, changed, cost + extraCost, growth + extraGrowth, day, horizon, out var eco);
             Outlook after;
@@ -296,7 +311,7 @@ public sealed class LeaderBrain : ICountryBrain
             // the paranoid fears the armed forces most
             // what the leader believes, not what the model says; lessons correct it (§6.12)
             string tag = move is null ? "" : world.Map.Countries[move.Target].Tag;
-            string subject = policy is not null ? Decisions.Policy(policy.Key) : action is not null ? Decisions.Action(action.Key, elite) : $"foreign:{move!.Kind}:{tag}";
+            string subject = customKey ?? (policy is not null ? Decisions.Policy(policy.Key) : action is not null ? Decisions.Action(action.Key, elite) : $"foreign:{move!.Kind}:{tag}");
             double raw = Misjudgement(leader, subject), learned = world.Memory.Lesson(country, subject, day);
             double misjudged = raw + learned;
             double delta = after.Approval - now.Approval;
@@ -318,9 +333,10 @@ public sealed class LeaderBrain : ICountryBrain
             if (budget > best) { motive = Motive.Budget; best = budget; }
             if (power > best) { motive = Motive.Power; best = power; }
             if (lesson > best) { motive = Motive.Experience; best = lesson; }
-            if (standing > best) motive = Motive.Standing;
+            if (standing > best) { motive = Motive.Standing; best = standing; }
+            if (promise > best) motive = Motive.Promise;
             options.Add(new Option(policy, action, elite, level, enact, support, belief, budget, power, lesson,
-                chance * (support + conviction + budget + power + lesson + standing), motive, misjudged, move, standing, tag));
+                chance * (support + conviction + budget + power + lesson + standing + promise), motive, misjudged, move, standing, tag, custom, customKey));
         }
 
         // diplomatic steps (§6.14): the same weighing, plus how other governments will see the country
@@ -361,9 +377,40 @@ public sealed class LeaderBrain : ICountryBrain
         {
             int from = pol.PolicyLevel(country, p.Index);
             Weigh(p, null, -1, to, to > from, SetPolicy.ModifiersAfter(world, country, p, to, day),
-                p.Levels[to].Cost - p.Levels[from].Cost, p.Levels[to].Growth - p.Levels[from].Growth, Fit(p, from, to, leader.Ideology));
+                p.Levels[to].Cost - p.Levels[from].Cost, p.Levels[to].Growth - p.Levels[from].Growth, Fit(p, from, to, leader.Ideology),
+                promise: PromiseValue(world, country, p.Index, from, to));
         }
         if (!actions) return options;
+
+        // an address to the nation (§8): the topics its coalition cares most about, in the words it believes
+        var info = world.Information;
+        if (info.CanAddress(country, day))
+            foreach (var a in AddressCandidates(world, country, weights, leader))
+            {
+                var ap = Speeches.Plan(world, country, a, day);
+                if (ap.Rejected is not null) continue;
+                var all = world.Modifiers.Of(country).Concat(ap.People).ToList();
+                var stance = info.Definition.Topics[a.Topic].Stances[a.Stance];
+                double norm = Math.Sqrt(stance.Lean.Sum(x => x * x));
+                double fit = norm > 0 ? stance.Lean.Select((x, i) => x * leader.Ideology[i]).Sum() / norm : 0;
+                // a promise is worth making on a bill the government has already put forward: it is likely kept
+                double promise = a.PromisePolicy >= 0 ? PromiseWeight * 0.5 : 0;
+                Weigh(null, null, -1, 0, true, all, 0, 0, AddressBelief * fit, promise: promise,
+                    custom: GiveAddress.From(world, a), customKey: $"address:{info.Definition.Topics[a.Topic].Key}");
+            }
+
+        // secret operations against hostile governments (§7.2): what it believes against the risk of exposure
+        foreach (var (target, o) in OperationTargets(world, country))
+        {
+            int channel = BestChannel(world, target, null, foreign: true);
+            var op = Speeches.PlanOperation(world, country, target, channel, Speeches.All, Narrative.Against, day);
+            if (op.Rejected is not null || op.Strength < 0.1) continue;
+            double p = info.ExposureChance(target), yearly = 1 - Math.Pow(1 - p, 12);
+            double risk = Less(t.Risk) * StandingWeight * yearly * info.Definition.Operations.ExposedOpinion * 0.6 * StandingOf(target);
+            Weigh(null, null, -1, 0, true, world.Modifiers.Of(country), info.Definition.Operations.Cost, 0, 3 * ForeignBelief * -o,
+                peopleUnchanged: true, standing: risk, custom: new LaunchOperation(world.Map.Countries[target].Tag, info.Definition.Channels[channel].Key, Speeches.All, Narrative.Against),
+                customKey: $"op:{world.Map.Countries[target].Tag}");
+        }
         foreach (var a in pol.Definition.Actions)
         {
             if (!a.TargetsElite)
@@ -382,7 +429,104 @@ public sealed class LeaderBrain : ICountryBrain
         return options;
     }
 
-    public static Option? Best(WorldState world, int country, int day) => Options(world, country, day).FirstOrDefault();
+    /// <summary>The best decision other than an address.</summary>
+    public static Option? Best(WorldState world, int country, int day) => Options(world, country, day).FirstOrDefault(o => o.Custom is not GiveAddress);
+
+    /// <summary>What a policy change does for the leader's open promises: keeping one is worth something, moving away costs twice.</summary>
+    public static double PromiseValue(WorldState world, int country, int policy, int from, int to)
+    {
+        double v = 0;
+        foreach (var p in world.Information.Promises(country))
+        {
+            if (p.Policy != policy) continue;
+            bool toward = p.Up ? to > from : to < from;
+            v += toward ? PromiseWeight : -2 * PromiseWeight;
+        }
+        return v;
+    }
+
+    /// <summary>
+    /// The addresses a leader considers: the two topics its coalition cares most about, each
+    /// stance, both tones, to everyone and (polarising) to its strongest group, on the channel
+    /// that carries it furthest; with a promise if the government has a bill on the topic.
+    /// </summary>
+    public static IEnumerable<Address> AddressCandidates(WorldState world, int country, double[] weights, Leader leader)
+    {
+        var def = world.Information.Definition;
+        var soc = world.Society;
+        var sdef = soc.Definition.For(country)!;
+        var issues = sdef.Opinion.Issues;
+        var scored = new List<(int Topic, double Score)>();
+        for (int k = 0; k < def.Topics.Count; k++)
+        {
+            int issue = issues.ToList().FindIndex(x => x.Key == def.Topics[k].Key);
+            if (issue < 0) continue;
+            double s = 0;
+            for (int i = 0; i < weights.Length; i++) s += weights[i] * soc.Demand(country, i, issue);
+            scored.Add((k, s));
+        }
+        int channel = BestChannel(world, country, weights, foreign: false);
+        // the group that backs the leader most, for a polarising address to the base
+        string? baseGroup = null;
+        if (sdef.Identities.Count > 1)
+        {
+            var by = new double[Cells.MaxIdentities];
+            soc.MeanApprovalBy(country, SocietyAxis.Identity, by);
+            int g = Enumerable.Range(0, sdef.Identities.Count).OrderByDescending(x => by[x]).First();
+            baseGroup = Speeches.GroupPrefix + sdef.Identities[g].Key;
+        }
+        int unifying = def.ToneIndex("unifying"), polarising = def.ToneIndex("polarising");
+        foreach (var (topic, _) in scored.OrderByDescending(x => x.Score).ThenBy(x => x.Topic).Take(2))
+        {
+            var bill = world.Politics.Bills(country).FirstOrDefault(b => b.Proposer < 0
+                && world.Politics.Definition.Policies[b.Policy].Issue == def.Topics[topic].Key
+                && !world.Information.Promises(country).Any(p => p.Policy == b.Policy));
+            // the stance the leader believes in; the others it would not say (rule 8: few options, weighed well)
+            var stances = def.Topics[topic].Stances;
+            int s = Enumerable.Range(0, stances.Count).OrderByDescending(x => stances[x].Lean.Select((l, i) => l * leader.Ideology[i]).Sum()).First();
+            if (unifying >= 0) yield return new Address(topic, s, unifying, Speeches.All, channel);
+            if (polarising >= 0) yield return new Address(topic, s, polarising, baseGroup ?? Speeches.All, channel);
+            if (bill is not null && unifying >= 0) yield return new Address(topic, s, unifying, Speeches.All, channel, bill.Policy, bill.Level);
+        }
+    }
+
+    /// <summary>
+    /// The channel that carries a message furthest in a country: its reach among the given cells
+    /// (or all adults), what is left of it, and the state's grip, which helps the government and
+    /// keeps foreign voices out.
+    /// </summary>
+    public static int BestChannel(WorldState world, int country, double[]? weights, bool foreign)
+    {
+        var info = world.Information;
+        var soc = world.Society;
+        int best = 0;
+        double top = double.MinValue;
+        for (int ch = 0; ch < info.Definition.Channels.Count; ch++)
+        {
+            double reach = 0, total = 0;
+            for (int i = 0; i < soc.CellsOf(country); i++)
+            {
+                double w = weights?[i] ?? soc.People(country, i);
+                reach += w * PublicOpinion.Reach(soc, country, i, (MediaChannel)ch);
+                total += w;
+            }
+            double ctrl = info.Control(country, ch);
+            double v = (total > 0 ? reach / total : 0) * info.Availability(country, ch)
+                * (foreign ? (1 - ctrl) * info.Definition.Channels[ch].Foreign : 0.8 + 0.4 * ctrl);
+            if (v > top) { top = v; best = ch; }
+        }
+        return best;
+    }
+
+    /// <summary>Governments a leader dislikes enough to work against in secret: the two it sees worst, if below −0.5.</summary>
+    public static IEnumerable<(int Target, double Opinion)> OperationTargets(WorldState world, int country)
+    {
+        var dip = world.Diplomacy;
+        if (!dip.Definition.IsActor(country)) return [];
+        return dip.Definition.Actors.Where(x => x != country && world.Society.Has(x) && world.Politics.Has(x))
+            .Select(x => (x, dip.Opinion(country, x))).Where(x => x.Item2 < -0.5)
+            .OrderBy(x => x.Item2).ThenBy(x => x.x).Take(2).ToList();
+    }
 
     /// <summary>
     /// The modifiers with today's economic ones swapped for those the economy would cause over the

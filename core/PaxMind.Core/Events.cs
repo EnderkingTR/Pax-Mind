@@ -47,6 +47,13 @@ public enum EventKind
     TreatyBroken,
     /// <summary>An EU member blocked the EU's step; Country is the member. Subject: "sanction:TAG", "trade:TAG" or "security:TAG".</summary>
     EuVeto,
+    /// <summary>An address to the nation (§8). Subject: "topic:stance:tone:audience:channel" and, with a promise, ":policy:level".</summary>
+    Address,
+    /// <summary>A promise was kept or broken. Subject: "policy:level".</summary>
+    PromiseKept,
+    PromiseBroken,
+    /// <summary>A propaganda operation in Country came to light (§7.2). Subject: "TAG:against" or "TAG:for", the issuer.</summary>
+    OperationExposed,
 }
 
 /// <summary>Why a government did something, as far as the decision maker says. The player gives none.</summary>
@@ -62,6 +69,8 @@ public enum Motive
     Experience,
     /// <summary>Standing abroad: how other governments, above all the strong, will see the country (§6.14).</summary>
     Standing,
+    /// <summary>A promise made in an address (§8): keeping it, or not breaking it.</summary>
+    Promise,
 }
 
 /// <summary>Something that happened in a country, for the news line of the interface and for replays.</summary>
@@ -88,6 +97,11 @@ public sealed class EventLog
     /// <summary>Events ever recorded, including dropped ones.</summary>
     public long Total { get; private set; }
 
+    private readonly long[] _byKind = new long[Enum.GetValues<EventKind>().Length];
+
+    /// <summary>Events of one kind ever recorded, including dropped ones.</summary>
+    public long TotalOf(EventKind kind) => _byKind[(int)kind];
+
     /// <summary>Kept events, oldest first.</summary>
     public IReadOnlyList<WorldEvent> All => _events;
 
@@ -102,6 +116,7 @@ public sealed class EventLog
         if (_events.Count == Capacity) _events.RemoveAt(0);
         _events.Add(e);
         Total++;
+        _byKind[(int)e.Kind]++;
     }
 
     /// <summary>Records an event from a per-country phase. It joins the log at <see cref="Flush"/>.</summary>

@@ -560,7 +560,7 @@ Amaç, ülkelerin birbirine ve büyük güçlere karşı davranması ve bunun i�
 
 **İlk on yılda:** ~370 açıklama, ~80 teklif ve ~20 yeni anlaşma, birkaç yaptırım ve yardım değişikliği. Adaylar AB'ye ısınıyor, İsrail–Filistin gerginleşiyor. Ortalama tick ~1,2 ms. Simülasyon deterministik.
 
-## 7. Bilgi Savaşı ve Dış Müdahale
+## 7. Bilgi Savaşı ve Dış Müdahale (ilk sürümü uygulandı, 2026-12-19; sayılar taslak)
 
 Ülkeler birbirinin iç işlerine karışabilir. Modern çağın ana aracı bilgidir.
 
@@ -575,7 +575,36 @@ Amaç, ülkelerin birbirine ve büyük güçlere karşı davranması ve bunun i�
 - **Geri tepme:** Operasyonlar ifşa olabilir. İfşa diplomatik skandala yol açar ve hedef toplumu operasyonu yapan ülkeye karşı birleştirebilir.
 - AI ülkeler de aynı araçları kullanır ve aynı riskleri taşır.
 
-## 8. Ulusa Sesleniş
+### 7.3 İlk sürüm (kesinleşti, 2026-12-19)
+
+Kullanıcı dört konuda da önerilen seçeneği seçti (§8.1 ile birlikte). Veri `tools/politics/speech_2027.toml` dosyasında, `politics.json` içine yazılır; çekirdekte `Information/`.
+
+**Kanallar:** Dört kanal: televizyon, sosyal medya, gazeteler, yüz yüze. Her kesimin haber alışkanlığı zaten veride (§6.2). Bir mesaj her kesime o kesimin o kanalı kullanma oranıyla ulaşır: `Modifier.Channel`, ortalama kullanım 1 sayılır. Yeni politika eklenmedi; **devlet denetimi** mevcut olanlardan türer:
+- Televizyon: basın özgürlüğü ve devlet medyası.
+- Gazeteler: basın özgürlüğü ve basına lisans.
+- Sosyal medya: sosyal medya kısıtlaması, internet kesintisi ve basın.
+- Yüz yüze: denetlenemez.
+
+Denetlenen kanal hükümetin sesini daha çok taşır, yabancı sesi dışarıda tutar. İnternet kesintisi sosyal medyanın erişimini herkes için azaltır.
+
+**Propaganda operasyonu** (`LaunchOperation`): Bir ülke, başka bir ülkede bir kanaldan iki anlatıdan birini yayar:
+- **Hükümet aleyhine:** onayı düşürür, en çok az eğitimlileri etkiler.
+- **Lehimize:** halkın operasyonu yapan ülkeye bakışını iyileştirir.
+
+Operasyonun ne kadarının ulaştığını kanalın erişimi, devlet denetimi ve hedefin karşı istihbaratı (askerî güç, kapalı basın) belirler. Yüz yüze ağlar dışarıdan zor kurulur (×0,4). Operasyon gizlidir, haberi yapılmaz. Yürüdüğü sürece kendi ülkesinin bütçesinden ödenir; büyük güçler yalnızca sayı sınırına tabidir (en çok 3). Her ay ifşa olabilir (%2 artı karşı istihbarata göre en çok %10 daha). İfşa olunca:
+- Operasyon biter.
+- Hedef hükümetin ve halkın operasyonu yapan ülkeye bakışı ve güveni düşer, bir kısmı kalıcıdır.
+- Halk bir süre hükümetinin arkasında toplanır.
+- Aynı hedefe bir yıl yeni operasyon yapılamaz.
+
+**AI:**
+- Liderler en kötü gördükleri iki hükümete karşı operasyonu inançlarıyla ve ifşa riskinin dış itibarlarına maliyetiyle tartar. Gözü kara liderler riski daha az önemser.
+- Büyük güçler önem verdikleri ve kötü gördükleri ülkelerde kurallı biçimde başlatır.
+- İlişki düzelince operasyonu durdururlar.
+
+**İlk on yılda:** 45 kadar ifşa; sürekli 10–12 operasyon yürüyor (İran–İsrail, Sana–Yemen, Kosova–Sırbistan, Rusya–Moldova).
+
+## 8. Ulusa Sesleniş (ilk sürümü uygulandı, 2026-12-19; sayılar taslak)
 
 Lider ulusa seslenebilir ve **ne söylediği önemlidir.** Oyunun içinde LLM olmadığı için konuşma serbest metin değil, yapılandırılmış bir seçimdir:
 
@@ -586,6 +615,40 @@ Lider ulusa seslenebilir ve **ne söylediği önemlidir.** Oyunun içinde LLM ol
 - **Vaatler:** Verilen her söz bir **taahhüt** olarak kaydedilir. Tutulmayan söz güvenilirliği düşürür. Bu, AI tasarımındaki taahhüt ve itibar mantığıyla aynı sistemdir.
 
 Her kesim konuşmaya kendi değerleri, talepleri ve liderin geçmişteki güvenilirliğine göre tepki verir. Arayüzde ortaya çıkan konuşma metni, seçimlerden oluşturulan kısa ve kuru bir metindir.
+
+### 8.1 İlk sürüm (kesinleşti, 2026-12-19)
+
+**Sesleniş** (`GiveAddress`):
+- **Konu:** 8 ortak talep konusundan biri.
+- **Tutum:** konu başına 2–3 tutum. Her tutumun ideoloji eksenlerinde bir yönü var; tutum, o yöndeki kesimleri kazanır, karşıt yöndekileri kaybeder.
+- **Ton:**
+  - Birleştirici: herkese biraz hitap eder, görüş farkını azaltır.
+  - Kutuplaştırıcı: görüş farkını büyütür ve kitle dışında kalanları soğutur.
+- **Kitle:** bütün halk, altı kesim (gençler, yaşlılar, kentliler, kırsal kesim, eğitimliler, az eğitimliler) ya da bir kimlik grubu.
+- **Kanal:** §7.3.
+
+Etki, konunun kesim için önemiyle ve kanala erişimiyle çarpılan bir onay modifier'ıdır; dört ayda tamamen söner. Ayda bir sesleniş yapılabilir; aynı konuya altı ay içinde dönmek etkiyi yarıya indirir. Arayüz metni tutumun cümlesinden ve sözden kurulur; beklenen onay etkisini gösterir.
+
+**Söz ve güvenilirlik:**
+- Seslenişte, konunun bir politikası için bir yıl içinde belli bir seviyeye gelme sözü verilebilir. Sesleniş ×1,4 etki eder. Aynı anda en çok 3 açık söz olabilir.
+- Süre dolmadan politika o seviyeye gelirse söz tutulmuş sayılır: güvenilirlik +0,08, kitlenin onayı artar. Süre dolarsa söz tutulmamış sayılır: güvenilirlik −0,15, kitlenin onayı bir yıl boyunca düşer.
+- Güvenilirlik (0–1, başlangıç 0,6) her seslenişi `0,4 + güvenilirlik` ile çarpar. Yavaşça başlangıca geri kayar. Yeni lider temiz sayfayla başlar.
+
+**AI lider:**
+- Seslenişi politikadan ayrı bir karar olarak tartar: konuşmak yönetmenin yerini almaz.
+- Koalisyonunun en çok önem verdiği iki konuda, inandığı tutumla seslenir.
+- İki tonu dener, kutuplaştırıcı tonda kitlesi kendisini en çok destekleyen gruptur.
+- Kanal, mesajı en uzağa taşıyan kanaldır.
+- Söz yalnızca hükümetin meclise sunduğu bir kanun için verilir.
+- Açık sözü olan politikayı geri almak onun için ağır bir maliyettir; sözü tutan değişiklik ise bir gerekçedir ("sözünü tutmak için").
+
+**İlk on yılda:** Ülke başına yılda 6 kadar sesleniş, en çok güvenlik ve ekonomi konusunda, çoğu televizyondan. Verilen sözlerin hepsi tutuluyor, çünkü AI yalnızca sunduğu kanunlar için söz veriyor. Ortalama tick, aynı makinede son commit'e göre yaklaşık %30 daha uzun: 2,0 ms yerine 2,5 ms (makine meşguldü).
+
+**Arayüz:**
+- Politika panelinde "Sesleniş" görünümü: seçimler, metin, beklenen onay, açık sözler.
+- Yönetim sekmesinde güvenilirlik ve sözler; Halk sekmesinde kanalların devlet denetimi.
+- Diplomasi görünümünde hedef ülkeye propaganda (başlat ya da durdur, ulaşma ve ifşa olasılığı).
+- Haberler seslenişleri, tutulan ve tutulmayan sözleri ve ifşa olan operasyonları yazar.
 
 ## 9. Harita
 
@@ -937,6 +1000,7 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - [ ] Diplomasi verisi (`tools/diplomacy/diplomacy_2027.toml`) taslak: ilişkiler, başlangıç anlaşmaları, yardım tutarları, büyük güçlerin çıkarları ve halkların yabancılara bakışı gözden geçirilmeli (§6.14).
 - [ ] Diplomasi (§6.14): kırmızı çizgiler ayrı kavram değil; AB'ye katılım süreci yok; oyuncu AB üyesiyken AB kararlarında oy sorulmuyor (veto bakışla otomatik); NATO ve diğer örgütler yok; büyük güçlerin iradesi değişmiyor.
 - [ ] Diplomasi görünümünde ülkeler kodla (TUR, GRC) gösteriliyor; ad ya da bayrak sanat tasarımıyla (§6.14).
+- [ ] Sesleniş ve propaganda (§7.3, §8.1): tutumlar, ton değerleri, kanal denetim ağırlıkları ve operasyon olasılıkları taslak. Muhalefetin kendi seslenişleri yok. Seslenişin etkisi yalnızca onay; güven ve aktivizm etkilenmiyor. Operasyonlar ilişkiye yalnızca ifşa olunca yansıyor; üçüncü ülkelerin tepkisi yok. AI yalnızca sunduğu kanunlar için söz verdiğinden tutulmayan söz pek görülmüyor.
 - [ ] Çok oyunculu mod olacak mı? (Olacaksa bilgisayarlar arası determinizm için sabit noktalı sayılar gerekebilir, Bölüm 10.4)
 
 ## 15. Karar Günlüğü
@@ -1008,3 +1072,4 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - **2026-12-19:** AI liderlere kişilik ve hafıza eklendi (§6.12). Kullanıcı ücretli bir LLM yerine ücretsiz ve hızlı bir sistem istedi; "kişilik + hafıza" yolunu ve dört konuda da önerilen seçeneği seçti: kişilik seed ile çekilir, sınırları veri belirler; hafıza hem kişileri hem sonuçları tutar; anılar modifier gibi söner, kişilik ne kadar süreceğini etkiler; kişilik açık, hafıza ipucuyla gösterilir. Dersin anlamlı olması için her liderin kararları kendine özgü bir oranda yanlış değerlendirmesi eklendi; ders bu yanılgıyı düzeltir. 75 test geçiyor, simülasyon deterministik.
 - **2026-12-19:** Karar süreci uygulandı (§6.13). Kullanıcı politikaların "pat diye" yürürlüğe girmesi yerine ülkelerin gerçek karar yollarını, çok daha fazla politikayı, kapatılabilir panelleri ve meclisin kendi kararlarını istedi; dört konuda da önerilen seçeneği seçti: kanun ve kararname ayrımı ve veto sahipleri; sandalyeler seçimden türer; bloklar kendi tekliflerini verir; alanlar ve seviyeler. Politikalar 6'dan 48'e çıktı, 12 alanda. Her ülke 2027'deki seviyesinden başlar ve etkiler bu başlangıçtan farka göre hesaplanır. AI lider ayda 8 politikalık dönen bir gündeme bakar ve geçmeyecek tasarıyı sunmaz. 85 test geçiyor, simülasyon deterministik.
 - **2026-12-19:** Diplomasi ve dış güçler uygulandı (§6.14). Kullanıcı dört konuda da önerilen seçeneği seçti: yönlü bakış, güven ve modifier hafızası (önemli çiftler elle, gerisi türetilir); açıklama, yardım, yaptırım ve kabul gerektiren ticaret ve güvenlik anlaşmaları, AB üyeliği ve oybirliği vetosu; halkın yabancılara bakışı, onaya ve ekonomiye etki, büyük güç desteğinin elitlere etkisi; savaş şimdilik yok. Büyük güçler haritaya `power` türüyle eklendi ve kurallı bir AI'la (`PowerBrain`) yönetiliyor. AI lider dış adımları politikalarla aynı ölçüyle ve "dış itibar" güdüsüyle tartıyor. §6.13'teki "Somaliland" hatası "Sana yönetimi" olarak düzeltildi. 94 test geçiyor, simülasyon deterministik.
+- **2026-12-19:** Ulusa sesleniş ve bilgi savaşı uygulandı (§7.3, §8.1). Kullanıcı dört konuda da önerilen seçeneği seçti: konu, tutum, ton ve kitle ile sesleniş; politikaya bağlı söz ve güvenilirlik; kanallar ve erişim, denetim mevcut politikalardan; ifşa riskli propaganda operasyonları. Modifier'a kanal alanı eklendi: etki kesime o kanalı kullanma oranında ulaşır. Veri `speech_2027.toml` dosyasında, politika pipeline'ının parçası. Olay kaydı artık tür başına toplam sayıyı da tutuyor; çalıştırıcı özetleri son 1000 olaya değil toplama bakıyor. 103 test geçiyor, simülasyon deterministik.

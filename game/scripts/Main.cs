@@ -618,6 +618,7 @@ public partial class Main : Node2D
         // views: the legislature, the player's actions, then the policy areas
         var views = new List<(string Key, string Name)> { ("meclis", "Meclis") };
         if (country == _player) views.Add(("eylemler", "Eylemler"));
+        if (country == _player) views.Add(("seslenis", "Sesleniş"));
         if (country == _player && World.Diplomacy.IsActor(country)) views.Add(("diplomasi", "Diplomasi"));
         views.AddRange(_politics.Areas.Select(a => (a.Key, a.NameTr)));
         if (!views.Any(v => v.Key == _area)) _area = _politics.Areas.Count > 0 ? _politics.Areas[0].Key : "meclis";
@@ -629,6 +630,7 @@ public partial class Main : Node2D
             case "meclis": DescribeLegislature(sb, country); break;
             case "eylemler": DescribeActions(sb, country); break;
             case "diplomasi": DescribeDiplomacy(sb, country); break;
+            case "seslenis": DescribeSpeech(sb, country); break;
             default: DescribeArea(sb, country, _area); break;
         }
         if (_player < 0 && Def.Countries[country].Playable)
@@ -705,6 +707,7 @@ public partial class Main : Node2D
             : $"kitlesel gösteriler hükümeti devirdi, {Esc(BlocName(e.Country, e.Subject))} yönetimi devraldı",
         EventKind.Statement or EventKind.AidChanged or EventKind.SanctionImposed or EventKind.SanctionLifted or EventKind.TreatyProposed
             or EventKind.TreatySigned or EventKind.TreatyRefused or EventKind.TreatyBroken or EventKind.EuVeto => ForeignEventText(e),
+        EventKind.Address or EventKind.PromiseKept or EventKind.PromiseBroken or EventKind.OperationExposed => SpeechEventText(e),
         _ => e.Subject,
     };
 
@@ -893,7 +896,7 @@ public partial class Main : Node2D
             TakeAction(meta);
             return;
         }
-        if (ForeignClick(meta)) return;
+        if (ForeignClick(meta) || SpeechClick(meta) || OperationClick(meta)) return;
         if (meta.StartsWith("area:"))
         {
             _area = meta["area:".Length..];
@@ -1041,6 +1044,7 @@ public partial class Main : Node2D
         sb.Append($"  {T("conviction", "inanç")}\u00A0%{Percent(leader.Conviction)}");
         sb.Append(country == _player ? " · yönetimde sen varsın\n" : " · yapay zekâ yönetiyor\n");
         DescribePersonality(sb, leader);
+        DescribeCredibility(sb, country);
         sb.Append('\n');
         DescribeElections(sb, country);
         DescribeStability(sb, country);
@@ -1070,6 +1074,7 @@ public partial class Main : Node2D
                 Motive.Power => " — iktidarını korumak için",
                 Motive.Experience => " — deneyimine dayanarak",
                 Motive.Standing => " — dış itibarı için",
+                Motive.Promise => " — sözünü tutmak için",
                 _ => "",
             };
             sb.Append($"  {FormatDate(Def.StartDate.AddDays(e.Day))}: {EventText(e)}[color=#{InkFaint.ToHtml(false)}]{why}[/color]\n");
@@ -1178,6 +1183,7 @@ public partial class Main : Node2D
         people.MediaMix(country, media);
         sb.Append($"{T("media", "Haber")}: TV\u00A0%{Percent(media[0])} · sosyal medya\u00A0%{Percent(media[1])}");
         sb.Append($" · basın\u00A0%{Percent(media[2])} · çevre\u00A0%{Percent(media[3])}\n");
+        DescribeInformationSpace(sb, country);
     }
 
     private void RegionDefaultNote(StringBuilder sb, CountrySociety def)

@@ -1,0 +1,126 @@
+# Addresses to the nation, the information space and propaganda (TASARIM.md §7, §8).
+# Hand-written, draft values. The game has no language model: an address is a structured
+# choice (topic, stance, tone, audience, channel, optional promise), and its text is put
+# together from the short sentences below.
+#
+# An address is an approval modifier on the audience:
+#   effect on a cell = credibility * channel * (tone.value + tone.lean_scale * stance.lean . ideology)
+#                      * issue salience * the cell's reach on the channel
+# so people react by their views, by how much they care about the topic and by where they get
+# their news. A polarising tone also costs approval outside the audience.
+
+[settings]
+cooldown = 30            # days between two addresses of the same leader
+repeat_days = 180        # the same topic again within this many days has half the effect
+fade = 120               # days an address's effect lasts; nothing of it remains
+credibility_start = 0.6  # 0..1; multiplies every address by (0.4 + credibility)
+promise_boost = 1.4      # a concrete promise makes the address land harder
+promise_days = 365       # days to keep a promise
+promise_max = 3          # open promises at a time
+kept = { credibility = 0.08, approval = 0.02, fade = 180 }
+broken = { credibility = -0.15, approval = -0.035, fade = 365 }
+
+# The four channels (cells' media weights: tv, social, print, word). State control comes from
+# press freedom and the media policies; a controlled channel carries the government's message
+# further and keeps foreign messages out. "foreign" is how well an operation from abroad can
+# use the channel (default 1).
+[channels.tv]
+name_tr = "televizyon"
+control = { press = 0.7, state_media_funding = 0.3 }
+[channels.social]
+name_tr = "sosyal medya"
+control = { press = 0.2, social_media_limits = 0.6, internet_shutdowns = 0.2 }
+shutdown_cut = 0.3       # internet shutdowns cut social media's reach for everyone
+[channels.print]
+name_tr = "gazeteler"
+control = { press = 0.7, press_licensing = 0.3 }
+[channels.word]
+name_tr = "yüz yüze"
+control = {}
+foreign = 0.4            # networks on the ground are slow and costly to build from abroad
+
+[tones.unifying]
+name_tr = "birleştirici"
+value = 0.005
+lean_scale = 0.35
+outsiders = 0.0
+[tones.polarising]
+name_tr = "kutuplaştırıcı"
+value = 0.003
+lean_scale = 1.2
+outsiders = -0.008
+
+# Audiences besides "all" and each identity group (made per country).
+[audiences]
+young = { name_tr = "gençler", target = { age = ["18-29"] } }
+old = { name_tr = "yaşlılar", target = { age = ["65+"] } }
+urban = { name_tr = "kentliler", target = { settlement = ["urban"] } }
+rural = { name_tr = "kırsal kesim", target = { settlement = ["rural"] } }
+educated = { name_tr = "eğitimliler", target = { education = ["high"] } }
+workers = { name_tr = "az eğitimliler", target = { education = ["low"] } }
+
+# Topics are the eight common issues. Each stance leans on the three ideology axes
+# (economy: -1 statist, +1 market; values: -1 traditional, +1 progressive; authority:
+# -1 order, +1 liberty): people whose views lie that way like it, the others do not.
+[topics.economy]
+name_tr = "Ekonomi"
+stances = [
+  { key = "support", name_tr = "devlet desteği", text_tr = "Devlet dar gelirlinin yanında olacak.", lean = [-0.04, 0, 0] },
+  { key = "discipline", name_tr = "mali disiplin", text_tr = "Bütçe disiplininden taviz verilmeyecek.", lean = [0.04, 0, 0] },
+  { key = "jobs", name_tr = "istihdam", text_tr = "Önceliğimiz iş ve aş.", lean = [-0.01, 0, 0] },
+]
+[topics.security]
+name_tr = "Güvenlik"
+stances = [
+  { key = "firm", name_tr = "sert tedbir", text_tr = "Huzuru bozanlara karşı en sert tedbir alınacak.", lean = [0, -0.01, -0.04] },
+  { key = "law", name_tr = "hukuk içinde", text_tr = "Güvenlik hukukun içinde sağlanacak.", lean = [0, 0.01, 0.03] },
+]
+[topics.freedoms]
+name_tr = "Özgürlükler"
+stances = [
+  { key = "open", name_tr = "açılım", text_tr = "Düşünce ve basın özgürlüğü genişletilecek.", lean = [0, 0.01, 0.05] },
+  { key = "order", name_tr = "düzen önce", text_tr = "Özgürlük, düzeni tehdit edenlere kalkan olamaz.", lean = [0, -0.01, -0.05] },
+]
+[topics.religion_values]
+name_tr = "Din ve değerler"
+stances = [
+  { key = "tradition", name_tr = "gelenek", text_tr = "Aileye ve inancımıza sahip çıkacağız.", lean = [0, -0.05, 0] },
+  { key = "secular", name_tr = "laiklik", text_tr = "Devlet bütün inançlara eşit mesafede kalacak.", lean = [0, 0.05, 0.01] },
+]
+[topics.migration]
+name_tr = "Göç"
+stances = [
+  { key = "control", name_tr = "sınır denetimi", text_tr = "Sınırlarımız korunacak, düzensiz göç durdurulacak.", lean = [0, -0.03, -0.02] },
+  { key = "humane", name_tr = "insani yaklaşım", text_tr = "Savaştan kaçanlara kapımızı kapatmayacağız.", lean = [0, 0.03, 0.02] },
+]
+[topics.corruption]
+name_tr = "Yolsuzluk"
+stances = [
+  { key = "cleanup", name_tr = "temizlik", text_tr = "Yolsuzluğa bulaşan kim olursa olsun hesap verecek.", lean = [0, 0, 0.01] },
+  { key = "plot", name_tr = "karalama", text_tr = "Yolsuzluk iddiaları devleti yıpratma çabasıdır.", lean = [0, 0, -0.04] },
+]
+[topics.identity_rights]
+name_tr = "Kimlik ve haklar"
+stances = [
+  { key = "unity", name_tr = "tek millet", text_tr = "Bu ülkenin tek bir milleti var.", lean = [0, -0.03, -0.03] },
+  { key = "rights", name_tr = "eşit haklar", text_tr = "Her topluluğun hakları güvence altında olacak.", lean = [0, 0.03, 0.03] },
+]
+[topics.foreign_policy]
+name_tr = "Dış politika"
+stances = [
+  { key = "sovereignty", name_tr = "egemenlik", text_tr = "Kimsenin dayatmasına boyun eğmeyeceğiz.", lean = [-0.01, -0.02, -0.02] },
+  { key = "partnership", name_tr = "işbirliği", text_tr = "Komşularımızla ve dünyayla işbirliğini derinleştireceğiz.", lean = [0.02, 0.02, 0.01] },
+]
+
+# Propaganda operations (§7.2): a country spreads a narrative in another country's channel,
+# aimed at one audience. Secret until exposed.
+[operations]
+max_per_issuer = 3
+cost = 0.03              # % of GDP a year for a map country; great powers count against max only
+approval = -0.03         # the "against the government" narrative, before the factors below
+public_view = 0.12       # the "for us" narrative: the audience's view of the issuer
+education = { low = 1.3, mid = 1.0, high = 0.6 }   # who believes it
+counter = { strength = 0.4, press_closed = 0.3 }   # the target's counter-intelligence, 0..1
+exposure = { base = 0.02, counter = 0.10 }         # monthly chance to be exposed
+cooldown = 365           # days before the same issuer can target the same country after exposure
+exposed = { opinion = -0.3, trust = -0.25, public = -0.2, rally = 0.02 }

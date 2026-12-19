@@ -138,7 +138,7 @@ public static class PublicOpinion
         {
             var m = mods[k];
             if (m.Stat == Stat.Loyalty || !m.Target.Matches(cell)) continue;
-            double effect = m.On(e, val, a, CellSalience(soc, country, cell, m.Issue)) * strength[k];
+            double effect = m.On(e, val, a, CellFactor(soc, country, cell, m)) * strength[k];
             switch (m.Stat)
             {
                 case Stat.Approval: modApproval += effect; break;
@@ -150,8 +150,16 @@ public static class PublicOpinion
         approval = Math.Clamp(BaseApproval(e, val, a, soc.ValueArr[v + (int)Opinion.Trust], world.Politics.LeaderOf(country)!.Ideology) + modApproval, 0, 1);
     }
 
-    private static double CellSalience(SocietyTable soc, int country, int cell, int issue)
-        => issue < 0 ? 1 : Salience(soc.Demand(country, cell, issue), soc.IssueCount(country));
+    /// <summary>How strongly one cell feels a modifier: the issue's salience times the reach of its channel.</summary>
+    internal static double CellFactor(SocietyTable soc, int country, int cell, Modifier m)
+    {
+        double s = m.Issue < 0 ? 1 : Salience(soc.Demand(country, cell, m.Issue), soc.IssueCount(country));
+        return m.Channel < 0 ? s : s * Reach(soc, country, cell, (MediaChannel)m.Channel);
+    }
+
+    /// <summary>How much a cell uses a channel compared with an even split: 1 = a quarter of its news.</summary>
+    public static double Reach(SocietyTable soc, int country, int cell, MediaChannel channel)
+        => soc.Media(country, cell, channel) * CountryOpinion.ChannelCount;
 
     /// <summary>
     /// Where opinion heads over the next <paramref name="days"/> days if the country had these
@@ -181,10 +189,11 @@ public static class PublicOpinion
     }
 
     /// <summary>Average target of a stat among some of a country's people: where the value is heading.</summary>
-    public static double Target(WorldState world, int country, Stat stat, CellSelector who)
+    /// <param name="extra">Effects to add, for a preview of a decision.</param>
+    public static double Target(WorldState world, int country, Stat stat, CellSelector who, IReadOnlyList<Modifier>? extra = null)
     {
         var soc = world.Society;
-        var mods = world.Modifiers.ListOf(country);
+        IReadOnlyList<Modifier> mods = extra is null ? world.Modifiers.ListOf(country) : world.Modifiers.Of(country).Concat(extra).ToList();
         var strength = mods.Select(m => m.Strength(world.Day)).ToArray();
         double sum = 0, people = 0;
         for (int i = 0; i < soc.CellsOf(country); i++)
@@ -211,7 +220,7 @@ public static class PublicOpinion
             {
                 if (weights[i] <= 0 || !m.Target.Matches(i)) continue;
                 sum += weights[i] * m.On(soc.Value(country, i, Opinion.Economy), soc.Value(country, i, Opinion.Values),
-                    soc.Value(country, i, Opinion.Authority), CellSalience(soc, country, i, m.Issue)) * strength;
+                    soc.Value(country, i, Opinion.Authority), CellFactor(soc, country, i, m)) * strength;
             }
         }
         return sum;
@@ -236,7 +245,7 @@ public static class PublicOpinion
             for (int i = 0; i < soc.CellsOf(country); i++)
             {
                 if (!who.Matches(i) || !m.Target.Matches(i)) continue;
-                double s = CellSalience(soc, country, i, m.Issue);
+                double s = CellFactor(soc, country, i, m);
                 sum += soc.People(country, i) * m.On(soc.Value(country, i, Opinion.Economy), soc.Value(country, i, Opinion.Values),
                     soc.Value(country, i, Opinion.Authority), s) * strength;
             }

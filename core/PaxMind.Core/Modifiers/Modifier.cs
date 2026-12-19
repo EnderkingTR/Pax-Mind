@@ -87,9 +87,11 @@ public sealed record EffectSpec(
 /// <param name="Issue">Index into the country's issues; the effect is stronger where people rank it high. -1 = none.</param>
 /// <param name="StartDay">Day the effect began; it fades from there.</param>
 /// <param name="Elite">For <see cref="Stat.Loyalty"/>: the elite (an <c>EliteKind</c>); otherwise -1.</param>
+/// <param name="Channel">A <see cref="MediaChannel"/> the message travels on (§7.1): it reaches each cell
+/// by the cell's use of that channel, 1 for an average one. -1 = it reaches everyone alike.</param>
 public sealed record Modifier(
     string Source, string LabelTr, Stat Stat, double Value, IReadOnlyList<double> Lean, int Issue,
-    CellSelector Target, int StartDay, int Fade, double Lasting, int Elite = -1)
+    CellSelector Target, int StartDay, int Fade, double Lasting, int Elite = -1, int Channel = -1)
 {
     /// <summary>How much of the effect is left on a day: 1 at the start, <see cref="Lasting"/> after the fade.</summary>
     public double Strength(int day)
@@ -125,7 +127,7 @@ public sealed record Modifier(
     public static Modifier OnElite(string source, string labelTr, int elite, double value, int day, int fade, double lasting)
         => new(source, labelTr, Stat.Loyalty, value, NoLean, -1, CellSelector.None, day, fade, lasting, elite);
 
-    private static readonly double[] NoLean = [0, 0, 0];
+    internal static readonly double[] NoLean = [0, 0, 0];
 }
 
 /// <summary>The modifiers on every country's people. Only the country's own phase changes its list.</summary>
@@ -165,6 +167,7 @@ public sealed class ModifierTable
                 h.Add(m.Elite);
                 h.Add(m.Value);
                 h.Add(m.StartDay);
+                h.Add(m.Channel);
             }
         }
     }

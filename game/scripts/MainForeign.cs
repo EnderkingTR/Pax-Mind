@@ -157,6 +157,7 @@ public partial class Main
         Line(T("sanctions", "Yaptırım"), Dip.Sanctions(country, t)
             ? (new Move(MoveKind.LiftSanction, t), "kaldır")
             : (new Move(MoveKind.Sanction, t), "uygula"));
+        DescribeOperations(sb, country, t);
     }
 
     /// <summary>A step as a link, or faint with the reason the rules give; queued steps are marked.</summary>

@@ -47,6 +47,9 @@ public sealed class WorldState
     /// <summary>Relations between countries and great powers: opinions, treaties, aid, sanctions (§6.14).</summary>
     public DiplomacyTable Diplomacy { get; }
 
+    /// <summary>Credibility, promises and propaganda operations (§7, §8).</summary>
+    public Information.InformationTable Information { get; }
+
     private readonly bool[] _changed;
     private readonly List<int> _changedList = [];
 
@@ -71,6 +74,7 @@ public sealed class WorldState
         Memory = new MemoryTable(map.CountryCount);
         Economy = new EconomyTable(economy);
         Diplomacy = new DiplomacyTable(diplomacy, this); // after politics and economy: it reads leaders' views and GDP
+        Information = new Information.InformationTable(this);
         // approval and bloc support start where views and trust put them
         for (int c = 0; c < map.CountryCount; c++) PublicOpinion.Step(this, c, settle: true);
         BlocBills.Seat(this); // the legislature as an election today would fill it (§6.13)
@@ -109,6 +113,7 @@ public sealed class WorldState
         Events.HashInto(ref h);
         Memory.HashInto(ref h);
         Diplomacy.HashInto(ref h);
+        Information.HashInto(ref h);
         return h.Value;
     }
 }
