@@ -40,6 +40,9 @@ public sealed class WorldState
     /// <summary>What has happened lately: policies enacted and repealed...</summary>
     public EventLog Events { get; }
 
+    /// <summary>What each leader remembers: grudges and lessons (§6.12).</summary>
+    public MemoryTable Memory { get; }
+
     private readonly bool[] _changed;
     private readonly List<int> _changedList = [];
 
@@ -58,6 +61,7 @@ public sealed class WorldState
         Politics = new PoliticsTable(politics, seed);
         Modifiers = new ModifierTable(map.CountryCount);
         Events = new EventLog(map.CountryCount);
+        Memory = new MemoryTable(map.CountryCount);
         Economy = new EconomyTable(economy);
         // approval and bloc support start where views and trust put them
         for (int c = 0; c < map.CountryCount; c++) PublicOpinion.Step(this, c, settle: true);
@@ -94,6 +98,7 @@ public sealed class WorldState
         Economy.HashInto(ref h);
         Modifiers.HashInto(ref h);
         Events.HashInto(ref h);
+        Memory.HashInto(ref h);
         return h.Value;
     }
 }

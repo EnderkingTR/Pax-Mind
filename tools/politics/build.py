@@ -1,5 +1,5 @@
-"""Checks politics_2027.toml, policies_2027.toml and actions_2027.toml and writes
-game/assets/politics/politics.json (TASARIM.md §6.6, §6.7, §6.11).
+"""Checks politics_2027.toml, policies_2027.toml, actions_2027.toml and leaders_2027.toml and
+writes game/assets/politics/politics.json (TASARIM.md §6.6, §6.7, §6.11, §6.12).
 
 Hand-written data only; no downloads. Run after the society data is built, because identity
 group keys are checked against game/assets/society/society.json.
@@ -184,6 +184,27 @@ def effect(where: str, e: dict, identities: set[str], target_elite: bool = False
     }
 
 
+TRAITS = ("risk", "populism", "patience", "thrift", "paranoia", "grudge")
+TRAIT_TABLES = ("default", "monarch", "election", "coup", "revolution")
+
+
+def leader_traits(cfg: dict) -> dict:
+    """Trait ranges: the default table needs every trait, the others only what they change."""
+    if set(cfg) - set(TRAIT_TABLES) or "default" not in cfg:
+        raise BuildError(f"leaders: tables must be {TRAIT_TABLES}, with default")
+    out = {}
+    for table, ranges in cfg.items():
+        if set(ranges) - set(TRAITS):
+            raise BuildError(f"leaders.{table}: unknown traits {sorted(set(ranges) - set(TRAITS))}")
+        if table == "default" and set(ranges) != set(TRAITS):
+            raise BuildError(f"leaders.default: needs all of {TRAITS}")
+        for k, r in ranges.items():
+            if len(r) != 2 or not 0 <= r[0] <= r[1] <= 1:
+                raise BuildError(f"leaders.{table}.{k}: needs [low, high] within 0..1")
+        out[table] = {k: [float(r[0]), float(r[1])] for k, r in ranges.items()}
+    return out
+
+
 def actions(cfg: dict, issues: set[str], identities: set[str]) -> list[dict]:
     out = []
     for key, a in cfg.items():
@@ -276,6 +297,7 @@ def main() -> int:
         "countries": out,
         "policies": pols,
         "actions": acts,
+        "leader_traits": leader_traits(tomllib.loads((HERE / "leaders_2027.toml").read_text(encoding="utf-8"))),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")

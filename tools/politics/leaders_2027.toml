@@ -1,0 +1,43 @@
+# Personality of leaders (TASARIM.md §6.12). Hand-written, draft values.
+#
+# Every leader draws six traits from the game seed when taking office (at the start, after an
+# election, a coup or a revolution). Each is a 0..1 range here; a value is drawn evenly inside it.
+# Later tables narrow the default: first `monarch` for hereditary rulers, then the way the
+# leader came to power. A key left out keeps the range of the table before.
+#
+#   risk       appetite for risk: a bold leader acts on smaller gains and fears losing power less
+#   populism   weighs the public over the elites
+#   patience   how far ahead the leader looks (6 to 18 months), and how long lessons last
+#   thrift     how much the budget matters
+#   paranoia   fear of coups and betrayal
+#   grudge     how long the leader remembers who betrayed or let it down
+#
+# Conviction (acting on one's own views) is drawn as before, 0.2..1.
+
+[default]
+risk = [0.2, 0.8]
+populism = [0.2, 0.8]
+patience = [0.2, 0.8]
+thrift = [0.2, 0.8]
+paranoia = [0.1, 0.7]
+grudge = [0.2, 0.8]
+
+[monarch]          # raised to rule for life: patient, wary of the street, careful with the family's money
+patience = [0.5, 0.95]
+populism = [0.1, 0.5]
+paranoia = [0.3, 0.8]
+
+[election]         # won a vote: speaks to the public
+populism = [0.4, 0.9]
+paranoia = [0.05, 0.5]
+
+[coup]             # took power by force: fears the same from others
+risk = [0.5, 0.95]
+populism = [0.05, 0.4]
+paranoia = [0.6, 1.0]
+grudge = [0.5, 1.0]
+
+[revolution]       # carried by the street
+risk = [0.5, 0.9]
+populism = [0.6, 1.0]
+patience = [0.1, 0.5]

@@ -478,6 +478,33 @@ Eylemlerde liderin inancı hesaba katılmaz; eylem bir araçtır, ilkeden yapıl
 
 **Performans:** AI her ay daha çok seçenek tartıyor (politikalar, bastırma, her elite ödün). Yalnızca elitleri etkileyen ödünler tek bir kamuoyu tahminini paylaşır. Aynı makine yükü altında tick süresi son commit'e göre yaklaşık 1,5–2 kat. Ölçüm sırasında makine meşguldü (%70 işlemci); boş makinede ilk ölçüm 0,67 ms idi. Bütçe 5 ms.
 
+### 6.12 Liderin kişiliği ve hafızası (kesinleşti ve ilk sürümü uygulandı, 2026-12-19; sayılar taslak)
+
+Amaç, AI liderlerin aynı durumda farklı davranması ve geçmişten etkilenmesi. LLM yok (kural 2). Her şey seed'den ve kurallardan türer, deterministiktir ve ucuzdur.
+
+**Kişilik:** Altı özellik, her biri 0–1. Lider çekilirken seed ile çekilir; aralıkları veri belirler (`tools/politics/leaders_2027.toml`). Önce varsayılan, sonra monarşi, sonra iktidara geliş yolu (seçim, darbe, devrim) aralığı daraltır. Darbeyle gelen kuşkulu ve kincidir, seçimle gelen daha popülisttir. İnanç ayrı kalır.
+
+| Özellik | Etkisi (0,5 = etkisiz; ağırlıklar 0,5–1,5 kat) |
+|---|---|
+| Risk | Eşik ve iktidar kaybı korkusu düşer: küçük kazançlarda da harekete geçer |
+| Halk | Koalisyon onayını büyütür, elit sadakatini küçültür |
+| Sabır | Ufuk 6–18 ay; daha az yanılır; dersleri daha uzun sürer |
+| Tutum | Bütçe ağırlığı |
+| Kuşku | Darbe riski devrim riskinden daha ağır tartılır |
+| Kin | Güvensizlik daha uzun sürer (2–8 yıl) |
+
+Arayüz kişiliği açıkça gösterir: en belirgin iki özellikten bir etiket (ör. "savurgan, temkinli") ve altı değer.
+
+**Yanılgı ve ders:** Her lider her politikanın ve eylemin onaya etkisini kendine özgü bir oranda abartır ya da küçümser (en çok ±%60; sabırlı lider daha az). Oran lider ve karar başına sabittir, liderin seed'inden çekilir. Lider kararından 90 gün sonra kararın kendi koalisyonundaki etkisine bakar; bu, oyuncunun gördüğü "neden?" satırıyla aynı ölçümdür. Fark yarım puanı geçerse ders alır. Ders yanılgıyı düzeltir; hem açma hem kapama kararında geçerlidir. Ders zamanla söner ve eski kanı geri döner. Oyuncunun kararları değerlendirilmez.
+
+**Güvensizlik:** Darbe girişimi, darbecilere tam güvensizlik bırakır. Ödün verildiği halde sadakati 2 puandan fazla düşen elite yarım güvensizlik kalır. Lider güvenmediği elitin sadakatini %30'a kadar düşük görür ve ona ödün vermenin faydasını güvensizlik oranında küçültür.
+
+**Lider değişince:** Kişisel kinler ve bekleyen değerlendirmeler gider. Dersler devlette yarıya iner.
+
+**Arayüz:** Hükümet sekmesinde "Hafıza" bölümü en güçlü üç anıyı kısa satırlarla gösterir ("Asgari ücret desteği: beklenenden kötü", "Güvenmiyor: Ordu (darbe girişimi)"). Deneyime dayanan kararlar haberlerde "deneyimine dayanarak" gerekçesiyle görünür.
+
+**İlk on yılda:** Kararların çoğu ilk aylarda alınıyor; dersler ise sonradan geliyor (3. yılda 18 ders). Bu yüzden deneyimle değişen karar az. Darbe olmadığı için güvensizlik de oluşmuyor; testler ikisini zorlanmış durumlarda gösteriyor. Ortalama tick 0,7–1,2 ms (makine meşguldü).
+
 ## 7. Bilgi Savaşı ve Dış Müdahale
 
 Ülkeler birbirinin iç işlerine karışabilir. Modern çağın ana aracı bilgidir.
@@ -843,6 +870,7 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - [ ] Suudi Arabistan, İran, Umman ve BAE'de il içi sınırlar yapay (merkezler arası çizgi). Lisansı uygun gerçek ilçe verisi bulunursa değiştirilmeli (§9.3)
 - [ ] Sanat stili kesinleşmesi
 - [ ] Oyunun kalıcı adı
+- [ ] Liderin kişiliği ve hafızası (§6.12): ilk yıllardan sonra AI liderler pek karar değiştirmiyor; dersler ve kinler daha çok olayla anlam kazanacak (dış ilişkiler, yeni eylemler). Kişilik aralıkları ve yanılgı payı (±%60) taslak.
 - [ ] Çok oyunculu mod olacak mı? (Olacaksa bilgisayarlar arası determinizm için sabit noktalı sayılar gerekebilir, Bölüm 10.4)
 
 ## 15. Karar Günlüğü
@@ -911,3 +939,4 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - **2026-12-18:** Aylık ekonomi uygulandı (§6.9). Kullanıcı dört konuda da önerilen seçeneği seçti: bütçe ve üç gösterge, hissedilen koşullar modifier olarak, açık veri, seçimler sonraki oturumda. IMF verisi, ticari kullanım için yazılı izin istediği için kullanılmadı; sert sayılar Dünya Bankası'ndan, bütçe elle yazılmış taslak. Politikaların maliyeti var. AI liderler maliyeti hem halkın hissedeceği enflasyon üzerinden hem de bütçe baskısıyla tartıyor; karar gerekçelerine "bütçe için" eklendi. Godot'da Ekonomi sekmesi var. 61 test geçiyor, simülasyon deterministik, ortalama tick 0,3 ms'nin altında.
 - **2026-12-18:** Seçimler uygulandı (§6.10). Kullanıcı dört konuda da önerilen seçeneği seçti: seçimi olan her ülkede seçim ve eksik bloklar için türetilmiş taslak, gerçek takvim veri dosyasında, kaybedince oyunun sürmesi ve yeni hükümet, rejim ayarına göre çarpıtılan sonuç. İktidar bloğu artık değişebilir (`PoliticsTable.GovernmentBloc`). Sistemler olayları ülke başına biriktirir, ülke sırasıyla kayda geçirir. Taslak kampların adları iktidar ya da muhalefet değil görüş bildirir, çünkü seçimle yer değiştirebilirler. 64 test geçiyor, simülasyon deterministik.
 - **2026-12-18:** Elitler, protesto ve iktidar kaybı uygulandı (§6.11). Kullanıcı dört konuda da önerilen seçeneği seçti: sadakat politika verisi ve genel etkenlerle değişir; darbe görünür risk ve aylık zar; protesto yoğunluğu ve devrim yolu; liderin araçları elite ödün ve bastırma. Sadakat ve protesto da modifier'la çalışır (`loyalty`, `unrest`), böylece açıklanabilir. Eylemler yeni bir veri dosyasında (`actions_2027.toml`). AI eylemleri ilkeden değil sonuçlarından ötürü yapar. 70 test geçiyor, simülasyon deterministik.
+- **2026-12-19:** AI liderlere kişilik ve hafıza eklendi (§6.12). Kullanıcı ücretli bir LLM yerine ücretsiz ve hızlı bir sistem istedi; "kişilik + hafıza" yolunu ve dört konuda da önerilen seçeneği seçti: kişilik seed ile çekilir, sınırları veri belirler; hafıza hem kişileri hem sonuçları tutar; anılar modifier gibi söner, kişilik ne kadar süreceğini etkiler; kişilik açık, hafıza ipucuyla gösterilir. Dersin anlamlı olması için her liderin kararları kendine özgü bir oranda yanlış değerlendirmesi eklendi; ders bu yanılgıyı düzeltir. 75 test geçiyor, simülasyon deterministik.

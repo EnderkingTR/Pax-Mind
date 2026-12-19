@@ -101,9 +101,10 @@ public static class Elections
         var bloc = def.Blocs[winner];
         var rng = ctx.Random(country, Rng.HashName("new-leader"));
         int origin = bloc.Appeal.Count == 1 ? bloc.Appeal[0] : def.LeaderOrigin;
-        var drawn = PoliticsTable.DrawLeader(def, bloc.Ideology, origin, ref rng);
+        var drawn = PoliticsTable.DrawLeader(pol.Definition, def, bloc.Ideology, origin, Rise.Election, ref rng);
         var leader = drawn with { AgeAtStart = drawn.AgeAtStart - world.Day / 365 }; // the panel adds the years since the start
         pol.ChangeGovernment(country, winner, leader);
+        world.Memory.NewLeader(country, world.Day);
         world.Events.Post(country, new WorldEvent(world.Day, country, EventKind.GovernmentChanged, bloc.Key, Motive.None));
     }
 }

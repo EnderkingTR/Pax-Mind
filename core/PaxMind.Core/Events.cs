@@ -27,6 +27,8 @@ public enum Motive
     Budget,
     /// <summary>To stay in power: the elites' loyalty, the risk of a coup or of the streets.</summary>
     Power,
+    /// <summary>What the same decision taught the leader before (§6.12).</summary>
+    Experience,
 }
 
 /// <summary>Something that happened in a country, for the news line of the interface and for replays.</summary>

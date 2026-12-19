@@ -63,11 +63,30 @@ public static class Coalition
 /// </summary>
 public sealed class LeaderBrain : ICountryBrain
 {
-    /// <summary>How far ahead a leader looks.</summary>
-    public const int HorizonDays = 365;
-
-    /// <summary>Smallest gain worth a change, in approval points among the coalition (0.004 = 0.4).</summary>
+    /// <summary>Smallest gain worth a change, in approval points among the coalition (0.004 = 0.4), for a leader of middling risk.</summary>
     public const double Threshold = 0.004;
+
+    /// <summary>Largest share by which the least patient leader over- or underrates a decision's effect on approval.</summary>
+    public const double MisjudgeMax = 0.6;
+
+    /// <summary>
+    /// The share by which this leader over- (positive) or underrates what a decision does for its
+    /// approval (§6.12): fixed per leader and decision, drawn from the leader's perception seed.
+    /// Patient leaders misjudge less. A decision with no effect is not misjudged. Experience
+    /// corrects it through lessons.
+    /// </summary>
+    public static double Misjudgement(Leader leader, string subject)
+    {
+        var rng = new Rng(Rng.Mix(leader.Perception, Rng.HashName(subject)));
+        return (2 * rng.NextFloat() - 1) * MisjudgeMax * (1.25 - 0.5 * leader.Traits.Patience) / 1.25;
+    }
+
+    // Traits scale the weights around 1 (§6.12): a trait of 0.5 leaves a weight as it was.
+    private static double More(double trait) => 0.5 + trait;
+    private static double Less(double trait) => 1.5 - trait;
+
+    /// <summary>The smallest gain this leader acts on: bold leaders act on less.</summary>
+    public static double ThresholdFor(Leader leader) => Threshold * Less(leader.Traits.Risk);
 
     private const double TrustWeight = 0.3, ConvictionWeight = 0.5;
 
@@ -84,7 +103,7 @@ public sealed class LeaderBrain : ICountryBrain
 
     public void Think(WorldState world, in BrainContext ctx, CommandBuffer output)
     {
-        if (Best(world, ctx.Country, world.Day) is { } choice && choice.Utility > Threshold)
+        if (Best(world, ctx.Country, world.Day) is { } choice && choice.Utility > ThresholdFor(world.Politics.LeaderOf(ctx.Country)!))
             output.Add(choice.ToCommand());
     }
 
@@ -94,14 +113,19 @@ public sealed class LeaderBrain : ICountryBrain
     /// <param name="Belief">How much the leader's own views favour the change, before conviction.</param>
     /// <param name="Budget">Utility of the money the change saves (positive) or spends (negative).</param>
     /// <param name="Power">Utility of a firmer hold on power: less risk, more loyal elites.</param>
+    /// <param name="Memory">Utility of what the leader learned from the same decision before (§6.12).</param>
+    /// <param name="Misjudged">Share by which the leader over- or underrates the change's effect on approval; it learns the truth later.</param>
     public sealed record Option(Policy? Policy, ActionDef? Action, int Elite, bool Enact,
-        double Support, double Belief, double Budget, double Power, double Utility, Motive Motive)
+        double Support, double Belief, double Budget, double Power, double Memory, double Utility, Motive Motive, double Misjudged)
     {
         public string Key => Policy?.Key ?? Action!.Key;
 
+        /// <summary>The decision's key as memories name it.</summary>
+        public string Subject => Policy is { } p ? Decisions.Policy(p.Key) : Decisions.Action(Action!.Key, Elite);
+
         public Command ToCommand() => Policy is { } p
-            ? new SetPolicy(p.Key, Enact, Motive)
-            : new TakeAction(Action!.Key, Elite >= 0 ? (EliteKind)Elite : null, Motive);
+            ? new SetPolicy(p.Key, Enact, Motive, Misjudged)
+            : new TakeAction(Action!.Key, Elite >= 0 ? (EliteKind)Elite : null, Motive, Misjudged);
     }
 
     /// <summary>
@@ -122,42 +146,59 @@ public sealed class LeaderBrain : ICountryBrain
         var options = new List<Option>();
         if (!pol.Has(country) || !world.Society.Has(country)) return options;
         var leader = pol.LeaderOf(country)!;
+        var t = leader.Traits;
+        int horizon = t.HorizonDays;
+        var distrust = new double[PoliticsDefinition.EliteKinds];
+        foreach (var k in Enum.GetValues<EliteKind>()) distrust[(int)k] = world.Memory.Distrust(country, k, day);
         var weights = new double[world.Society.CellsOf(country)];
         Coalition.Weights(world, country, weights);
         var (cost, growth) = EconomyModel.PolicyEffects(world, country);
         double pressure = BudgetPressure(world, country);
         double narrow = 1 - pol.Settings(country).Coalition;
-        var baseMods = WithEconomy(world, country, world.Modifiers.Of(country), cost, growth, day, out var baseEco);
-        var now = PublicOpinion.Forecast(world, country, weights, baseMods, day, HorizonDays);
-        var safeNow = Stability.Assess(world, country, baseMods, now, baseEco, day, HorizonDays);
+        var baseMods = WithEconomy(world, country, world.Modifiers.Of(country), cost, growth, day, horizon, out var baseEco);
+        var now = PublicOpinion.Forecast(world, country, weights, baseMods, day, horizon);
+        var safeNow = Stability.Assess(world, country, baseMods, now, baseEco, day, horizon, distrust);
 
         // options that only move elites (concessions) share one opinion forecast per cost
         var onlyElites = new Dictionary<(double, double), Outlook>();
         void Weigh(Policy? policy, ActionDef? action, int elite, bool enact, IReadOnlyList<Modifier> changed, double extraCost, double extraGrowth, double belief,
             bool peopleUnchanged = false)
         {
-            var mods = WithEconomy(world, country, changed, cost + extraCost, growth + extraGrowth, day, out var eco);
+            var mods = WithEconomy(world, country, changed, cost + extraCost, growth + extraGrowth, day, horizon, out var eco);
             Outlook after;
             if (!peopleUnchanged || !onlyElites.TryGetValue((extraCost, extraGrowth), out after))
             {
-                after = PublicOpinion.Forecast(world, country, weights, mods, day, HorizonDays);
+                after = PublicOpinion.Forecast(world, country, weights, mods, day, horizon);
                 if (peopleUnchanged) onlyElites[(extraCost, extraGrowth)] = after;
             }
-            var safe = Stability.Assess(world, country, mods, after, eco, day, HorizonDays);
-            double support = after.Approval - now.Approval + TrustWeight * (after.Trust - now.Trust);
+            var safe = Stability.Assess(world, country, mods, after, eco, day, horizon, distrust);
+            // personality (§6.12): the populist weighs the public, the thrifty the budget, the bold fears less,
+            // the paranoid fears the armed forces most
+            // what the leader believes, not what the model says; lessons correct it (§6.12)
+            string subject = policy is not null ? Decisions.Policy(policy.Key) : Decisions.Action(action!.Key, elite);
+            double raw = Misjudgement(leader, subject), learned = world.Memory.Lesson(country, subject, day);
+            double misjudged = raw + learned;
+            double delta = after.Approval - now.Approval;
+            double support = More(t.Populism) * (delta * (1 + raw) + TrustWeight * (after.Trust - now.Trust));
+            double lesson = More(t.Populism) * delta * learned;
             double conviction = ConvictionWeight * leader.Conviction * belief;
-            double budget = -extraCost * BudgetWeight * pressure;
+            double budget = More(t.Thrift) * -extraCost * BudgetWeight * pressure;
             double elites = 0;
             foreach (var k in Enum.GetValues<EliteKind>())
                 if (pol.HasElite(country, k)) elites += pol.ElitePower(country, k) * (safe.Loyalty[(int)k] - safeNow.Loyalty[(int)k]);
-            double power = SafetyWeight * (safeNow.Risk.Total - safe.Risk.Total) + EliteWeight * narrow * elites;
+            double safety = More(t.Paranoia) * (safeNow.Risk.Coup - safe.Risk.Coup) + (safeNow.Risk.Revolution - safe.Risk.Revolution);
+            double power = Less(t.Risk) * SafetyWeight * safety + Less(t.Populism) * EliteWeight * narrow * elites;
+            // memory (§6.12): no favours for an elite it distrusts; lessons from the same decision before
+            if (elite >= 0) power *= 1 - distrust[elite];
             // the motive is the biggest reason for the change
             var motive = Motive.Support;
             double best = support;
             if (conviction > best) { motive = Motive.Conviction; best = conviction; }
             if (budget > best) { motive = Motive.Budget; best = budget; }
-            if (power > best) motive = Motive.Power;
-            options.Add(new Option(policy, action, elite, enact, support, belief, budget, power, support + conviction + budget + power, motive));
+            if (power > best) { motive = Motive.Power; best = power; }
+            if (lesson > best) motive = Motive.Experience;
+            options.Add(new Option(policy, action, elite, enact, support, belief, budget, power, lesson,
+                support + conviction + budget + power + lesson, motive, misjudged));
         }
 
         foreach (var p in pol.Definition.Policies)
@@ -193,13 +234,13 @@ public sealed class LeaderBrain : ICountryBrain
     /// horizon if the government's measures cost this much: the economic side of a forecast.
     /// </summary>
     private static List<Modifier> WithEconomy(WorldState world, int country, IReadOnlyList<Modifier> mods, double cost, double growth, int day,
-        out Indicators? eco)
+        int horizon, out Indicators? eco)
     {
         var list = mods.Where(m => !m.Source.StartsWith(EconomyModel.SourcePrefix, StringComparison.Ordinal)).ToList();
         eco = null;
         if (world.Economy.Has(country))
         {
-            var forecast = EconomyModel.Forecast(world, country, cost, growth, HorizonDays / 30);
+            var forecast = EconomyModel.Forecast(world, country, cost, growth, horizon / 30);
             eco = forecast;
             list.AddRange(EconomyModel.Felt(world, country, forecast, day));
         }

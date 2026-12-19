@@ -793,7 +793,9 @@ public partial class Main : Node2D
         sb.Append('\n');
         sb.Append($"  {Leanings(leader.Ideology[0], leader.Ideology[1], leader.Ideology[2])}\n");
         sb.Append($"  {T("conviction", "inanç")}\u00A0%{Percent(leader.Conviction)}");
-        sb.Append(country == _player ? " · yönetimde sen varsın\n\n" : " · yapay zekâ yönetiyor\n\n");
+        sb.Append(country == _player ? " · yönetimde sen varsın\n" : " · yapay zekâ yönetiyor\n");
+        DescribePersonality(sb, leader);
+        sb.Append('\n');
         DescribeElections(sb, country);
         DescribeStability(sb, country);
         string faint = InkFaint.ToHtml(false);
@@ -807,6 +809,7 @@ public partial class Main : Node2D
                 .Select(r => $"{Esc(r.LabelTr)} {(r.Effect > 0 ? "+" : "−")}{Percent(Math.Abs(r.Effect))}").ToList();
             if (why.Count > 0) sb.Append($"    [color=#{faint}]{string.Join(" · ", why)}[/color]\n");
         }
+        DescribeMemory(sb, country);
 
         var mine = World.Events.All.Where(e => e.Country == country).Reverse().Take(5).ToList();
         if (mine.Count == 0) return;
@@ -819,9 +822,52 @@ public partial class Main : Node2D
                 Motive.Conviction => " — inancı gereği",
                 Motive.Budget => " — bütçe için",
                 Motive.Power => " — iktidarını korumak için",
+                Motive.Experience => " — deneyimine dayanarak",
                 _ => "",
             };
             sb.Append($"  {FormatDate(Def.StartDate.AddDays(e.Day))}: {EventText(e)}[color=#{InkFaint.ToHtml(false)}]{why}[/color]\n");
+        }
+    }
+
+    // Each trait's word at its low and high end (§6.12), in LeaderTraits order.
+    private static readonly (string Low, string High, string Name)[] TraitWords =
+    [
+        ("temkinli", "gözü kara", "risk"),
+        ("elitçi", "popülist", "halk"),
+        ("aceleci", "sabırlı", "sabır"),
+        ("savurgan", "tutumlu", "tutum"),
+        ("güvenen", "kuruntulu", "kuşku"),
+        ("bağışlayıcı", "kinci", "kin"),
+    ];
+
+    /// <summary>Two words for the leader's strongest traits, then every trait (§6.12).</summary>
+    private void DescribePersonality(StringBuilder sb, Leader leader)
+    {
+        var t = leader.Traits;
+        var words = Enumerable.Range(0, LeaderTraits.Count).Where(i => Math.Abs(t[i] - 0.5) >= 0.15)
+            .OrderByDescending(i => Math.Abs(t[i] - 0.5)).ThenBy(i => i).Take(2)
+            .Select(i => t[i] > 0.5 ? TraitWords[i].High : TraitWords[i].Low).ToList();
+        string label = words.Count > 0 ? string.Join(", ", words) : "ölçülü";
+        sb.Append($"  {T("personality", "kişilik")}: {label}\n");
+        string all = string.Join(" · ", Enumerable.Range(0, LeaderTraits.Count).Select(i => $"{TraitWords[i].Name}\u00A0%{Percent(t[i])}"));
+        sb.Append($"    [color=#{InkFaint.ToHtml(false)}]{all}[/color]\n");
+    }
+
+    /// <summary>What the leader remembers most: grudges and lessons, as short hints (§6.12).</summary>
+    private void DescribeMemory(StringBuilder sb, int country)
+    {
+        int day = World.Day;
+        var strongest = World.Memory.Of(country)
+            .Select(m => (m, weight: m.Strength(day) * (m.Kind == MemoryKind.Distrust ? m.Value : Math.Abs(m.Value) * 2)))
+            .Where(x => x.weight >= 0.05).OrderByDescending(x => x.weight).ThenBy(x => x.m.Subject, StringComparer.Ordinal).Take(3).ToList();
+        if (strongest.Count == 0) return;
+        sb.Append('\n').Append(T("memory", "Hafıza")).Append('\n');
+        foreach (var (m, _) in strongest)
+        {
+            string text = m.Kind == MemoryKind.Distrust && Enum.TryParse<EliteKind>(m.Subject, true, out var k)
+                ? $"Güvenmiyor: {EliteNames[k]} ({Esc(m.LabelTr)})"
+                : Esc(m.LabelTr);
+            sb.Append($"  [color=#{InkFaint.ToHtml(false)}]{text}[/color]\n");
         }
     }
 

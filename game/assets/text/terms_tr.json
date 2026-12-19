@@ -192,6 +192,14 @@
     "repression": {
       "title": "Bastırma",
       "text": "Polis gösterileri dağıtır, örgütleyenler gözaltına alınır. Protesto hemen azalır, ama hükümete güven düşer; gençler ve eğitimliler öfkelenir ve bu öfke bir yıl sürer. Güvenlik güçlerinin gücü kalıcı olarak artar: rejim onlara daha bağımlı olur."
+    },
+    "personality": {
+      "title": "Kişilik",
+      "text": "Her liderin altı özelliği vardır. Risk: küçük kazançlar için bile harekete geçer, iktidarını kaybetmekten daha az korkar. Halk: kamuoyunu elitlerden çok önemser. Sabır: daha ileriyi düşünür, daha az yanılır, derslerini daha uzun hatırlar. Tutum: bütçeye dikkat eder. Kuşku: darbeden ve ihanetten korkar. Kin: kendisini yüzüstü bırakanı uzun süre unutmaz.\n\nLiderin iktidara nasıl geldiği kişiliğini etkiler: darbeyle gelenler kuşkulu ve kincidir, seçimle gelenler daha popülisttir."
+    },
+    "memory": {
+      "title": "Hafıza",
+      "text": "Lider her kararın sonucunu tahmin eder ve bazen yanılır. Kararından üç ay sonra sonuca bakar; beklediğinden kötü ya da iyi çıktıysa ders alır ve o kararı bir süre farklı değerlendirir. Ders zamanla unutulur.\n\nÖdün verdiği halde sadakati düşen bir elite ve darbe girişimine kalkışanlara güvenmez; bu gruplara kolay kolay yeni ödün vermez. Yeni gelen lider eskisinin kinini taşımaz, derslerin yarısı devlette kalır."
     }
   }
 }

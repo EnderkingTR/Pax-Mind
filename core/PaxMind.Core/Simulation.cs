@@ -63,6 +63,7 @@ public sealed class Simulation
             AddSystem(new EconomySystem());
             AddSystem(new ElectionSystem());
             AddSystem(new StabilitySystem());
+            AddSystem(new MemorySystem());
         }
     }
 

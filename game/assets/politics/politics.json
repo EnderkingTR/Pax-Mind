@@ -3731,5 +3731,89 @@
     }
    ]
   }
- ]
+ ],
+ "leader_traits": {
+  "default": {
+   "risk": [
+    0.2,
+    0.8
+   ],
+   "populism": [
+    0.2,
+    0.8
+   ],
+   "patience": [
+    0.2,
+    0.8
+   ],
+   "thrift": [
+    0.2,
+    0.8
+   ],
+   "paranoia": [
+    0.1,
+    0.7
+   ],
+   "grudge": [
+    0.2,
+    0.8
+   ]
+  },
+  "monarch": {
+   "patience": [
+    0.5,
+    0.95
+   ],
+   "populism": [
+    0.1,
+    0.5
+   ],
+   "paranoia": [
+    0.3,
+    0.8
+   ]
+  },
+  "election": {
+   "populism": [
+    0.4,
+    0.9
+   ],
+   "paranoia": [
+    0.05,
+    0.5
+   ]
+  },
+  "coup": {
+   "risk": [
+    0.5,
+    0.95
+   ],
+   "populism": [
+    0.05,
+    0.4
+   ],
+   "paranoia": [
+    0.6,
+    1.0
+   ],
+   "grudge": [
+    0.5,
+    1.0
+   ]
+  },
+  "revolution": {
+   "risk": [
+    0.5,
+    0.9
+   ],
+   "populism": [
+    0.6,
+    1.0
+   ],
+   "patience": [
+    0.1,
+    0.5
+   ]
+  }
+ }
 }

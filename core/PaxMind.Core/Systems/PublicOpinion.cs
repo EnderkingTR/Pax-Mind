@@ -198,6 +198,25 @@ public static class PublicOpinion
         return people > 0 ? sum / people : 0;
     }
 
+    /// <summary>What the modifiers of one cause do to a stat now, averaged with the given cell weights (summing to 1).</summary>
+    public static double EffectOf(WorldState world, int country, Stat stat, string source, ReadOnlySpan<double> weights)
+    {
+        var soc = world.Society;
+        double sum = 0;
+        foreach (var m in world.Modifiers.Of(country))
+        {
+            if (m.Stat != stat || m.Source != source) continue;
+            double strength = m.Strength(world.Day);
+            for (int i = 0; i < weights.Length; i++)
+            {
+                if (weights[i] <= 0 || !m.Target.Matches(i)) continue;
+                sum += weights[i] * m.On(soc.Value(country, i, Opinion.Economy), soc.Value(country, i, Opinion.Values),
+                    soc.Value(country, i, Opinion.Authority), CellSalience(soc, country, i, m.Issue)) * strength;
+            }
+        }
+        return sum;
+    }
+
     /// <summary>
     /// Why a stat is where it is heading: the average effect of each cause among the chosen people,
     /// largest first. Effects of one cause (e.g. a policy with several effects) are added up.

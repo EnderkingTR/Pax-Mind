@@ -40,7 +40,11 @@ public static class Regime
 /// <param name="AgeAtStart">Age on the scenario start date.</param>
 /// <param name="Origin">Identity group the leader comes from, or -1.</param>
 /// <param name="Conviction">0..1: how much the leader acts on its own views rather than on what is popular.</param>
-public sealed record Leader(string Name, bool Female, int AgeAtStart, IReadOnlyList<double> Ideology, int Origin, double Conviction);
+/// <param name="Traits">Personality (§6.12).</param>
+/// <param name="Rise">How the leader came to power.</param>
+/// <param name="Perception">Seed of the leader's misjudgements: how it over- or underrates each decision (§6.12).</param>
+public sealed record Leader(string Name, bool Female, int AgeAtStart, IReadOnlyList<double> Ideology, int Origin, double Conviction,
+    LeaderTraits Traits, Rise Rise = Rise.Start, ulong Perception = 0);
 
 /// <summary>Outcome of one election (§6.10). Shares are per bloc and add up to 1.</summary>
 /// <param name="Votes">What people voted.</param>
@@ -117,14 +121,14 @@ public sealed class PoliticsTable
             }
             // one stream per country, so a country's leader does not depend on the others
             var rng = Rng.For(seed, 0, c, purpose);
-            _leaders[c] = DrawLeader(p, p.LeaderIdeology, p.LeaderOrigin, ref rng);
+            _leaders[c] = DrawLeader(def, p, p.LeaderIdeology, p.LeaderOrigin, Rise.Start, ref rng);
             for (int b = 0; b < p.Blocs.Count; b++)
                 if (p.Blocs[b].Role == BlocRole.Government) _government[c] = b;
             if (p.Election is { } e) _nextElection[c] = e.Next.DayNumber - map.StartDate.DayNumber;
         }
     }
 
-    internal static Leader DrawLeader(CountryPolitics p, IReadOnlyList<double> ideology, int origin, ref Rng rng)
+    internal static Leader DrawLeader(PoliticsDefinition def, CountryPolitics p, IReadOnlyList<double> ideology, int origin, Rise rise, ref Rng rng)
     {
         bool female = p.Names.Female.Count > 0 && rng.Chance((float)p.FemaleChance);
         var firsts = female ? p.Names.Female : p.Names.Male;
@@ -132,7 +136,12 @@ public sealed class PoliticsTable
         string last = p.Names.Last[rng.Next(p.Names.Last.Count)];
         int age = p.LeaderMinAge + rng.Next(p.LeaderMaxAge - p.LeaderMinAge + 1);
         double conviction = 0.2 + rng.Next(81) / 100.0; // 0.20..1.00, drawn last so names stay as before
-        return new Leader(p.Monarch ? first : $"{first} {last}", female, age, ideology, origin, conviction);
+        // traits after conviction, so names and conviction stay as before
+        var ranges = def.TraitRanges(rise, p.Monarch);
+        Span<double> t = stackalloc double[LeaderTraits.Count];
+        for (int i = 0; i < t.Length; i++) t[i] = ranges[i][0] + (ranges[i][1] - ranges[i][0]) * rng.Next(101) / 100.0;
+        var traits = new LeaderTraits(t[0], t[1], t[2], t[3], t[4], t[5]);
+        return new Leader(p.Monarch ? first : $"{first} {last}", female, age, ideology, origin, conviction, traits, rise, rng.NextU64());
     }
 
     public bool Has(int country) => _has[country];
@@ -273,6 +282,8 @@ public sealed class PoliticsTable
             h.Add(Rng.HashName(l.Name));
             h.Add(l.AgeAtStart);
             h.Add(l.Conviction);
+            for (int i = 0; i < LeaderTraits.Count; i++) h.Add(l.Traits[i]);
+            h.Add(l.Perception);
         }
     }
 }

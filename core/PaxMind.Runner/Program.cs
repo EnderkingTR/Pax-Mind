@@ -83,11 +83,18 @@ if (report)
         var risk = PaxMind.Core.Systems.Stability.Current(w, c.Index);
         string elites = string.Join(" ", Enum.GetValues<PaxMind.Core.Politics.EliteKind>().Where(k => w.Politics.HasElite(c.Index, k))
             .Select(k => $"{PaxMind.Core.Politics.PoliticsDefinition.EliteKey(k)} {w.Politics.ElitePower(c.Index, k):F2}/{w.Politics.EliteLoyalty(c.Index, k):F2}"));
+        var tr = leader.Traits;
+        Console.WriteLine($"     {leader.Rise} leader: risk {tr.Risk:F2} populism {tr.Populism:F2} patience {tr.Patience:F2} thrift {tr.Thrift:F2} paranoia {tr.Paranoia:F2} grudge {tr.Grudge:F2}; " +
+            $"remembers: {string.Join("; ", w.Memory.Of(c.Index).Select(m => $"{m.Kind} {m.Subject} {m.Value:+0.00;-0.00}"))}");
         Console.WriteLine($"     protest {w.Society.MeanProtest(c.Index) * 100:F1}%, coup {risk.Coup * 100:F1}%/y, revolution {risk.Revolution * 100:F1}%/y; elites {elites}");
         Console.WriteLine($"     growth {s0.Growth:F1}->{e.Growth:F1}, inflation {s0.Inflation:F1}->{e.Inflation:F1}, unemployment {s0.Unemployment:F1}->{e.Unemployment:F1}, deficit {-s0.Balance:F1}->{e.Deficit:F1}, debt {s0.Debt:F0}->{e.Debt:F0}");
     }
     Console.WriteLine("actions: " + string.Join(", ", w.Events.All.Where(e => e.Kind == EventKind.ActionTaken)
         .GroupBy(e => $"{map.Countries[e.Country].Tag} {e.Subject}").OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => $"{g.Key} x{g.Count()}")));
+    var all = Enumerable.Range(0, map.CountryCount).SelectMany(c => w.Memory.Of(c)).ToList();
+    Console.WriteLine($"policy changes: {w.Events.All.Count(e => e.Kind is EventKind.PolicyEnacted or EventKind.PolicyRepealed)}, " +
+        $"by experience: {w.Events.All.Count(e => e.Motive == Motive.Experience)}; memories now: {all.Count(m => m.Kind == MemoryKind.Lesson)} lessons, " +
+        $"{all.Count(m => m.Kind == MemoryKind.Distrust)} grudges");
     Console.WriteLine("elections and changes of power:");
     foreach (var e in w.Events.All.Where(e => e.Kind is EventKind.Election or EventKind.GovernmentChanged or EventKind.Coup or EventKind.CoupFailed or EventKind.Revolution))
     {

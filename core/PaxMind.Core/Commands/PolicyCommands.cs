@@ -9,7 +9,8 @@ namespace PaxMind.Core.Commands;
 /// A policy that changed less than <see cref="PoliticsTable.PolicyCooldownDays"/> ago cannot change again.
 /// </summary>
 /// <param name="Motive">The issuer's stated reason, shown in the news; the rules ignore it.</param>
-public sealed record SetPolicy(string Policy, bool Active, Motive Motive = Motive.None) : Command
+/// <param name="Misjudged">How the issuing leader misjudged the change; it learns the truth later (§6.12). NaN = not judged (the player).</param>
+public sealed record SetPolicy(string Policy, bool Active, Motive Motive = Motive.None, double Misjudged = double.NaN) : Command
 {
     internal override CommandResult Apply(WorldState world, in CommandContext ctx)
     {
@@ -26,6 +27,9 @@ public sealed record SetPolicy(string Policy, bool Active, Motive Motive = Motiv
         world.Politics.SetPolicy(country, policy.Index, Active, ctx.Day);
         world.Modifiers.Replace(country, ModifiersAfter(world, country, policy, Active, ctx.Day));
         world.Events.Add(new WorldEvent(ctx.Day, country, Active ? EventKind.PolicyEnacted : EventKind.PolicyRepealed, policy.Key, Motive));
+        if (!double.IsNaN(Misjudged))
+            world.Memory.AddPending(country, new PendingDecision(Decisions.Policy(policy.Key),
+                Active ? policy.NameTr : policy.NameTr + " (kaldırma)", ctx.Day, Active ? policy.Source : policy.RemovedSource, Misjudged, double.NaN));
         return CommandResult.Ok;
     }
 

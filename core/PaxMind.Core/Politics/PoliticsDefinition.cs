@@ -100,18 +100,54 @@ public sealed class PoliticsDefinition
     public MapDefinition Map { get; }
     private readonly CountryPolitics?[] _byCountry;
 
-    private PoliticsDefinition(MapDefinition map, CountryPolitics?[] byCountry, IReadOnlyList<Policy> policies, IReadOnlyList<ActionDef> actions)
+    private readonly Dictionary<string, double[][]> _traitRanges;
+
+    private PoliticsDefinition(MapDefinition map, CountryPolitics?[] byCountry, IReadOnlyList<Policy> policies, IReadOnlyList<ActionDef> actions,
+        Dictionary<string, double[][]> traitRanges)
     {
         Map = map;
         _byCountry = byCountry;
         Policies = policies;
         Actions = actions;
+        _traitRanges = traitRanges;
+    }
+
+    private static readonly string[] TraitKeys = ["risk", "populism", "patience", "thrift", "paranoia", "grudge"];
+
+    /// <summary>
+    /// The [low, high] range of each trait (in <see cref="LeaderTraits"/> order) for a leader who
+    /// rose this way: the default, narrowed for a monarch, then for the way to power (§6.12).
+    /// </summary>
+    public double[][] TraitRanges(Rise rise, bool monarch)
+    {
+        var ranges = _traitRanges["default"].Select(r => r.ToArray()).ToArray();
+        void Apply(string table)
+        {
+            if (!_traitRanges.TryGetValue(table, out var t)) return;
+            for (int i = 0; i < ranges.Length; i++)
+                if (t[i] is { Length: 2 } r) ranges[i] = r;
+        }
+        if (monarch) Apply("monarch");
+        if (rise != Rise.Start) Apply(rise.ToString().ToLowerInvariant());
+        return ranges;
     }
 
     /// <summary>One-off actions every ruler can take (§6.11), in data order.</summary>
     public IReadOnlyList<ActionDef> Actions { get; }
 
     public ActionDef? FindAction(string key) => Actions.FirstOrDefault(a => a.Key == key);
+
+    /// <summary>An elite's name in Turkish, as the interface and memories write it.</summary>
+    public static string EliteNameTr(EliteKind kind) => kind switch
+    {
+        EliteKind.Army => "Ordu",
+        EliteKind.Security => "Güvenlik",
+        EliteKind.Business => "İş dünyası",
+        EliteKind.Clergy => "Din kurumu",
+        EliteKind.Party => "İktidar partisi",
+        EliteKind.Tribes => "Aşiretler",
+        _ => "Sendikalar",
+    };
 
     /// <summary>The data key of an elite kind, e.g. "army".</summary>
     public static string EliteKey(EliteKind kind) => kind.ToString().ToLowerInvariant();
@@ -133,7 +169,8 @@ public sealed class PoliticsDefinition
         PropertyNameCaseInsensitive = true,
     };
 
-    private sealed record FileJson(Dictionary<string, NameSetJson> Names, List<CountryJson> Countries, List<PolicyJson>? Policies, List<ActionJson>? Actions);
+    private sealed record FileJson(Dictionary<string, NameSetJson> Names, List<CountryJson> Countries, List<PolicyJson>? Policies, List<ActionJson>? Actions,
+        Dictionary<string, Dictionary<string, double[]>>? LeaderTraits);
     private sealed record EffectJson(string Stat, double Value, double[]? Lean, Dictionary<string, List<string>>? Target, int Fade, double Lasting, string? Elite);
     private sealed record ActionJson(string Key, string Name, string NameTr, string NoteTr, string? Issue, double Cost, int Cooldown,
         bool TargetElite, Dictionary<string, double>? Power, List<EffectJson> Effects);
@@ -256,7 +293,24 @@ public sealed class PoliticsDefinition
             if (effects.Length == 0 || a.Cooldown < 1) throw new InvalidDataException($"action {a.Key}: no effects or no cool-down");
             actions.Add(new ActionDef(actions.Count, a.Key, a.Name, a.NameTr, a.NoteTr, a.Issue, a.Cost, a.Cooldown, a.TargetElite, effects, power));
         }
-        return new PoliticsDefinition(map, byCountry, policies, actions);
+        var traits = new Dictionary<string, double[][]>();
+        var tables = file.LeaderTraits ?? new() { ["default"] = TraitKeys.ToDictionary(k => k, _ => new[] { 0.5, 0.5 }) };
+        foreach (var (table, ranges) in tables)
+        {
+            var row = new double[TraitKeys.Length][];
+            for (int i = 0; i < TraitKeys.Length; i++) row[i] = [];
+            foreach (var (k, r) in ranges)
+            {
+                int i = Array.IndexOf(TraitKeys, k);
+                if (i < 0 || r.Length != 2 || r[0] < 0 || r[0] > r[1] || r[1] > 1)
+                    throw new InvalidDataException($"leader traits {table}: bad trait '{k}'");
+                row[i] = r;
+            }
+            traits[table] = row;
+        }
+        if (!traits.TryGetValue("default", out var def) || def.Any(r => r.Length != 2))
+            throw new InvalidDataException("leader traits: the default table needs every trait");
+        return new PoliticsDefinition(map, byCountry, policies, actions, traits);
     }
 
     private static readonly Dictionary<string, string[]> AxisKeys = new()

@@ -9,7 +9,8 @@ namespace PaxMind.Core.Commands;
 /// action on the same elite cannot be taken again before its cool-down is over.
 /// </summary>
 /// <param name="Elite">The elite an action that targets one is aimed at; null for the others.</param>
-public sealed record TakeAction(string Action, EliteKind? Elite = null, Motive Motive = Motive.None) : Command
+/// <param name="Misjudged">How the issuing leader misjudged the action; it learns the truth later (§6.12). NaN = not judged (the player).</param>
+public sealed record TakeAction(string Action, EliteKind? Elite = null, Motive Motive = Motive.None, double Misjudged = double.NaN) : Command
 {
     internal override CommandResult Apply(WorldState world, in CommandContext ctx)
     {
@@ -25,6 +26,10 @@ public sealed record TakeAction(string Action, EliteKind? Elite = null, Motive M
         int elite = Elite is { } e ? (int)e : -1;
         if (!pol.CanTakeAction(country, action.Index, elite, ctx.Day)) return CommandResult.Rejected("taken too recently");
 
+        if (!double.IsNaN(Misjudged))
+            world.Memory.AddPending(country, new PendingDecision(Decisions.Action(action.Key, elite),
+                elite >= 0 ? $"{action.NameTr} ({PoliticsDefinition.EliteNameTr((EliteKind)elite)})" : action.NameTr,
+                ctx.Day, action.Source(elite), Misjudged, elite >= 0 ? pol.EliteLoyalty(country, (EliteKind)elite) : double.NaN));
         world.Modifiers.Replace(country, ModifiersAfter(world, country, action, elite, ctx.Day));
         foreach (var kind in Enum.GetValues<EliteKind>())
         {

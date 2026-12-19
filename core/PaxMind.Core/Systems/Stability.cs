@@ -56,6 +56,9 @@ public static class Stability
 
     private static readonly EliteKind[] Kinds = Enum.GetValues<EliteKind>();
 
+    /// <summary>Loyalty a leader takes off an elite it fully distrusts.</summary>
+    public const double DistrustWeight = 0.3;
+
     /// <summary>
     /// General factors on elite loyalty, as modifiers: what the economy, the leader's support among
     /// all adults and the protests do to each elite. Fade 0: recreated every month.
@@ -141,19 +144,25 @@ public static class Stability
     /// A ruler's forecast over <paramref name="days"/> days if the country had these modifiers and
     /// this opinion outlook: loyalty moves part of the way to its target, then the risks follow.
     /// </summary>
-    public static Assessment Assess(WorldState world, int country, IReadOnlyList<Modifier> mods, Outlook outlook, Indicators? eco, int day, int days)
+    /// <param name="distrust">Per <see cref="EliteKind"/>: how much the leader distrusts each elite; it sees them as less loyal (§6.12).</param>
+    public static Assessment Assess(WorldState world, int country, IReadOnlyList<Modifier> mods, Outlook outlook, Indicators? eco, int day, int days,
+        double[]? distrust = null)
     {
         var pol = world.Politics;
-        var all = mods.Where(m => m.Stat == Stat.Loyalty && !m.Source.StartsWith(SourcePrefix, StringComparison.Ordinal)).ToList();
-        all.AddRange(Factors(world, country, outlook.PeopleApproval, outlook.Protest, eco, day));
+        Span<double> push = stackalloc double[PoliticsDefinition.EliteKinds];
+        foreach (var m in mods)
+            if (m.Stat == Stat.Loyalty && !m.Source.StartsWith(SourcePrefix, StringComparison.Ordinal))
+                push[m.Elite] += m.Value * m.AverageStrength(day, days);
+        foreach (var m in Factors(world, country, outlook.PeopleApproval, outlook.Protest, eco, day)) push[m.Elite] += m.Value;
         int months = Math.Max(1, days / 30);
         double lag = (1 - Math.Pow(1 - LoyaltyRate, months)) / (months * LoyaltyRate); // share of the gap left on average
         var loyalty = new double[PoliticsDefinition.EliteKinds];
         foreach (var k in Kinds)
         {
             if (!pol.HasElite(country, k)) continue;
-            double target = Target(world, country, k, all, m => m.AverageStrength(day, days));
+            double target = Math.Clamp(pol.EliteBaseLoyalty(country, k) + push[(int)k], 0, 1);
             loyalty[(int)k] = target + (pol.EliteLoyalty(country, k) - target) * lag;
+            if (distrust is not null) loyalty[(int)k] = Math.Max(0, loyalty[(int)k] - DistrustWeight * distrust[(int)k]);
         }
         return new Assessment(RiskOf(world, country, outlook.Protest, k => loyalty[(int)k]), loyalty);
     }
@@ -217,9 +226,10 @@ public static class Stability
         }
     }
 
-    private static Leader NewLeader(WorldState world, CountryPolitics def, IReadOnlyList<double> ideology, int origin, ref Rng rng)
+    private static Leader NewLeader(WorldState world, CountryPolitics def, IReadOnlyList<double> ideology, int origin, Rise rise, ref Rng rng)
     {
-        var drawn = PoliticsTable.DrawLeader(def, ideology, origin, ref rng);
+        world.Memory.NewLeader(def.Country, world.Day);
+        var drawn = PoliticsTable.DrawLeader(world.Politics.Definition, def, ideology, origin, rise, ref rng);
         return drawn with { AgeAtStart = drawn.AgeAtStart - world.Day / 365 }; // the panel adds the years since the start
     }
 
@@ -243,7 +253,7 @@ public static class Stability
         if (rng.NextFloat() < success)
         {
             var old = pol.LeaderOf(country)!;
-            var leader = NewLeader(world, def, [old.Ideology[0], old.Ideology[1], -0.8], def.LeaderOrigin, ref rng);
+            var leader = NewLeader(world, def, [old.Ideology[0], old.Ideology[1], -0.8], def.LeaderOrigin, Rise.Coup, ref rng);
             pol.ReplaceRuler(country, -1, leader);
             pol.SetRegime(country, new RegimeSettings(r.Elections - 0.3, r.Press - 0.25, r.Courts - 0.25, r.Coalition * 0.5));
             pol.SetElite(country, plotter, pol.ElitePower(country, plotter) + 0.1, 0.9, Math.Max(0.8, pol.EliteBaseLoyalty(country, plotter)));
@@ -262,6 +272,9 @@ public static class Stability
                 pol.SetElite(country, other, pol.ElitePower(country, other) + 0.1, pol.EliteLoyalty(country, other), pol.EliteBaseLoyalty(country, other));
             pol.SetRegime(country, new RegimeSettings(r.Elections - 0.1, r.Press - 0.15, r.Courts - 0.15, r.Coalition));
             AddToPeople(world, country, "coup-failed", "Darbe girişimi", Stat.Approval, 0.06, 365);
+            // the ruler does not forget: how long depends on its grudge (§6.12)
+            var traits = pol.LeaderOf(country)!.Traits;
+            world.Memory.Add(country, new Memory(MemoryKind.Distrust, key, "darbe girişimi", 1.0, world.Day, LeaderMemory.DistrustFade(traits)));
             world.Events.Post(country, new WorldEvent(world.Day, country, EventKind.CoupFailed, key, Motive.None));
         }
     }
@@ -281,7 +294,7 @@ public static class Stability
         IReadOnlyList<double> ideology = winner >= 0 ? def.Blocs[winner].Ideology
             : [soc.Mean(country, Opinion.Economy), soc.Mean(country, Opinion.Values), soc.Mean(country, Opinion.Authority)];
         int origin = winner >= 0 && def.Blocs[winner].Appeal.Count == 1 ? def.Blocs[winner].Appeal[0] : def.LeaderOrigin;
-        pol.ReplaceRuler(country, winner, NewLeader(world, def, ideology, origin, ref rng));
+        pol.ReplaceRuler(country, winner, NewLeader(world, def, ideology, origin, Rise.Revolution, ref rng));
 
         var r = pol.Settings(country);
         pol.SetRegime(country, new RegimeSettings(r.Elections + 0.3, r.Press + 0.3, r.Courts + 0.15, r.Coalition + 0.3));
