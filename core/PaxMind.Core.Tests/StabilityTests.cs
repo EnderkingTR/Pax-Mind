@@ -10,7 +10,7 @@ public class StabilityTests
 {
     private static int Country(string tag) => TestMap.Get().CountryIndex(tag);
 
-    private static Simulation NewSim() => new(TestMap.NewWorld(), 7, new SimulationOptions { Parallel = false, KeepJournal = true });
+    private static Simulation NewSim() => new(TestMap.NewWorld(), 7, new SimulationOptions { Parallel = false, KeepJournal = true, BlocBills = false });
 
     private static void Run(Simulation sim, int days)
     {

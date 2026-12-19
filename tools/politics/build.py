@@ -1,5 +1,6 @@
-"""Checks politics_2027.toml, policies_2027.toml, actions_2027.toml and leaders_2027.toml and
-writes game/assets/politics/politics.json (TASARIM.md §6.6, §6.7, §6.11, §6.12).
+"""Checks politics_2027.toml, policies_2027.toml, actions_2027.toml, leaders_2027.toml and
+institutions_2027.toml and writes game/assets/politics/politics.json (TASARIM.md §6.6, §6.7,
+§6.11, §6.12, §6.13).
 
 Hand-written data only; no downloads. Run after the society data is built, because identity
 group keys are checked against game/assets/society/society.json.
@@ -233,23 +234,105 @@ def actions(cfg: dict, issues: set[str], identities: set[str]) -> list[dict]:
     return out
 
 
-def policies(cfg: dict, issues: set[str], identities: set[str]) -> list[dict]:
+def level(where: str, lv: dict, identities: set[str]) -> dict:
+    known = {"name_tr", "effects", "cost", "growth"}
+    if set(lv) - known or "name_tr" not in lv:
+        raise BuildError(f"{where}: needs name_tr; unknown fields {sorted(set(lv) - known)}")
+    return {
+        "name_tr": lv["name_tr"],
+        "cost": unit(f"{where}.cost", lv.get("cost", 0), -8, 5),
+        "growth": unit(f"{where}.growth", lv.get("growth", 0), -1, 1),
+        "effects": [effect(f"{where}.effects[{i}]", e, identities) for i, e in enumerate(lv.get("effects", []))],
+    }
+
+
+def policies(cfg: dict, areas: dict, issues: set[str], identities: set[str], tags: set[str]) -> list[dict]:
+    """A switch (effects, cost, growth) becomes two levels, off and on, so the core sees one shape."""
     out = []
     for key, p in cfg.items():
-        known = {"name", "name_tr", "note_tr", "issue", "effects", "on_remove", "cost", "growth"}
+        known = {"name", "name_tr", "note_tr", "area", "issue", "law", "rights", "start", "start_in",
+                 "effects", "on_remove", "cost", "growth", "on_name_tr", "levels"}
         if set(p) - known:
             raise BuildError(f"policy {key}: unknown fields {sorted(set(p) - known)}")
         if p.get("issue") not in issues:
             raise BuildError(f"policy {key}: issue '{p.get('issue')}' is not one of {sorted(issues)}")
-        if not p.get("effects"):
-            raise BuildError(f"policy {key}: no effects")
+        if p.get("area") not in areas:
+            raise BuildError(f"policy {key}: area '{p.get('area')}' is not one of {sorted(areas)}")
+        if "levels" in p:
+            if {"effects", "cost", "growth", "on_name_tr"} & set(p):
+                raise BuildError(f"policy {key}: give either levels or effects/cost/growth, not both")
+            levels = [level(f"policy {key}.levels[{i}]", lv, identities) for i, lv in enumerate(p["levels"])]
+            if not 2 <= len(levels) <= 4:
+                raise BuildError(f"policy {key}: needs 2..4 levels")
+        else:
+            if not p.get("effects"):
+                raise BuildError(f"policy {key}: no effects")
+            levels = [level(f"policy {key}.off", {"name_tr": "Yok"}, identities),
+                      level(f"policy {key}.on", {"name_tr": p.get("on_name_tr", "Yürürlükte"), "effects": p["effects"],
+                                                 "cost": p.get("cost", 0), "growth": p.get("growth", 0)}, identities)]
+        if not any(lv["effects"] or lv["cost"] or lv["growth"] for lv in levels):
+            raise BuildError(f"policy {key}: no level does anything")
+        start = p.get("start", 0)
+        start_in = {}
+        for lv, tag_list in p.get("start_in", {}).items():
+            if not lv.isdigit() or not 0 <= int(lv) < len(levels):
+                raise BuildError(f"policy {key}: start_in level '{lv}' does not exist")
+            for t in tag_list:
+                if t not in tags or t in start_in:
+                    raise BuildError(f"policy {key}: start_in has unknown or repeated country '{t}'")
+                start_in[t] = int(lv)
+        if not isinstance(start, int) or not 0 <= start < len(levels):
+            raise BuildError(f"policy {key}: start level {start} does not exist")
         out.append({
-            "key": key, "name": p["name"], "name_tr": p["name_tr"], "note_tr": p["note_tr"], "issue": p["issue"],
-            "cost": unit(f"policy {key}.cost", p.get("cost", 0), 0, 5),
-            "growth": unit(f"policy {key}.growth", p.get("growth", 0), -1, 1),
-            "effects": [effect(f"policy {key}.effects[{i}]", e, identities) for i, e in enumerate(p["effects"])],
+            "key": key, "name": p["name"], "name_tr": p["name_tr"], "note_tr": p["note_tr"],
+            "area": p["area"], "issue": p["issue"], "law": bool(p.get("law", True)),
+            "rights": unit(f"policy {key}.rights", p.get("rights", 0)),
+            "levels": levels, "start": start, "start_in": start_in,
             "on_remove": [effect(f"policy {key}.on_remove[{i}]", e, identities) for i, e in enumerate(p.get("on_remove", []))],
         })
+    return out
+
+
+ROLES_LEG = ("full", "advisory", "none")
+SYSTEMS = ("pr", "majoritarian", "mixed")
+
+
+def institutions(cfg: dict, tags: list[str]) -> dict:
+    """How each country decides (§6.13): its legislature, the executive's veto, a council."""
+    if set(cfg) != set(tags):
+        raise BuildError(f"institutions: unknown {sorted(set(cfg) - set(tags))}, missing {sorted(set(tags) - set(cfg))}")
+    out = {}
+    for tag, c in cfg.items():
+        if set(c) - {"legislature", "veto", "council"}:
+            raise BuildError(f"institutions.{tag}: unknown fields {sorted(set(c) - {'legislature', 'veto', 'council'})}")
+        leg = c["legislature"]
+        known = {"name", "name_tr", "seats", "system", "threshold", "role", "debate"}
+        if set(leg) - known or not {"name", "name_tr", "seats", "system", "role"} <= set(leg):
+            raise BuildError(f"institutions.{tag}.legislature: needs name, name_tr, seats, system, role; unknown {sorted(set(leg) - known)}")
+        if leg["role"] not in ROLES_LEG or leg["system"] not in SYSTEMS:
+            raise BuildError(f"institutions.{tag}.legislature: role must be {ROLES_LEG}, system {SYSTEMS}")
+        if not isinstance(leg["seats"], int) or not 10 <= leg["seats"] <= 1000:
+            raise BuildError(f"institutions.{tag}.legislature: seats must be 10..1000")
+        debate = leg.get("debate", 30)
+        if not isinstance(debate, int) or not 7 <= debate <= 180:
+            raise BuildError(f"institutions.{tag}.legislature: debate must be 7..180 days")
+        council = c.get("council")
+        if council is not None:
+            if set(council) != {"name", "name_tr", "ideology"}:
+                raise BuildError(f"institutions.{tag}.council: needs name, name_tr, ideology")
+            council = {"name": council["name"], "name_tr": council["name_tr"], "ideology": ideology(f"institutions.{tag}.council", council["ideology"])}
+        veto = c.get("veto")
+        if veto is not None:
+            if set(veto) != {"override"}:
+                raise BuildError(f"institutions.{tag}.veto: needs override")
+            veto = {"override": unit(f"institutions.{tag}.veto.override", veto["override"], 0.5, 1)}
+        out[tag] = {
+            "legislature": {"name": leg["name"], "name_tr": leg["name_tr"], "seats": leg["seats"], "system": leg["system"],
+                            "threshold": unit(f"institutions.{tag}.threshold", leg.get("threshold", 0), 0, 0.2),
+                            "role": leg["role"], "debate": debate},
+            "veto": veto,
+            "council": council,
+        }
     return out
 
 
@@ -273,15 +356,18 @@ def main() -> int:
     if set(elections) - set(playable):
         raise BuildError(f"elections: unknown countries {sorted(set(elections) - set(playable))}")
     out = [country(tag, cfg[tag], name_sets, society.get(tag, [])) for tag in playable]
+    inst = institutions(tomllib.loads((HERE / "institutions_2027.toml").read_text(encoding="utf-8")), playable)
     for c in out:
+        c["institutions"] = inst[c["tag"]]
         c["election"] = election(c["tag"], elections.get(c["tag"]))
         if c["election"] and not c["blocs"]:
             c["blocs"] = draft_blocs(c["leader"]["ideology"])
     used = {c["names"] for c in out}
     # an issue every country shares; a policy on a local issue would need a country filter
     common = set.intersection(*({i["key"] for i in c["opinion"]["issues"]} for c in society_doc["countries"]))
-    pols = policies(tomllib.loads((HERE / "policies_2027.toml").read_text(encoding="utf-8")),
-                    common, {k for keys in society.values() for k in keys})
+    pol_cfg = tomllib.loads((HERE / "policies_2027.toml").read_text(encoding="utf-8"))
+    areas = pol_cfg.pop("areas")
+    pols = policies(pol_cfg, areas, common, {k for keys in society.values() for k in keys}, set(playable))
     acts = actions(tomllib.loads((HERE / "actions_2027.toml").read_text(encoding="utf-8")),
                    common, {k for keys in society.values() for k in keys})
     doc = {
@@ -295,6 +381,7 @@ def main() -> int:
         "names": {k: {"male": v["male"], "female": v.get("female", []), "last": v["last"]}
                   for k, v in name_sets.items() if k in used},
         "countries": out,
+        "areas": [{"key": k, "name_tr": v} for k, v in areas.items()],
         "policies": pols,
         "actions": acts,
         "leader_traits": leader_traits(tomllib.loads((HERE / "leaders_2027.toml").read_text(encoding="utf-8"))),
@@ -308,8 +395,8 @@ def main() -> int:
         top = sorted(c["elites"].items(), key=lambda kv: -kv[1]["power"])[:3]
         print(f"{c['tag']:4} {r['elections']:4.2f} {r['press']:4.2f} {r['courts']:4.2f} {r['coalition']:4.2f}  "
               f"{', '.join(f'{k} {v['power']:.2f}' for k, v in top):34} {len(c['blocs'])}")
-    for p in pols:
-        print(f"policy {p['key']:20} {p['issue']:16} {len(p['effects'])} effects, {len(p['on_remove'])} on removal")
+    for a in areas:
+        print(f"area {a:12} {', '.join(f"{p['key']}({len(p['levels'])})" for p in pols if p['area'] == a)}")
     print(f"wrote {OUT.relative_to(ROOT)}: {len(out)} countries, {len(doc['names'])} name sets, "
           f"{len(pols)} policies, {len(acts)} actions")
     return 0

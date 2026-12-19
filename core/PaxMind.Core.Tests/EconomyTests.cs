@@ -10,7 +10,7 @@ public class EconomyTests
 {
     private static int Country(string tag) => TestMap.Get().CountryIndex(tag);
 
-    private static Simulation NewSim() => new(TestMap.NewWorld(), 7, new SimulationOptions { Parallel = false, KeepJournal = true });
+    private static Simulation NewSim() => new(TestMap.NewWorld(), 7, new SimulationOptions { Parallel = false, KeepJournal = true, BlocBills = false });
 
     private static void Run(Simulation sim, int days)
     {
@@ -80,7 +80,8 @@ public class EconomyTests
         int gulf = Country("ARE"), greece = Country("GRC");
         Assert.Equal(1, LeaderBrain.BudgetPressure(w, gulf), 9);
         Assert.True(LeaderBrain.BudgetPressure(w, greece) > 2, "Greek debt is high");
-        double Budget(int c) => LeaderBrain.Options(w, c, 0).Single(o => o.Key == "fuel_subsidy").Budget;
+        var housing = w.Politics.Definition.FindPolicy("housing_support")!; // off everywhere at the start
+        double Budget(int c) => LeaderBrain.Weigh(w, c, 0, [(housing, 1)], actions: false).Single().Budget;
         Assert.True(Budget(greece) < Budget(gulf) * 2, "the same subsidy weighs more on Greece");
     }
 

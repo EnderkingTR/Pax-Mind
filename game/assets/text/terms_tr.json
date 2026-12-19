@@ -111,7 +111,7 @@
     },
     "policies": {
       "title": "Politikalar",
-      "text": "Hükümetin açıp kapatabileceği kararlar. Bir politika açıldığında kesimlerin onayı ve güveni haftalar içinde değişir. Bazılarını kaldırmak, hiç koymamaktan daha çok kızdırır. Değiştirilen bir politikaya 90 gün dokunulamaz. Şimdilik bir maliyetleri yok; ekonomi sistemiyle gelecek."
+      "text": "Hükümetin değiştirebileceği kararlar, on iki alanda. Bazıları açık ya da kapalıdır, bazılarının seviyeleri vardır. Her ülke 2027'deki durumundan başlar; bu durum bütçeye zaten işlemiştir, etkiler ondan farka göre hesaplanır. Bir değişiklik kesimlerin onayını ve güvenini haftalar içinde değiştirir. Bir kazanımı geri almak, hiç vermemekten daha çok kızdırır. Değiştirilen bir politikaya 90 gün dokunulamaz."
     },
     "conviction": {
       "title": "İnanç",
@@ -200,6 +200,38 @@
     "memory": {
       "title": "Hafıza",
       "text": "Lider her kararın sonucunu tahmin eder ve bazen yanılır. Kararından üç ay sonra sonuca bakar; beklediğinden kötü ya da iyi çıktıysa ders alır ve o kararı bir süre farklı değerlendirir. Ders zamanla unutulur.\n\nÖdün verdiği halde sadakati düşen bir elite ve darbe girişimine kalkışanlara güvenmez; bu gruplara kolay kolay yeni ödün vermez. Yeni gelen lider eskisinin kinini taşımaz, derslerin yarısı devlette kalır."
+    },
+    "legislature": {
+      "title": "Meclis",
+      "text": "Kanunları görüşen kurul. Tam yetkili bir meclis kanunları oylar: tasarı, sandalyelerin yarısından fazlası evet derse geçer. Danışma meclisi görüşür ama engelleyemez. Bazı ülkelerde meclis yoktur ya da askıya alınmıştır; orada her şey kararnameyle olur.\n\nSandalyeler seçim sonuçlarından, ülkenin seçim sistemine göre dağıtılır. Muhalefet çoğunluğu bulursa kendi kanun tekliflerini de geçirebilir."
+    },
+    "law": {
+      "title": "Kanun",
+      "text": "Meclisin oyuyla değişen bir politika. Tasarı önce görüşülür, sonra oylanır. Hükümetin bloğu genellikle hükümetin tasarısına evet der; diğer bloklar kendi görüşlerine, seçmenlerine ve bütçeye bakarak oy verir. Lider, geçmeyecek bir tasarıyı sunmaz."
+    },
+    "decree": {
+      "title": "Kararname",
+      "text": "Yürütmenin meclise sormadan aldığı karar. Bir hafta içinde yürürlüğe girer. Meclisi olmayan ya da yalnızca danışma meclisi olan ülkelerde her karar böyle alınır."
+    },
+    "consultation": {
+      "title": "Danışma",
+      "text": "Danışma meclisi tasarıyı görüşür, sonra karar yürürlüğe girer. Görüşme zaman alır ama meclis kararı engelleyemez."
+    },
+    "veto": {
+      "title": "Veto",
+      "text": "Cumhurbaşkanının, kralın ya da dini liderin, meclisin kendi başına geçirdiği bir kanunu reddetmesi. Kanun 30 gün onay bekler; veto edilmezse yürürlüğe girer. Meclis yeterince büyük bir çoğunlukla geçirdiyse veto edilemez.\n\nVeto bedelsiz değildir: halkın hükümete güveni biraz düşer."
+    },
+    "council": {
+      "title": "Denetim kurulu",
+      "text": "Kanunları kendi görüşüne göre denetleyen atanmış kurul, örneğin İran'daki Anayasayı Koruyucular Konseyi. Görüşüne aykırı bir kanunu, meclis kabul etmiş olsa bile durdurur."
+    },
+    "court": {
+      "title": "Mahkemeler",
+      "text": "Bağımsız mahkemeler, hakları kısan bir değişikliği iptal edebilir. Mahkemeler ne kadar bağımsızsa ve değişiklik hakları ne kadar kısıyorsa, iptal olasılığı o kadar yüksektir."
+    },
+    "bills": {
+      "title": "Gündemdeki tasarılar",
+      "text": "Yolda olan değişiklikler: görüşülen, oylanmayı bekleyen ya da onay bekleyen. Bir politika hakkında aynı anda tek tasarı olabilir."
     }
   }
 }

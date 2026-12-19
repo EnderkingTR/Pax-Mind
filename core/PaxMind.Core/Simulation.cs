@@ -18,6 +18,9 @@ public sealed record SimulationOptions
 
     /// <summary>Start with the game's systems (public opinion...). Tests of the pipeline itself turn it off.</summary>
     public bool StandardSystems { get; init; } = true;
+
+    /// <summary>Blocs in the legislature submit bills of their own (§6.13). Tests that need a country left alone turn it off.</summary>
+    public bool BlocBills { get; init; } = true;
 }
 
 /// <summary>
@@ -64,6 +67,7 @@ public sealed class Simulation
             AddSystem(new ElectionSystem());
             AddSystem(new StabilitySystem());
             AddSystem(new MemorySystem());
+            AddSystem(new LegislatureSystem(_options.BlocBills));
         }
     }
 

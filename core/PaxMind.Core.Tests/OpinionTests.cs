@@ -1,6 +1,7 @@
 using PaxMind.Core.Commands;
 using PaxMind.Core.Modifiers;
 using PaxMind.Core.People;
+using PaxMind.Core.Politics;
 using PaxMind.Core.Systems;
 
 namespace PaxMind.Core.Tests;
@@ -9,7 +10,7 @@ public class OpinionTests
 {
     private static int Country(string tag) => TestMap.Get().CountryIndex(tag);
 
-    private static Simulation NewSim() => new(TestMap.NewWorld(), 7, new SimulationOptions { Parallel = false, KeepJournal = true });
+    private static Simulation NewSim() => new(TestMap.NewWorld(), 7, new SimulationOptions { Parallel = false, KeepJournal = true, BlocBills = false });
 
     private static void Run(Simulation sim, int days)
     {
@@ -58,6 +59,8 @@ public class OpinionTests
         var with = NewSim();
         var without = NewSim();
         with.Commands.Submit(tur, new SetPolicy("social_media_limits", true));
+        Run(with, Legislatures.DecreeDays + 1); // a decree takes a week
+        Run(without, Legislatures.DecreeDays + 1);
         Run(with, 7);
         Run(without, 7);
         double weekOne = ApprovalOf(without.World, tur, AgeBand.From18To29) - ApprovalOf(with.World, tur, AgeBand.From18To29);
@@ -81,9 +84,10 @@ public class OpinionTests
     {
         int tur = Country("TUR");
         var sim = NewSim();
+        sim.Commands.Submit(tur, new SetPolicy("anti_corruption", true));
+        Run(sim, Legislatures.DecreeDays + 1);
         double trust0 = sim.World.Society.Mean(tur, Opinion.Trust);
         double approval0 = sim.World.Society.MeanApproval(tur);
-        sim.Commands.Submit(tur, new SetPolicy("anti_corruption", true));
         Run(sim, 28);
         double trustGain = sim.World.Society.Mean(tur, Opinion.Trust) - trust0;
         double target = PublicOpinion.Target(sim.World, tur, Stat.Trust, CellSelector.All) - trust0;
@@ -100,7 +104,7 @@ public class OpinionTests
         sim.Commands.Submit(tur, new SetPolicy("fuel_subsidy", true));
         Run(sim, 200);
         sim.Commands.Submit(tur, new SetPolicy("fuel_subsidy", false));
-        Run(sim, 1);
+        Run(sim, Legislatures.DecreeDays + 1);
         var mods = sim.World.Modifiers.Of(tur);
         Assert.DoesNotContain(mods, m => m.Source == "policy:fuel_subsidy");
         Assert.Contains(mods, m => m.Source == "policy-removed:fuel_subsidy");
@@ -124,18 +128,24 @@ public class OpinionTests
         sim.Commands.Submit(offMap, new SetPolicy("wage_support", true));
         sim.Tick();
         Assert.Equal([false, false, true, false, false], sim.Journal.Select(r => r.Result.Accepted));
-        Assert.True(sim.World.Politics.PolicyActive(tur, sim.World.Politics.Definition.FindPolicy("wage_support")!.Index));
+        Assert.Equal(["no such policy", "already at that level", null, "a bill on it is on its way", "the issuer has no government"],
+            sim.Journal.Select(r => r.Result.Reason));
+        // a law: on its way, not in force yet
+        int wage = sim.World.Politics.Definition.FindPolicy("wage_support")!.Index;
+        Assert.False(sim.World.Politics.PolicyActive(tur, wage));
+        Assert.Equal(Route.Law, sim.World.Politics.PendingBill(tur, wage)!.Route);
+        sim.Commands.Submit(tur, new SetPolicy("wage_support", 5));
+        sim.Tick();
+        Assert.Equal("no such level", sim.Journal[^1].Result.Reason);
     }
 
     [Fact]
     public void An_effect_on_a_group_reaches_only_countries_that_have_it()
     {
-        var sim = NewSim();
-        sim.Commands.Submit(Country("TUR"), new SetPolicy("refugee_returns", true));
-        sim.Commands.Submit(Country("GRC"), new SetPolicy("refugee_returns", true));
-        sim.Tick();
-        var tur = sim.World.Modifiers.Of(Country("TUR"));
-        var grc = sim.World.Modifiers.Of(Country("GRC"));
+        var w = TestMap.NewWorld();
+        var returns = w.Politics.Definition.FindPolicy("refugee_returns")!;
+        var tur = SetPolicy.ModifiersAfter(w, Country("TUR"), returns, 1, 0);
+        var grc = SetPolicy.ModifiersAfter(w, Country("GRC"), returns, 1, 0);
         int syrian = TestMap.Society().For(Country("TUR"))!.Identities.ToList().FindIndex(g => g.Key == "syrian");
         Assert.Contains(tur, m => m.Target.Identity == 1 << syrian);
         Assert.Contains(grc, m => m.Target.Identity == 0);

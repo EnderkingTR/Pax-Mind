@@ -1,0 +1,134 @@
+# How decisions are made in every playable country on 1 January 2027 (TASARIM.md §6.13).
+# build.py checks this file and adds it to game/assets/politics/politics.json.
+#
+# DRAFT, to be reviewed. Seat counts are real totals; the rest are simplifications.
+#
+# legislature
+#   name, name_tr  the chamber that passes laws (the lower one where there are two)
+#   seats          total seats
+#   system         pr (seats in proportion to votes, d'Hondt) | majoritarian (winner's bonus:
+#                  cube rule) | mixed (half of each)
+#   threshold      share of the vote a bloc needs to win any seat under pr
+#   role           full: a policy that needs a law must pass a vote here
+#                  advisory: the chamber is heard, which takes time, but cannot block
+#                  none: no chamber; everything is decided by decree
+#   debate         days from a bill's submission to its vote
+# veto             the executive may refuse a bill passed by the legislature; override = share of
+#                  seats that passes it anyway (1 = it cannot be overridden). Left out: no veto.
+# council          a body that checks every law and decree against its own views (Iran's Guardian
+#                  Council): name, name_tr, ideology [economy, values, authority]
+#
+# The constitutional court is not listed: every country's courts may annul a decision that cuts
+# rights, more often the freer they are (regime.courts in politics_2027.toml).
+
+[TUR]
+legislature = { name = "Grand National Assembly", name_tr = "TBMM", seats = 600, system = "pr", threshold = 0.07, role = "full", debate = 30 }
+veto = { override = 0.5 }  # the president returns a law; an absolute majority passes it again
+
+[IRN]
+legislature = { name = "Islamic Consultative Assembly", name_tr = "Meclis-i Şura", seats = 290, system = "majoritarian", role = "full", debate = 45 }
+veto = { override = 1.0 }  # the Supreme Leader's word is final
+council = { name = "Guardian Council", name_tr = "Anayasayı Koruyucular Konseyi", ideology = [-0.4, -0.9, -0.8] }
+
+[EGY]
+legislature = { name = "House of Representatives", name_tr = "Temsilciler Meclisi", seats = 596, system = "majoritarian", role = "full", debate = 30 }
+veto = { override = 0.67 }
+
+[GRC]
+legislature = { name = "Hellenic Parliament", name_tr = "Yunan Parlamentosu", seats = 300, system = "mixed", threshold = 0.03, role = "full", debate = 45 }
+
+[ISR]
+legislature = { name = "Knesset", name_tr = "Knesset", seats = 120, system = "pr", threshold = 0.0325, role = "full", debate = 60 }
+
+[ALB]
+legislature = { name = "Parliament", name_tr = "Arnavutluk Meclisi", seats = 140, system = "pr", threshold = 0.01, role = "full", debate = 30 }
+veto = { override = 0.5 }
+
+[BIH]
+legislature = { name = "Parliamentary Assembly", name_tr = "Parlamento Meclisi", seats = 42, system = "pr", threshold = 0.03, role = "full", debate = 90 }
+
+[BGR]
+legislature = { name = "National Assembly", name_tr = "Millet Meclisi", seats = 240, system = "pr", threshold = 0.04, role = "full", debate = 45 }
+veto = { override = 0.5 }
+
+[HRV]
+legislature = { name = "Sabor", name_tr = "Sabor", seats = 151, system = "pr", threshold = 0.05, role = "full", debate = 45 }
+
+[KOS]
+legislature = { name = "Assembly", name_tr = "Kosova Meclisi", seats = 120, system = "pr", threshold = 0.05, role = "full", debate = 45 }
+
+[MKD]
+legislature = { name = "Assembly", name_tr = "Sobranie", seats = 120, system = "pr", threshold = 0.0, role = "full", debate = 45 }
+veto = { override = 0.5 }
+
+[MDA]
+legislature = { name = "Parliament", name_tr = "Moldova Parlamentosu", seats = 101, system = "pr", threshold = 0.05, role = "full", debate = 45 }
+veto = { override = 0.5 }
+
+[TRN]
+legislature = { name = "Supreme Council", name_tr = "Yüksek Konsey", seats = 33, system = "majoritarian", role = "full", debate = 30 }
+veto = { override = 0.67 }
+
+[MNE]
+legislature = { name = "Parliament", name_tr = "Karadağ Meclisi", seats = 81, system = "pr", threshold = 0.03, role = "full", debate = 45 }
+veto = { override = 0.5 }
+
+[ROU]
+legislature = { name = "Chamber of Deputies", name_tr = "Temsilciler Meclisi", seats = 331, system = "pr", threshold = 0.05, role = "full", debate = 60 }
+veto = { override = 0.5 }
+
+[SRB]
+legislature = { name = "National Assembly", name_tr = "Millet Meclisi", seats = 250, system = "pr", threshold = 0.03, role = "full", debate = 30 }
+veto = { override = 0.5 }
+
+[SVN]
+legislature = { name = "National Assembly", name_tr = "Ulusal Meclis", seats = 90, system = "pr", threshold = 0.04, role = "full", debate = 45 }
+
+[CYP]
+legislature = { name = "House of Representatives", name_tr = "Temsilciler Meclisi", seats = 56, system = "pr", threshold = 0.036, role = "full", debate = 45 }
+veto = { override = 0.5 }
+
+[CYN]
+legislature = { name = "Assembly of the Republic", name_tr = "Cumhuriyet Meclisi", seats = 50, system = "pr", threshold = 0.05, role = "full", debate = 30 }
+veto = { override = 0.5 }
+
+[IRQ]
+legislature = { name = "Council of Representatives", name_tr = "Temsilciler Konseyi", seats = 329, system = "pr", threshold = 0.0, role = "full", debate = 60 }
+
+[SYR]
+legislature = { name = "People's Assembly", name_tr = "Halk Meclisi", seats = 210, system = "majoritarian", role = "advisory", debate = 30 }
+
+[LBN]
+legislature = { name = "Parliament", name_tr = "Lübnan Meclisi", seats = 128, system = "pr", threshold = 0.0, role = "full", debate = 60 }
+veto = { override = 0.5 }
+
+[JOR]
+legislature = { name = "House of Representatives", name_tr = "Temsilciler Meclisi", seats = 138, system = "pr", threshold = 0.025, role = "full", debate = 45 }
+veto = { override = 0.67 }  # the King's assent; two thirds of both houses override
+
+[PSE]
+legislature = { name = "Legislative Council", name_tr = "Yasama Konseyi", seats = 132, system = "mixed", threshold = 0.02, role = "none", debate = 30 }  # not met since 2007
+
+[YEM]
+legislature = { name = "House of Representatives", name_tr = "Temsilciler Meclisi", seats = 301, system = "majoritarian", role = "none", debate = 30 }
+
+[SNA]
+legislature = { name = "House of Representatives", name_tr = "Temsilciler Meclisi", seats = 301, system = "majoritarian", role = "advisory", debate = 20 }
+
+[SAU]
+legislature = { name = "Consultative Assembly", name_tr = "Şura Meclisi", seats = 150, system = "majoritarian", role = "advisory", debate = 30 }
+
+[KWT]
+legislature = { name = "National Assembly", name_tr = "Millet Meclisi", seats = 50, system = "majoritarian", role = "none", debate = 30 }  # suspended since May 2024
+
+[QAT]
+legislature = { name = "Consultative Assembly", name_tr = "Şura Meclisi", seats = 45, system = "majoritarian", role = "advisory", debate = 30 }
+
+[ARE]
+legislature = { name = "Federal National Council", name_tr = "Federal Ulusal Konsey", seats = 40, system = "majoritarian", role = "advisory", debate = 30 }
+
+[OMN]
+legislature = { name = "Consultative Assembly", name_tr = "Şura Meclisi", seats = 86, system = "majoritarian", role = "advisory", debate = 30 }
+
+[BHR]
+legislature = { name = "Council of Representatives", name_tr = "Temsilciler Konseyi", seats = 40, system = "majoritarian", role = "advisory", debate = 30 }

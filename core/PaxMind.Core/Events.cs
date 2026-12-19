@@ -2,8 +2,22 @@ namespace PaxMind.Core;
 
 public enum EventKind
 {
+    /// <summary>A policy went up a level (a switch went on). Subject: see <see cref="Commands.PolicyChanges.Subject"/>.</summary>
     PolicyEnacted,
+    /// <summary>A policy went down a level (a switch went off).</summary>
     PolicyRepealed,
+    /// <summary>A bill went to the legislature, or a policy to an advisory chamber for a hearing (§6.13).</summary>
+    BillSubmitted,
+    /// <summary>The legislature voted a bill down.</summary>
+    BillRejected,
+    /// <summary>The legislature passed a bill the executive did not propose; it waits for signature.</summary>
+    BillPassed,
+    /// <summary>The executive vetoed a bill.</summary>
+    BillVetoed,
+    /// <summary>A council (Iran's Guardian Council) blocked a law.</summary>
+    BillBlocked,
+    /// <summary>The courts annulled a change that cut rights.</summary>
+    CourtAnnulled,
     /// <summary>An election was held; Subject is the winning bloc's key.</summary>
     Election,
     /// <summary>The government changed hands; Subject is the new government bloc's key.</summary>

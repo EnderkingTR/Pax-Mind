@@ -68,7 +68,10 @@ public sealed class PoliticsTable
     private readonly Leader?[] _leaders;
     private readonly bool[] _monarch;
     private readonly bool[] _has;
-    private readonly bool[] _policyOn;     // country * policy count
+    private readonly int[] _policyLevel;   // country * policy count
+    private readonly int[][] _seats;        // per country, per bloc
+    private readonly List<Bill>[] _bills;   // per country, by id
+    private readonly int[] _nextBill;
     private readonly int[] _policyChanged; // country * policy count: day of the last change
     private readonly int[] _government;    // bloc in power, or -1 where no blocs are modelled
     private readonly int[] _nextElection;  // day, or int.MaxValue
@@ -85,7 +88,17 @@ public sealed class PoliticsTable
         Definition = def;
         var map = def.Map;
         int n = map.CountryCount;
-        _policyOn = new bool[n * def.Policies.Count];
+        _policyLevel = new int[n * def.Policies.Count];
+        for (int c = 0; c < n; c++)
+            foreach (var p in def.Policies) _policyLevel[c * def.Policies.Count + p.Index] = p.StartLevel(c);
+        _seats = new int[n][];
+        _bills = new List<Bill>[n];
+        _nextBill = new int[n];
+        for (int c = 0; c < n; c++)
+        {
+            _seats[c] = new int[def.For(c)?.Blocs.Count ?? 0];
+            _bills[c] = [];
+        }
         _policyChanged = new int[n * def.Policies.Count];
         Array.Fill(_policyChanged, -PolicyCooldownDays);
         RegimeArr = new double[n * 4];
@@ -243,8 +256,33 @@ public sealed class PoliticsTable
         _leaders[country] = leader;
     }
 
-    /// <summary>True if the country has the policy (index into <see cref="PoliticsDefinition.Policies"/>) in force.</summary>
-    public bool PolicyActive(int country, int policy) => _policyOn[country * Definition.Policies.Count + policy];
+    /// <summary>The level a policy (index into <see cref="PoliticsDefinition.Policies"/>) is at in a country.</summary>
+    public int PolicyLevel(int country, int policy) => _policyLevel[country * Definition.Policies.Count + policy];
+
+    /// <summary>True if the policy is above its lowest level: a switch that is on.</summary>
+    public bool PolicyActive(int country, int policy) => PolicyLevel(country, policy) > 0;
+
+    /// <summary>Seats per bloc in the legislature (§6.13); empty where no blocs are modelled.</summary>
+    public IReadOnlyList<int> Seats(int country) => _seats[country];
+
+    internal void SetSeats(int country, int[] seats) => _seats[country] = seats;
+
+    /// <summary>Bills and decrees on their way, oldest first.</summary>
+    public IReadOnlyList<Bill> Bills(int country) => _bills[country];
+
+    /// <summary>The bill on a policy that is on its way, if any: one at a time per policy.</summary>
+    public Bill? PendingBill(int country, int policy) => _bills[country].Find(b => b.Policy == policy);
+
+    internal Bill AddBill(int country, int policy, int level, int proposer, Route route, int day, int due, Motive motive, double misjudged)
+    {
+        var bill = new Bill(++_nextBill[country], policy, level, proposer, route, day, due, BillStage.Pending, motive, misjudged);
+        _bills[country].Add(bill);
+        return bill;
+    }
+
+    internal void ReplaceBill(int country, Bill bill) => _bills[country][_bills[country].FindIndex(b => b.Id == bill.Id)] = bill;
+
+    internal void RemoveBill(int country, int id) => _bills[country].RemoveAll(b => b.Id == id);
 
     /// <summary>Day the policy last changed; negative if never.</summary>
     public int PolicyChangedDay(int country, int policy) => _policyChanged[country * Definition.Policies.Count + policy];
@@ -252,9 +290,9 @@ public sealed class PoliticsTable
     /// <summary>True if the cool-down since the last change is over.</summary>
     public bool CanChangePolicy(int country, int policy, int day) => day - PolicyChangedDay(country, policy) >= PolicyCooldownDays;
 
-    internal void SetPolicy(int country, int policy, bool on, int day)
+    internal void SetPolicy(int country, int policy, int level, int day)
     {
-        _policyOn[country * Definition.Policies.Count + policy] = on;
+        _policyLevel[country * Definition.Policies.Count + policy] = level;
         _policyChanged[country * Definition.Policies.Count + policy] = day;
     }
 
@@ -265,7 +303,22 @@ public sealed class PoliticsTable
         foreach (double v in EliteLoyaltyArr) h.Add(v);
         foreach (double v in EliteBaseArr) h.Add(v);
         foreach (int d in _actionDay) h.Add(d);
-        foreach (bool on in _policyOn) h.Add(on ? 1 : 0);
+        foreach (int l in _policyLevel) h.Add(l);
+        foreach (var seats in _seats)
+            foreach (int s in seats) h.Add(s);
+        foreach (var bills in _bills)
+        {
+            h.Add(bills.Count);
+            foreach (var b in bills)
+            {
+                h.Add(b.Id);
+                h.Add(b.Policy);
+                h.Add(b.Level);
+                h.Add(b.Proposer);
+                h.Add(b.Due);
+                h.Add((int)b.Stage);
+            }
+        }
         foreach (int d in _policyChanged) h.Add(d);
         foreach (int g in _government) h.Add(g);
         foreach (int d in _nextElection) h.Add(d);

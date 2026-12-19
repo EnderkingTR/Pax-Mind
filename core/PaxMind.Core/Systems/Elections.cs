@@ -88,6 +88,7 @@ public static class Elections
         var start = world.Map.StartDate;
         int next = start.AddDays(world.Day).AddYears(rule.TermYears).DayNumber - start.DayNumber;
         pol.RecordElection(country, new ElectionResult(world.Day, votes, announced, turnout, winner, government, changed), next);
+        BlocBills.Elect(world, country, announced);
         world.Events.Post(country, new WorldEvent(world.Day, country, EventKind.Election, def.Blocs[winner].Key, Motive.None));
 
         // a result bent towards the government angers people (§6.11): the more it was bent, the more

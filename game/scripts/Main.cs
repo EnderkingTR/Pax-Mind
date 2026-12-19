@@ -47,7 +47,13 @@ public partial class Main : Node2D
     private RichTextLabel _info = null!;
     private RichTextLabel _policies = null!;
     private PanelContainer _policyPanel = null!;
+    private PanelContainer _newsPanel = null!;
     private readonly HashSet<string> _pendingPolicies = [];
+    // panels the player closed, and the toolbar buttons that open them again
+    private readonly HashSet<string> _closed = [];
+    private readonly Dictionary<string, Button> _panelButtons = [];
+    // what the policy panel shows: "meclis", "eylemler" or a policy area's key
+    private string _area = "";
     private int _protestWeek = -1;
     private RichTextLabel _news = null!;
     private long _newsSeen = -1;
@@ -118,6 +124,7 @@ public partial class Main : Node2D
 
         BuildUi();
         UpdateClockUi();
+        UpdatePanels();
         ShowSelection();
         HandleDebugArgs(camera);
     }
@@ -152,6 +159,8 @@ public partial class Main : Node2D
     ///   --tip=key          show the explanation of a glossary term (for screenshots)
     ///   --policy=TAG:key   switch a policy on for a country at start (e.g. TUR:social_media_limits)
     ///   --tab=name         open a tab of the left panel: il, yonetim, halk, kamuoyu, ekonomi
+    ///   --area=key         open a view of the policy panel: meclis, eylemler or a policy area (economy, media...)
+    ///   --closed=a,b       close panels: info, policies, news
     ///   --shot=path.png    save a screenshot after a few frames and quit
     /// </summary>
     private async void HandleDebugArgs(MapCamera camera)
@@ -205,6 +214,15 @@ public partial class Main : Node2D
                 var v = arg["--policy=".Length..].Split(':');
                 _sim.Commands.Submit(Def.CountryIndex(v[0]), new SetPolicy(v[1], true));
             }
+            else if (arg.StartsWith("--area="))
+            {
+                _area = arg["--area=".Length..];
+            }
+            else if (arg.StartsWith("--closed="))
+            {
+                foreach (string panel in arg["--closed=".Length..].Split(',')) _closed.Add(panel);
+                UpdatePanels();
+            }
             else if (arg.StartsWith("--shot="))
             {
                 shot = arg["--shot=".Length..];
@@ -250,8 +268,9 @@ public partial class Main : Node2D
         _infoPanel.AddChild(column);
         // fixed widths: a label laid out before it has a width measures one letter per line
         _header = InfoLabel();
-        _header.CustomMinimumSize = new Vector2(512, 0);
-        column.AddChild(_header);
+        _header.CustomMinimumSize = new Vector2(480, 0);
+        _header.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        column.AddChild(WithClose(_header, "info"));
         _tabRow = new HBoxContainer();
         _tabRow.AddThemeConstantOverride("separation", 4);
         column.AddChild(_tabRow);
@@ -284,7 +303,9 @@ public partial class Main : Node2D
         _policies.MetaHoverStarted += meta => ShowTip(meta.AsString());
         _policies.MetaHoverEnded += _ => _tip.Visible = false;
         _policies.MetaClicked += meta => TogglePolicy(meta.AsString());
-        _policyPanel.AddChild(_policies);
+        _policies.CustomMinimumSize = new Vector2(400, 0);
+        _policies.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _policyPanel.AddChild(WithClose(_policies, "policies"));
 
         // explanation of the term under the mouse (TASARIM.md §12.1)
         _tip = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -305,15 +326,16 @@ public partial class Main : Node2D
         hoverPanel.AddChild(_hover);
 
         // latest decisions of all governments, bottom right
-        var newsPanel = new PanelContainer { CustomMinimumSize = new Vector2(480, 0) };
-        newsPanel.AddThemeStyleboxOverride("panel", PanelStyle());
-        newsPanel.AnchorLeft = newsPanel.AnchorRight = newsPanel.AnchorTop = newsPanel.AnchorBottom = 1;
-        newsPanel.GrowHorizontal = newsPanel.GrowVertical = Control.GrowDirection.Begin;
-        newsPanel.OffsetRight = newsPanel.OffsetBottom = -16;
-        layer.AddChild(newsPanel);
+        _newsPanel = new PanelContainer { CustomMinimumSize = new Vector2(480, 0) };
+        _newsPanel.AddThemeStyleboxOverride("panel", PanelStyle());
+        _newsPanel.AnchorLeft = _newsPanel.AnchorRight = _newsPanel.AnchorTop = _newsPanel.AnchorBottom = 1;
+        _newsPanel.GrowHorizontal = _newsPanel.GrowVertical = Control.GrowDirection.Begin;
+        _newsPanel.OffsetRight = _newsPanel.OffsetBottom = -16;
+        layer.AddChild(_newsPanel);
         _news = InfoLabel();
-        _news.CustomMinimumSize = new Vector2(452, 0);
-        newsPanel.AddChild(_news);
+        _news.CustomMinimumSize = new Vector2(420, 0);
+        _news.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _newsPanel.AddChild(WithClose(_news, "news"));
 
         // date and speed, top right
         var clockPanel = new PanelContainer();
@@ -327,6 +349,15 @@ public partial class Main : Node2D
         row.AddThemeConstantOverride("separation", 6);
         clockPanel.AddChild(row);
 
+        // panel toggles: a closed panel opens again from here (sizes and places come with the art pass)
+        foreach (var (panel, title, hint) in new[] { ("info", "Bilgi", "Sol panel (B)"), ("policies", "Politika", "Politika ve meclis paneli (P)"), ("news", "Haber", "Son kararlar (H)") })
+        {
+            var b = ClockButton(title, () => SetPanel(panel, _closed.Contains(panel)));
+            b.TooltipText = hint;
+            _panelButtons[panel] = b;
+            row.AddChild(b);
+        }
+        row.AddChild(new VSeparator());
         _date = new Label { Text = FormatDate(World.Today), CustomMinimumSize = new Vector2(150, 0) };
         _date.AddThemeColorOverride("font_color", Ink);
         row.AddChild(_date);
@@ -362,6 +393,42 @@ public partial class Main : Node2D
         label.MetaHoverStarted += meta => ShowTip(meta.AsString());
         label.MetaHoverEnded += _ => _tip.Visible = false;
         return label;
+    }
+
+    /// <summary>A panel's content with a close button at its top right.</summary>
+    private HBoxContainer WithClose(Control content, string panel)
+    {
+        var row = new HBoxContainer();
+        row.AddChild(content);
+        var close = ClockButton("×", () => SetPanel(panel, false));
+        close.TooltipText = "Kapat";
+        close.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
+        close.AddThemeColorOverride("font_color", InkFaint);
+        close.AddThemeColorOverride("font_hover_color", Ink);
+        row.AddChild(close);
+        return row;
+    }
+
+    private bool IsOpen(string panel) => !_closed.Contains(panel);
+
+    private void SetPanel(string panel, bool open)
+    {
+        if (open) _closed.Remove(panel);
+        else _closed.Add(panel);
+        _tip.Visible = false;
+        UpdatePanels();
+    }
+
+    private void UpdatePanels()
+    {
+        _infoPanel.Visible = IsOpen("info");
+        _newsPanel.Visible = IsOpen("news");
+        ShowPolicies();
+        foreach (var (panel, b) in _panelButtons)
+        {
+            b.AddThemeColorOverride("font_color", IsOpen(panel) ? Ink : InkFaint);
+            b.AddThemeColorOverride("font_hover_color", Ink);
+        }
     }
 
     private void OpenTab(InfoTab tab)
@@ -402,12 +469,24 @@ public partial class Main : Node2D
         {
             if (_politics.FindPolicy(key["policy:".Length..]) is not { } policy) return;
             int country = _selected == 0 ? -1 : World.Provinces.Owner(_selected);
-            string how = country == _player ? "Açmak ya da kapatmak için tıkla."
+            string how = country == _player ? "Değiştirmek için alttaki seviyelerden birine tıkla."
                 : _player < 0 ? "Bir ülke seçip oynamaya başlayınca onun politikalarını değiştirebilirsin."
                 : "Bu ülkeyi yapay zekâ yönetiyor.";
-            string cost = policy.Cost > 0 ? $"Yıllık maliyet: GSYİH'ye oranla %{Dec(policy.Cost)}." : "Bütçeye maliyeti yok.";
-            if (policy.Growth != 0) cost += $" Büyümeye etkisi: {(policy.Growth > 0 ? "+" : "−")}{Dec(Math.Abs(policy.Growth))} puan.";
-            _tipText.Text = $"{policy.NameTr}\n\n{policy.NoteTr}\n\n{cost}\n\n{how}";
+            var levels = new StringBuilder("Yıllık maliyet, GSYİH'ye oranla:");
+            for (int i = 0; i < policy.Levels.Count; i++)
+            {
+                var l = policy.Levels[i];
+                levels.Append($"\n  {LevelName(policy, i)}: %{Dec(l.Cost)}");
+                if (l.Growth != 0) levels.Append($", büyüme {(l.Growth > 0 ? "+" : "−")}{Dec(Math.Abs(l.Growth))} puan");
+            }
+            string route = country < 0 || _politics.For(country) is not { } def ? ""
+                : Legislatures.RouteOf(def, policy) switch
+                {
+                    Route.Law => $"\n\nKanunla değişir: {def.Institutions.Legislature.NameTr} {def.Institutions.Legislature.Debate} gün görüşür, sonra oylar.",
+                    Route.Consultation => $"\n\n{def.Institutions.Legislature.NameTr} {def.Institutions.Legislature.Debate} gün görüşür; engelleyemez.",
+                    _ => $"\n\nKararnameyle değişir: {Legislatures.DecreeDays} gün içinde yürürlüğe girer.",
+                };
+            _tipText.Text = $"{policy.NameTr}\n\n{policy.NoteTr}\n\n{levels}\n\nBaşlangıçtaki seviye bütçeye zaten işlemiş; etkiler ondan farka göre hesaplanır.{route}\n\n{how}";
         }
         else if (_terms.Get(key) is { } term) _tipText.Text = $"{term.Title}\n\n{term.Text}";
         else return;
@@ -443,6 +522,10 @@ public partial class Main : Node2D
     {
         switch (e)
         {
+            case InputEventKey { Pressed: true, Echo: false } key when key.Keycode is Key.B or Key.P or Key.H:
+                string panel = key.Keycode switch { Key.B => "info", Key.P => "policies", _ => "news" };
+                SetPanel(panel, _closed.Contains(panel));
+                break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true }:
                 _selected = ProvinceUnderMouse();
                 _material.SetShaderParameter("selected_id", _selected);
@@ -517,26 +600,26 @@ public partial class Main : Node2D
     private void ShowPolicies()
     {
         int country = _selected == 0 ? -1 : World.Provinces.Owner(_selected);
-        _policyPanel.Visible = country >= 0 && World.Politics.Has(country) && _politics.Policies.Count > 0;
+        _policyPanel.Visible = IsOpen("policies") && country >= 0 && World.Politics.Has(country) && _politics.Policies.Count > 0;
         if (!_policyPanel.Visible) return;
         string faint = InkFaint.ToHtml(false);
         var sb = new StringBuilder();
         sb.Append(T("policies", "Politikalar")).Append(" — ").Append(Esc(CountryName(country))).Append('\n');
         sb.Append($"[color=#{faint}]").Append(country == _player ? "senin ülken" : "yapay zekâ yönetiyor").Append("[/color]\n");
-        foreach (var p in _politics.Policies)
+        // views: the legislature, the player's actions, then the policy areas
+        var views = new List<(string Key, string Name)> { ("meclis", "Meclis") };
+        if (country == _player) views.Add(("eylemler", "Eylemler"));
+        views.AddRange(_politics.Areas.Select(a => (a.Key, a.NameTr)));
+        if (!views.Any(v => v.Key == _area)) _area = _politics.Areas.Count > 0 ? _politics.Areas[0].Key : "meclis";
+        sb.Append(string.Join(" · ", views.Select(v => v.Key == _area
+            ? $"[u]{Esc(v.Name)}[/u]"
+            : $"[url=area:{v.Key}][color=#{faint}]{Esc(v.Name)}[/color][/url]"))).Append("\n\n");
+        switch (_area)
         {
-            bool on = World.Politics.PolicyActive(country, p.Index);
-            int wait = World.Politics.PolicyChangedDay(country, p.Index) + PoliticsTable.PolicyCooldownDays - World.Day;
-            string state = _pendingPolicies.Contains(p.Key) && country == _player ? "sırada"
-                : wait > 0 ? (on ? "yürürlükte, " : "") + $"{wait} gün değişemez"
-                : on ? "yürürlükte" : "";
-            string color = on ? Ink.ToHtml(false) : InkFaint.ToHtml(false);
-            sb.Append($"  [url=policy:{p.Key}][color=#{color}]{Esc(p.NameTr)}[/color][/url]");
-            if (p.Cost > 0) sb.Append($" [color=#{faint}]%{Dec(p.Cost)}[/color]");
-            if (state != "") sb.Append($"  [color=#{InkFaint.ToHtml(false)}]{state}[/color]");
-            sb.Append('\n');
+            case "meclis": DescribeLegislature(sb, country); break;
+            case "eylemler": DescribeActions(sb, country); break;
+            default: DescribeArea(sb, country, _area); break;
         }
-        if (country == _player) DescribeActions(sb, country);
         if (_player < 0 && Def.Countries[country].Playable)
             sb.Append($"\n[url=play:{country}]» Bu ülkeyle oyna[/url]");
         _policies.Text = sb.ToString().TrimEnd('\n');
@@ -555,7 +638,6 @@ public partial class Main : Node2D
             if (wait > 0) return $"[color=#{faint}]{label} ({wait} gün)[/color]";
             return $"[url=action:{key}]{label}[/url]";
         }
-        sb.Append('\n').Append(T("actions", "Eylemler")).Append('\n');
         foreach (var a in _politics.Actions)
         {
             sb.Append($"  {T(a.Key, a.NameTr)}");
@@ -594,8 +676,15 @@ public partial class Main : Node2D
 
     private string EventText(WorldEvent e) => e.Kind switch
     {
-        EventKind.PolicyEnacted => $"{Esc(PolicyName(e.Subject))} yürürlüğe kondu",
-        EventKind.PolicyRepealed => $"{Esc(PolicyName(e.Subject))} kaldırıldı",
+        EventKind.PolicyEnacted or EventKind.PolicyRepealed => PolicyChangeText(e),
+        EventKind.BillSubmitted => PolicyChanges.Parse(e.Subject).Bloc is { } bloc
+            ? $"{Esc(BlocName(e.Country, bloc))} kanun teklifi verdi: {ChangeName(e.Subject)}"
+            : $"tasarı meclise sunuldu: {ChangeName(e.Subject)}",
+        EventKind.BillPassed => $"meclis kabul etti, onay bekliyor: {ChangeName(e.Subject)}{ProposedBy(e.Country, e.Subject)}",
+        EventKind.BillRejected => $"meclis reddetti: {ChangeName(e.Subject)}{ProposedBy(e.Country, e.Subject)}",
+        EventKind.BillVetoed => $"veto edildi: {ChangeName(e.Subject)}{ProposedBy(e.Country, e.Subject)}",
+        EventKind.BillBlocked => $"{Esc(_politics.For(e.Country)?.Institutions.Council?.NameTr ?? "konsey")} durdurdu: {ChangeName(e.Subject)}",
+        EventKind.CourtAnnulled => $"mahkeme iptal etti: {ChangeName(e.Subject)}",
         EventKind.Election => $"seçimde {Esc(BlocName(e.Country, e.Subject))} birinci",
         EventKind.GovernmentChanged => $"iktidar değişti, {Esc(BlocName(e.Country, e.Subject))} göreve başladı",
         EventKind.ActionTaken => ActionText(e.Subject),
@@ -605,6 +694,15 @@ public partial class Main : Node2D
             : $"kitlesel gösteriler hükümeti devirdi, {Esc(BlocName(e.Country, e.Subject))} yönetimi devraldı",
         _ => e.Subject,
     };
+
+    private string PolicyChangeText(WorldEvent e)
+    {
+        var (key, level, _) = PolicyChanges.Parse(e.Subject);
+        string by = ProposedBy(e.Country, e.Subject);
+        if (_politics.FindPolicy(key) is not { } p) return Esc(e.Subject);
+        if (p.IsSwitch) return $"{Esc(p.NameTr)} {(level > 0 ? "yürürlüğe girdi" : "kaldırıldı")}{by}";
+        return $"{Esc(p.NameTr)} {(e.Kind == EventKind.PolicyEnacted ? "artırıldı" : "azaltıldı")}: {Esc(LevelName(p, Math.Clamp(level, 0, p.Levels.Count - 1)))}{by}";
+    }
 
     private static string EliteWho(string key)
         => Enum.TryParse<EliteKind>(key, ignoreCase: true, out var k) ? EliteNames[k].ToLowerInvariant() switch
@@ -652,7 +750,123 @@ public partial class Main : Node2D
         sb.Append('\n');
     }
 
-    private string PolicyName(string key) => _politics.FindPolicy(key)?.NameTr ?? key;
+    /// <summary>"Yok" and the policy's name in force for a switch, the level's name otherwise.</summary>
+    private static string LevelName(Policy p, int level) => p.Levels[level].NameTr;
+
+    /// <summary>A change as the news names it: "Akaryakıt sübvansiyonu", "Akaryakıt sübvansiyonunun kaldırılması", "Asgari ücret: Yüksek".</summary>
+    private string ChangeName(string subject)
+    {
+        var (key, level, _) = PolicyChanges.Parse(subject);
+        if (_politics.FindPolicy(key) is not { } p) return Esc(key);
+        if (p.IsSwitch) return Esc(level > 0 ? p.NameTr : $"{p.NameTr} (kaldırma)");
+        return Esc(p.LabelTr(Math.Clamp(level, 0, p.Levels.Count - 1)));
+    }
+
+    /// <summary>The bloc that proposed a change, for the news: " (Sol önerisi)".</summary>
+    private string ProposedBy(int country, string subject)
+        => PolicyChanges.Parse(subject).Bloc is { } bloc ? $" ({Esc(BlocName(country, bloc))} önerisi)" : "";
+
+    /// <summary>The policies of one area: each with its levels; the player picks one to propose (§6.13).</summary>
+    private void DescribeArea(StringBuilder sb, int country, string area)
+    {
+        var pol = World.Politics;
+        var def = _politics.For(country)!;
+        string faint = InkFaint.ToHtml(false);
+        foreach (var p in _politics.Policies.Where(p => p.Area == area))
+        {
+            int level = pol.PolicyLevel(country, p.Index);
+            var bill = pol.PendingBill(country, p.Index);
+            int wait = pol.PolicyChangedDay(country, p.Index) + PoliticsTable.PolicyCooldownDays - World.Day;
+            bool queued = country == _player && _pendingPolicies.Contains(p.Key);
+            bool free = country == _player && bill is null && wait <= 0 && !queued;
+            string route = Legislatures.RouteOf(def, p) switch { Route.Law => "kanun", Route.Consultation => "danışma", _ => "kararname" };
+            sb.Append($"[url=policy:{p.Key}]{Esc(p.NameTr)}[/url] [color=#{faint}]{T(route == "kanun" ? "law" : route == "danışma" ? "consultation" : "decree", route)}[/color]\n  ");
+            sb.Append(string.Join(" · ", Enumerable.Range(0, p.Levels.Count).Select(i =>
+            {
+                string name = Esc(LevelName(p, i));
+                if (p.Levels[i].Cost > 0) name += $" %{Dec(p.Levels[i].Cost)}";
+                if (i == level) return $"[u]{name}[/u]";
+                return free ? $"[url=level:{p.Key}:{i}][color=#{faint}]{name}[/color][/url]" : $"[color=#{faint}]{name}[/color]";
+            })));
+            string state = queued ? "sırada"
+                : bill is not null ? BillState(country, bill)
+                : wait > 0 ? $"{wait} gün değişemez" : "";
+            if (state != "") sb.Append($"\n  [color=#{faint}]{state}[/color]");
+            sb.Append('\n');
+        }
+    }
+
+    /// <summary>Where a bill stands: "→ Yüksek: mecliste, oylamaya 12 gün".</summary>
+    private string BillState(int country, Bill bill)
+    {
+        var p = _politics.Policies[bill.Policy];
+        int days = Math.Max(0, bill.Due - World.Day);
+        string where = bill.Stage == BillStage.Assent ? $"onay bekliyor, {days} gün"
+            : bill.Route switch
+            {
+                Route.Law => $"mecliste, oylamaya {days} gün",
+                Route.Consultation => $"görüşülüyor, {days} gün",
+                _ => $"kararname, {days} gün",
+            };
+        string by = bill.Proposer >= 0 ? $", {Esc(_politics.For(country)!.Blocs[bill.Proposer].NameTr)} önerisi" : "";
+        return $"→ {Esc(LevelName(p, bill.Level))}: {where}{by}";
+    }
+
+    /// <summary>The country's legislature (§6.13): powers, seats, vetoes, bills on their way and the latest votes.</summary>
+    private void DescribeLegislature(StringBuilder sb, int country)
+    {
+        var pol = World.Politics;
+        var def = _politics.For(country)!;
+        var inst = def.Institutions;
+        var leg = inst.Legislature;
+        string faint = InkFaint.ToHtml(false);
+        if (leg.Role == LegislatureRole.None)
+            sb.Append($"{T("legislature", "Meclis")}: çalışmıyor. Bütün kararlar {T("decree", "kararnameyle")} alınır.\n");
+        else
+        {
+            sb.Append($"{T("legislature", Esc(leg.NameTr))}, {leg.Seats} sandalye. ");
+            sb.Append(leg.Role == LegislatureRole.Full ? "Kanunları oylar." : "Görüş bildirir, kanunları engelleyemez.").Append('\n');
+            var seats = pol.Seats(country);
+            if (seats.Count == def.Blocs.Count && seats.Count > 0)
+            {
+                int government = pol.GovernmentBloc(country), total = seats.Sum();
+                foreach (int b in Enumerable.Range(0, seats.Count).OrderByDescending(b => seats[b]))
+                    sb.Append($"  {Esc(def.Blocs[b].NameTr)}: {seats[b]}{(b == government ? $" [color=#{faint}](iktidar)[/color]" : "")}\n");
+                string system = leg.System switch
+                {
+                    ElectoralSystem.Majoritarian => "çoğunluk sistemi",
+                    ElectoralSystem.Mixed => "karma sistem",
+                    _ => leg.Threshold > 0 ? $"nispi temsil, baraj %{Percent(leg.Threshold)}" : "nispi temsil",
+                };
+                sb.Append($"[color=#{faint}]Çoğunluk {total / 2 + 1} sandalye · {system}[/color]\n");
+            }
+        }
+        if (inst.VetoOverride is { } over)
+            sb.Append(over >= 1 ? $"{T("veto", "Veto")}: yürütme meclisin kanunlarını reddedebilir; meclis bunu aşamaz.\n"
+                : $"{T("veto", "Veto")}: yürütme reddedebilir; meclis %{Percent(over)} ile aşar.\n");
+        if (inst.Council is { } council)
+            sb.Append($"{T("council", Esc(council.NameTr))}: kanunları kendi görüşüne göre denetler.\n");
+        if (leg.Role != LegislatureRole.None)
+            sb.Append($"{T("court", "Mahkemeler")}: hakları kısan değişiklikleri iptal edebilir (bağımsızlık %{Percent(pol.Settings(country).Courts)}).\n");
+
+        sb.Append('\n').Append(T("bills", "Gündemdeki tasarılar")).Append('\n');
+        var bills = pol.Bills(country);
+        if (bills.Count == 0) sb.Append($"[color=#{faint}]  Yok.[/color]\n");
+        foreach (var bill in bills)
+        {
+            sb.Append($"  {Esc(_politics.Policies[bill.Policy].NameTr)} {BillState(country, bill)}");
+            if (country == _player && bill.Stage == BillStage.Assent)
+                sb.Append(_pendingPolicies.Contains($"veto:{bill.Id}") ? $" [color=#{faint}](sırada)[/color]" : $" · [url=veto:{bill.Id}]veto et[/url]");
+            sb.Append('\n');
+        }
+        var votes = World.Events.All.Where(e => e.Country == country && e.Kind is EventKind.BillPassed or EventKind.BillRejected
+            or EventKind.BillVetoed or EventKind.BillBlocked or EventKind.CourtAnnulled).TakeLast(4).Reverse().ToList();
+        if (votes.Count > 0)
+        {
+            sb.Append('\n').Append("Son kararlar\n");
+            foreach (var e in votes) sb.Append($"  [color=#{faint}]{ShortDate(Def.StartDate.AddDays(e.Day))}[/color] {EventText(e)}\n");
+        }
+    }
 
     private void TogglePolicy(string meta)
     {
@@ -666,13 +880,30 @@ public partial class Main : Node2D
             TakeAction(meta);
             return;
         }
-        if (!meta.StartsWith("policy:") || _selected == 0) return;
-        string key = meta["policy:".Length..];
+        if (meta.StartsWith("area:"))
+        {
+            _area = meta["area:".Length..];
+            _tip.Visible = false;
+            ShowPolicies();
+            return;
+        }
+        if (_selected == 0) return;
         int country = World.Provinces.Owner(_selected);
-        if (country != _player || _politics.FindPolicy(key) is not { } policy || _pendingPolicies.Contains(key)) return;
-        if (!World.Politics.CanChangePolicy(country, policy.Index, World.Day)) return;
-        _sim.Commands.Submit(country, new SetPolicy(key, !World.Politics.PolicyActive(country, policy.Index)));
-        _pendingPolicies.Add(key);
+        if (country != _player) return;
+        if (meta.StartsWith("veto:"))
+        {
+            if (_pendingPolicies.Contains(meta)) return;
+            _sim.Commands.Submit(country, new VetoBill(int.Parse(meta["veto:".Length..], CultureInfo.InvariantCulture)));
+            _pendingPolicies.Add(meta);
+            ShowPolicies();
+            return;
+        }
+        if (!meta.StartsWith("level:")) return;
+        var parts = meta["level:".Length..].Split(':');
+        if (_politics.FindPolicy(parts[0]) is not { } policy || _pendingPolicies.Contains(policy.Key)) return;
+        if (!World.Politics.CanChangePolicy(country, policy.Index, World.Day) || World.Politics.PendingBill(country, policy.Index) is not null) return;
+        _sim.Commands.Submit(country, new SetPolicy(policy.Key, int.Parse(parts[1], CultureInfo.InvariantCulture)));
+        _pendingPolicies.Add(policy.Key);
         ShowPolicies();
     }
 

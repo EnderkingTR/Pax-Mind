@@ -101,10 +101,52 @@ public sealed class LeaderBrain : ICountryBrain
 
     public Schedule Schedule { get; } = Schedule.Monthly;
 
+    /// <summary>Policies a leader considers in a month, besides the bills waiting for its signature (rule 8: thinking is spread over time).</summary>
+    public const int Agenda = 8;
+
     public void Think(WorldState world, in BrainContext ctx, CommandBuffer output)
     {
-        if (Best(world, ctx.Country, world.Day) is { } choice && choice.Utility > ThresholdFor(world.Politics.LeaderOf(ctx.Country)!))
+        int country = ctx.Country;
+        if (!world.Politics.Has(country)) return;
+        var leader = world.Politics.LeaderOf(country)!;
+        // bills the legislature passed without it: sign them, or veto those it would not have made (§6.13)
+        foreach (var bill in world.Politics.Bills(country))
+        {
+            if (bill.Stage != BillStage.Assent) continue;
+            var policy = world.Politics.Definition.Policies[bill.Policy];
+            if (Weigh(world, country, world.Day, [(policy, bill.Level)], actions: false).FirstOrDefault() is { } o && o.Utility < -ThresholdFor(leader))
+                output.Add(new VetoBill(bill.Id, o.Motive));
+        }
+        if (Best(world, country, world.Day) is { } choice && choice.Utility > ThresholdFor(leader))
             output.Add(choice.ToCommand());
+    }
+
+    /// <summary>
+    /// The policy changes a leader considers this month: one level up or down on the policies of
+    /// its agenda, which turns over month by month. A change that cannot pass the legislature is
+    /// left out; the leader counts the votes before it submits a bill.
+    /// </summary>
+    public static IEnumerable<(Policy Policy, int Level)> AgendaChanges(WorldState world, int country, int day)
+    {
+        var pol = world.Politics;
+        var def = pol.Definition.For(country)!;
+        var policies = pol.Definition.Policies;
+        var groups = world.Society.Definition.For(country)!.Identities;
+        int first = (day / 30 * Agenda + country * 7) % Math.Max(1, policies.Count);
+        for (int i = 0; i < Math.Min(Agenda, policies.Count); i++)
+        {
+            var p = policies[(first + i) % policies.Count];
+            if (!pol.CanChangePolicy(country, p.Index, day) || pol.PendingBill(country, p.Index) is not null) continue;
+            int from = pol.PolicyLevel(country, p.Index);
+            foreach (int to in (int[])[from - 1, from + 1])
+            {
+                if (to < 0 || to >= p.Levels.Count) continue;
+                var route = Legislatures.RouteOf(def, p);
+                if (route == Route.Law && Legislatures.YesShare(world, country, p, from, to, -1) <= 0.5) continue;
+                if (route != Route.Decree && def.Institutions.Council is { } council && Legislatures.CouncilBlocks(council, p, from, to, groups)) continue;
+                yield return (p, to);
+            }
+        }
     }
 
     /// <summary>One option the leader weighed: a policy to switch or an action to take.</summary>
@@ -115,7 +157,8 @@ public sealed class LeaderBrain : ICountryBrain
     /// <param name="Power">Utility of a firmer hold on power: less risk, more loyal elites.</param>
     /// <param name="Memory">Utility of what the leader learned from the same decision before (§6.12).</param>
     /// <param name="Misjudged">Share by which the leader over- or underrates the change's effect on approval; it learns the truth later.</param>
-    public sealed record Option(Policy? Policy, ActionDef? Action, int Elite, bool Enact,
+    /// <param name="Level">The level a policy would move to.</param>
+    public sealed record Option(Policy? Policy, ActionDef? Action, int Elite, int Level, bool Enact,
         double Support, double Belief, double Budget, double Power, double Memory, double Utility, Motive Motive, double Misjudged)
     {
         public string Key => Policy?.Key ?? Action!.Key;
@@ -124,7 +167,7 @@ public sealed class LeaderBrain : ICountryBrain
         public string Subject => Policy is { } p ? Decisions.Policy(p.Key) : Decisions.Action(Action!.Key, Elite);
 
         public Command ToCommand() => Policy is { } p
-            ? new SetPolicy(p.Key, Enact, Motive, Misjudged)
+            ? new SetPolicy(p.Key, Level, Motive, Misjudged)
             : new TakeAction(Action!.Key, Elite >= 0 ? (EliteKind)Elite : null, Motive, Misjudged);
     }
 
@@ -139,8 +182,12 @@ public sealed class LeaderBrain : ICountryBrain
         return 1 + Math.Max(0, e.Deficit - 3) / 3 + Math.Max(0, e.Debt - 60) / 60;
     }
 
-    /// <summary>Every policy and action the leader could use today, best first. For the brain, tests and a future "advisor" view.</summary>
+    /// <summary>The policy changes on the leader's agenda and every action it could take today, best first. For the brain, tests and a future "advisor" view.</summary>
     public static List<Option> Options(WorldState world, int country, int day)
+        => world.Politics.Has(country) && world.Society.Has(country) ? Weigh(world, country, day, AgendaChanges(world, country, day).ToList(), actions: true) : [];
+
+    /// <summary>Weighs the given policy changes, and the actions if asked; best first.</summary>
+    public static List<Option> Weigh(WorldState world, int country, int day, IReadOnlyList<(Policy Policy, int Level)> changes, bool actions)
     {
         var pol = world.Politics;
         var options = new List<Option>();
@@ -161,7 +208,7 @@ public sealed class LeaderBrain : ICountryBrain
 
         // options that only move elites (concessions) share one opinion forecast per cost
         var onlyElites = new Dictionary<(double, double), Outlook>();
-        void Weigh(Policy? policy, ActionDef? action, int elite, bool enact, IReadOnlyList<Modifier> changed, double extraCost, double extraGrowth, double belief,
+        void Weigh(Policy? policy, ActionDef? action, int elite, int level, bool enact, IReadOnlyList<Modifier> changed, double extraCost, double extraGrowth, double belief,
             bool peopleUnchanged = false)
         {
             var mods = WithEconomy(world, country, changed, cost + extraCost, growth + extraGrowth, day, horizon, out var eco);
@@ -197,30 +244,29 @@ public sealed class LeaderBrain : ICountryBrain
             if (budget > best) { motive = Motive.Budget; best = budget; }
             if (power > best) { motive = Motive.Power; best = power; }
             if (lesson > best) motive = Motive.Experience;
-            options.Add(new Option(policy, action, elite, enact, support, belief, budget, power, lesson,
+            options.Add(new Option(policy, action, elite, level, enact, support, belief, budget, power, lesson,
                 support + conviction + budget + power + lesson, motive, misjudged));
         }
 
-        foreach (var p in pol.Definition.Policies)
+        foreach (var (p, to) in changes)
         {
-            if (!pol.CanChangePolicy(country, p.Index, day)) continue;
-            bool enact = !pol.PolicyActive(country, p.Index);
-            double sign = enact ? 1 : -1;
-            Weigh(p, null, -1, enact, SetPolicy.ModifiersAfter(world, country, p, enact, day), sign * p.Cost, sign * p.Growth,
-                Fit(p.Effects, leader.Ideology) * sign);
+            int from = pol.PolicyLevel(country, p.Index);
+            Weigh(p, null, -1, to, to > from, SetPolicy.ModifiersAfter(world, country, p, to, day),
+                p.Levels[to].Cost - p.Levels[from].Cost, p.Levels[to].Growth - p.Levels[from].Growth, Fit(p, from, to, leader.Ideology));
         }
+        if (!actions) return options;
         foreach (var a in pol.Definition.Actions)
         {
             if (!a.TargetsElite)
             {
                 if (pol.CanTakeAction(country, a.Index, -1, day))
-                    Weigh(null, a, -1, true, TakeAction.ModifiersAfter(world, country, a, -1, day), a.Cost, 0, 0); // actions are tools: taken for what they do, not on principle
+                    Weigh(null, a, -1, 0, true, TakeAction.ModifiersAfter(world, country, a, -1, day), a.Cost, 0, 0); // actions are tools: taken for what they do, not on principle
                 continue;
             }
             bool peopleUnchanged = a.Effects.All(e => e.Stat == Stat.Loyalty);
             foreach (var k in Enum.GetValues<EliteKind>())
                 if (pol.HasElite(country, k) && pol.CanTakeAction(country, a.Index, (int)k, day))
-                    Weigh(null, a, (int)k, true, TakeAction.ModifiersAfter(world, country, a, (int)k, day), a.Cost, 0, 0, peopleUnchanged);
+                    Weigh(null, a, (int)k, 0, true, TakeAction.ModifiersAfter(world, country, a, (int)k, day), a.Cost, 0, 0, peopleUnchanged);
         }
         options.Sort((x, y) => y.Utility != x.Utility ? y.Utility.CompareTo(x.Utility)
             : string.CompareOrdinal(x.Key, y.Key) != 0 ? string.CompareOrdinal(x.Key, y.Key) : x.Elite.CompareTo(y.Elite));
@@ -260,5 +306,7 @@ public sealed class LeaderBrain : ICountryBrain
         return fit;
     }
 
-    public static double Fit(Policy policy, IReadOnlyList<double> ideology) => Fit(policy.Effects, ideology);
+    /// <summary>How well moving a policy from one level to another suits these views.</summary>
+    public static double Fit(Policy policy, int from, int to, IReadOnlyList<double> ideology)
+        => Fit(policy.Levels[to].Effects, ideology) - Fit(policy.Levels[from].Effects, ideology);
 }

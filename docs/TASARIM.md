@@ -505,6 +505,36 @@ Arayüz kişiliği açıkça gösterir: en belirgin iki özellikten bir etiket (
 
 **İlk on yılda:** Kararların çoğu ilk aylarda alınıyor; dersler ise sonradan geliyor (3. yılda 18 ders). Bu yüzden deneyimle değişen karar az. Darbe olmadığı için güvensizlik de oluşmuyor; testler ikisini zorlanmış durumlarda gösteriyor. Ortalama tick 0,7–1,2 ms (makine meşguldü).
 
+### 6.13 Karar süreci: kanun, kararname, meclis ve veto (kesinleşti ve ilk sürümü uygulandı, 2026-12-19; kurumlar ve sayılar taslak)
+
+Amaç, bir politikanın her ülkede o ülkenin gerçek karar yoluyla değişmesi ve politikaların sayıca derinlik kazanması. Kullanıcı dört konuda da önerilen seçeneği seçti.
+
+**Politikalar:** 12 alanda 48 politika (`tools/politics/policies_2027.toml`): ekonomi, vergi, sosyal yardım, çalışma hayatı, eğitim, sağlık, din, medya ve internet, güvenlik, göç, kimlik ve yerel yönetim, devlet yönetimi. Bir politika ya açık/kapalıdır ya da seviyelidir (ör. düşük, olağan, yüksek). Her ülke 2027'deki seviyesinden başlar (`start`, ülkeye göre `start_in`). Bu başlangıç durumudur: bütçe verisi onu zaten içerir, halk ona alışıktır. Bu yüzden maliyet, büyüme ve kamuoyu etkileri başlangıçtan farka göre hesaplanır. Mısır'da akaryakıt sübvansiyonunu kaldırmak bütçeye kazandırır ve halkı kızdırır; Türkiye'de koymak bütçeye yük olur.
+
+**Kurumlar** (`tools/politics/institutions_2027.toml`): her ülkenin meclisi (adı, sandalye sayısı, seçim sistemi, baraj, yetkisi, görüşme süresi), varsa yürütme vetosu (meclisin aşmak için gereken payı) ve varsa denetim kurulu (görüşleriyle). Meclisin yetkisi üç türlüdür:
+- **Tam** (22 ülke): kanun gerektiren politika meclise tasarı olarak gider; görüşülür, sonra oylanır.
+- **Danışma** (7 ülke: Suudi Arabistan, Katar, BAE, Umman, Bahreyn, Suriye, Somaliland): meclis görüşür, engelleyemez.
+- **Yok** (Filistin, Yemen, Kuveyt): her şey kararnameyle.
+
+Politikanın `law` alanı kanun mu kararname mi gerektiğini söyler. Kararname 7 günde yürürlüğe girer. Bloğu tek olan bir ülkede tam yetkili meclis danışmaya düşer.
+
+**Sandalyeler:** Seçim sonucundan, sisteme göre dağıtılır: nispi temsilde barajlı d'Hondt, çoğunluk sisteminde küp kuralı, karma sistemde yarı yarıya. Başlangıçta açıklanan oy niyetinden hesaplanır; ama iktidar 2027'deki çoğunluğunu korur, çünkü bloklar taslak ve oy niyeti son seçimin sonucu değil. İlk seçimden sonra sandalyeler oyları izler.
+
+**Oylama:** Hükümet bloğu hükümetin tasarısına evet der; başkasının tasarısında liderin görüşüyle oy verir. Diğer bloklar tasarıdan ne kazanacaklarına bakar: değişikliğin onay etkilerinin kendi görüşlerine, hitap ettikleri gruplara ve herkese etkisi, eksi maliyeti (piyasacı kamp maliyeti daha çok önemser; hükümet bloğu ayrıca bütçeyi düşünür). Kazanç sıfırın biraz üstündeyse evet. Sandalyelerin yarısından fazlası evet derse geçer.
+
+**Veto, kurul, mahkeme:**
+- Bir bloğun meclisten geçirdiği kanun, vetosu olan ülkede 30 gün onay bekler. Yürütme veto edebilir; meclis aşma payını geçtiyse edemez. Veto halkın güvenini biraz düşürür (180 günde söner). Veto edilmezse yürürlüğe girer.
+- Denetim kurulu (İran'daki Anayasayı Koruyucular Konseyi) görüşüne aykırı kanunu meclis kabul etse bile durdurur.
+- Mahkemeler, hakları kısan bir artışı `0,6 × bağımsızlık × hak kısıtlaması` olasılığıyla iptal eder.
+
+**Muhalefetin teklifleri:** Her blok ayda bir, sırayla değişen 6 politikalık gündemine bakar; kendi kazancı en büyük olan ve meclisten geçecek değişikliği teklif eder. Ülkede aynı anda en çok 2 blok teklifi bekler. Hükümetin çoğunluğu varsa muhalefetin teklifleri pek geçmez; çoğunluğu kaybeden hükümet, muhalefetin kanunlarıyla yüz yüze gelir.
+
+**AI lider:** Ayda 8 politikalık, sırayla değişen bir gündeme bakar (kural 8: düşünme zamana yayılır) ve yalnızca bir seviye yukarı ya da aşağı değişiklikleri tartar. Geçmeyecek bir tasarıyı ve kurulun durduracağı bir kanunu sunmaz. Onay bekleyen kanunları, kendisi sunmuş olsaydı nasıl tartacaksa öyle tartar; sonucu eşiğin altındaysa veto eder.
+
+**Arayüz:** Paneller kapatılabilir; üstteki çubuktan (Bilgi, Politika, Haber) ya da B, P, H tuşlarıyla yeniden açılır. Boyut ve yer değiştirme sanat tasarımıyla gelecek. Politika paneli alanlara ayrıldı; her politika seviyeleriyle, maliyetiyle ve karar yoluyla (kanun, danışma, kararname) görünür; oyuncu bir seviyeye tıklayarak önerir. "Meclis" görünümü sandalyeleri, vetoyu, kurulu, mahkemeleri, gündemdeki tasarıları ve son oylamaları gösterir; oyuncu onay bekleyen kanunu buradan veto eder. Haberler tasarıları, oylamaları, vetoları ve iptalleri yazar.
+
+**İlk on yılda:** AI liderler 10 yılda ~560 politika değişikliği yapıyor (önceki 6 politikalı sürümde birkaç düzine). Hükümetler çoğunluğunu koruduğu için muhalefet teklifleri az. Mahkemeler birkaç değişikliği iptal ediyor. Ortalama tick 1,2–1,5 ms (makine meşguldü; AI payı ~1 ms). Simülasyon deterministik.
+
 ## 7. Bilgi Savaşı ve Dış Müdahale
 
 Ülkeler birbirinin iç işlerine karışabilir. Modern çağın ana aracı bilgidir.
@@ -871,6 +901,12 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - [ ] Sanat stili kesinleşmesi
 - [ ] Oyunun kalıcı adı
 - [ ] Liderin kişiliği ve hafızası (§6.12): ilk yıllardan sonra AI liderler pek karar değiştirmiyor; dersler ve kinler daha çok olayla anlam kazanacak (dış ilişkiler, yeni eylemler). Kişilik aralıkları ve yanılgı payı (±%60) taslak.
+- [ ] Karar süreci (§6.13): koalisyon hükümetleri yok; iktidar tek blok. İsrail, Balkanlar ve Irak için yetersiz.
+- [ ] Cumhurbaşkanı ile hükümetin ayrı olduğu ülkeler (ör. Fransa tipi) ve cumhurbaşkanının ayrı vetosu yok; veto yürütmeye ait tek bir yetki (§6.13).
+- [ ] Kurumlar dosyası (`institutions_2027.toml`) taslak: sandalye sayıları, seçim sistemleri, barajlar, görüşme süreleri ve veto payları gözden geçirilmeli. Ürdün'ün iki meclisi ve Bosna'nın karmaşık yapısı tek meclise indirgendi (§6.13).
+- [ ] 48 politikanın başlangıç seviyeleri, maliyetleri ve etkileri taslak; ülke ülke gözden geçirilmeli (§6.13).
+- [ ] Bazı politikalar (yargı bağımsızlığı, parti yasakları, seçim adaleti) rejim ayarlarını değiştirmiyor; yalnızca kamuoyunu etkiliyor. Bağlanmalı mı? (§6.6, §6.13)
+- [ ] Panellerin boyutunu ve yerini değiştirme, sanat tasarımı aşamasında (§6.13, §12).
 - [ ] Çok oyunculu mod olacak mı? (Olacaksa bilgisayarlar arası determinizm için sabit noktalı sayılar gerekebilir, Bölüm 10.4)
 
 ## 15. Karar Günlüğü
@@ -940,3 +976,4 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - **2026-12-18:** Seçimler uygulandı (§6.10). Kullanıcı dört konuda da önerilen seçeneği seçti: seçimi olan her ülkede seçim ve eksik bloklar için türetilmiş taslak, gerçek takvim veri dosyasında, kaybedince oyunun sürmesi ve yeni hükümet, rejim ayarına göre çarpıtılan sonuç. İktidar bloğu artık değişebilir (`PoliticsTable.GovernmentBloc`). Sistemler olayları ülke başına biriktirir, ülke sırasıyla kayda geçirir. Taslak kampların adları iktidar ya da muhalefet değil görüş bildirir, çünkü seçimle yer değiştirebilirler. 64 test geçiyor, simülasyon deterministik.
 - **2026-12-18:** Elitler, protesto ve iktidar kaybı uygulandı (§6.11). Kullanıcı dört konuda da önerilen seçeneği seçti: sadakat politika verisi ve genel etkenlerle değişir; darbe görünür risk ve aylık zar; protesto yoğunluğu ve devrim yolu; liderin araçları elite ödün ve bastırma. Sadakat ve protesto da modifier'la çalışır (`loyalty`, `unrest`), böylece açıklanabilir. Eylemler yeni bir veri dosyasında (`actions_2027.toml`). AI eylemleri ilkeden değil sonuçlarından ötürü yapar. 70 test geçiyor, simülasyon deterministik.
 - **2026-12-19:** AI liderlere kişilik ve hafıza eklendi (§6.12). Kullanıcı ücretli bir LLM yerine ücretsiz ve hızlı bir sistem istedi; "kişilik + hafıza" yolunu ve dört konuda da önerilen seçeneği seçti: kişilik seed ile çekilir, sınırları veri belirler; hafıza hem kişileri hem sonuçları tutar; anılar modifier gibi söner, kişilik ne kadar süreceğini etkiler; kişilik açık, hafıza ipucuyla gösterilir. Dersin anlamlı olması için her liderin kararları kendine özgü bir oranda yanlış değerlendirmesi eklendi; ders bu yanılgıyı düzeltir. 75 test geçiyor, simülasyon deterministik.
+- **2026-12-19:** Karar süreci uygulandı (§6.13). Kullanıcı politikaların "pat diye" yürürlüğe girmesi yerine ülkelerin gerçek karar yollarını, çok daha fazla politikayı, kapatılabilir panelleri ve meclisin kendi kararlarını istedi; dört konuda da önerilen seçeneği seçti: kanun ve kararname ayrımı ve veto sahipleri; sandalyeler seçimden türer; bloklar kendi tekliflerini verir; alanlar ve seviyeler. Politikalar 6'dan 48'e çıktı, 12 alanda. Her ülke 2027'deki seviyesinden başlar ve etkiler bu başlangıçtan farka göre hesaplanır. AI lider ayda 8 politikalık dönen bir gündeme bakar ve geçmeyecek tasarıyı sunmaz. 85 test geçiyor, simülasyon deterministik.

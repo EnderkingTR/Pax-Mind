@@ -634,6 +634,21 @@
      "draft": true
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "Parliament",
+     "name_tr": "Arnavutluk Meclisi",
+     "seats": 140,
+     "system": "pr",
+     "threshold": 0.01,
+     "role": "full",
+     "debate": 30
+    },
+    "veto": {
+     "override": 0.5
+    },
+    "council": null
+   },
    "election": {
     "next": "2029-05-13",
     "term": 4,
@@ -689,6 +704,19 @@
    "names": "arabic",
    "female": 0.0,
    "blocs": [],
+   "institutions": {
+    "legislature": {
+     "name": "Federal National Council",
+     "name_tr": "Federal Ulusal Konsey",
+     "seats": 40,
+     "system": "majoritarian",
+     "threshold": 0.0,
+     "role": "advisory",
+     "debate": 30
+    },
+    "veto": null,
+    "council": null
+   },
    "election": null
   },
   {
@@ -771,6 +799,21 @@
      "draft": true
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "National Assembly",
+     "name_tr": "Millet Meclisi",
+     "seats": 240,
+     "system": "pr",
+     "threshold": 0.04,
+     "role": "full",
+     "debate": 45
+    },
+    "veto": {
+     "override": 0.5
+    },
+    "council": null
+   },
    "election": {
     "next": "2028-10-01",
     "term": 4,
@@ -853,6 +896,19 @@
      "draft": true
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "Council of Representatives",
+     "name_tr": "Temsilciler Konseyi",
+     "seats": 40,
+     "system": "majoritarian",
+     "threshold": 0.0,
+     "role": "advisory",
+     "debate": 30
+    },
+    "veto": null,
+    "council": null
+   },
    "election": {
     "next": "2030-11-16",
     "term": 4,
@@ -939,6 +995,19 @@
      "draft": true
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "Parliamentary Assembly",
+     "name_tr": "Parlamento Meclisi",
+     "seats": 42,
+     "system": "pr",
+     "threshold": 0.03,
+     "role": "full",
+     "debate": 90
+    },
+    "veto": null,
+    "council": null
+   },
    "election": {
     "next": "2030-10-06",
     "term": 4,
@@ -1025,6 +1094,21 @@
      "draft": true
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "Assembly of the Republic",
+     "name_tr": "Cumhuriyet Meclisi",
+     "seats": 50,
+     "system": "pr",
+     "threshold": 0.05,
+     "role": "full",
+     "debate": 30
+    },
+    "veto": {
+     "override": 0.5
+    },
+    "council": null
+   },
    "election": {
     "next": "2030-10-20",
     "term": 5,
@@ -1111,6 +1195,21 @@
      "draft": true
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "House of Representatives",
+     "name_tr": "Temsilciler Meclisi",
+     "seats": 56,
+     "system": "pr",
+     "threshold": 0.036,
+     "role": "full",
+     "debate": 45
+    },
+    "veto": {
+     "override": 0.5
+    },
+    "council": null
+   },
    "election": {
     "next": "2028-02-06",
     "term": 5,
@@ -1199,6 +1298,21 @@
      "appeal": []
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "House of Representatives",
+     "name_tr": "Temsilciler Meclisi",
+     "seats": 596,
+     "system": "majoritarian",
+     "threshold": 0.0,
+     "role": "full",
+     "debate": 30
+    },
+    "veto": {
+     "override": 0.67
+    },
+    "council": null
+   },
    "election": {
     "next": "2029-12-10",
     "term": 6,
@@ -1295,6 +1409,19 @@
      "appeal": []
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "Hellenic Parliament",
+     "name_tr": "Yunan Parlamentosu",
+     "seats": 300,
+     "system": "mixed",
+     "threshold": 0.03,
+     "role": "full",
+     "debate": 45
+    },
+    "veto": null,
+    "council": null
+   },
    "election": {
     "next": "2027-06-27",
     "term": 4,
@@ -1381,6 +1508,19 @@
      "draft": true
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "Sabor",
+     "name_tr": "Sabor",
+     "seats": 151,
+     "system": "pr",
+     "threshold": 0.05,
+     "role": "full",
+     "debate": 45
+    },
+    "veto": null,
+    "council": null
+   },
    "election": {
     "next": "2028-04-16",
     "term": 4,
@@ -1461,6 +1601,29 @@
      "appeal": []
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "Islamic Consultative Assembly",
+     "name_tr": "Meclis-i Şura",
+     "seats": 290,
+     "system": "majoritarian",
+     "threshold": 0.0,
+     "role": "full",
+     "debate": 45
+    },
+    "veto": {
+     "override": 1.0
+    },
+    "council": {
+     "name": "Guardian Council",
+     "name_tr": "Anayasayı Koruyucular Konseyi",
+     "ideology": [
+      -0.4,
+      -0.9,
+      -0.8
+     ]
+    }
+   },
    "election": {
     "next": "2028-06-16",
     "term": 4,
@@ -1551,6 +1714,19 @@
      "draft": true
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "Council of Representatives",
+     "name_tr": "Temsilciler Konseyi",
+     "seats": 329,
+     "system": "pr",
+     "threshold": 0.0,
+     "role": "full",
+     "debate": 60
+    },
+    "veto": null,
+    "council": null
+   },
    "election": {
     "next": "2029-11-11",
     "term": 4,
@@ -1651,6 +1827,19 @@
      ]
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "Knesset",
+     "name_tr": "Knesset",
+     "seats": 120,
+     "system": "pr",
+     "threshold": 0.0325,
+     "role": "full",
+     "debate": 60
+    },
+    "veto": null,
+    "council": null
+   },
    "election": {
     "next": "2030-10-29",
     "term": 4,
@@ -1741,6 +1930,21 @@
      "draft": true
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "House of Representatives",
+     "name_tr": "Temsilciler Meclisi",
+     "seats": 138,
+     "system": "pr",
+     "threshold": 0.025,
+     "role": "full",
+     "debate": 45
+    },
+    "veto": {
+     "override": 0.67
+    },
+    "council": null
+   },
    "election": {
     "next": "2028-09-10",
     "term": 4,
@@ -1827,6 +2031,19 @@
      "draft": true
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "Assembly",
+     "name_tr": "Kosova Meclisi",
+     "seats": 120,
+     "system": "pr",
+     "threshold": 0.05,
+     "role": "full",
+     "debate": 45
+    },
+    "veto": null,
+    "council": null
+   },
    "election": {
     "next": "2029-12-02",
     "term": 4,
@@ -1886,6 +2103,19 @@
    "names": "arabic",
    "female": 0.0,
    "blocs": [],
+   "institutions": {
+    "legislature": {
+     "name": "National Assembly",
+     "name_tr": "Millet Meclisi",
+     "seats": 50,
+     "system": "majoritarian",
+     "threshold": 0.0,
+     "role": "none",
+     "debate": 30
+    },
+    "veto": null,
+    "council": null
+   },
    "election": null
   },
   {
@@ -1972,6 +2202,21 @@
      "draft": true
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "Parliament",
+     "name_tr": "Lübnan Meclisi",
+     "seats": 128,
+     "system": "pr",
+     "threshold": 0.0,
+     "role": "full",
+     "debate": 60
+    },
+    "veto": {
+     "override": 0.5
+    },
+    "council": null
+   },
    "election": {
     "next": "2030-05-12",
     "term": 4,
@@ -2058,6 +2303,21 @@
      "draft": true
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "Parliament",
+     "name_tr": "Moldova Parlamentosu",
+     "seats": 101,
+     "system": "pr",
+     "threshold": 0.05,
+     "role": "full",
+     "debate": 45
+    },
+    "veto": {
+     "override": 0.5
+    },
+    "council": null
+   },
    "election": {
     "next": "2028-10-22",
     "term": 4,
@@ -2144,6 +2404,21 @@
      "draft": true
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "Assembly",
+     "name_tr": "Sobranie",
+     "seats": 120,
+     "system": "pr",
+     "threshold": 0.0,
+     "role": "full",
+     "debate": 45
+    },
+    "veto": {
+     "override": 0.5
+    },
+    "council": null
+   },
    "election": {
     "next": "2028-05-07",
     "term": 4,
@@ -2230,6 +2505,21 @@
      "draft": true
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "Parliament",
+     "name_tr": "Karadağ Meclisi",
+     "seats": 81,
+     "system": "pr",
+     "threshold": 0.03,
+     "role": "full",
+     "debate": 45
+    },
+    "veto": {
+     "override": 0.5
+    },
+    "council": null
+   },
    "election": {
     "next": "2027-06-13",
     "term": 4,
@@ -2285,6 +2575,19 @@
    "names": "arabic",
    "female": 0.0,
    "blocs": [],
+   "institutions": {
+    "legislature": {
+     "name": "Consultative Assembly",
+     "name_tr": "Şura Meclisi",
+     "seats": 86,
+     "system": "majoritarian",
+     "threshold": 0.0,
+     "role": "advisory",
+     "debate": 30
+    },
+    "veto": null,
+    "council": null
+   },
    "election": null
   },
   {
@@ -2340,6 +2643,19 @@
    "names": "arabic",
    "female": 0.0,
    "blocs": [],
+   "institutions": {
+    "legislature": {
+     "name": "Legislative Council",
+     "name_tr": "Yasama Konseyi",
+     "seats": 132,
+     "system": "mixed",
+     "threshold": 0.02,
+     "role": "none",
+     "debate": 30
+    },
+    "veto": null,
+    "council": null
+   },
    "election": null
   },
   {
@@ -2391,6 +2707,19 @@
    "names": "arabic",
    "female": 0.0,
    "blocs": [],
+   "institutions": {
+    "legislature": {
+     "name": "Consultative Assembly",
+     "name_tr": "Şura Meclisi",
+     "seats": 45,
+     "system": "majoritarian",
+     "threshold": 0.0,
+     "role": "advisory",
+     "debate": 30
+    },
+    "veto": null,
+    "council": null
+   },
    "election": null
   },
   {
@@ -2473,6 +2802,21 @@
      "draft": true
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "Chamber of Deputies",
+     "name_tr": "Temsilciler Meclisi",
+     "seats": 331,
+     "system": "pr",
+     "threshold": 0.05,
+     "role": "full",
+     "debate": 60
+    },
+    "veto": {
+     "override": 0.5
+    },
+    "council": null
+   },
    "election": {
     "next": "2030-05-05",
     "term": 5,
@@ -2528,6 +2872,19 @@
    "names": "arabic",
    "female": 0.0,
    "blocs": [],
+   "institutions": {
+    "legislature": {
+     "name": "Consultative Assembly",
+     "name_tr": "Şura Meclisi",
+     "seats": 150,
+     "system": "majoritarian",
+     "threshold": 0.0,
+     "role": "advisory",
+     "debate": 30
+    },
+    "veto": null,
+    "council": null
+   },
    "election": null
   },
   {
@@ -2583,6 +2940,19 @@
    "names": "arabic",
    "female": 0.0,
    "blocs": [],
+   "institutions": {
+    "legislature": {
+     "name": "House of Representatives",
+     "name_tr": "Temsilciler Meclisi",
+     "seats": 301,
+     "system": "majoritarian",
+     "threshold": 0.0,
+     "role": "advisory",
+     "debate": 20
+    },
+    "veto": null,
+    "council": null
+   },
    "election": null
   },
   {
@@ -2665,6 +3035,21 @@
      "draft": true
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "National Assembly",
+     "name_tr": "Millet Meclisi",
+     "seats": 250,
+     "system": "pr",
+     "threshold": 0.03,
+     "role": "full",
+     "debate": 30
+    },
+    "veto": {
+     "override": 0.5
+    },
+    "council": null
+   },
    "election": {
     "next": "2027-04-04",
     "term": 5,
@@ -2751,6 +3136,19 @@
      "draft": true
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "National Assembly",
+     "name_tr": "Ulusal Meclis",
+     "seats": 90,
+     "system": "pr",
+     "threshold": 0.04,
+     "role": "full",
+     "debate": 45
+    },
+    "veto": null,
+    "council": null
+   },
    "election": {
     "next": "2030-03-24",
     "term": 4,
@@ -2810,6 +3208,19 @@
    "names": "arabic",
    "female": 0.0,
    "blocs": [],
+   "institutions": {
+    "legislature": {
+     "name": "People's Assembly",
+     "name_tr": "Halk Meclisi",
+     "seats": 210,
+     "system": "majoritarian",
+     "threshold": 0.0,
+     "role": "advisory",
+     "debate": 30
+    },
+    "veto": null,
+    "council": null
+   },
    "election": null
   },
   {
@@ -2892,6 +3303,21 @@
      "draft": true
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "Supreme Council",
+     "name_tr": "Yüksek Konsey",
+     "seats": 33,
+     "system": "majoritarian",
+     "threshold": 0.0,
+     "role": "full",
+     "debate": 30
+    },
+    "veto": {
+     "override": 0.67
+    },
+    "council": null
+   },
    "election": {
     "next": "2031-12-14",
     "term": 5,
@@ -2990,6 +3416,21 @@
      ]
     }
    ],
+   "institutions": {
+    "legislature": {
+     "name": "Grand National Assembly",
+     "name_tr": "TBMM",
+     "seats": 600,
+     "system": "pr",
+     "threshold": 0.07,
+     "role": "full",
+     "debate": 30
+    },
+    "veto": {
+     "override": 0.5
+    },
+    "council": null
+   },
    "election": {
     "next": "2028-05-14",
     "term": 5,
@@ -3049,7 +3490,70 @@
    "names": "arabic",
    "female": 0.0,
    "blocs": [],
+   "institutions": {
+    "legislature": {
+     "name": "House of Representatives",
+     "name_tr": "Temsilciler Meclisi",
+     "seats": 301,
+     "system": "majoritarian",
+     "threshold": 0.0,
+     "role": "none",
+     "debate": 30
+    },
+    "veto": null,
+    "council": null
+   },
    "election": null
+  }
+ ],
+ "areas": [
+  {
+   "key": "economy",
+   "name_tr": "Ekonomi"
+  },
+  {
+   "key": "taxes",
+   "name_tr": "Vergi"
+  },
+  {
+   "key": "welfare",
+   "name_tr": "Sosyal yardım"
+  },
+  {
+   "key": "labour",
+   "name_tr": "Çalışma hayatı"
+  },
+  {
+   "key": "education",
+   "name_tr": "Eğitim"
+  },
+  {
+   "key": "health",
+   "name_tr": "Sağlık"
+  },
+  {
+   "key": "religion",
+   "name_tr": "Din"
+  },
+  {
+   "key": "media",
+   "name_tr": "Medya ve internet"
+  },
+  {
+   "key": "security",
+   "name_tr": "Güvenlik"
+  },
+  {
+   "key": "migration",
+   "name_tr": "Göç"
+  },
+  {
+   "key": "identity",
+   "name_tr": "Kimlik ve yerel yönetim"
+  },
+  {
+   "key": "governance",
+   "name_tr": "Devlet yönetimi"
   }
  ],
  "policies": [
@@ -3058,67 +3562,97 @@
    "name": "Fuel subsidy",
    "name_tr": "Akaryakıt sübvansiyonu",
    "note_tr": "Fiyatları düşük tutar. Hemen hissedilir, alışılınca etkisi azalır. Kaldırmak, hiç koymamaktan daha çok kızdırır.",
+   "area": "economy",
    "issue": "economy",
-   "cost": 1.0,
-   "growth": 0.0,
-   "effects": [
+   "law": false,
+   "rights": 0.0,
+   "levels": [
     {
-     "stat": "approval",
-     "value": 0.03,
-     "lean": [
-      -0.06,
-      0.0,
-      0.0
-     ],
-     "target": {},
-     "fade": 180,
-     "lasting": 0.4,
-     "elite": null
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
     },
     {
-     "stat": "approval",
-     "value": 0.015,
-     "lean": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "target": {
-      "settlement": [
-       "rural"
-      ]
-     },
-     "fade": 180,
-     "lasting": 0.4,
-     "elite": null
-    },
-    {
-     "stat": "loyalty",
-     "value": 0.03,
-     "lean": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "target": {},
-     "fade": 0,
-     "lasting": 1.0,
-     "elite": "unions"
-    },
-    {
-     "stat": "loyalty",
-     "value": 0.03,
-     "lean": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "target": {},
-     "fade": 0,
-     "lasting": 1.0,
-     "elite": "tribes"
+     "name_tr": "Yürürlükte",
+     "cost": 1.0,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.03,
+       "lean": [
+        -0.06,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 180,
+       "lasting": 0.4,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": 0.015,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "settlement": [
+         "rural"
+        ]
+       },
+       "fade": 180,
+       "lasting": 0.4,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "unions"
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "tribes"
+      }
+     ]
     }
    ],
+   "start": 0,
+   "start_in": {
+    "EGY": 1,
+    "IRN": 1,
+    "IRQ": 1,
+    "SYR": 1,
+    "KWT": 1,
+    "SAU": 1,
+    "QAT": 1,
+    "ARE": 1,
+    "OMN": 1,
+    "BHR": 1,
+    "YEM": 1,
+    "SNA": 1,
+    "TRN": 1
+   },
    "on_remove": [
     {
      "stat": "approval",
@@ -3180,19 +3714,77 @@
    ]
   },
   {
-   "key": "wage_support",
-   "name": "Minimum wage support",
-   "name_tr": "Asgari ücret desteği",
-   "note_tr": "Devlet düşük ücretlerin bir kısmını üstlenir. Daha az eğitimli çalışanlar en çok fark eder.",
+   "key": "bread_subsidy",
+   "name": "Bread subsidy",
+   "name_tr": "Ekmek sübvansiyonu",
+   "note_tr": "Ekmek ve un devlet desteğiyle ucuz satılır. Yoksullar için hayatidir; kaldırılması tarihte ayaklanmalara yol açmıştır.",
+   "area": "economy",
    "issue": "economy",
-   "cost": 0.5,
-   "growth": 0.0,
-   "effects": [
+   "law": false,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.6,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "low"
+        ]
+       },
+       "fade": 180,
+       "lasting": 0.5,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": 0.01,
+       "lean": [
+        -0.04,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 180,
+       "lasting": 0.5,
+       "elite": null
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "EGY": 1,
+    "IRN": 1,
+    "IRQ": 1,
+    "SYR": 1,
+    "JOR": 1,
+    "LBN": 1,
+    "YEM": 1,
+    "SNA": 1,
+    "PSE": 1
+   },
+   "on_remove": [
     {
      "stat": "approval",
-     "value": 0.04,
+     "value": -0.06,
      "lean": [
-      -0.05,
+      0.0,
       0.0,
       0.0
      ],
@@ -3200,44 +3792,995 @@
       "education": [
        "low",
        "mid"
-      ],
-      "age": [
-       "18-29",
-       "30-44",
-       "45-64"
       ]
      },
-     "fade": 120,
-     "lasting": 0.3,
+     "fade": 180,
+     "lasting": 0.0,
      "elite": null
     },
     {
-     "stat": "loyalty",
+     "stat": "unrest",
      "value": 0.08,
      "lean": [
       0.0,
       0.0,
       0.0
      ],
-     "target": {},
-     "fade": 0,
-     "lasting": 1.0,
-     "elite": "unions"
+     "target": {
+      "education": [
+       "low"
+      ]
+     },
+     "fade": 120,
+     "lasting": 0.0,
+     "elite": null
     },
     {
-     "stat": "loyalty",
-     "value": -0.04,
+     "stat": "unrest",
+     "value": 0.04,
      "lean": [
       0.0,
       0.0,
       0.0
      ],
-     "target": {},
-     "fade": 0,
-     "lasting": 1.0,
-     "elite": "business"
+     "target": {
+      "settlement": [
+       "urban"
+      ]
+     },
+     "fade": 120,
+     "lasting": 0.0,
+     "elite": null
+    }
+   ]
+  },
+  {
+   "key": "price_controls",
+   "name": "Price controls",
+   "name_tr": "Fiyat denetimi",
+   "note_tr": "Temel ürünlere tavan fiyat konur. Kısa vadede rahatlatır; raflar boşalır, karaborsa büyür, iş dünyası küser.",
+   "area": "economy",
+   "issue": "economy",
+   "law": false,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.0,
+     "growth": -0.15,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.02,
+       "lean": [
+        -0.06,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 120,
+       "lasting": 0.2,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.06,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      }
+     ]
     }
    ],
+   "start": 0,
+   "start_in": {
+    "EGY": 1,
+    "IRN": 1,
+    "SYR": 1,
+    "SNA": 1,
+    "TRN": 1
+   },
+   "on_remove": [
+    {
+     "stat": "approval",
+     "value": -0.03,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "education": [
+       "low",
+       "mid"
+      ]
+     },
+     "fade": 120,
+     "lasting": 0.0,
+     "elite": null
+    }
+   ]
+  },
+  {
+   "key": "privatization",
+   "name": "Privatisation programme",
+   "name_tr": "Özelleştirme programı",
+   "note_tr": "Devlet şirketleri satılır. Bütçeye para girer ve verim artar; işini kaybedecekler ve devletçiler karşı çıkar.",
+   "area": "economy",
+   "issue": "economy",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": -0.3,
+     "growth": 0.15,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": -0.01,
+       "lean": [
+        0.06,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.6,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": -0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "low",
+         "mid"
+        ],
+        "age": [
+         "30-44",
+         "45-64"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.5,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.06,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.08,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "unions"
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "army"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {},
+   "on_remove": []
+  },
+  {
+   "key": "state_investment",
+   "name": "Public investment",
+   "name_tr": "Kamu yatırımları",
+   "note_tr": "Yol, köprü, konut ve sanayi yatırımı. Büyümeyi ve istihdamı artırır, bütçeyi zorlar. İhaleler müteahhitleri zengin eder.",
+   "area": "economy",
+   "issue": "economy",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Düşük",
+     "cost": -0.8,
+     "growth": -0.2,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": -0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "settlement": [
+         "rural"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.5,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      }
+     ]
+    },
+    {
+     "name_tr": "Olağan",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yüksek",
+     "cost": 1.2,
+     "growth": 0.3,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "settlement": [
+         "rural"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.5,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": 0.01,
+       "lean": [
+        -0.03,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.5,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.05,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "party"
+      }
+     ]
+    }
+   ],
+   "start": 1,
+   "start_in": {},
+   "on_remove": []
+  },
+  {
+   "key": "central_bank_independence",
+   "name": "Central bank independence",
+   "name_tr": "Merkez bankası bağımsızlığı",
+   "note_tr": "Faizi hükümet değil merkez bankası belirler. Yatırımcı güveni ve büyüme artar; hükümet ucuz kredi ve para basma aracını kaybeder.",
+   "area": "economy",
+   "issue": "economy",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.0,
+     "growth": 0.15,
+     "effects": [
+      {
+       "stat": "trust",
+       "value": 0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "high"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.05,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "party"
+      }
+     ]
+    }
+   ],
+   "start": 1,
+   "start_in": {
+    "TUR": 0,
+    "IRN": 0,
+    "EGY": 0,
+    "SYR": 0,
+    "SNA": 0,
+    "YEM": 0,
+    "TRN": 0,
+    "LBN": 0,
+    "IRQ": 0,
+    "PSE": 0
+   },
+   "on_remove": []
+  },
+  {
+   "key": "investment_incentives",
+   "name": "Foreign investment incentives",
+   "name_tr": "Yabancı yatırım teşvikleri",
+   "note_tr": "Vergi muafiyeti ve hızlı izinlerle yabancı sermaye çekilir. Büyümeye katkı verir; milliyetçiler ülkenin satıldığını söyler.",
+   "area": "economy",
+   "issue": "economy",
+   "law": false,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.2,
+     "growth": 0.15,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.03,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "ARE": 1,
+    "SAU": 1,
+    "QAT": 1,
+    "BHR": 1,
+    "OMN": 1,
+    "EGY": 1,
+    "TUR": 1,
+    "SRB": 1,
+    "MKD": 1,
+    "ROU": 1,
+    "BGR": 1
+   },
+   "on_remove": []
+  },
+  {
+   "key": "income_tax",
+   "name": "Income tax",
+   "name_tr": "Gelir vergisi",
+   "note_tr": "Gelirden alınan vergi. Yükseltmek bütçeyi rahatlatır, maaşlıları ve eğitimlileri kızdırır.",
+   "area": "taxes",
+   "issue": "economy",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok ya da çok düşük",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "mid",
+         "high"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.5,
+       "elite": null
+      }
+     ]
+    },
+    {
+     "name_tr": "Orta",
+     "cost": -2.5,
+     "growth": -0.1,
+     "effects": []
+    },
+    {
+     "name_tr": "Yüksek",
+     "cost": -4.0,
+     "growth": -0.25,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": -0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "mid",
+         "high"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.5,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        -0.04,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      }
+     ]
+    }
+   ],
+   "start": 1,
+   "start_in": {
+    "SAU": 0,
+    "KWT": 0,
+    "QAT": 0,
+    "ARE": 0,
+    "OMN": 0,
+    "BHR": 0
+   },
+   "on_remove": []
+  },
+  {
+   "key": "vat",
+   "name": "Value added tax",
+   "name_tr": "Katma değer vergisi",
+   "note_tr": "Tüketimden alınan vergi. Toplaması kolaydır ve çok gelir getirir, ama fiyatları artırır ve en çok yoksulları yorar.",
+   "area": "taxes",
+   "issue": "economy",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.4,
+       "elite": null
+      }
+     ]
+    },
+    {
+     "name_tr": "Standart",
+     "cost": -3.5,
+     "growth": -0.1,
+     "effects": []
+    },
+    {
+     "name_tr": "Yüksek",
+     "cost": -5.0,
+     "growth": -0.2,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": -0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "low",
+         "mid"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.4,
+       "elite": null
+      },
+      {
+       "stat": "unrest",
+       "value": 0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "low"
+        ]
+       },
+       "fade": 180,
+       "lasting": 0.0,
+       "elite": null
+      }
+     ]
+    }
+   ],
+   "start": 1,
+   "start_in": {
+    "KWT": 0,
+    "QAT": 0,
+    "SAU": 2,
+    "HRV": 2,
+    "GRC": 2,
+    "ROU": 2
+   },
+   "on_remove": []
+  },
+  {
+   "key": "corporate_tax",
+   "name": "Corporate tax",
+   "name_tr": "Kurumlar vergisi",
+   "note_tr": "Şirket kârından alınan vergi. Düşürmek yatırımı teşvik eder; yükseltmek bütçeye gelir getirir ve sol seçmeni memnun eder.",
+   "area": "taxes",
+   "issue": "economy",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Düşük",
+     "cost": 0.8,
+     "growth": 0.15,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.04,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.06,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      }
+     ]
+    },
+    {
+     "name_tr": "Orta",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yüksek",
+     "cost": -0.8,
+     "growth": -0.15,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        -0.04,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.07,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "unions"
+      }
+     ]
+    }
+   ],
+   "start": 1,
+   "start_in": {},
+   "on_remove": []
+  },
+  {
+   "key": "wealth_tax",
+   "name": "Wealth tax",
+   "name_tr": "Servet vergisi",
+   "note_tr": "Büyük servetlerden yıllık vergi. Halkın çoğu destekler; zenginler parasını yurt dışına taşır.",
+   "area": "taxes",
+   "issue": "economy",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": -0.3,
+     "growth": -0.05,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.02,
+       "lean": [
+        -0.05,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "low",
+         "mid"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.5,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.08,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "tribes"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {},
+   "on_remove": []
+  },
+  {
+   "key": "wage_support",
+   "name": "Minimum wage support",
+   "name_tr": "Asgari ücret desteği",
+   "note_tr": "Devlet düşük ücretlerin bir kısmını üstlenir. Daha az eğitimli çalışanlar en çok fark eder.",
+   "area": "welfare",
+   "issue": "economy",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Kısmi",
+     "cost": 0.5,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.04,
+       "lean": [
+        -0.05,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "low",
+         "mid"
+        ],
+        "age": [
+         "18-29",
+         "30-44",
+         "45-64"
+        ]
+       },
+       "fade": 120,
+       "lasting": 0.3,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.08,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "unions"
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      }
+     ]
+    },
+    {
+     "name_tr": "Geniş",
+     "cost": 1.0,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.06,
+       "lean": [
+        -0.06,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "low",
+         "mid"
+        ],
+        "age": [
+         "18-29",
+         "30-44",
+         "45-64"
+        ]
+       },
+       "fade": 120,
+       "lasting": 0.3,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.12,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "unions"
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {},
    "on_remove": [
     {
      "stat": "approval",
@@ -3265,27 +4808,309 @@
    ]
   },
   {
-   "key": "social_media_limits",
-   "name": "Social media limits",
-   "name_tr": "Sosyal medya kısıtlaması",
-   "note_tr": "Platformlar yavaşlatılır, içerik kaldırma artar. Gençler ve özgürlükçüler tepki gösterir, otoriter eğilimliler destekler.",
-   "issue": "freedoms",
-   "cost": 0.0,
-   "growth": -0.1,
-   "effects": [
+   "key": "pensions",
+   "name": "Pensions",
+   "name_tr": "Emekli aylıkları",
+   "note_tr": "Emekli aylıklarının düzeyi. Yaşlılar sandığa en çok giden kesimdir; kesinti onları en çok kızdırır.",
+   "area": "welfare",
+   "issue": "economy",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Düşük",
+     "cost": -1.5,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": -0.06,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "65+"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.6,
+       "elite": null
+      }
+     ]
+    },
+    {
+     "name_tr": "Orta",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Cömert",
+     "cost": 1.5,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.06,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "65+"
+        ]
+       },
+       "fade": 240,
+       "lasting": 0.4,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": 0.01,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "45-64"
+        ]
+       },
+       "fade": 240,
+       "lasting": 0.4,
+       "elite": null
+      }
+     ]
+    }
+   ],
+   "start": 1,
+   "start_in": {},
+   "on_remove": [
     {
      "stat": "approval",
-     "value": -0.02,
+     "value": -0.08,
      "lean": [
       0.0,
       0.0,
-      -0.08
+      0.0
      ],
-     "target": {},
-     "fade": 365,
-     "lasting": 0.7,
+     "target": {
+      "age": [
+       "65+"
+      ]
+     },
+     "fade": 240,
+     "lasting": 0.0,
      "elite": null
     },
+    {
+     "stat": "unrest",
+     "value": 0.03,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "age": [
+       "65+",
+       "45-64"
+      ]
+     },
+     "fade": 120,
+     "lasting": 0.0,
+     "elite": null
+    }
+   ]
+  },
+  {
+   "key": "cash_transfers",
+   "name": "Cash transfers to the poor",
+   "name_tr": "Yoksullara nakit yardım",
+   "note_tr": "Düşük gelirli ailelere doğrudan aylık para. Ucuz ve hedefli; orta sınıf parasının boşa gittiğini düşünebilir.",
+   "area": "welfare",
+   "issue": "economy",
+   "law": false,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.5,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "low"
+        ]
+       },
+       "fade": 180,
+       "lasting": 0.4,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        -0.03,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 180,
+       "lasting": 0.8,
+       "elite": null
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "EGY": 1,
+    "IRN": 1,
+    "TUR": 1,
+    "JOR": 1,
+    "IRQ": 1
+   },
+   "on_remove": [
+    {
+     "stat": "approval",
+     "value": -0.06,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "education": [
+       "low"
+      ]
+     },
+     "fade": 180,
+     "lasting": 0.0,
+     "elite": null
+    },
+    {
+     "stat": "unrest",
+     "value": 0.03,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "education": [
+       "low"
+      ]
+     },
+     "fade": 120,
+     "lasting": 0.0,
+     "elite": null
+    }
+   ]
+  },
+  {
+   "key": "family_allowance",
+   "name": "Family allowance",
+   "name_tr": "Çocuk ve aile yardımı",
+   "note_tr": "Her çocuk için aylık destek. Genç aileler ve muhafazakârlar destekler.",
+   "area": "welfare",
+   "issue": "religion_values",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.3,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "18-29",
+         "30-44"
+        ]
+       },
+       "fade": 240,
+       "lasting": 0.4,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        -0.04,
+        0.0
+       ],
+       "target": {},
+       "fade": 240,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "clergy"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "HRV": 1,
+    "SVN": 1,
+    "ROU": 1,
+    "BGR": 1,
+    "GRC": 1,
+    "ISR": 1,
+    "CYP": 1,
+    "KWT": 1,
+    "QAT": 1,
+    "SAU": 1,
+    "ARE": 1
+   },
+   "on_remove": [
     {
      "stat": "approval",
      "value": -0.04,
@@ -3300,13 +5125,199 @@
        "30-44"
       ]
      },
-     "fade": 365,
-     "lasting": 0.7,
+     "fade": 180,
+     "lasting": 0.0,
      "elite": null
+    }
+   ]
+  },
+  {
+   "key": "housing_support",
+   "name": "Social housing",
+   "name_tr": "Sosyal konut",
+   "note_tr": "Devlet ucuz konut yapar ve kira desteği verir. Şehirdeki gençler en çok fark eder.",
+   "area": "welfare",
+   "issue": "economy",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
     },
     {
-     "stat": "trust",
-     "value": -0.03,
+     "name_tr": "Yürürlükte",
+     "cost": 0.4,
+     "growth": 0.05,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "18-29",
+         "30-44"
+        ],
+        "settlement": [
+         "urban"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.4,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {},
+   "on_remove": []
+  },
+  {
+   "key": "minimum_wage",
+   "name": "Minimum wage",
+   "name_tr": "Asgari ücret",
+   "note_tr": "Yasal en düşük ücret. Yükseltmek düşük gelirlileri sevindirir; işverenler kayıt dışına kaçar, işsizlik biraz artar.",
+   "area": "labour",
+   "issue": "economy",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok ya da düşük",
+     "cost": 0.0,
+     "growth": 0.1,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": -0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "low"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.6,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      }
+     ]
+    },
+    {
+     "name_tr": "Orta",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yüksek",
+     "cost": 0.0,
+     "growth": -0.15,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.05,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "low",
+         "mid"
+        ],
+        "age": [
+         "18-29",
+         "30-44",
+         "45-64"
+        ]
+       },
+       "fade": 180,
+       "lasting": 0.3,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.08,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "unions"
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.07,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      }
+     ]
+    }
+   ],
+   "start": 1,
+   "start_in": {
+    "SAU": 0,
+    "KWT": 0,
+    "QAT": 0,
+    "ARE": 0,
+    "OMN": 0,
+    "BHR": 0,
+    "YEM": 0,
+    "SNA": 0
+   },
+   "on_remove": [
+    {
+     "stat": "approval",
+     "value": -0.05,
      "lean": [
       0.0,
       0.0,
@@ -3314,16 +5325,393 @@
      ],
      "target": {
       "education": [
-       "high"
+       "low",
+       "mid"
+      ],
+      "age": [
+       "18-29",
+       "30-44",
+       "45-64"
       ]
      },
-     "fade": 365,
-     "lasting": 0.8,
+     "fade": 180,
+     "lasting": 0.0,
      "elite": null
     },
     {
      "stat": "unrest",
-     "value": 0.02,
+     "value": 0.03,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "education": [
+       "low"
+      ]
+     },
+     "fade": 120,
+     "lasting": 0.0,
+     "elite": null
+    }
+   ]
+  },
+  {
+   "key": "union_restrictions",
+   "name": "Restrictions on unions",
+   "name_tr": "Sendika kısıtlamaları",
+   "note_tr": "Grev yasakları ve sendika kurma engelleri. İşverenler ve düzen yanlıları destekler; işçiler ve özgürlükçüler karşı çıkar.",
+   "area": "labour",
+   "issue": "freedoms",
+   "law": true,
+   "rights": 0.4,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Kısmi",
+     "cost": 0.0,
+     "growth": 0.05,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.02,
+        0.0,
+        -0.03
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.08,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "unions"
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      }
+     ]
+    },
+    {
+     "name_tr": "Sıkı",
+     "cost": 0.0,
+     "growth": 0.05,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": -0.01,
+       "lean": [
+        0.02,
+        0.0,
+        -0.06
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "trust",
+       "value": -0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "low",
+         "mid"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.18,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "unions"
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.05,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "security"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "TUR": 1,
+    "SRB": 1,
+    "JOR": 1,
+    "IRQ": 1,
+    "LBN": 1,
+    "TRN": 1,
+    "MDA": 1,
+    "EGY": 2,
+    "IRN": 2,
+    "SYR": 2,
+    "SAU": 2,
+    "KWT": 2,
+    "QAT": 2,
+    "ARE": 2,
+    "OMN": 2,
+    "BHR": 2,
+    "YEM": 2,
+    "SNA": 2,
+    "PSE": 2
+   },
+   "on_remove": []
+  },
+  {
+   "key": "labour_flexibility",
+   "name": "Flexible labour law",
+   "name_tr": "Esnek çalışma yasası",
+   "note_tr": "İşe alma ve çıkarma kolaylaşır, kıdem tazminatı azalır. Büyümeye yardım eder; çalışanlar güvencesini kaybeder.",
+   "area": "labour",
+   "issue": "economy",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.0,
+     "growth": 0.15,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": -0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "30-44",
+         "45-64"
+        ],
+        "education": [
+         "low",
+         "mid"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.6,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.04,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.1,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "unions"
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.06,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {},
+   "on_remove": []
+  },
+  {
+   "key": "public_hiring",
+   "name": "Public sector hiring",
+   "name_tr": "Kamuya işçi ve memur alımı",
+   "note_tr": "Devlet işsiz gençleri işe alır. İşsizliği azaltır ve sadakat satın alır, ama bütçeye kalıcı yük olur.",
+   "area": "labour",
+   "issue": "economy",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.6,
+     "growth": -0.05,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "18-29"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.5,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.05,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "party"
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "tribes"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "SAU": 1,
+    "KWT": 1,
+    "QAT": 1,
+    "ARE": 1,
+    "OMN": 1,
+    "BHR": 1,
+    "IRQ": 1,
+    "EGY": 1,
+    "ALB": 1,
+    "BIH": 1
+   },
+   "on_remove": [
+    {
+     "stat": "approval",
+     "value": -0.05,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "age": [
+       "18-29",
+       "30-44"
+      ]
+     },
+     "fade": 240,
+     "lasting": 0.0,
+     "elite": null
+    },
+    {
+     "stat": "unrest",
+     "value": 0.04,
      "lean": [
       0.0,
       0.0,
@@ -3334,167 +5722,97 @@
        "18-29"
       ]
      },
-     "fade": 180,
+     "fade": 120,
      "lasting": 0.0,
      "elite": null
     },
     {
      "stat": "loyalty",
-     "value": 0.03,
+     "value": -0.05,
      "lean": [
       0.0,
       0.0,
       0.0
      ],
      "target": {},
-     "fade": 0,
-     "lasting": 1.0,
-     "elite": "security"
-    },
-    {
-     "stat": "loyalty",
-     "value": -0.03,
-     "lean": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "target": {},
-     "fade": 0,
-     "lasting": 1.0,
-     "elite": "business"
+     "fade": 365,
+     "lasting": 0.0,
+     "elite": "party"
     }
-   ],
-   "on_remove": []
-  },
-  {
-   "key": "refugee_returns",
-   "name": "Refugee returns",
-   "name_tr": "Sığınmacıların geri gönderilmesi",
-   "note_tr": "Sığınmacıların ülkelerine dönüşü hızlandırılır. Göçü dert edenler destekler, sığınmacılar devlete güvenini yitirir.",
-   "issue": "migration",
-   "cost": 0.1,
-   "growth": 0.0,
-   "effects": [
-    {
-     "stat": "approval",
-     "value": 0.03,
-     "lean": [
-      0.0,
-      -0.03,
-      -0.03
-     ],
-     "target": {},
-     "fade": 365,
-     "lasting": 0.6,
-     "elite": null
-    },
-    {
-     "stat": "approval",
-     "value": -0.3,
-     "lean": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "target": {
-      "identity": [
-       "syrian"
-      ]
-     },
-     "fade": 365,
-     "lasting": 0.9,
-     "elite": null
-    },
-    {
-     "stat": "trust",
-     "value": -0.2,
-     "lean": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "target": {
-      "identity": [
-       "syrian"
-      ]
-     },
-     "fade": 365,
-     "lasting": 0.9,
-     "elite": null
-    },
-    {
-     "stat": "loyalty",
-     "value": -0.03,
-     "lean": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "target": {},
-     "fade": 0,
-     "lasting": 1.0,
-     "elite": "business"
-    }
-   ],
-   "on_remove": []
+   ]
   },
   {
    "key": "religious_education",
    "name": "More religious education",
    "name_tr": "Okullarda din eğitiminin artırılması",
    "note_tr": "Din dersleri artırılır. Gelenekçiler destekler, sekülerler ve dinî azınlıklar karşı çıkar.",
+   "area": "education",
    "issue": "religion_values",
-   "cost": 0.1,
-   "growth": 0.0,
-   "effects": [
+   "law": false,
+   "rights": 0.0,
+   "levels": [
     {
-     "stat": "approval",
-     "value": 0.0,
-     "lean": [
-      0.0,
-      -0.1,
-      0.0
-     ],
-     "target": {},
-     "fade": 365,
-     "lasting": 0.8,
-     "elite": null
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
     },
     {
-     "stat": "approval",
-     "value": -0.06,
-     "lean": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "target": {
-      "identity": [
-       "copt",
-       "christian",
-       "druze",
-       "alawite"
-      ]
-     },
-     "fade": 365,
-     "lasting": 0.8,
-     "elite": null
-    },
-    {
-     "stat": "loyalty",
-     "value": 0.08,
-     "lean": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "target": {},
-     "fade": 0,
-     "lasting": 1.0,
-     "elite": "clergy"
+     "name_tr": "Yürürlükte",
+     "cost": 0.1,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        -0.1,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": -0.06,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "identity": [
+         "copt",
+         "christian",
+         "druze",
+         "alawite"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.08,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "clergy"
+      }
+     ]
     }
    ],
+   "start": 0,
+   "start_in": {},
    "on_remove": [
     {
      "stat": "loyalty",
@@ -3512,91 +5830,359 @@
    ]
   },
   {
-   "key": "anti_corruption",
-   "name": "Anti-corruption campaign",
-   "name_tr": "Yolsuzlukla mücadele kampanyası",
-   "note_tr": "Soruşturmalar ve denetimler başlatılır. Güveni artırır ama sonuç görülmezse etkisi söner; durdurmak kötü görünür.",
-   "issue": "corruption",
-   "cost": 0.1,
-   "growth": 0.1,
-   "effects": [
+   "key": "education_spending",
+   "name": "Education spending",
+   "name_tr": "Eğitim harcaması",
+   "note_tr": "Okullara ve öğretmenlere ayrılan para. Etkisi yavaş gelir ama kalıcıdır: büyüme uzun vadede artar.",
+   "area": "education",
+   "issue": "economy",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
     {
-     "stat": "approval",
-     "value": 0.03,
-     "lean": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "target": {},
-     "fade": 270,
-     "lasting": 0.25,
-     "elite": null
+     "name_tr": "Düşük",
+     "cost": -0.6,
+     "growth": -0.1,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": -0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "30-44"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.6,
+       "elite": null
+      },
+      {
+       "stat": "trust",
+       "value": -0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.6,
+       "elite": null
+      }
+     ]
     },
     {
-     "stat": "trust",
-     "value": 0.05,
-     "lean": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "target": {},
-     "fade": 270,
-     "lasting": 0.4,
-     "elite": null
+     "name_tr": "Orta",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
     },
     {
-     "stat": "loyalty",
-     "value": -0.08,
-     "lean": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "target": {},
-     "fade": 0,
-     "lasting": 1.0,
-     "elite": "party"
-    },
-    {
-     "stat": "loyalty",
-     "value": 0.03,
-     "lean": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "target": {},
-     "fade": 0,
-     "lasting": 1.0,
-     "elite": "business"
-    },
-    {
-     "stat": "loyalty",
-     "value": -0.04,
-     "lean": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "target": {},
-     "fade": 0,
-     "lasting": 1.0,
-     "elite": "tribes"
+     "name_tr": "Yüksek",
+     "cost": 0.8,
+     "growth": 0.1,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "30-44"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.5,
+       "elite": null
+      },
+      {
+       "stat": "trust",
+       "value": 0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "high"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.6,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "unions"
+      }
+     ]
     }
    ],
+   "start": 1,
+   "start_in": {},
+   "on_remove": []
+  },
+  {
+   "key": "free_university",
+   "name": "Free university",
+   "name_tr": "Ücretsiz üniversite",
+   "note_tr": "Devlet üniversitelerinde harç alınmaz. Gençler ve aileleri destekler.",
+   "area": "education",
+   "issue": "economy",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.3,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "18-29"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.4,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": 0.01,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "45-64"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.4,
+       "elite": null
+      }
+     ]
+    }
+   ],
+   "start": 1,
+   "start_in": {
+    "ISR": 0,
+    "ALB": 0,
+    "BGR": 0,
+    "ROU": 0,
+    "MDA": 0,
+    "LBN": 0,
+    "JOR": 0,
+    "PSE": 0,
+    "KOS": 0,
+    "MKD": 0,
+    "BIH": 0,
+    "YEM": 0,
+    "SNA": 0
+   },
    "on_remove": [
     {
      "stat": "approval",
-     "value": -0.02,
+     "value": -0.06,
      "lean": [
       0.0,
       0.0,
       0.0
      ],
-     "target": {},
-     "fade": 90,
+     "target": {
+      "age": [
+       "18-29"
+      ]
+     },
+     "fade": 240,
+     "lasting": 0.0,
+     "elite": null
+    },
+    {
+     "stat": "unrest",
+     "value": 0.06,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "age": [
+       "18-29"
+      ],
+      "education": [
+       "high"
+      ]
+     },
+     "fade": 120,
+     "lasting": 0.0,
+     "elite": null
+    }
+   ]
+  },
+  {
+   "key": "health_coverage",
+   "name": "Public health coverage",
+   "name_tr": "Kamu sağlık sigortası",
+   "note_tr": "Devletin karşıladığı sağlık hizmetinin genişliği. Yaşlılar ve yoksullar en çok fark eder.",
+   "area": "health",
+   "issue": "economy",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Temel",
+     "cost": -1.0,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": -0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "65+"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.6,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": -0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "low"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.6,
+       "elite": null
+      }
+     ]
+    },
+    {
+     "name_tr": "Geniş",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Genel",
+     "cost": 1.2,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "45-64",
+         "65+"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.4,
+       "elite": null
+      },
+      {
+       "stat": "trust",
+       "value": 0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.5,
+       "elite": null
+      }
+     ]
+    }
+   ],
+   "start": 1,
+   "start_in": {
+    "YEM": 0,
+    "SNA": 0,
+    "SYR": 0,
+    "PSE": 0,
+    "TUR": 2,
+    "GRC": 2,
+    "SVN": 2,
+    "HRV": 2,
+    "CYP": 2,
+    "ISR": 2,
+    "KWT": 2,
+    "QAT": 2,
+    "ARE": 2
+   },
+   "on_remove": [
+    {
+     "stat": "approval",
+     "value": -0.06,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "age": [
+       "45-64",
+       "65+"
+      ]
+     },
+     "fade": 240,
      "lasting": 0.0,
      "elite": null
     },
@@ -3609,11 +6195,2669 @@
       0.0
      ],
      "target": {},
-     "fade": 180,
+     "fade": 240,
      "lasting": 0.0,
      "elite": null
     }
    ]
+  },
+  {
+   "key": "religious_affairs_funding",
+   "name": "Funding of religious affairs",
+   "name_tr": "Din işlerine ayrılan bütçe",
+   "note_tr": "Camilere, kiliselere ve din görevlilerine devlet desteği. Din kurumu ve dindarlar destekler.",
+   "area": "religion",
+   "issue": "religion_values",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Düşük",
+     "cost": -0.1,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        0.04,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.1,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "clergy"
+      }
+     ]
+    },
+    {
+     "name_tr": "Orta",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yüksek",
+     "cost": 0.2,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        -0.04,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.08,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "clergy"
+      }
+     ]
+    }
+   ],
+   "start": 1,
+   "start_in": {},
+   "on_remove": []
+  },
+  {
+   "key": "alcohol_restrictions",
+   "name": "Alcohol restrictions",
+   "name_tr": "Alkol kısıtlamaları",
+   "note_tr": "Alkol satış saatleri, vergiler ve yasaklar. Dindarlar destekler; sekülerler ve turizm sektörü karşı çıkar.",
+   "area": "religion",
+   "issue": "religion_values",
+   "law": false,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Kısmi",
+     "cost": 0.0,
+     "growth": -0.03,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        -0.06,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "clergy"
+      }
+     ]
+    },
+    {
+     "name_tr": "Tam yasak",
+     "cost": 0.0,
+     "growth": -0.15,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        -0.1,
+        -0.02
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": -0.06,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "identity": [
+         "christian",
+         "copt",
+         "expat",
+         "foreign"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.08,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "clergy"
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "TUR": 1,
+    "EGY": 1,
+    "QAT": 1,
+    "ARE": 1,
+    "OMN": 1,
+    "BHR": 1,
+    "JOR": 1,
+    "SYR": 1,
+    "IRQ": 1,
+    "PSE": 1,
+    "IRN": 2,
+    "SAU": 2,
+    "KWT": 2,
+    "YEM": 2,
+    "SNA": 2
+   },
+   "on_remove": []
+  },
+  {
+   "key": "dress_code",
+   "name": "Religious dress code",
+   "name_tr": "Zorunlu dinî kıyafet",
+   "note_tr": "Kamusal alanda kadınlara dinî kıyafet zorunluluğu ve bunu denetleyen ahlak polisi. Gençler ve kadınlar arasında derin öfke yaratır.",
+   "area": "religion",
+   "issue": "freedoms",
+   "law": true,
+   "rights": 0.8,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": -0.02,
+       "lean": [
+        0.0,
+        -0.1,
+        -0.06
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.9,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": -0.05,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "18-29"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.9,
+       "elite": null
+      },
+      {
+       "stat": "unrest",
+       "value": 0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "18-29"
+        ],
+        "settlement": [
+         "urban"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.5,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.1,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "clergy"
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "security"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "IRN": 1,
+    "SNA": 1
+   },
+   "on_remove": [
+    {
+     "stat": "loyalty",
+     "value": -0.12,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {},
+     "fade": 365,
+     "lasting": 0.3,
+     "elite": "clergy"
+    }
+   ]
+  },
+  {
+   "key": "blasphemy_law",
+   "name": "Blasphemy law",
+   "name_tr": "Dine hakaret yasası",
+   "note_tr": "Dinî değerleri aşağılamak hapisle cezalandırılır. Dindarlar destekler; yazarlar, gazeteciler ve azınlıklar tedirgin olur.",
+   "area": "religion",
+   "issue": "religion_values",
+   "law": true,
+   "rights": 0.5,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        -0.07,
+        -0.03
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "trust",
+       "value": -0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "high"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.06,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "clergy"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "IRN": 1,
+    "EGY": 1,
+    "SAU": 1,
+    "KWT": 1,
+    "QAT": 1,
+    "ARE": 1,
+    "OMN": 1,
+    "BHR": 1,
+    "JOR": 1,
+    "SYR": 1,
+    "IRQ": 1,
+    "YEM": 1,
+    "SNA": 1,
+    "PSE": 1
+   },
+   "on_remove": []
+  },
+  {
+   "key": "social_media_limits",
+   "name": "Social media limits",
+   "name_tr": "Sosyal medya kısıtlaması",
+   "note_tr": "Platformlar yavaşlatılır, içerik kaldırma artar. Gençler ve özgürlükçüler tepki gösterir, otoriter eğilimliler destekler.",
+   "area": "media",
+   "issue": "freedoms",
+   "law": false,
+   "rights": 0.6,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.0,
+     "growth": -0.1,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": -0.02,
+       "lean": [
+        0.0,
+        0.0,
+        -0.08
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.7,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": -0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "18-29",
+         "30-44"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.7,
+       "elite": null
+      },
+      {
+       "stat": "trust",
+       "value": -0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "high"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "unrest",
+       "value": 0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "18-29"
+        ]
+       },
+       "fade": 180,
+       "lasting": 0.0,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "security"
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "IRN": 1,
+    "EGY": 1,
+    "SAU": 1,
+    "ARE": 1,
+    "QAT": 1,
+    "BHR": 1,
+    "OMN": 1,
+    "KWT": 1,
+    "SYR": 1,
+    "SNA": 1,
+    "TRN": 1
+   },
+   "on_remove": []
+  },
+  {
+   "key": "press_licensing",
+   "name": "Press licensing",
+   "name_tr": "Basına lisans zorunluluğu",
+   "note_tr": "Gazeteler ve haber siteleri devletten izin almak zorundadır; izin her an geri alınabilir. Eleştirel haber azalır.",
+   "area": "media",
+   "issue": "freedoms",
+   "law": true,
+   "rights": 0.7,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        0.0,
+        -0.06
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "trust",
+       "value": -0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "high"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "unrest",
+       "value": -0.01,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.6,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "security"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "IRN": 1,
+    "EGY": 1,
+    "SAU": 1,
+    "KWT": 1,
+    "QAT": 1,
+    "ARE": 1,
+    "OMN": 1,
+    "BHR": 1,
+    "SYR": 1,
+    "YEM": 1,
+    "SNA": 1,
+    "TRN": 1,
+    "JOR": 1
+   },
+   "on_remove": []
+  },
+  {
+   "key": "state_media_funding",
+   "name": "State media",
+   "name_tr": "Devlet medyası",
+   "note_tr": "Devlet televizyonuna ve yandaş yayın organlarına ayrılan para. Hükümetin sesi güçlenir; kimse inanmazsa para boşa gider.",
+   "area": "media",
+   "issue": "freedoms",
+   "law": false,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Küçük",
+     "cost": -0.1,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": -0.01,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "65+"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.6,
+       "elite": null
+      }
+     ]
+    },
+    {
+     "name_tr": "Orta",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Büyük",
+     "cost": 0.2,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "45-64",
+         "65+"
+        ],
+        "education": [
+         "low",
+         "mid"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.5,
+       "elite": null
+      },
+      {
+       "stat": "trust",
+       "value": -0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "high"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.7,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "party"
+      }
+     ]
+    }
+   ],
+   "start": 1,
+   "start_in": {},
+   "on_remove": []
+  },
+  {
+   "key": "internet_shutdowns",
+   "name": "Internet shutdowns during protests",
+   "name_tr": "Gösterilerde internetin kesilmesi",
+   "note_tr": "Gösteri olduğunda mobil internet bölgesel olarak kesilir. Örgütlenmeyi zorlaştırır; ekonomiye ve gençlere ağır gelir.",
+   "area": "media",
+   "issue": "freedoms",
+   "law": false,
+   "rights": 0.8,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.0,
+     "growth": -0.1,
+     "effects": [
+      {
+       "stat": "unrest",
+       "value": -0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.7,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": -0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "18-29",
+         "30-44"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "trust",
+       "value": -0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "mid",
+         "high"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "security"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "IRN": 1,
+    "SNA": 1,
+    "SYR": 1,
+    "EGY": 1
+   },
+   "on_remove": []
+  },
+  {
+   "key": "police_powers",
+   "name": "Police powers",
+   "name_tr": "Polis yetkileri",
+   "note_tr": "Gözaltı süreleri, arama ve toplantı yasakları. Geniş yetki düzen isteyenleri rahatlatır, özgürlükçüleri ve gençleri öfkelendirir.",
+   "area": "security",
+   "issue": "security",
+   "law": true,
+   "rights": 0.6,
+   "levels": [
+    {
+     "name_tr": "Sınırlı",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        0.0,
+        0.05
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "trust",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "high"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.7,
+       "elite": null
+      },
+      {
+       "stat": "unrest",
+       "value": 0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.6,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.08,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "security"
+      }
+     ]
+    },
+    {
+     "name_tr": "Olağan",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Geniş",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        0.0,
+        -0.06
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": -0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "18-29"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "unrest",
+       "value": -0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.6,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.06,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "security"
+      }
+     ]
+    }
+   ],
+   "start": 1,
+   "start_in": {
+    "IRN": 2,
+    "EGY": 2,
+    "SAU": 2,
+    "KWT": 2,
+    "QAT": 2,
+    "ARE": 2,
+    "OMN": 2,
+    "BHR": 2,
+    "SYR": 2,
+    "SNA": 2,
+    "TRN": 2,
+    "TUR": 2
+   },
+   "on_remove": []
+  },
+  {
+   "key": "conscription",
+   "name": "Conscription",
+   "name_tr": "Zorunlu askerlik",
+   "note_tr": "Gençlerin askere alınması. Ordu ve milliyetçiler destekler; gençler ve aileleri yükünü taşır, ekonomi iş gücü kaybeder.",
+   "area": "security",
+   "issue": "security",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "loyalty",
+       "value": -0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "army"
+      }
+     ]
+    },
+    {
+     "name_tr": "Kısa",
+     "cost": 0.1,
+     "growth": -0.05,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": -0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "18-29"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.7,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        -0.02,
+        -0.03
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      }
+     ]
+    },
+    {
+     "name_tr": "Uzun",
+     "cost": 0.2,
+     "growth": -0.15,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": -0.05,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "age": [
+         "18-29"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.7,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        -0.03,
+        -0.05
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.05,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "army"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "GRC": 1,
+    "TUR": 1,
+    "KWT": 1,
+    "QAT": 1,
+    "ARE": 1,
+    "JOR": 1,
+    "TRN": 1,
+    "CYN": 1,
+    "MDA": 1,
+    "CYP": 2,
+    "ISR": 2,
+    "EGY": 2,
+    "IRN": 2
+   },
+   "on_remove": []
+  },
+  {
+   "key": "defence_spending",
+   "name": "Defence spending",
+   "name_tr": "Savunma harcaması",
+   "note_tr": "Orduya ve silah alımına ayrılan bütçe. Ordu memnun olur; para başka yerden kesilir.",
+   "area": "security",
+   "issue": "security",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Düşük",
+     "cost": -1.0,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        0.0,
+        0.03
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.12,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "army"
+      }
+     ]
+    },
+    {
+     "name_tr": "Orta",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yüksek",
+     "cost": 1.5,
+     "growth": 0.05,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        0.0,
+        -0.04
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.1,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "army"
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      }
+     ]
+    }
+   ],
+   "start": 1,
+   "start_in": {},
+   "on_remove": []
+  },
+  {
+   "key": "state_of_emergency",
+   "name": "State of emergency",
+   "name_tr": "Olağanüstü hal",
+   "note_tr": "Hükümet kararnameyle yönetir, toplantı ve gösteri yasaklanabilir. Kısa vadede düzen sağlar; uzadıkça güveni ve ekonomiyi aşındırır.",
+   "area": "security",
+   "issue": "security",
+   "law": false,
+   "rights": 0.7,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.0,
+     "growth": -0.15,
+     "effects": [
+      {
+       "stat": "unrest",
+       "value": -0.06,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 180,
+       "lasting": 0.3,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": 0.02,
+       "lean": [
+        0.0,
+        0.0,
+        -0.06
+       ],
+       "target": {},
+       "fade": 180,
+       "lasting": 0.3,
+       "elite": null
+      },
+      {
+       "stat": "trust",
+       "value": -0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "mid",
+         "high"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.05,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "security"
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "army"
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {},
+   "on_remove": []
+  },
+  {
+   "key": "surveillance",
+   "name": "Mass surveillance",
+   "name_tr": "Kitlesel gözetim",
+   "note_tr": "İletişim ve kameralar geniş çapta izlenir. Güvenlik servisleri güçlenir; insanlar konuşmaktan çekinir.",
+   "area": "security",
+   "issue": "security",
+   "law": true,
+   "rights": 0.6,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.1,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        0.0,
+        -0.05
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "trust",
+       "value": -0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "high"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "unrest",
+       "value": -0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.06,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "security"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "IRN": 1,
+    "EGY": 1,
+    "SAU": 1,
+    "ARE": 1,
+    "QAT": 1,
+    "BHR": 1,
+    "KWT": 1,
+    "OMN": 1,
+    "SYR": 1,
+    "TRN": 1,
+    "SNA": 1,
+    "TUR": 1,
+    "ISR": 1
+   },
+   "on_remove": []
+  },
+  {
+   "key": "death_penalty",
+   "name": "Death penalty",
+   "name_tr": "İdam cezası",
+   "note_tr": "En ağır suçlarda idam. Düzen yanlıları ve dindarların bir kısmı destekler; Avrupa ile ilişkiler bozulur.",
+   "area": "security",
+   "issue": "security",
+   "law": true,
+   "rights": 0.5,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        -0.03,
+        -0.06
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "trust",
+       "value": -0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "high"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "security"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "IRN": 1,
+    "EGY": 1,
+    "SAU": 1,
+    "KWT": 1,
+    "QAT": 1,
+    "ARE": 1,
+    "OMN": 1,
+    "BHR": 1,
+    "JOR": 1,
+    "SYR": 1,
+    "IRQ": 1,
+    "YEM": 1,
+    "SNA": 1,
+    "PSE": 1
+   },
+   "on_remove": []
+  },
+  {
+   "key": "refugee_returns",
+   "name": "Refugee returns",
+   "name_tr": "Sığınmacıların geri gönderilmesi",
+   "note_tr": "Sığınmacıların ülkelerine dönüşü hızlandırılır. Göçü dert edenler destekler, sığınmacılar devlete güvenini yitirir.",
+   "area": "migration",
+   "issue": "migration",
+   "law": false,
+   "rights": 0.3,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.1,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        -0.03,
+        -0.03
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.6,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": -0.3,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "identity": [
+         "syrian"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.9,
+       "elite": null
+      },
+      {
+       "stat": "trust",
+       "value": -0.2,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "identity": [
+         "syrian"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.9,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {},
+   "on_remove": []
+  },
+  {
+   "key": "border_wall",
+   "name": "Border wall",
+   "name_tr": "Sınır duvarı",
+   "note_tr": "Sınıra duvar, kamera ve devriye. Düzensiz göç azalır; göçü dert edenler memnun olur.",
+   "area": "migration",
+   "issue": "migration",
+   "law": false,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.15,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.02,
+       "lean": [
+        0.0,
+        -0.02,
+        -0.03
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.5,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "security"
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "army"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "TUR": 1,
+    "GRC": 1,
+    "BGR": 1,
+    "ISR": 1,
+    "SAU": 1,
+    "JOR": 1,
+    "HRV": 1
+   },
+   "on_remove": []
+  },
+  {
+   "key": "refugee_work_permits",
+   "name": "Work permits for refugees",
+   "name_tr": "Sığınmacılara çalışma izni",
+   "note_tr": "Sığınmacılar kayıtlı çalışabilir. Kayıt dışılık ve sömürü azalır, vergi gelir; düşük ücretli işçiler rekabetten korkar.",
+   "area": "migration",
+   "issue": "migration",
+   "law": false,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.0,
+     "growth": 0.05,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.1,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "identity": [
+         "syrian",
+         "palestinian",
+         "immigrant"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": -0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "low"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.6,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.02,
+        0.03,
+        0.02
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "TUR": 1,
+    "JOR": 1
+   },
+   "on_remove": []
+  },
+  {
+   "key": "naturalisation",
+   "name": "Naturalisation",
+   "name_tr": "Vatandaşlığa geçiş",
+   "note_tr": "Yabancıların ve uzun süredir yaşayanların vatandaş olma kolaylığı. Açmak azınlıkları kazandırır; milliyetçileri kızdırır.",
+   "area": "migration",
+   "issue": "identity_rights",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Kapalı",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        -0.03,
+        -0.02
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": -0.08,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "identity": [
+         "expat",
+         "foreign",
+         "immigrant",
+         "syrian",
+         "palestinian"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      }
+     ]
+    },
+    {
+     "name_tr": "Olağan",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Açık",
+     "cost": 0.0,
+     "growth": 0.05,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        0.04,
+        0.02
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": -0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "low"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.6,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": 0.1,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "identity": [
+         "expat",
+         "foreign",
+         "immigrant",
+         "syrian",
+         "palestinian"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      }
+     ]
+    }
+   ],
+   "start": 1,
+   "start_in": {
+    "SAU": 0,
+    "KWT": 0,
+    "QAT": 0,
+    "ARE": 0,
+    "OMN": 0,
+    "BHR": 0,
+    "LBN": 0
+   },
+   "on_remove": []
+  },
+  {
+   "key": "minority_language_education",
+   "name": "Education in minority languages",
+   "name_tr": "Anadilde eğitim",
+   "note_tr": "Azınlıklar okulda kendi dillerinde eğitim alabilir. Azınlıklar için temel bir taleptir; milliyetçiler bölünmeden korkar.",
+   "area": "identity",
+   "issue": "identity_rights",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.05,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.08,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "identity": [
+         "kurd",
+         "albanian",
+         "serb",
+         "hungarian",
+         "turk",
+         "gagauz",
+         "russian_speaking",
+         "arab",
+         "azeri",
+         "baloch",
+         "roma",
+         "thrace_minority"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "trust",
+       "value": 0.06,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "identity": [
+         "kurd",
+         "albanian",
+         "serb",
+         "hungarian",
+         "turk",
+         "gagauz",
+         "russian_speaking",
+         "arab",
+         "azeri",
+         "baloch",
+         "roma",
+         "thrace_minority"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": -0.01,
+       "lean": [
+        0.0,
+        0.03,
+        0.04
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.02,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "army"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "MKD": 1,
+    "KOS": 1,
+    "SRB": 1,
+    "ROU": 1,
+    "BIH": 1,
+    "MNE": 1,
+    "HRV": 1,
+    "SVN": 1,
+    "IRQ": 1,
+    "MDA": 1,
+    "ISR": 1,
+    "CYN": 1,
+    "CYP": 1,
+    "BGR": 1
+   },
+   "on_remove": [
+    {
+     "stat": "unrest",
+     "value": 0.1,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "identity": [
+       "kurd",
+       "albanian",
+       "serb",
+       "hungarian",
+       "turk",
+       "gagauz",
+       "russian_speaking",
+       "arab",
+       "azeri",
+       "baloch",
+       "roma",
+       "thrace_minority"
+      ]
+     },
+     "fade": 240,
+     "lasting": 0.0,
+     "elite": null
+    }
+   ]
+  },
+  {
+   "key": "decentralisation",
+   "name": "Local self-government",
+   "name_tr": "Yerel yönetimlerin yetkisi",
+   "note_tr": "Bölgelere ve belediyelere bütçe ve yetki devri. Bölgesel kimlikler memnun olur; merkeziyetçiler ve ordu kuşkuyla bakar.",
+   "area": "identity",
+   "issue": "identity_rights",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Merkezî",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Bölgesel",
+     "cost": 0.1,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "identity": [
+         "kurd",
+         "serb",
+         "hungarian",
+         "gagauz",
+         "albanian",
+         "croat",
+         "druze",
+         "baloch",
+         "azeri"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        0.0,
+        0.03
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "party"
+      }
+     ]
+    },
+    {
+     "name_tr": "Özerklik",
+     "cost": 0.2,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.1,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "identity": [
+         "kurd",
+         "serb",
+         "hungarian",
+         "gagauz",
+         "albanian",
+         "croat",
+         "druze",
+         "baloch",
+         "azeri"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": -0.02,
+       "lean": [
+        0.0,
+        -0.02,
+        -0.04
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.06,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "army"
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.05,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "party"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "KOS": 1,
+    "MKD": 1,
+    "SRB": 1,
+    "HRV": 1,
+    "ROU": 1,
+    "ISR": 1,
+    "LBN": 1,
+    "IRQ": 2,
+    "BIH": 2,
+    "MDA": 2,
+    "ARE": 2
+   },
+   "on_remove": [
+    {
+     "stat": "unrest",
+     "value": 0.08,
+     "lean": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "target": {
+      "identity": [
+       "kurd",
+       "serb",
+       "hungarian",
+       "gagauz",
+       "albanian",
+       "croat",
+       "druze"
+      ]
+     },
+     "fade": 240,
+     "lasting": 0.0,
+     "elite": null
+    }
+   ]
+  },
+  {
+   "key": "national_curriculum",
+   "name": "Nationalist curriculum",
+   "name_tr": "Milliyetçi müfredat",
+   "note_tr": "Tarih ve vatandaşlık dersleri ulusal kimliği öne çıkarır. Milliyetçiler destekler; azınlıklar dışlanmış hisseder.",
+   "area": "identity",
+   "issue": "identity_rights",
+   "law": false,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        -0.04,
+        -0.04
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": -0.05,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "identity": [
+         "kurd",
+         "albanian",
+         "serb",
+         "hungarian",
+         "turk",
+         "gagauz",
+         "russian_speaking",
+         "arab",
+         "azeri",
+         "baloch",
+         "roma",
+         "thrace_minority"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "army"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {},
+   "on_remove": []
+  },
+  {
+   "key": "anti_corruption",
+   "name": "Anti-corruption campaign",
+   "name_tr": "Yolsuzlukla mücadele kampanyası",
+   "note_tr": "Soruşturmalar ve denetimler başlatılır. Güveni artırır ama sonuç görülmezse etkisi söner; durdurmak kötü görünür.",
+   "area": "governance",
+   "issue": "corruption",
+   "law": false,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.1,
+     "growth": 0.1,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 270,
+       "lasting": 0.25,
+       "elite": null
+      },
+      {
+       "stat": "trust",
+       "value": 0.05,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 270,
+       "lasting": 0.4,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.08,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "party"
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.03,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "tribes"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {},
+   "on_remove": []
+  },
+  {
+   "key": "judicial_independence",
+   "name": "Judicial independence reform",
+   "name_tr": "Yargı bağımsızlığı reformu",
+   "note_tr": "Hâkim atamaları hükümetten alınır. Güven ve yatırım artar; iktidar partisi mahkemeler üzerindeki gücünü kaybeder.",
+   "area": "governance",
+   "issue": "corruption",
+   "law": true,
+   "rights": 0.0,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.0,
+     "growth": 0.1,
+     "effects": [
+      {
+       "stat": "trust",
+       "value": 0.05,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.7,
+       "elite": null
+      },
+      {
+       "stat": "approval",
+       "value": 0.0,
+       "lean": [
+        0.0,
+        0.02,
+        0.05
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.08,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "party"
+      },
+      {
+       "stat": "loyalty",
+       "value": -0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "security"
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "business"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {},
+   "on_remove": []
+  },
+  {
+   "key": "party_bans",
+   "name": "Banning opposition parties",
+   "name_tr": "Muhalefet partilerinin kapatılması",
+   "note_tr": "Rejime tehdit sayılan partiler kapatılır, liderleri yargılanır. Muhalefet sesini kaybeder ama öfkesi sokağa taşar.",
+   "area": "governance",
+   "issue": "freedoms",
+   "law": true,
+   "rights": 0.9,
+   "levels": [
+    {
+     "name_tr": "Yok",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": []
+    },
+    {
+     "name_tr": "Yürürlükte",
+     "cost": 0.0,
+     "growth": 0.0,
+     "effects": [
+      {
+       "stat": "approval",
+       "value": -0.02,
+       "lean": [
+        0.0,
+        0.0,
+        -0.08
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "trust",
+       "value": -0.06,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 365,
+       "lasting": 0.8,
+       "elite": null
+      },
+      {
+       "stat": "unrest",
+       "value": 0.05,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {
+        "education": [
+         "mid",
+         "high"
+        ]
+       },
+       "fade": 365,
+       "lasting": 0.5,
+       "elite": null
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "security"
+      },
+      {
+       "stat": "loyalty",
+       "value": 0.04,
+       "lean": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "target": {},
+       "fade": 0,
+       "lasting": 1.0,
+       "elite": "party"
+      }
+     ]
+    }
+   ],
+   "start": 0,
+   "start_in": {
+    "EGY": 1,
+    "BHR": 1,
+    "IRN": 1,
+    "SYR": 1,
+    "SAU": 1
+   },
+   "on_remove": []
   }
  ],
  "actions": [

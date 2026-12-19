@@ -75,9 +75,14 @@ if (report)
         var blocs = politics.For(c.Index)!.Blocs;
         string bl = string.Join(" ", blocs.Select((b, i) => $"{b.Key} {w.Society.MeanSupport(c.Index, i):F2}"));
         Console.WriteLine($"{c.Tag,-4} {w.Society.MeanApproval(c.Index),8:F2} {w.Society.Mean(c.Index, Opinion.Trust),6:F2}  {ids,-42} {bl}");
-        var on = politics.Policies.Where(p => w.Politics.PolicyActive(c.Index, p.Index)).Select(p => p.Key);
+        var on = politics.Policies.Where(p => w.Politics.PolicyLevel(c.Index, p.Index) != p.StartLevel(c.Index))
+            .Select(p => $"{p.Key} {p.StartLevel(c.Index)}->{w.Politics.PolicyLevel(c.Index, p.Index)}");
         var leader = w.Politics.LeaderOf(c.Index)!;
-        Console.WriteLine($"     conviction {leader.Conviction:F2}, coalition {w.Politics.Settings(c.Index).Coalition:F2}, policies: {string.Join(", ", on)}");
+        Console.WriteLine($"     conviction {leader.Conviction:F2}, coalition {w.Politics.Settings(c.Index).Coalition:F2}, changed policies: {string.Join(", ", on)}");
+        var seats = w.Politics.Seats(c.Index);
+        if (seats.Count > 0)
+            Console.WriteLine($"     seats: {string.Join(" ", blocs.Select((b, i) => $"{b.Key}{(i == w.Politics.GovernmentBloc(c.Index) ? "*" : "")} {seats[i]}"))}; " +
+                $"bills on the way {w.Politics.Bills(c.Index).Count}");
         var e = w.Economy.Of(c.Index);
         var s0 = w.Economy.Start(c.Index);
         var risk = PaxMind.Core.Systems.Stability.Current(w, c.Index);
@@ -95,6 +100,10 @@ if (report)
     Console.WriteLine($"policy changes: {w.Events.All.Count(e => e.Kind is EventKind.PolicyEnacted or EventKind.PolicyRepealed)}, " +
         $"by experience: {w.Events.All.Count(e => e.Motive == Motive.Experience)}; memories now: {all.Count(m => m.Kind == MemoryKind.Lesson)} lessons, " +
         $"{all.Count(m => m.Kind == MemoryKind.Distrust)} grudges");
+    Console.WriteLine("decisions: " + string.Join(", ", Enum.GetValues<EventKind>()
+        .Select(k => (k, n: w.Events.All.Count(e => e.Kind == k))).Where(x => x.n > 0).Select(x => $"{x.k} {x.n}")) +
+        $"; by blocs: {w.Events.All.Count(e => e.Kind is EventKind.BillSubmitted && e.Subject.Count(ch => ch == ':') == 2)}" +
+        $" (last {w.Events.All.Count} of {w.Events.Total} events)");
     Console.WriteLine("elections and changes of power:");
     foreach (var e in w.Events.All.Where(e => e.Kind is EventKind.Election or EventKind.GovernmentChanged or EventKind.Coup or EventKind.CoupFailed or EventKind.Revolution))
     {

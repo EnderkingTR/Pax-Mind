@@ -19,7 +19,7 @@ public sealed class ChaosBrain(float chance = 0.3f) : ICountryBrain
         if (world.Politics.Has(ctx.Country) && policies.Count > 0 && rng.Chance(0.1f))
         {
             var p = policies[rng.Next(policies.Count)];
-            output.Add(new SetPolicy(p.Key, !world.Politics.PolicyActive(ctx.Country, p.Index)));
+            output.Add(new SetPolicy(p.Key, rng.Next(p.Levels.Count)));
         }
         if (!rng.Chance(chance)) return;
 

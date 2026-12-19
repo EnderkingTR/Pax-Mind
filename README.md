@@ -42,19 +42,20 @@ The United States, Russia, the EU and China act from off the map.
 | Society | Every country's adults are split into cells by age × education × settlement × identity, up to 96 cells per country. Population comes from UN, World Bank and GHSL data. Starting views are hand-written: ideology on three axes, trust, activism, media habits and priorities. |
 | Political structure | Each country has regime settings, and the regime's label is derived from them. Seven kinds of elite each have a power and a loyalty. Each country has a fictional leader. Five countries have government and opposition blocs. |
 | Public opinion | Updated weekly. Approval, trust and vote intention move slowly towards their targets. Policies act through modifiers that record their source, and the interface lists the reasons. |
-| Policies | Six policies can be switched on and off. Some effects fade, and removing a benefit causes anger. A changed policy is locked for 90 days. |
+| Policies | 48 policies in 12 areas (economy, taxes, welfare, labour, education, health, religion, media, security, migration, identity, governance). Some are switches, others have levels. Each country starts where it stood in 2027, and every effect counts from there: cutting Egypt's fuel subsidy saves money and angers people. Some effects fade, and removing a benefit causes anger. A changed policy is locked for 90 days. |
+| Decision process | A policy changes the way the country really decides. Where parliament has full powers a law is debated and put to a vote, seat by seat; elsewhere it goes by decree, or a consultative council is heard first. Seats follow election results under each country's electoral system. Opposition blocs submit their own bills. A president or king may veto bills the government did not propose, at a cost in trust; Iran's Guardian Council blocks laws against its views; independent courts may annul changes that cut rights. |
 | Economy | Updated monthly: GDP, growth, inflation, unemployment, budget and debt, starting from World Bank figures. Policies cost a share of GDP; a larger deficit pushes prices and debt up. People judge the economy against how it was at the start: rising prices hit the old and the less educated hardest, lost jobs the young. |
 | Elections | 23 countries vote on their real calendar. People vote by their bloc support, and the more active groups turn out more. Where elections are not free, the announced result leans towards the government, and the panel shows the true votes beside it. A government that loses hands power to the winning bloc and a new fictional leader. Countries without hand-written blocs get two draft camps. |
 | Elites and the street | Seven kinds of elite (army, security, business, clergy, party, tribes, unions) each have power and loyalty. Loyalty moves with policies, the economy, the leader's support and protests, and the panel says why. People protest when approval is low, an election was bent or a benefit was taken away; fear keeps them home where the press and courts are not free. Powerful, disloyal armed forces may stage a coup, and mass protests can topple a ruler whose forces waver. The odds are shown. A ruler can buy an elite's loyalty or crack down, at a price. |
-| AI leaders | The player picks a country on the map; AI leaders run the rest. Once a month each leader weighs every policy by the approval of its winning coalition, which is wide in a democracy and narrow in an autocracy, by its own convictions, by what the policy costs when the budget is tight, and by the risk of losing power. It acts through the same commands as the player, and its decisions appear in the news with their motive. |
+| AI leaders | The player picks a country on the map; AI leaders run the rest. Once a month each leader weighs the policies on its agenda, which turns over month by month, by the approval of its winning coalition, which is wide in a democracy and narrow in an autocracy, by its own convictions, by what the policy costs when the budget is tight, and by the risk of losing power. It acts through the same commands as the player, counts the votes before it submits a bill, vetoes bills it dislikes, and its decisions appear in the news with their motive. |
 | Leader personality and memory | Each leader has six traits drawn from the seed: appetite for risk, populism, patience, thrift, paranoia and grudge. They shift how it weighs its options; how it came to power narrows them. Every leader misjudges some decisions. Three months later it looks at the result and learns, and the lesson fades in time. It distrusts coup plotters and elites that grew less loyal despite a concession. No language model is involved. |
-| Interface | The info panel has tabs: Province, Government, People, Opinion. The interface is in Turkish only for now. |
+| Interface | The info panel has tabs: Province, Government, People, Opinion, Economy. The policy panel is split by area and has a parliament view. Panels can be closed and reopened from the toolbar. The interface is in Turkish only for now. |
 
 ![Iran selected, government tab open](docs/images/government.png)
 
 Most numbers are drafts and need calibrating against surveys. Not built yet:
 - taxes, monetary policy and trade
-- coalition bargaining and parliaments
+- coalition governments and bargaining
 - diplomacy
 - AI decisions beyond policies and the two domestic actions (diplomacy, alliances)
 - saving and loading
@@ -132,7 +133,7 @@ Oyun erken geliştirme aşamasında. İlk harita Balkanlar, Orta Doğu, Mısır 
 - toplum modeli
 - siyasi yapı
 - haftalık kamuoyu
-- açılıp kapatılabilen politikalar
+- 12 alanda 48 politika; meclis, kanun, kararname ve veto
 - sekmeli bilgi paneli
 
 Tasarım belgesi: [docs/TASARIM.md](docs/TASARIM.md).

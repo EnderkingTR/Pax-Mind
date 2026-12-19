@@ -60,12 +60,14 @@ public static class EconomyModel
     {
         double cost = world.Politics.ActionCost(country, world.Day);
         double growth = world.Society.Has(country) ? -Systems.Stability.ProtestDrag * world.Society.MeanProtest(country) : 0;
+        // relative to the start: the budget data already pays for the status quo (§6.13)
         foreach (var p in world.Politics.Definition.Policies)
-            if (world.Politics.PolicyActive(country, p.Index))
-            {
-                cost += p.Cost;
-                growth += p.Growth;
-            }
+        {
+            int level = world.Politics.PolicyLevel(country, p.Index), start = p.StartLevel(country);
+            if (level == start) continue;
+            cost += p.Levels[level].Cost - p.Levels[start].Cost;
+            growth += p.Levels[level].Growth - p.Levels[start].Growth;
+        }
         return (cost, growth);
     }
 

@@ -10,7 +10,7 @@ public class LeaderMemoryTests
 {
     private static int Country(string tag) => TestMap.Get().CountryIndex(tag);
 
-    private static Simulation NewSim() => new(TestMap.NewWorld(), 7, new SimulationOptions { Parallel = false, KeepJournal = true });
+    private static Simulation NewSim() => new(TestMap.NewWorld(), 7, new SimulationOptions { Parallel = false, KeepJournal = true, BlocBills = false });
 
     private static void Run(Simulation sim, int days)
     {
@@ -49,7 +49,7 @@ public class LeaderMemoryTests
         {
             var w = TestMap.NewWorld();
             SetTraits(w, tur, t);
-            return part(LeaderBrain.Options(w, tur, 0).Single(o => o.Key == "wage_support"));
+            return part(LeaderBrain.Weigh(w, tur, 0, [(w.Politics.Definition.FindPolicy("wage_support")!, 1)], actions: false).Single());
         }
         var neutral = LeaderTraits.Neutral;
         // the populist counts the people three times as much as the elitist
@@ -75,7 +75,7 @@ public class LeaderMemoryTests
         var w = sim.World;
         string subject = Decisions.Policy("religious_education");
         sim.Commands.Submit(tur, new SetPolicy("religious_education", true, Motive.Support, Misjudged: 0.5));
-        Run(sim, 1);
+        Run(sim, Legislatures.DecreeDays + 1); // a decree
         Assert.Single(w.Memory.PendingOf(tur));
         Run(sim, MemoryTable.JudgeAfterDays + 31);
         Assert.Empty(w.Memory.PendingOf(tur));
@@ -89,7 +89,8 @@ public class LeaderMemoryTests
         Assert.Equal(0, w.Memory.Lesson(tur, subject, w.Day + lesson.Fade), 9);
         // what the player decides is not judged
         sim.Commands.Submit(tur, new SetPolicy("wage_support", true));
-        Run(sim, 1);
+        Run(sim, 40); // a law: debated for 30 days
+        Assert.Equal(1, w.Politics.PolicyLevel(tur, w.Politics.Definition.FindPolicy("wage_support")!.Index));
         Assert.Empty(w.Memory.PendingOf(tur));
     }
 

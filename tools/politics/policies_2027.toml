@@ -1,43 +1,76 @@
-# Policies a government can switch on or off (TASARIM.md §6.7). Hand-written, draft values.
+# Policies a government can change (TASARIM.md §6.7, §6.13). Hand-written, draft values.
 #
 # Every effect becomes a modifier whose source is the policy, so the interface can say why
 # opinion moved ("approval among the young: -4, social media limits").
 #
+# A policy is either a switch (off/on) or has levels (e.g. minimum wage low/mid/high).
+#
 # Policy fields:
 #   name, name_tr   names in the interface
 #   note_tr         one line for the tooltip
+#   area            one of the areas below; the interface groups policies by it
 #   issue           the effects are stronger where people rank this issue high (§6.2 demands)
-#   effects         added while the policy is on
-#   on_remove       added once when the policy is switched off (taking a benefit away hurts)
-#   cost            yearly cost to the budget while in force, % of GDP (§6.9); 0 if left out
-#   growth          change of GDP growth while in force, points; 0 if left out
+#   law             true: needs a law where the legislature has full powers (§6.13); false: a
+#                   decree or regulation the executive can issue alone. Default true.
+#   rights          0..1, how much raising the policy cuts rights; courts may annul it (§6.13)
+#   start           level on 1 January 2027 everywhere, then start_in = { "level" = [tags] }
+#   on_remove       added once when the level goes down (taking a benefit away hurts)
+# A switch has:
+#   effects, cost, growth    for "on"
+#   on_name_tr               the "on" level's name (default "Yürürlükte")
+# A policy with levels has:
+#   levels = [ { name_tr, effects, cost, growth }, ... ]   lowest first; level 0 often has none
+#
+# Effects work relative to the start: moving from the start level to another adds the new
+# level's effects and takes away the start level's (§6.13). Costs and growth work the same way:
+# the budget in economy_2027.toml already pays for what is in force on the start date.
+#
+#   cost     yearly cost to the budget at that level, % of GDP (§6.9); negative = revenue
+#   growth   change of GDP growth at that level, points
 #
 # Effect fields:
 #   stat      approval (of the leader) | trust (in institutions) | unrest (readiness to protest, §6.11)
 #             | loyalty (of an elite to the ruler, §6.11; then `elite` names it and target/lean are left out)
 #   value     change of the target value, on the 0..1 scale (0.04 = 4 points)
 #   lean      [economy, values, authority]: adds lean · the cell's ideology, so people react
-#             by their views. [0, -0.1, 0]: traditional cells (values -0.5) +0.05, secular -0.05.
+#             by their views. Economy -1 statist .. 1 market; values -1 traditional .. 1 secular;
+#             authority -1 order .. 1 liberty. [0, -0.1, 0]: traditional cells +0.05, secular -0.05.
 #   target    which cells; leave out for all adults. Keys: age (18-29, 30-44, 45-64, 65+),
 #             education (low, mid, high), settlement (urban, rural), identity (group keys;
 #             a country without the group is simply not affected)
 #   fade      days until the effect settles at `lasting` times its first size
 #   lasting   share left after `fade` (0 = it passes entirely, 1 = it never fades)
-#
-# Costs are rough shares of GDP for a mid-sized economy in the region. A cost raises the
-# deficit; a deficit raises inflation and debt (§6.9), which people feel.
+
+[areas]
+economy = "Ekonomi"
+taxes = "Vergi"
+welfare = "Sosyal yardım"
+labour = "Çalışma hayatı"
+education = "Eğitim"
+health = "Sağlık"
+religion = "Din"
+media = "Medya ve internet"
+security = "Güvenlik"
+migration = "Göç"
+identity = "Kimlik ve yerel yönetim"
+governance = "Devlet yönetimi"
+
+# ---- economy ---------------------------------------------------------------------------------
 
 [fuel_subsidy]
 name = "Fuel subsidy"
 name_tr = "Akaryakıt sübvansiyonu"
 note_tr = "Fiyatları düşük tutar. Hemen hissedilir, alışılınca etkisi azalır. Kaldırmak, hiç koymamaktan daha çok kızdırır."
+area = "economy"
 issue = "economy"
+law = false
 cost = 1.0
+start_in = { "1" = ["EGY", "IRN", "IRQ", "SYR", "KWT", "SAU", "QAT", "ARE", "OMN", "BHR", "YEM", "SNA", "TRN"] }
 effects = [
   { stat = "approval", value = 0.03, lean = [-0.06, 0, 0], fade = 180, lasting = 0.4 },
   { stat = "approval", value = 0.015, target = { settlement = ["rural"] }, fade = 180, lasting = 0.4 },
-  { stat = "loyalty", elite = "unions", value = 0.03, fade = 0, lasting = 1 },
-  { stat = "loyalty", elite = "tribes", value = 0.03, fade = 0, lasting = 1 },
+  { stat = "loyalty", elite = "unions", value = 0.03 },
+  { stat = "loyalty", elite = "tribes", value = 0.03 },
 ]
 on_remove = [
   { stat = "approval", value = -0.07, fade = 150, lasting = 0 },
@@ -46,79 +79,852 @@ on_remove = [
   { stat = "loyalty", elite = "unions", value = -0.06, fade = 180, lasting = 0 },
 ]
 
+[bread_subsidy]
+name = "Bread subsidy"
+name_tr = "Ekmek sübvansiyonu"
+note_tr = "Ekmek ve un devlet desteğiyle ucuz satılır. Yoksullar için hayatidir; kaldırılması tarihte ayaklanmalara yol açmıştır."
+area = "economy"
+issue = "economy"
+law = false
+cost = 0.6
+start_in = { "1" = ["EGY", "IRN", "IRQ", "SYR", "JOR", "LBN", "YEM", "SNA", "PSE"] }
+effects = [
+  { stat = "approval", value = 0.02, target = { education = ["low"] }, fade = 180, lasting = 0.5 },
+  { stat = "approval", value = 0.01, lean = [-0.04, 0, 0], fade = 180, lasting = 0.5 },
+]
+on_remove = [
+  { stat = "approval", value = -0.06, target = { education = ["low", "mid"] }, fade = 180, lasting = 0 },
+  { stat = "unrest", value = 0.08, target = { education = ["low"] }, fade = 120, lasting = 0 },
+  { stat = "unrest", value = 0.04, target = { settlement = ["urban"] }, fade = 120, lasting = 0 },
+]
+
+[price_controls]
+name = "Price controls"
+name_tr = "Fiyat denetimi"
+note_tr = "Temel ürünlere tavan fiyat konur. Kısa vadede rahatlatır; raflar boşalır, karaborsa büyür, iş dünyası küser."
+area = "economy"
+issue = "economy"
+law = false
+growth = -0.15
+start_in = { "1" = ["EGY", "IRN", "SYR", "SNA", "TRN"] }
+effects = [
+  { stat = "approval", value = 0.02, lean = [-0.06, 0, 0], fade = 120, lasting = 0.2 },
+  { stat = "loyalty", elite = "business", value = -0.06 },
+]
+on_remove = [
+  { stat = "approval", value = -0.03, target = { education = ["low", "mid"] }, fade = 120, lasting = 0 },
+]
+
+[privatization]
+name = "Privatisation programme"
+name_tr = "Özelleştirme programı"
+note_tr = "Devlet şirketleri satılır. Bütçeye para girer ve verim artar; işini kaybedecekler ve devletçiler karşı çıkar."
+area = "economy"
+issue = "economy"
+cost = -0.3
+growth = 0.15
+effects = [
+  { stat = "approval", value = -0.01, lean = [0.06, 0, 0], fade = 365, lasting = 0.6 },
+  { stat = "approval", value = -0.03, target = { education = ["low", "mid"], age = ["30-44", "45-64"] }, fade = 365, lasting = 0.5 },
+  { stat = "loyalty", elite = "business", value = 0.06 },
+  { stat = "loyalty", elite = "unions", value = -0.08 },
+  { stat = "loyalty", elite = "army", value = -0.03 },  # army-owned firms feel the threat
+]
+
+[state_investment]
+name = "Public investment"
+name_tr = "Kamu yatırımları"
+note_tr = "Yol, köprü, konut ve sanayi yatırımı. Büyümeyi ve istihdamı artırır, bütçeyi zorlar. İhaleler müteahhitleri zengin eder."
+area = "economy"
+issue = "economy"
+start = 1
+levels = [
+  { name_tr = "Düşük", cost = -0.8, growth = -0.2, effects = [
+    { stat = "approval", value = -0.02, target = { settlement = ["rural"] }, fade = 365, lasting = 0.5 },
+    { stat = "loyalty", elite = "business", value = -0.04 } ] },
+  { name_tr = "Olağan" },
+  { name_tr = "Yüksek", cost = 1.2, growth = 0.3, effects = [
+    { stat = "approval", value = 0.02, target = { settlement = ["rural"] }, fade = 365, lasting = 0.5 },
+    { stat = "approval", value = 0.01, lean = [-0.03, 0, 0], fade = 365, lasting = 0.5 },
+    { stat = "loyalty", elite = "business", value = 0.05 },
+    { stat = "loyalty", elite = "party", value = 0.03 } ] },
+]
+
+[central_bank_independence]
+name = "Central bank independence"
+name_tr = "Merkez bankası bağımsızlığı"
+note_tr = "Faizi hükümet değil merkez bankası belirler. Yatırımcı güveni ve büyüme artar; hükümet ucuz kredi ve para basma aracını kaybeder."
+area = "economy"
+issue = "economy"
+growth = 0.15
+start = 1
+start_in = { "0" = ["TUR", "IRN", "EGY", "SYR", "SNA", "YEM", "TRN", "LBN", "IRQ", "PSE"] }
+effects = [
+  { stat = "trust", value = 0.02, target = { education = ["high"] }, fade = 365, lasting = 0.8 },
+  { stat = "loyalty", elite = "business", value = 0.05 },
+  { stat = "loyalty", elite = "party", value = -0.04 },
+]
+
+[investment_incentives]
+name = "Foreign investment incentives"
+name_tr = "Yabancı yatırım teşvikleri"
+note_tr = "Vergi muafiyeti ve hızlı izinlerle yabancı sermaye çekilir. Büyümeye katkı verir; milliyetçiler ülkenin satıldığını söyler."
+area = "economy"
+issue = "economy"
+law = false
+cost = 0.2
+growth = 0.15
+start_in = { "1" = ["ARE", "SAU", "QAT", "BHR", "OMN", "EGY", "TUR", "SRB", "MKD", "ROU", "BGR"] }
+effects = [
+  { stat = "approval", value = 0.0, lean = [0.03, 0, 0], fade = 365, lasting = 0.8 },
+  { stat = "loyalty", elite = "business", value = 0.04 },
+]
+
+# ---- taxes -----------------------------------------------------------------------------------
+
+[income_tax]
+name = "Income tax"
+name_tr = "Gelir vergisi"
+note_tr = "Gelirden alınan vergi. Yükseltmek bütçeyi rahatlatır, maaşlıları ve eğitimlileri kızdırır."
+area = "taxes"
+issue = "economy"
+start = 1
+start_in = { "0" = ["SAU", "KWT", "QAT", "ARE", "OMN", "BHR"] }
+on_remove = []
+levels = [
+  { name_tr = "Yok ya da çok düşük", effects = [
+    { stat = "approval", value = 0.03, target = { education = ["mid", "high"] }, fade = 365, lasting = 0.5 } ] },
+  { name_tr = "Orta", cost = -2.5, growth = -0.1 },
+  { name_tr = "Yüksek", cost = -4.0, growth = -0.25, effects = [
+    { stat = "approval", value = -0.04, target = { education = ["mid", "high"] }, fade = 365, lasting = 0.5 },
+    { stat = "approval", value = 0.0, lean = [-0.04, 0, 0], fade = 365, lasting = 0.8 },
+    { stat = "loyalty", elite = "business", value = -0.04 } ] },
+]
+
+[vat]
+name = "Value added tax"
+name_tr = "Katma değer vergisi"
+note_tr = "Tüketimden alınan vergi. Toplaması kolaydır ve çok gelir getirir, ama fiyatları artırır ve en çok yoksulları yorar."
+area = "taxes"
+issue = "economy"
+start = 1
+start_in = { "0" = ["KWT", "QAT"], "2" = ["SAU", "HRV", "GRC", "ROU"] }
+levels = [
+  { name_tr = "Yok", effects = [
+    { stat = "approval", value = 0.03, fade = 365, lasting = 0.4 } ] },
+  { name_tr = "Standart", cost = -3.5, growth = -0.1 },
+  { name_tr = "Yüksek", cost = -5.0, growth = -0.2, effects = [
+    { stat = "approval", value = -0.04, target = { education = ["low", "mid"] }, fade = 365, lasting = 0.4 },
+    { stat = "unrest", value = 0.02, target = { education = ["low"] }, fade = 180, lasting = 0 } ] },
+]
+
+[corporate_tax]
+name = "Corporate tax"
+name_tr = "Kurumlar vergisi"
+note_tr = "Şirket kârından alınan vergi. Düşürmek yatırımı teşvik eder; yükseltmek bütçeye gelir getirir ve sol seçmeni memnun eder."
+area = "taxes"
+issue = "economy"
+start = 1
+levels = [
+  { name_tr = "Düşük", cost = 0.8, growth = 0.15, effects = [
+    { stat = "approval", value = 0.0, lean = [0.04, 0, 0], fade = 365, lasting = 0.8 },
+    { stat = "loyalty", elite = "business", value = 0.06 } ] },
+  { name_tr = "Orta" },
+  { name_tr = "Yüksek", cost = -0.8, growth = -0.15, effects = [
+    { stat = "approval", value = 0.0, lean = [-0.04, 0, 0], fade = 365, lasting = 0.8 },
+    { stat = "loyalty", elite = "business", value = -0.07 },
+    { stat = "loyalty", elite = "unions", value = 0.03 } ] },
+]
+
+[wealth_tax]
+name = "Wealth tax"
+name_tr = "Servet vergisi"
+note_tr = "Büyük servetlerden yıllık vergi. Halkın çoğu destekler; zenginler parasını yurt dışına taşır."
+area = "taxes"
+issue = "economy"
+cost = -0.3
+growth = -0.05
+effects = [
+  { stat = "approval", value = 0.02, lean = [-0.05, 0, 0], target = { education = ["low", "mid"] }, fade = 365, lasting = 0.5 },
+  { stat = "loyalty", elite = "business", value = -0.08 },
+  { stat = "loyalty", elite = "tribes", value = -0.03 },
+]
+
+# ---- welfare ---------------------------------------------------------------------------------
+
 [wage_support]
 name = "Minimum wage support"
 name_tr = "Asgari ücret desteği"
 note_tr = "Devlet düşük ücretlerin bir kısmını üstlenir. Daha az eğitimli çalışanlar en çok fark eder."
+area = "welfare"
 issue = "economy"
-cost = 0.5
-effects = [
-  { stat = "approval", value = 0.04, lean = [-0.05, 0, 0], target = { education = ["low", "mid"], age = ["18-29", "30-44", "45-64"] }, fade = 120, lasting = 0.3 },
-  { stat = "loyalty", elite = "unions", value = 0.08, fade = 0, lasting = 1 },
-  { stat = "loyalty", elite = "business", value = -0.04, fade = 0, lasting = 1 },
-]
 on_remove = [
   { stat = "approval", value = -0.04, target = { education = ["low", "mid"], age = ["18-29", "30-44", "45-64"] }, fade = 120, lasting = 0 },
 ]
+levels = [
+  { name_tr = "Yok" },
+  { name_tr = "Kısmi", cost = 0.5, effects = [
+    { stat = "approval", value = 0.04, lean = [-0.05, 0, 0], target = { education = ["low", "mid"], age = ["18-29", "30-44", "45-64"] }, fade = 120, lasting = 0.3 },
+    { stat = "loyalty", elite = "unions", value = 0.08 },
+    { stat = "loyalty", elite = "business", value = -0.04 } ] },
+  { name_tr = "Geniş", cost = 1.0, effects = [
+    { stat = "approval", value = 0.06, lean = [-0.06, 0, 0], target = { education = ["low", "mid"], age = ["18-29", "30-44", "45-64"] }, fade = 120, lasting = 0.3 },
+    { stat = "loyalty", elite = "unions", value = 0.12 },
+    { stat = "loyalty", elite = "business", value = -0.03 } ] },
+]
 
-[social_media_limits]
-name = "Social media limits"
-name_tr = "Sosyal medya kısıtlaması"
-note_tr = "Platformlar yavaşlatılır, içerik kaldırma artar. Gençler ve özgürlükçüler tepki gösterir, otoriter eğilimliler destekler."
+[pensions]
+name = "Pensions"
+name_tr = "Emekli aylıkları"
+note_tr = "Emekli aylıklarının düzeyi. Yaşlılar sandığa en çok giden kesimdir; kesinti onları en çok kızdırır."
+area = "welfare"
+issue = "economy"
+start = 1
+on_remove = [
+  { stat = "approval", value = -0.08, target = { age = ["65+"] }, fade = 240, lasting = 0 },
+  { stat = "unrest", value = 0.03, target = { age = ["65+", "45-64"] }, fade = 120, lasting = 0 },
+]
+levels = [
+  { name_tr = "Düşük", cost = -1.5, effects = [
+    { stat = "approval", value = -0.06, target = { age = ["65+"] }, fade = 365, lasting = 0.6 } ] },
+  { name_tr = "Orta" },
+  { name_tr = "Cömert", cost = 1.5, effects = [
+    { stat = "approval", value = 0.06, target = { age = ["65+"] }, fade = 240, lasting = 0.4 },
+    { stat = "approval", value = 0.01, target = { age = ["45-64"] }, fade = 240, lasting = 0.4 } ] },
+]
+
+[cash_transfers]
+name = "Cash transfers to the poor"
+name_tr = "Yoksullara nakit yardım"
+note_tr = "Düşük gelirli ailelere doğrudan aylık para. Ucuz ve hedefli; orta sınıf parasının boşa gittiğini düşünebilir."
+area = "welfare"
+issue = "economy"
+law = false
+cost = 0.5
+start_in = { "1" = ["EGY", "IRN", "TUR", "JOR", "IRQ"] }
+effects = [
+  { stat = "approval", value = 0.04, target = { education = ["low"] }, fade = 180, lasting = 0.4 },
+  { stat = "approval", value = 0.0, lean = [-0.03, 0, 0], fade = 180, lasting = 0.8 },
+]
+on_remove = [
+  { stat = "approval", value = -0.06, target = { education = ["low"] }, fade = 180, lasting = 0 },
+  { stat = "unrest", value = 0.03, target = { education = ["low"] }, fade = 120, lasting = 0 },
+]
+
+[family_allowance]
+name = "Family allowance"
+name_tr = "Çocuk ve aile yardımı"
+note_tr = "Her çocuk için aylık destek. Genç aileler ve muhafazakârlar destekler."
+area = "welfare"
+issue = "religion_values"
+cost = 0.3
+start_in = { "1" = ["HRV", "SVN", "ROU", "BGR", "GRC", "ISR", "CYP", "KWT", "QAT", "SAU", "ARE"] }
+effects = [
+  { stat = "approval", value = 0.03, target = { age = ["18-29", "30-44"] }, fade = 240, lasting = 0.4 },
+  { stat = "approval", value = 0.0, lean = [0, -0.04, 0], fade = 240, lasting = 0.8 },
+  { stat = "loyalty", elite = "clergy", value = 0.02 },
+]
+on_remove = [
+  { stat = "approval", value = -0.04, target = { age = ["18-29", "30-44"] }, fade = 180, lasting = 0 },
+]
+
+[housing_support]
+name = "Social housing"
+name_tr = "Sosyal konut"
+note_tr = "Devlet ucuz konut yapar ve kira desteği verir. Şehirdeki gençler en çok fark eder."
+area = "welfare"
+issue = "economy"
+cost = 0.4
+growth = 0.05
+effects = [
+  { stat = "approval", value = 0.04, target = { age = ["18-29", "30-44"], settlement = ["urban"] }, fade = 365, lasting = 0.4 },
+  { stat = "loyalty", elite = "business", value = 0.02 },
+]
+
+# ---- labour ----------------------------------------------------------------------------------
+
+[minimum_wage]
+name = "Minimum wage"
+name_tr = "Asgari ücret"
+note_tr = "Yasal en düşük ücret. Yükseltmek düşük gelirlileri sevindirir; işverenler kayıt dışına kaçar, işsizlik biraz artar."
+area = "labour"
+issue = "economy"
+start = 1
+start_in = { "0" = ["SAU", "KWT", "QAT", "ARE", "OMN", "BHR", "YEM", "SNA"] }
+on_remove = [
+  { stat = "approval", value = -0.05, target = { education = ["low", "mid"], age = ["18-29", "30-44", "45-64"] }, fade = 180, lasting = 0 },
+  { stat = "unrest", value = 0.03, target = { education = ["low"] }, fade = 120, lasting = 0 },
+]
+levels = [
+  { name_tr = "Yok ya da düşük", growth = 0.1, effects = [
+    { stat = "approval", value = -0.03, target = { education = ["low"] }, fade = 365, lasting = 0.6 },
+    { stat = "loyalty", elite = "business", value = 0.04 } ] },
+  { name_tr = "Orta" },
+  { name_tr = "Yüksek", growth = -0.15, effects = [
+    { stat = "approval", value = 0.05, target = { education = ["low", "mid"], age = ["18-29", "30-44", "45-64"] }, fade = 180, lasting = 0.3 },
+    { stat = "loyalty", elite = "unions", value = 0.08 },
+    { stat = "loyalty", elite = "business", value = -0.07 } ] },
+]
+
+[union_restrictions]
+name = "Restrictions on unions"
+name_tr = "Sendika kısıtlamaları"
+note_tr = "Grev yasakları ve sendika kurma engelleri. İşverenler ve düzen yanlıları destekler; işçiler ve özgürlükçüler karşı çıkar."
+area = "labour"
 issue = "freedoms"
-growth = -0.1  # online business and investment suffer
-effects = [
-  { stat = "approval", value = -0.02, lean = [0, 0, -0.08], fade = 365, lasting = 0.7 },
-  { stat = "approval", value = -0.04, target = { age = ["18-29", "30-44"] }, fade = 365, lasting = 0.7 },
-  { stat = "trust", value = -0.03, target = { education = ["high"] }, fade = 365, lasting = 0.8 },
-  { stat = "unrest", value = 0.02, target = { age = ["18-29"] }, fade = 180, lasting = 0 },
-  { stat = "loyalty", elite = "security", value = 0.03, fade = 0, lasting = 1 },
-  { stat = "loyalty", elite = "business", value = -0.03, fade = 0, lasting = 1 },
+rights = 0.4
+start_in = { "1" = ["TUR", "SRB", "JOR", "IRQ", "LBN", "TRN", "MDA"], "2" = ["EGY", "IRN", "SYR", "SAU", "KWT", "QAT", "ARE", "OMN", "BHR", "YEM", "SNA", "PSE"] }
+levels = [
+  { name_tr = "Yok" },
+  { name_tr = "Kısmi", growth = 0.05, effects = [
+    { stat = "approval", value = 0.0, lean = [0.02, 0, -0.03], fade = 365, lasting = 0.8 },
+    { stat = "loyalty", elite = "unions", value = -0.08 },
+    { stat = "loyalty", elite = "business", value = 0.03 } ] },
+  { name_tr = "Sıkı", growth = 0.05, effects = [
+    { stat = "approval", value = -0.01, lean = [0.02, 0, -0.06], fade = 365, lasting = 0.8 },
+    { stat = "trust", value = -0.03, target = { education = ["low", "mid"] }, fade = 365, lasting = 0.8 },
+    { stat = "loyalty", elite = "unions", value = -0.18 },
+    { stat = "loyalty", elite = "business", value = 0.05 },
+    { stat = "loyalty", elite = "security", value = 0.02 } ] },
 ]
 
-[refugee_returns]
-name = "Refugee returns"
-name_tr = "Sığınmacıların geri gönderilmesi"
-note_tr = "Sığınmacıların ülkelerine dönüşü hızlandırılır. Göçü dert edenler destekler, sığınmacılar devlete güvenini yitirir."
-issue = "migration"
-cost = 0.1
+[labour_flexibility]
+name = "Flexible labour law"
+name_tr = "Esnek çalışma yasası"
+note_tr = "İşe alma ve çıkarma kolaylaşır, kıdem tazminatı azalır. Büyümeye yardım eder; çalışanlar güvencesini kaybeder."
+area = "labour"
+issue = "economy"
+growth = 0.15
 effects = [
-  { stat = "approval", value = 0.03, lean = [0, -0.03, -0.03], fade = 365, lasting = 0.6 },
-  { stat = "approval", value = -0.30, target = { identity = ["syrian"] }, fade = 365, lasting = 0.9 },
-  { stat = "trust", value = -0.20, target = { identity = ["syrian"] }, fade = 365, lasting = 0.9 },
-  { stat = "loyalty", elite = "business", value = -0.03, fade = 0, lasting = 1 },  # cheap labour leaves
+  { stat = "approval", value = -0.03, target = { age = ["30-44", "45-64"], education = ["low", "mid"] }, fade = 365, lasting = 0.6 },
+  { stat = "approval", value = 0.0, lean = [0.04, 0, 0], fade = 365, lasting = 0.8 },
+  { stat = "loyalty", elite = "unions", value = -0.10 },
+  { stat = "loyalty", elite = "business", value = 0.06 },
 ]
+
+[public_hiring]
+name = "Public sector hiring"
+name_tr = "Kamuya işçi ve memur alımı"
+note_tr = "Devlet işsiz gençleri işe alır. İşsizliği azaltır ve sadakat satın alır, ama bütçeye kalıcı yük olur."
+area = "labour"
+issue = "economy"
+cost = 0.6
+growth = -0.05
+start_in = { "1" = ["SAU", "KWT", "QAT", "ARE", "OMN", "BHR", "IRQ", "EGY", "ALB", "BIH"] }
+effects = [
+  { stat = "approval", value = 0.04, target = { age = ["18-29"] }, fade = 365, lasting = 0.5 },
+  { stat = "loyalty", elite = "party", value = 0.05 },
+  { stat = "loyalty", elite = "tribes", value = 0.03 },
+]
+on_remove = [
+  { stat = "approval", value = -0.05, target = { age = ["18-29", "30-44"] }, fade = 240, lasting = 0 },
+  { stat = "unrest", value = 0.04, target = { age = ["18-29"] }, fade = 120, lasting = 0 },
+  { stat = "loyalty", elite = "party", value = -0.05, fade = 365, lasting = 0 },
+]
+
+# ---- education -------------------------------------------------------------------------------
 
 [religious_education]
 name = "More religious education"
 name_tr = "Okullarda din eğitiminin artırılması"
 note_tr = "Din dersleri artırılır. Gelenekçiler destekler, sekülerler ve dinî azınlıklar karşı çıkar."
+area = "education"
 issue = "religion_values"
+law = false
 cost = 0.1
 effects = [
   { stat = "approval", value = 0.0, lean = [0, -0.10, 0], fade = 365, lasting = 0.8 },
   { stat = "approval", value = -0.06, target = { identity = ["copt", "christian", "druze", "alawite"] }, fade = 365, lasting = 0.8 },
-  { stat = "loyalty", elite = "clergy", value = 0.08, fade = 0, lasting = 1 },
+  { stat = "loyalty", elite = "clergy", value = 0.08 },
 ]
 on_remove = [
   { stat = "loyalty", elite = "clergy", value = -0.10, fade = 365, lasting = 0.3 },
 ]
 
+[education_spending]
+name = "Education spending"
+name_tr = "Eğitim harcaması"
+note_tr = "Okullara ve öğretmenlere ayrılan para. Etkisi yavaş gelir ama kalıcıdır: büyüme uzun vadede artar."
+area = "education"
+issue = "economy"
+start = 1
+levels = [
+  { name_tr = "Düşük", cost = -0.6, growth = -0.1, effects = [
+    { stat = "approval", value = -0.03, target = { age = ["30-44"] }, fade = 365, lasting = 0.6 },
+    { stat = "trust", value = -0.02, fade = 365, lasting = 0.6 } ] },
+  { name_tr = "Orta" },
+  { name_tr = "Yüksek", cost = 0.8, growth = 0.1, effects = [
+    { stat = "approval", value = 0.03, target = { age = ["30-44"] }, fade = 365, lasting = 0.5 },
+    { stat = "trust", value = 0.02, target = { education = ["high"] }, fade = 365, lasting = 0.6 },
+    { stat = "loyalty", elite = "unions", value = 0.03 } ] },
+]
+
+[free_university]
+name = "Free university"
+name_tr = "Ücretsiz üniversite"
+note_tr = "Devlet üniversitelerinde harç alınmaz. Gençler ve aileleri destekler."
+area = "education"
+issue = "economy"
+cost = 0.3
+start = 1
+start_in = { "0" = ["ISR", "ALB", "BGR", "ROU", "MDA", "LBN", "JOR", "PSE", "KOS", "MKD", "BIH", "YEM", "SNA"] }
+effects = [
+  { stat = "approval", value = 0.03, target = { age = ["18-29"] }, fade = 365, lasting = 0.4 },
+  { stat = "approval", value = 0.01, target = { age = ["45-64"] }, fade = 365, lasting = 0.4 },
+]
+on_remove = [
+  { stat = "approval", value = -0.06, target = { age = ["18-29"] }, fade = 240, lasting = 0 },
+  { stat = "unrest", value = 0.06, target = { age = ["18-29"], education = ["high"] }, fade = 120, lasting = 0 },
+]
+
+# ---- health ----------------------------------------------------------------------------------
+
+[health_coverage]
+name = "Public health coverage"
+name_tr = "Kamu sağlık sigortası"
+note_tr = "Devletin karşıladığı sağlık hizmetinin genişliği. Yaşlılar ve yoksullar en çok fark eder."
+area = "health"
+issue = "economy"
+start = 1
+start_in = { "0" = ["YEM", "SNA", "SYR", "PSE"], "2" = ["TUR", "GRC", "SVN", "HRV", "CYP", "ISR", "KWT", "QAT", "ARE"] }
+on_remove = [
+  { stat = "approval", value = -0.06, target = { age = ["45-64", "65+"] }, fade = 240, lasting = 0 },
+  { stat = "trust", value = -0.03, fade = 240, lasting = 0 },
+]
+levels = [
+  { name_tr = "Temel", cost = -1.0, effects = [
+    { stat = "approval", value = -0.04, target = { age = ["65+"] }, fade = 365, lasting = 0.6 },
+    { stat = "approval", value = -0.02, target = { education = ["low"] }, fade = 365, lasting = 0.6 } ] },
+  { name_tr = "Geniş" },
+  { name_tr = "Genel", cost = 1.2, effects = [
+    { stat = "approval", value = 0.04, target = { age = ["45-64", "65+"] }, fade = 365, lasting = 0.4 },
+    { stat = "trust", value = 0.02, fade = 365, lasting = 0.5 } ] },
+]
+
+# ---- religion --------------------------------------------------------------------------------
+
+[religious_affairs_funding]
+name = "Funding of religious affairs"
+name_tr = "Din işlerine ayrılan bütçe"
+note_tr = "Camilere, kiliselere ve din görevlilerine devlet desteği. Din kurumu ve dindarlar destekler."
+area = "religion"
+issue = "religion_values"
+start = 1
+levels = [
+  { name_tr = "Düşük", cost = -0.1, effects = [
+    { stat = "approval", value = 0.0, lean = [0, 0.04, 0], fade = 365, lasting = 0.8 },
+    { stat = "loyalty", elite = "clergy", value = -0.10 } ] },
+  { name_tr = "Orta" },
+  { name_tr = "Yüksek", cost = 0.2, effects = [
+    { stat = "approval", value = 0.0, lean = [0, -0.04, 0], fade = 365, lasting = 0.8 },
+    { stat = "loyalty", elite = "clergy", value = 0.08 } ] },
+]
+
+[alcohol_restrictions]
+name = "Alcohol restrictions"
+name_tr = "Alkol kısıtlamaları"
+note_tr = "Alkol satış saatleri, vergiler ve yasaklar. Dindarlar destekler; sekülerler ve turizm sektörü karşı çıkar."
+area = "religion"
+issue = "religion_values"
+law = false
+start_in = { "1" = ["TUR", "EGY", "QAT", "ARE", "OMN", "BHR", "JOR", "SYR", "IRQ", "PSE"], "2" = ["IRN", "SAU", "KWT", "YEM", "SNA"] }
+levels = [
+  { name_tr = "Yok" },
+  { name_tr = "Kısmi", growth = -0.03, effects = [
+    { stat = "approval", value = 0.0, lean = [0, -0.06, 0], fade = 365, lasting = 0.8 },
+    { stat = "loyalty", elite = "clergy", value = 0.04 } ] },
+  { name_tr = "Tam yasak", growth = -0.15, effects = [
+    { stat = "approval", value = 0.0, lean = [0, -0.10, -0.02], fade = 365, lasting = 0.8 },
+    { stat = "approval", value = -0.06, target = { identity = ["christian", "copt", "expat", "foreign"] }, fade = 365, lasting = 0.8 },
+    { stat = "loyalty", elite = "clergy", value = 0.08 },
+    { stat = "loyalty", elite = "business", value = -0.04 } ] },
+]
+
+[dress_code]
+name = "Religious dress code"
+name_tr = "Zorunlu dinî kıyafet"
+note_tr = "Kamusal alanda kadınlara dinî kıyafet zorunluluğu ve bunu denetleyen ahlak polisi. Gençler ve kadınlar arasında derin öfke yaratır."
+area = "religion"
+issue = "freedoms"
+rights = 0.8
+start_in = { "1" = ["IRN", "SNA"] }
+effects = [
+  { stat = "approval", value = -0.02, lean = [0, -0.10, -0.06], fade = 365, lasting = 0.9 },
+  { stat = "approval", value = -0.05, target = { age = ["18-29"] }, fade = 365, lasting = 0.9 },
+  { stat = "unrest", value = 0.04, target = { age = ["18-29"], settlement = ["urban"] }, fade = 365, lasting = 0.5 },
+  { stat = "loyalty", elite = "clergy", value = 0.10 },
+  { stat = "loyalty", elite = "security", value = 0.02 },
+]
+on_remove = [
+  { stat = "loyalty", elite = "clergy", value = -0.12, fade = 365, lasting = 0.3 },
+]
+
+[blasphemy_law]
+name = "Blasphemy law"
+name_tr = "Dine hakaret yasası"
+note_tr = "Dinî değerleri aşağılamak hapisle cezalandırılır. Dindarlar destekler; yazarlar, gazeteciler ve azınlıklar tedirgin olur."
+area = "religion"
+issue = "religion_values"
+rights = 0.5
+start_in = { "1" = ["IRN", "EGY", "SAU", "KWT", "QAT", "ARE", "OMN", "BHR", "JOR", "SYR", "IRQ", "YEM", "SNA", "PSE"] }
+effects = [
+  { stat = "approval", value = 0.0, lean = [0, -0.07, -0.03], fade = 365, lasting = 0.8 },
+  { stat = "trust", value = -0.02, target = { education = ["high"] }, fade = 365, lasting = 0.8 },
+  { stat = "loyalty", elite = "clergy", value = 0.06 },
+]
+
+# ---- media -----------------------------------------------------------------------------------
+
+[social_media_limits]
+name = "Social media limits"
+name_tr = "Sosyal medya kısıtlaması"
+note_tr = "Platformlar yavaşlatılır, içerik kaldırma artar. Gençler ve özgürlükçüler tepki gösterir, otoriter eğilimliler destekler."
+area = "media"
+issue = "freedoms"
+law = false
+rights = 0.6
+growth = -0.1  # online business and investment suffer
+start_in = { "1" = ["IRN", "EGY", "SAU", "ARE", "QAT", "BHR", "OMN", "KWT", "SYR", "SNA", "TRN"] }
+effects = [
+  { stat = "approval", value = -0.02, lean = [0, 0, -0.08], fade = 365, lasting = 0.7 },
+  { stat = "approval", value = -0.04, target = { age = ["18-29", "30-44"] }, fade = 365, lasting = 0.7 },
+  { stat = "trust", value = -0.03, target = { education = ["high"] }, fade = 365, lasting = 0.8 },
+  { stat = "unrest", value = 0.02, target = { age = ["18-29"] }, fade = 180, lasting = 0 },
+  { stat = "loyalty", elite = "security", value = 0.03 },
+  { stat = "loyalty", elite = "business", value = -0.03 },
+]
+
+[press_licensing]
+name = "Press licensing"
+name_tr = "Basına lisans zorunluluğu"
+note_tr = "Gazeteler ve haber siteleri devletten izin almak zorundadır; izin her an geri alınabilir. Eleştirel haber azalır."
+area = "media"
+issue = "freedoms"
+rights = 0.7
+start_in = { "1" = ["IRN", "EGY", "SAU", "KWT", "QAT", "ARE", "OMN", "BHR", "SYR", "YEM", "SNA", "TRN", "JOR"] }
+effects = [
+  { stat = "approval", value = 0.0, lean = [0, 0, -0.06], fade = 365, lasting = 0.8 },
+  { stat = "trust", value = -0.04, target = { education = ["high"] }, fade = 365, lasting = 0.8 },
+  { stat = "unrest", value = -0.01, fade = 365, lasting = 0.6 },  # fewer reports of what goes wrong
+  { stat = "loyalty", elite = "security", value = 0.03 },
+]
+
+[state_media_funding]
+name = "State media"
+name_tr = "Devlet medyası"
+note_tr = "Devlet televizyonuna ve yandaş yayın organlarına ayrılan para. Hükümetin sesi güçlenir; kimse inanmazsa para boşa gider."
+area = "media"
+issue = "freedoms"
+law = false
+start = 1
+levels = [
+  { name_tr = "Küçük", cost = -0.1, effects = [
+    { stat = "approval", value = -0.01, target = { age = ["65+"] }, fade = 365, lasting = 0.6 } ] },
+  { name_tr = "Orta" },
+  { name_tr = "Büyük", cost = 0.2, effects = [
+    { stat = "approval", value = 0.03, target = { age = ["45-64", "65+"], education = ["low", "mid"] }, fade = 365, lasting = 0.5 },
+    { stat = "trust", value = -0.02, target = { education = ["high"] }, fade = 365, lasting = 0.7 },
+    { stat = "loyalty", elite = "party", value = 0.03 } ] },
+]
+
+[internet_shutdowns]
+name = "Internet shutdowns during protests"
+name_tr = "Gösterilerde internetin kesilmesi"
+note_tr = "Gösteri olduğunda mobil internet bölgesel olarak kesilir. Örgütlenmeyi zorlaştırır; ekonomiye ve gençlere ağır gelir."
+area = "media"
+issue = "freedoms"
+law = false
+rights = 0.8
+growth = -0.1
+start_in = { "1" = ["IRN", "SNA", "SYR", "EGY"] }
+effects = [
+  { stat = "unrest", value = -0.04, fade = 365, lasting = 0.7 },
+  { stat = "approval", value = -0.03, target = { age = ["18-29", "30-44"] }, fade = 365, lasting = 0.8 },
+  { stat = "trust", value = -0.04, target = { education = ["mid", "high"] }, fade = 365, lasting = 0.8 },
+  { stat = "loyalty", elite = "business", value = -0.04 },
+  { stat = "loyalty", elite = "security", value = 0.03 },
+]
+
+# ---- security --------------------------------------------------------------------------------
+
+[police_powers]
+name = "Police powers"
+name_tr = "Polis yetkileri"
+note_tr = "Gözaltı süreleri, arama ve toplantı yasakları. Geniş yetki düzen isteyenleri rahatlatır, özgürlükçüleri ve gençleri öfkelendirir."
+area = "security"
+issue = "security"
+rights = 0.6
+start = 1
+start_in = { "2" = ["IRN", "EGY", "SAU", "KWT", "QAT", "ARE", "OMN", "BHR", "SYR", "SNA", "TRN", "TUR"] }
+levels = [
+  { name_tr = "Sınırlı", effects = [
+    { stat = "approval", value = 0.0, lean = [0, 0, 0.05], fade = 365, lasting = 0.8 },
+    { stat = "trust", value = 0.03, target = { education = ["high"] }, fade = 365, lasting = 0.7 },
+    { stat = "unrest", value = 0.02, fade = 365, lasting = 0.6 },
+    { stat = "loyalty", elite = "security", value = -0.08 } ] },
+  { name_tr = "Olağan" },
+  { name_tr = "Geniş", effects = [
+    { stat = "approval", value = 0.0, lean = [0, 0, -0.06], fade = 365, lasting = 0.8 },
+    { stat = "approval", value = -0.03, target = { age = ["18-29"] }, fade = 365, lasting = 0.8 },
+    { stat = "unrest", value = -0.03, fade = 365, lasting = 0.6 },
+    { stat = "loyalty", elite = "security", value = 0.06 } ] },
+]
+
+[conscription]
+name = "Conscription"
+name_tr = "Zorunlu askerlik"
+note_tr = "Gençlerin askere alınması. Ordu ve milliyetçiler destekler; gençler ve aileleri yükünü taşır, ekonomi iş gücü kaybeder."
+area = "security"
+issue = "security"
+start_in = { "1" = ["GRC", "TUR", "KWT", "QAT", "ARE", "JOR", "TRN", "CYN", "MDA"], "2" = ["CYP", "ISR", "EGY", "IRN"] }
+levels = [
+  { name_tr = "Yok", effects = [
+    { stat = "loyalty", elite = "army", value = -0.04 } ] },
+  { name_tr = "Kısa", cost = 0.1, growth = -0.05, effects = [
+    { stat = "approval", value = -0.02, target = { age = ["18-29"] }, fade = 365, lasting = 0.7 },
+    { stat = "approval", value = 0.0, lean = [0, -0.02, -0.03], fade = 365, lasting = 0.8 } ] },
+  { name_tr = "Uzun", cost = 0.2, growth = -0.15, effects = [
+    { stat = "approval", value = -0.05, target = { age = ["18-29"] }, fade = 365, lasting = 0.7 },
+    { stat = "approval", value = 0.0, lean = [0, -0.03, -0.05], fade = 365, lasting = 0.8 },
+    { stat = "loyalty", elite = "army", value = 0.05 } ] },
+]
+
+[defence_spending]
+name = "Defence spending"
+name_tr = "Savunma harcaması"
+note_tr = "Orduya ve silah alımına ayrılan bütçe. Ordu memnun olur; para başka yerden kesilir."
+area = "security"
+issue = "security"
+start = 1
+levels = [
+  { name_tr = "Düşük", cost = -1.0, effects = [
+    { stat = "approval", value = 0.0, lean = [0, 0, 0.03], fade = 365, lasting = 0.8 },
+    { stat = "loyalty", elite = "army", value = -0.12 } ] },
+  { name_tr = "Orta" },
+  { name_tr = "Yüksek", cost = 1.5, growth = 0.05, effects = [
+    { stat = "approval", value = 0.0, lean = [0, 0, -0.04], fade = 365, lasting = 0.8 },
+    { stat = "loyalty", elite = "army", value = 0.10 },
+    { stat = "loyalty", elite = "business", value = 0.02 } ] },
+]
+
+[state_of_emergency]
+name = "State of emergency"
+name_tr = "Olağanüstü hal"
+note_tr = "Hükümet kararnameyle yönetir, toplantı ve gösteri yasaklanabilir. Kısa vadede düzen sağlar; uzadıkça güveni ve ekonomiyi aşındırır."
+area = "security"
+issue = "security"
+law = false
+rights = 0.7
+growth = -0.15
+effects = [
+  { stat = "unrest", value = -0.06, fade = 180, lasting = 0.3 },
+  { stat = "approval", value = 0.02, lean = [0, 0, -0.06], fade = 180, lasting = 0.3 },
+  { stat = "trust", value = -0.04, target = { education = ["mid", "high"] }, fade = 365, lasting = 0.8 },
+  { stat = "loyalty", elite = "security", value = 0.05 },
+  { stat = "loyalty", elite = "army", value = 0.03 },
+  { stat = "loyalty", elite = "business", value = -0.04 },
+]
+
+[surveillance]
+name = "Mass surveillance"
+name_tr = "Kitlesel gözetim"
+note_tr = "İletişim ve kameralar geniş çapta izlenir. Güvenlik servisleri güçlenir; insanlar konuşmaktan çekinir."
+area = "security"
+issue = "security"
+rights = 0.6
+cost = 0.1
+start_in = { "1" = ["IRN", "EGY", "SAU", "ARE", "QAT", "BHR", "KWT", "OMN", "SYR", "TRN", "SNA", "TUR", "ISR"] }
+effects = [
+  { stat = "approval", value = 0.0, lean = [0, 0, -0.05], fade = 365, lasting = 0.8 },
+  { stat = "trust", value = -0.03, target = { education = ["high"] }, fade = 365, lasting = 0.8 },
+  { stat = "unrest", value = -0.02, fade = 365, lasting = 0.8 },
+  { stat = "loyalty", elite = "security", value = 0.06 },
+]
+
+[death_penalty]
+name = "Death penalty"
+name_tr = "İdam cezası"
+note_tr = "En ağır suçlarda idam. Düzen yanlıları ve dindarların bir kısmı destekler; Avrupa ile ilişkiler bozulur."
+area = "security"
+issue = "security"
+rights = 0.5
+start_in = { "1" = ["IRN", "EGY", "SAU", "KWT", "QAT", "ARE", "OMN", "BHR", "JOR", "SYR", "IRQ", "YEM", "SNA", "PSE"] }
+effects = [
+  { stat = "approval", value = 0.0, lean = [0, -0.03, -0.06], fade = 365, lasting = 0.8 },
+  { stat = "trust", value = -0.02, target = { education = ["high"] }, fade = 365, lasting = 0.8 },
+  { stat = "loyalty", elite = "security", value = 0.02 },
+]
+
+# ---- migration -------------------------------------------------------------------------------
+
+[refugee_returns]
+name = "Refugee returns"
+name_tr = "Sığınmacıların geri gönderilmesi"
+note_tr = "Sığınmacıların ülkelerine dönüşü hızlandırılır. Göçü dert edenler destekler, sığınmacılar devlete güvenini yitirir."
+area = "migration"
+issue = "migration"
+law = false
+rights = 0.3
+cost = 0.1
+effects = [
+  { stat = "approval", value = 0.03, lean = [0, -0.03, -0.03], fade = 365, lasting = 0.6 },
+  { stat = "approval", value = -0.30, target = { identity = ["syrian"] }, fade = 365, lasting = 0.9 },
+  { stat = "trust", value = -0.20, target = { identity = ["syrian"] }, fade = 365, lasting = 0.9 },
+  { stat = "loyalty", elite = "business", value = -0.03 },  # cheap labour leaves
+]
+
+[border_wall]
+name = "Border wall"
+name_tr = "Sınır duvarı"
+note_tr = "Sınıra duvar, kamera ve devriye. Düzensiz göç azalır; göçü dert edenler memnun olur."
+area = "migration"
+issue = "migration"
+law = false
+cost = 0.15
+start_in = { "1" = ["TUR", "GRC", "BGR", "ISR", "SAU", "JOR", "HRV"] }
+effects = [
+  { stat = "approval", value = 0.02, lean = [0, -0.02, -0.03], fade = 365, lasting = 0.5 },
+  { stat = "loyalty", elite = "security", value = 0.02 },
+  { stat = "loyalty", elite = "army", value = 0.02 },
+]
+
+[refugee_work_permits]
+name = "Work permits for refugees"
+name_tr = "Sığınmacılara çalışma izni"
+note_tr = "Sığınmacılar kayıtlı çalışabilir. Kayıt dışılık ve sömürü azalır, vergi gelir; düşük ücretli işçiler rekabetten korkar."
+area = "migration"
+issue = "migration"
+law = false
+growth = 0.05
+start_in = { "1" = ["TUR", "JOR"] }
+effects = [
+  { stat = "approval", value = 0.10, target = { identity = ["syrian", "palestinian", "immigrant"] }, fade = 365, lasting = 0.8 },
+  { stat = "approval", value = -0.02, target = { education = ["low"] }, fade = 365, lasting = 0.6 },
+  { stat = "approval", value = 0.0, lean = [0.02, 0.03, 0.02], fade = 365, lasting = 0.8 },
+  { stat = "loyalty", elite = "business", value = 0.03 },
+]
+
+[naturalisation]
+name = "Naturalisation"
+name_tr = "Vatandaşlığa geçiş"
+note_tr = "Yabancıların ve uzun süredir yaşayanların vatandaş olma kolaylığı. Açmak azınlıkları kazandırır; milliyetçileri kızdırır."
+area = "migration"
+issue = "identity_rights"
+start = 1
+start_in = { "0" = ["SAU", "KWT", "QAT", "ARE", "OMN", "BHR", "LBN"] }
+levels = [
+  { name_tr = "Kapalı", effects = [
+    { stat = "approval", value = 0.0, lean = [0, -0.03, -0.02], fade = 365, lasting = 0.8 },
+    { stat = "approval", value = -0.08, target = { identity = ["expat", "foreign", "immigrant", "syrian", "palestinian"] }, fade = 365, lasting = 0.8 } ] },
+  { name_tr = "Olağan" },
+  { name_tr = "Açık", growth = 0.05, effects = [
+    { stat = "approval", value = 0.0, lean = [0, 0.04, 0.02], fade = 365, lasting = 0.8 },
+    { stat = "approval", value = -0.02, target = { education = ["low"] }, fade = 365, lasting = 0.6 },
+    { stat = "approval", value = 0.10, target = { identity = ["expat", "foreign", "immigrant", "syrian", "palestinian"] }, fade = 365, lasting = 0.8 } ] },
+]
+
+# ---- identity --------------------------------------------------------------------------------
+
+[minority_language_education]
+name = "Education in minority languages"
+name_tr = "Anadilde eğitim"
+note_tr = "Azınlıklar okulda kendi dillerinde eğitim alabilir. Azınlıklar için temel bir taleptir; milliyetçiler bölünmeden korkar."
+area = "identity"
+issue = "identity_rights"
+cost = 0.05
+start_in = { "1" = ["MKD", "KOS", "SRB", "ROU", "BIH", "MNE", "HRV", "SVN", "IRQ", "MDA", "ISR", "CYN", "CYP", "BGR"] }
+effects = [
+  { stat = "approval", value = 0.08, target = { identity = ["kurd", "albanian", "serb", "hungarian", "turk", "gagauz", "russian_speaking", "arab", "azeri", "baloch", "roma", "thrace_minority"] }, fade = 365, lasting = 0.8 },
+  { stat = "trust", value = 0.06, target = { identity = ["kurd", "albanian", "serb", "hungarian", "turk", "gagauz", "russian_speaking", "arab", "azeri", "baloch", "roma", "thrace_minority"] }, fade = 365, lasting = 0.8 },
+  { stat = "approval", value = -0.01, lean = [0, 0.03, 0.04], fade = 365, lasting = 0.8 },
+  { stat = "loyalty", elite = "army", value = -0.02 },
+]
+on_remove = [
+  { stat = "unrest", value = 0.10, target = { identity = ["kurd", "albanian", "serb", "hungarian", "turk", "gagauz", "russian_speaking", "arab", "azeri", "baloch", "roma", "thrace_minority"] }, fade = 240, lasting = 0 },
+]
+
+[decentralisation]
+name = "Local self-government"
+name_tr = "Yerel yönetimlerin yetkisi"
+note_tr = "Bölgelere ve belediyelere bütçe ve yetki devri. Bölgesel kimlikler memnun olur; merkeziyetçiler ve ordu kuşkuyla bakar."
+area = "identity"
+issue = "identity_rights"
+start_in = { "1" = ["KOS", "MKD", "SRB", "HRV", "ROU", "ISR", "LBN"], "2" = ["IRQ", "BIH", "MDA", "ARE"] }
+on_remove = [
+  { stat = "unrest", value = 0.08, target = { identity = ["kurd", "serb", "hungarian", "gagauz", "albanian", "croat", "druze"] }, fade = 240, lasting = 0 },
+]
+levels = [
+  { name_tr = "Merkezî" },
+  { name_tr = "Bölgesel", cost = 0.1, effects = [
+    { stat = "approval", value = 0.04, target = { identity = ["kurd", "serb", "hungarian", "gagauz", "albanian", "croat", "druze", "baloch", "azeri"] }, fade = 365, lasting = 0.8 },
+    { stat = "approval", value = 0.0, lean = [0, 0, 0.03], fade = 365, lasting = 0.8 },
+    { stat = "loyalty", elite = "party", value = -0.03 } ] },
+  { name_tr = "Özerklik", cost = 0.2, effects = [
+    { stat = "approval", value = 0.10, target = { identity = ["kurd", "serb", "hungarian", "gagauz", "albanian", "croat", "druze", "baloch", "azeri"] }, fade = 365, lasting = 0.8 },
+    { stat = "approval", value = -0.02, lean = [0, -0.02, -0.04], fade = 365, lasting = 0.8 },
+    { stat = "loyalty", elite = "army", value = -0.06 },
+    { stat = "loyalty", elite = "party", value = -0.05 } ] },
+]
+
+[national_curriculum]
+name = "Nationalist curriculum"
+name_tr = "Milliyetçi müfredat"
+note_tr = "Tarih ve vatandaşlık dersleri ulusal kimliği öne çıkarır. Milliyetçiler destekler; azınlıklar dışlanmış hisseder."
+area = "identity"
+issue = "identity_rights"
+law = false
+effects = [
+  { stat = "approval", value = 0.0, lean = [0, -0.04, -0.04], fade = 365, lasting = 0.8 },
+  { stat = "approval", value = -0.05, target = { identity = ["kurd", "albanian", "serb", "hungarian", "turk", "gagauz", "russian_speaking", "arab", "azeri", "baloch", "roma", "thrace_minority"] }, fade = 365, lasting = 0.8 },
+  { stat = "loyalty", elite = "army", value = 0.03 },
+]
+
+# ---- governance ------------------------------------------------------------------------------
+
 [anti_corruption]
 name = "Anti-corruption campaign"
 name_tr = "Yolsuzlukla mücadele kampanyası"
 note_tr = "Soruşturmalar ve denetimler başlatılır. Güveni artırır ama sonuç görülmezse etkisi söner; durdurmak kötü görünür."
+area = "governance"
 issue = "corruption"
+law = false
 cost = 0.1
 growth = 0.1  # less leakage, more investment
 effects = [
   { stat = "approval", value = 0.03, fade = 270, lasting = 0.25 },
   { stat = "trust", value = 0.05, fade = 270, lasting = 0.4 },
-  { stat = "loyalty", elite = "party", value = -0.08, fade = 0, lasting = 1 },     # its own people are investigated
-  { stat = "loyalty", elite = "business", value = 0.03, fade = 0, lasting = 1 },
-  { stat = "loyalty", elite = "tribes", value = -0.04, fade = 0, lasting = 1 },
+  { stat = "loyalty", elite = "party", value = -0.08 },     # its own people are investigated
+  { stat = "loyalty", elite = "business", value = 0.03 },
+  { stat = "loyalty", elite = "tribes", value = -0.04 },
 ]
-on_remove = [
-  { stat = "approval", value = -0.02, fade = 90, lasting = 0 },
-  { stat = "trust", value = -0.03, fade = 180, lasting = 0 },
+
+[judicial_independence]
+name = "Judicial independence reform"
+name_tr = "Yargı bağımsızlığı reformu"
+note_tr = "Hâkim atamaları hükümetten alınır. Güven ve yatırım artar; iktidar partisi mahkemeler üzerindeki gücünü kaybeder."
+area = "governance"
+issue = "corruption"
+growth = 0.1
+effects = [
+  { stat = "trust", value = 0.05, fade = 365, lasting = 0.7 },
+  { stat = "approval", value = 0.0, lean = [0, 0.02, 0.05], fade = 365, lasting = 0.8 },
+  { stat = "loyalty", elite = "party", value = -0.08 },
+  { stat = "loyalty", elite = "security", value = -0.04 },
+  { stat = "loyalty", elite = "business", value = 0.04 },
+]
+
+[party_bans]
+name = "Banning opposition parties"
+name_tr = "Muhalefet partilerinin kapatılması"
+note_tr = "Rejime tehdit sayılan partiler kapatılır, liderleri yargılanır. Muhalefet sesini kaybeder ama öfkesi sokağa taşar."
+area = "governance"
+issue = "freedoms"
+rights = 0.9
+start_in = { "1" = ["EGY", "BHR", "IRN", "SYR", "SAU"] }
+effects = [
+  { stat = "approval", value = -0.02, lean = [0, 0, -0.08], fade = 365, lasting = 0.8 },
+  { stat = "trust", value = -0.06, fade = 365, lasting = 0.8 },
+  { stat = "unrest", value = 0.05, target = { education = ["mid", "high"] }, fade = 365, lasting = 0.5 },
+  { stat = "loyalty", elite = "security", value = 0.04 },
+  { stat = "loyalty", elite = "party", value = 0.04 },
 ]

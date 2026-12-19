@@ -72,21 +72,82 @@ public sealed record CountryPolitics(
     NameSet Names,
     double FemaleChance,
     IReadOnlyList<Bloc> Blocs,
-    ElectionRule? Election);
+    ElectionRule? Election,
+    Institutions Institutions);
 
-/// <summary>A decision a government can switch on or off (§6.7). Its effects become modifiers.</summary>
+/// <summary>What a legislature can do (§6.13).</summary>
+public enum LegislatureRole
+{
+    /// <summary>A policy that needs a law must pass a vote here.</summary>
+    Full,
+    /// <summary>The chamber is heard, which takes time, but it cannot block.</summary>
+    Advisory,
+    /// <summary>No working chamber: everything is decided by decree.</summary>
+    None,
+}
+
+/// <summary>How votes become seats.</summary>
+public enum ElectoralSystem
+{
+    /// <summary>Seats in proportion to votes (d'Hondt), above a threshold.</summary>
+    Proportional,
+    /// <summary>A bonus for the winner: shares by the cube rule.</summary>
+    Majoritarian,
+    /// <summary>Half of the seats each way.</summary>
+    Mixed,
+}
+
+/// <summary>The chamber that passes laws (§6.13).</summary>
+/// <param name="Threshold">Share of the vote a bloc needs for any seat under proportional rules.</param>
+/// <param name="Debate">Days from a bill's submission to its vote, or to its enactment where the chamber is only heard.</param>
+public sealed record Legislature(string Name, string NameTr, int Seats, ElectoralSystem System, double Threshold, LegislatureRole Role, int Debate);
+
+/// <summary>A body that checks laws against its own views, such as Iran's Guardian Council.</summary>
+public sealed record Council(string Name, string NameTr, IReadOnlyList<double> Ideology);
+
+/// <summary>How a country makes decisions (§6.13).</summary>
+/// <param name="VetoOverride">The executive may refuse a bill it did not propose; this share of seats passes it anyway. Null: no veto.</param>
+public sealed record Institutions(Legislature Legislature, double? VetoOverride, Council? Council)
+{
+    /// <summary>A country with no working chamber: everything by decree.</summary>
+    public static readonly Institutions Decree = new(new Legislature("", "", 10, ElectoralSystem.Proportional, 0, LegislatureRole.None, 30), null, null);
+}
+
+/// <summary>One setting of a policy: none, partial, full; low, mid, high.</summary>
+/// <param name="Cost">Yearly cost at this level, % of GDP (§6.9); negative = revenue.</param>
+/// <param name="Growth">Change of GDP growth at this level, points.</param>
+public sealed record PolicyLevel(string NameTr, double Cost, double Growth, IReadOnlyList<EffectSpec> Effects);
+
+/// <summary>A group of policies in the interface: economy, taxes, media...</summary>
+public sealed record PolicyArea(string Key, string NameTr);
+
+/// <summary>
+/// A decision a government can change (§6.7, §6.13): a switch (two levels, off and on) or a
+/// setting with levels. Each country starts at a level, which is the status quo; the effects of
+/// another level work relative to it, so the start costs nothing and moves no one.
+/// </summary>
 /// <param name="Issue">Key of a common issue (§6.2); the effects are stronger where people rank it high.</param>
-/// <param name="OnRemove">Effects added once when the policy is switched off.</param>
-/// <param name="Cost">Yearly cost while in force, % of GDP (§6.9).</param>
-/// <param name="Growth">Change of GDP growth while in force, points.</param>
+/// <param name="Law">True: needs a law where the legislature has full powers; false: a decree.</param>
+/// <param name="Rights">0..1: how much raising it cuts rights; the courts may annul such a change.</param>
+/// <param name="OnRemove">Effects added once when the level goes down: taking a benefit away hurts.</param>
+/// <param name="StartIn">Start level per country index, where it differs from <paramref name="Start"/>.</param>
 public sealed record Policy(
-    int Index, string Key, string Name, string NameTr, string NoteTr, string Issue,
-    IReadOnlyList<EffectSpec> Effects, IReadOnlyList<EffectSpec> OnRemove, double Cost, double Growth)
+    int Index, string Key, string Name, string NameTr, string NoteTr, string Area, string Issue, bool Law, double Rights,
+    IReadOnlyList<PolicyLevel> Levels, IReadOnlyList<EffectSpec> OnRemove, int Start, IReadOnlyDictionary<int, int> StartIn)
 {
     /// <summary>Source key of the modifiers the policy adds.</summary>
     public string Source => "policy:" + Key;
 
     public string RemovedSource => "policy-removed:" + Key;
+
+    /// <summary>True for an off/on policy.</summary>
+    public bool IsSwitch => Levels.Count == 2;
+
+    /// <summary>The level a country starts at: its status quo.</summary>
+    public int StartLevel(int country) => StartIn.TryGetValue(country, out int l) ? l : Start;
+
+    /// <summary>"Akaryakıt sübvansiyonu" for a switch, "Asgari ücret: Yüksek" for a level.</summary>
+    public string LabelTr(int level) => IsSwitch ? NameTr : $"{NameTr}: {Levels[level].NameTr}";
 }
 
 /// <summary>
@@ -102,12 +163,13 @@ public sealed class PoliticsDefinition
 
     private readonly Dictionary<string, double[][]> _traitRanges;
 
-    private PoliticsDefinition(MapDefinition map, CountryPolitics?[] byCountry, IReadOnlyList<Policy> policies, IReadOnlyList<ActionDef> actions,
-        Dictionary<string, double[][]> traitRanges)
+    private PoliticsDefinition(MapDefinition map, CountryPolitics?[] byCountry, IReadOnlyList<Policy> policies, IReadOnlyList<PolicyArea> areas,
+        IReadOnlyList<ActionDef> actions, Dictionary<string, double[][]> traitRanges)
     {
         Map = map;
         _byCountry = byCountry;
         Policies = policies;
+        Areas = areas;
         Actions = actions;
         _traitRanges = traitRanges;
     }
@@ -155,6 +217,9 @@ public sealed class PoliticsDefinition
     /// <summary>Policies every government can use, in data order.</summary>
     public IReadOnlyList<Policy> Policies { get; }
 
+    /// <summary>Groups of policies, in data order.</summary>
+    public IReadOnlyList<PolicyArea> Areas { get; }
+
     public Policy? FindPolicy(string key) => Policies.FirstOrDefault(p => p.Key == key);
 
     public CountryPolitics? For(int country) => _byCountry[country];
@@ -170,11 +235,18 @@ public sealed class PoliticsDefinition
     };
 
     private sealed record FileJson(Dictionary<string, NameSetJson> Names, List<CountryJson> Countries, List<PolicyJson>? Policies, List<ActionJson>? Actions,
-        Dictionary<string, Dictionary<string, double[]>>? LeaderTraits);
+        Dictionary<string, Dictionary<string, double[]>>? LeaderTraits, List<AreaJson>? Areas);
+    private sealed record AreaJson(string Key, string NameTr);
+    private sealed record LevelJson(string NameTr, double Cost, double Growth, List<EffectJson>? Effects);
+    private sealed record LegislatureJson(string Name, string NameTr, int Seats, string System, double Threshold, string Role, int Debate);
+    private sealed record VetoJson(double Override);
+    private sealed record CouncilJson(string Name, string NameTr, double[] Ideology);
+    private sealed record InstitutionsJson(LegislatureJson Legislature, VetoJson? Veto, CouncilJson? Council);
     private sealed record EffectJson(string Stat, double Value, double[]? Lean, Dictionary<string, List<string>>? Target, int Fade, double Lasting, string? Elite);
     private sealed record ActionJson(string Key, string Name, string NameTr, string NoteTr, string? Issue, double Cost, int Cooldown,
         bool TargetElite, Dictionary<string, double>? Power, List<EffectJson> Effects);
-    private sealed record PolicyJson(string Key, string Name, string NameTr, string NoteTr, string Issue, List<EffectJson> Effects, List<EffectJson>? OnRemove, double Cost, double Growth);
+    private sealed record PolicyJson(string Key, string Name, string NameTr, string NoteTr, string Area, string Issue, bool Law, double Rights,
+        List<LevelJson> Levels, List<EffectJson>? OnRemove, int Start, Dictionary<string, int>? StartIn);
     private sealed record NameSetJson(List<string> Male, List<string>? Female, List<string> Last);
     private sealed record EliteJson(double Power, double Loyalty);
     private sealed record LeaderJson(double[] Ideology, int[] Age, string? Origin);
@@ -183,7 +255,7 @@ public sealed class PoliticsDefinition
     private sealed record CountryJson(
         string Tag, string Source, string Title, string TitleTr, bool Monarch,
         Dictionary<string, double> Regime, Dictionary<string, EliteJson> Elites, LeaderJson Leader,
-        string Names, double Female, List<BlocJson>? Blocs, ElectionJson? Election);
+        string Names, double Female, List<BlocJson>? Blocs, ElectionJson? Election, InstitutionsJson? Institutions);
 
     /// <summary>Parses politics.json and checks it against the map and the society (identity groups).</summary>
     public static PoliticsDefinition Parse(string json, MapDefinition map, SocietyDefinition society)
@@ -253,19 +325,50 @@ public sealed class PoliticsDefinition
                 election = new ElectionRule(next, el.Term, el.Decides);
             }
 
+            var institutions = Institutions.Decree;
+            if (c.Institutions is { } inst)
+            {
+                var l = inst.Legislature;
+                var leg = new Legislature(l.Name, l.NameTr, l.Seats,
+                    l.System switch
+                    {
+                        "pr" => ElectoralSystem.Proportional,
+                        "majoritarian" => ElectoralSystem.Majoritarian,
+                        "mixed" => ElectoralSystem.Mixed,
+                        _ => throw new InvalidDataException($"politics {c.Tag}: unknown electoral system '{l.System}'"),
+                    },
+                    Unit("threshold", l.Threshold, 0, 0.2),
+                    l.Role switch
+                    {
+                        "full" => LegislatureRole.Full,
+                        "advisory" => LegislatureRole.Advisory,
+                        "none" => LegislatureRole.None,
+                        _ => throw new InvalidDataException($"politics {c.Tag}: unknown legislature role '{l.Role}'"),
+                    },
+                    l.Debate);
+                if (leg.Seats < 10 || leg.Debate < 1) throw new InvalidDataException($"politics {c.Tag}: bad legislature");
+                // a chamber with full powers needs blocs to vote; without them it can only be heard
+                if (leg.Role == LegislatureRole.Full && blocs.Count < 2) leg = leg with { Role = LegislatureRole.Advisory };
+                institutions = new Institutions(leg, inst.Veto is { } v ? Unit("veto override", v.Override, 0.5, 1) : null,
+                    inst.Council is { } k ? new Council(k.Name, k.NameTr, Ideology("council", k.Ideology)) : null);
+            }
+
             byCountry[country.Index] = new CountryPolitics(
                 country.Index, c.Source, c.Title, c.TitleTr, c.Monarch, regime,
                 Array.AsReadOnly(power), Array.AsReadOnly(loyalty),
                 Ideology("leader ideology", c.Leader.Ideology), c.Leader.Age[0], c.Leader.Age[1],
                 c.Leader.Origin is null ? -1 : Group(c.Leader.Origin),
                 new NameSet(names.Male, names.Female ?? [], names.Last),
-                Unit("female", c.Female), blocs, election);
+                Unit("female", c.Female), blocs, election, institutions);
         }
 
         foreach (var c in map.Countries)
             if (c.Playable && byCountry[c.Index] is null)
                 throw new InvalidDataException($"politics: playable country {c.Tag} is missing");
 
+        var areas = (file.Areas ?? []).Select(a => new PolicyArea(a.Key, a.NameTr)).ToList();
+        if ((file.Policies?.Count ?? 0) > 0 && areas.Count == 0) throw new InvalidDataException("politics: policies but no areas");
+        static double Unit01(string what, double v) => v is >= 0 and <= 1 ? v : throw new InvalidDataException($"{what} {v} outside 0..1");
         var policies = new List<Policy>();
         foreach (var p in file.Policies ?? [])
         {
@@ -273,10 +376,20 @@ public sealed class PoliticsDefinition
             foreach (var s in society.Countries)
                 if (!s.Opinion.Issues.Any(i => i.Key == p.Issue))
                     throw new InvalidDataException($"policy {p.Key}: issue '{p.Issue}' is missing in {map.Countries[s.Country].Tag}");
-            if (p.Effects.Count == 0) throw new InvalidDataException($"policy {p.Key} has no effects");
-            policies.Add(new Policy(policies.Count, p.Key, p.Name, p.NameTr, p.NoteTr, p.Issue,
-                p.Effects.Select(e => Effect($"policy {p.Key}", e)).ToArray(),
-                (p.OnRemove ?? []).Select(e => Effect($"policy {p.Key}", e)).ToArray(), p.Cost, p.Growth));
+            if (p.Levels.Count < 2) throw new InvalidDataException($"policy {p.Key} needs at least two levels");
+            if (areas.All(a => a.Key != p.Area)) throw new InvalidDataException($"policy {p.Key}: unknown area '{p.Area}'");
+            var levels = p.Levels.Select(l => new PolicyLevel(l.NameTr, l.Cost, l.Growth,
+                (l.Effects ?? []).Select(e => Effect($"policy {p.Key}", e)).ToArray())).ToArray();
+            var startIn = new Dictionary<int, int>();
+            foreach (var (tag, level) in p.StartIn ?? [])
+            {
+                if (!map.TryGetCountry(tag, out var sc)) throw new InvalidDataException($"policy {p.Key}: unknown country '{tag}'");
+                if (level < 0 || level >= levels.Length) throw new InvalidDataException($"policy {p.Key}: no level {level}");
+                startIn[sc.Index] = level;
+            }
+            if (p.Start < 0 || p.Start >= levels.Length) throw new InvalidDataException($"policy {p.Key}: no level {p.Start}");
+            policies.Add(new Policy(policies.Count, p.Key, p.Name, p.NameTr, p.NoteTr, p.Area, p.Issue, p.Law, Unit01($"policy {p.Key} rights", p.Rights),
+                levels, (p.OnRemove ?? []).Select(e => Effect($"policy {p.Key}", e)).ToArray(), p.Start, startIn));
         }
         var actions = new List<ActionDef>();
         foreach (var a in file.Actions ?? [])
@@ -310,7 +423,7 @@ public sealed class PoliticsDefinition
         }
         if (!traits.TryGetValue("default", out var def) || def.Any(r => r.Length != 2))
             throw new InvalidDataException("leader traits: the default table needs every trait");
-        return new PoliticsDefinition(map, byCountry, policies, actions, traits);
+        return new PoliticsDefinition(map, byCountry, policies, areas, actions, traits);
     }
 
     private static readonly Dictionary<string, string[]> AxisKeys = new()

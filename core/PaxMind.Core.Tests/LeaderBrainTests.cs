@@ -8,7 +8,7 @@ public class LeaderBrainTests
 {
     private static int Country(string tag) => TestMap.Get().CountryIndex(tag);
 
-    private static Simulation NewSim() => new(TestMap.NewWorld(), 7, new SimulationOptions { Parallel = false, KeepJournal = true });
+    private static Simulation NewSim() => new(TestMap.NewWorld(), 7, new SimulationOptions { Parallel = false, KeepJournal = true, BlocBills = false });
 
     private static void Run(Simulation sim, int days)
     {
@@ -43,35 +43,48 @@ public class LeaderBrainTests
     }
 
     [Fact]
-    public void Options_skip_policies_in_cool_down_and_rank_best_first()
+    public void Options_follow_the_agenda_skip_policies_on_their_way_and_rank_best_first()
     {
         int tur = Country("TUR");
         var sim = NewSim();
-        var first = LeaderBrain.Options(sim.World, tur, sim.World.Day);
-        Assert.Equal(sim.World.Politics.Definition.Policies.Count, first.Count(o => o.Policy is not null));
+        var w = sim.World;
+        var first = LeaderBrain.Options(w, tur, w.Day);
+        var agenda = LeaderBrain.AgendaChanges(w, tur, w.Day).ToList();
+        Assert.InRange(first.Count(o => o.Policy is not null), 1, 2 * LeaderBrain.Agenda);
+        Assert.All(first.Where(o => o.Policy is not null), o => Assert.Contains((o.Policy!, o.Level), agenda));
         Assert.Contains(first, o => o.Key == "repression");
         Assert.Contains(first, o => o.Key == "concession" && o.Elite == (int)EliteKind.Army);
         Assert.True(first.Zip(first.Skip(1)).All(p => p.First.Utility >= p.Second.Utility));
+        // the agenda turns over month by month
+        Assert.NotEqual(agenda.Select(c => c.Policy.Key).Distinct(), LeaderBrain.AgendaChanges(w, tur, w.Day + 30).Select(c => c.Policy.Key).Distinct());
 
+        // a bill on its way: not on the agenda, and no second bill on it
+        var wage = w.Politics.Definition.FindPolicy("wage_support")!;
         sim.Commands.Submit(tur, new SetPolicy("wage_support", true));
         sim.Tick();
-        var after = LeaderBrain.Options(sim.World, tur, sim.World.Day);
-        Assert.DoesNotContain(after, o => o.Key == "wage_support");
+        Assert.NotNull(w.Politics.PendingBill(tur, wage.Index));
+        for (int d = 0; d < 360; d += 30)
+            Assert.DoesNotContain(LeaderBrain.AgendaChanges(w, tur, w.Day + d), c => c.Policy == wage);
+        sim.Commands.Submit(tur, new SetPolicy("wage_support", 2));
+        sim.Tick();
+        Assert.Equal("a bill on it is on its way", sim.Journal[^1].Result.Reason);
 
-        // the same rule holds for commands, and it ends after the cool-down
+        // the government's majority passes it after the debate; then the cool-down holds
+        Run(sim, 31);
+        Assert.Equal(1, w.Politics.PolicyLevel(tur, wage.Index));
         sim.Commands.Submit(tur, new SetPolicy("wage_support", false));
         sim.Tick();
         Assert.Equal("changed too recently", sim.Journal[^1].Result.Reason);
         Run(sim, 90);
-        Assert.Contains(LeaderBrain.Options(sim.World, tur, sim.World.Day), o => o.Key == "wage_support");
+        Assert.True(w.Politics.CanChangePolicy(tur, wage.Index, w.Day));
     }
 
     [Fact]
     public void Conviction_pulls_a_leader_towards_policies_that_fit_its_views()
     {
         var religious = TestMap.Politics().Policies.First(p => p.Key == "religious_education");
-        Assert.True(LeaderBrain.Fit(religious, [0, -0.8, 0]) > 0, "a traditional leader (values < 0) likes it");
-        Assert.True(LeaderBrain.Fit(religious, [0, 0.8, 0]) < 0, "a progressive leader does not");
+        Assert.True(LeaderBrain.Fit(religious, 0, 1, [0, -0.8, 0]) > 0, "a traditional leader (values < 0) likes it");
+        Assert.True(LeaderBrain.Fit(religious, 0, 1, [0, 0.8, 0]) < 0, "a progressive leader does not");
     }
 
     [Fact]
@@ -83,12 +96,14 @@ public class LeaderBrainTests
         sim.SetBrain(tur, null); // the player's country: no AI
         Run(sim, 400);
 
-        var events = sim.World.Events.All.Where(e => e.Kind is EventKind.PolicyEnacted or EventKind.PolicyRepealed or EventKind.ActionTaken).ToList();
+        // the government's own decisions; bills of the blocs in the legislature carry no motive
+        var events = sim.World.Events.All.Where(e => e.Kind is EventKind.PolicyEnacted or EventKind.PolicyRepealed or EventKind.ActionTaken
+            && PolicyChanges.Parse(e.Subject).Bloc is null).ToList();
         Assert.NotEmpty(events);
         Assert.DoesNotContain(events, e => e.Country == tur);
         Assert.All(events, e => Assert.NotEqual(Motive.None, e.Motive));
-        // every event came from an accepted command, at most one decision a month per country
-        Assert.Equal(sim.Journal.Count(r => r.Result.Accepted), events.Count);
+        // every decision came from an accepted command (some are still on their way), at most one a month per country
+        Assert.True(events.Count <= sim.Journal.Count(r => r.Result.Accepted && r.Command is SetPolicy or TakeAction));
         foreach (var g in events.GroupBy(e => (e.Country, e.Day / 30)))
             Assert.True(g.Count() <= 2, $"{g.Key} made {g.Count()} decisions");
         // AI leaders do not all decide the same: narrow and broad regimes end up with different sets

@@ -65,6 +65,7 @@ public sealed class WorldState
         Economy = new EconomyTable(economy);
         // approval and bloc support start where views and trust put them
         for (int c = 0; c < map.CountryCount; c++) PublicOpinion.Step(this, c, settle: true);
+        BlocBills.Seat(this); // the legislature as an election today would fill it (§6.13)
         _changed = new bool[map.ProvinceCount + 1];
     }
 
