@@ -609,6 +609,72 @@ TARTISMALI_BOLGELER.md'deki toprak talepleri katmanı ilk kez veriye girdi. 13 t
 
 **Altyapı:** Bir ülkenin sistemi, başka ülkelerin verisini değiştiren bir sonuca karar verirse (ifşa olan operasyon, süresi dolan kriz), bunu paralel aşamada yapmaz. Sonuç aşamanın sonuna ertelenir ve ülke sırasıyla uygulanır (`WorldState.Defer`). Propagandada bu kural ihlal edilmişti ve nadir bir çökme ile determinizm riski doğuruyordu; birlikte düzeltildi.
 
+### 6.16 Savaş ve barış (kesinleşti ve ilk sürümü uygulandı, 2026-12-19; sayılar taslak)
+
+Krizin son basamağının devamı. Kullanıcı dört konuda da önerilen seçeneği seçti. Veri `tools/diplomacy/crisis_2027.toml` dosyasında (`[war]`, `[war.capitals]`). Çekirdekte `Conflict/Wars.cs` (kurallar), `Conflict/WarTable.cs` (`WorldState.Wars`) ve `Systems/War.cs` var. AI kodu `Ai/WarMind.cs` dosyasında.
+
+**Başlangıç: yalnızca krizden.**
+- Ültimatom süresi dolunca tehdit eden üç şeyden birini seçer: sınırlı çatışma, savaş ya da geri adım.
+- Savaş için iki tarafın, müttefikleriyle birlikte, kara sınırı olmalı. Örneğin Türkiye ile Kıbrıs arasında yalnızca çatışma olabilir.
+- Krizde güvence verenler kendiliğinden savaşa girer.
+- İki ana tarafın güvenlik ortakları (AB üyeleri için AB) savaşa çağrılır. Çağrıya bir ay içinde katılınır ya da reddedilir. Reddetmek çağıranın güvenini düşürür.
+- Sonradan savaştan çekilen müttefik, güvenceden dönmüş gibi herkesin güvenini kaybeder. Ana taraflar savaştan çekilemez; savaş yalnızca barışla biter.
+- Savaşan ülke kriz başlatamaz.
+
+**Cephe sistemi** (ordu birimi yok):
+- İki tarafın tuttuğu illerin komşu olduğu her ülke çifti arasında bir cephe oluşur. Cephenin uzunluğu, sınırdaki il çifti sayısıdır.
+- Her ülke cephe başına bir tutum seçer: savunma, baskı ya da taarruz.
+- Tutumun dört değeri var: taarruz gücü, savunma gücü, cepheye ayrılan kuvvet payı ve yıpranma.
+- Ülke kuvvetini cephelerine uzunluk ve tutuma göre böler. Taarruz kuvveti o cepheye toplar.
+- İsteğe bağlı bir hedef il seçilebilir. Seçilmezse sıra şöyledir: önce tarafın işgal edilmiş kendi toprağı, sonra talep edilen iller, sonra düşman başkentine giden yol.
+- Kuvvetin kaynakları: askerî ağırlık, tam seferberlik (×1,3) ve ordunun lidere sadakati. Zorunlu askerlik ×1,15 ya da ×1,3 ekler; savaş yorgunluğu kuvveti azaltır.
+- Cephesi olmayan müttefikler ve büyük güçler, güçlerinin bir payıyla (%60, büyük güç %40) taraflarının bütün hattına destek verir.
+- Cephe haftada bir ilerler. Taarruzun savunmayı ne kadar aştığına küçük bir şans payı eklenir. Kendi tarafının toprağını savunan ×1,15 avantaj alır.
+- Nüfus yoğunluğu km² başına 300'ü geçen illerde kent savaşı ilerlemeyi yarıya düşürür.
+- İlerleme %100 olunca il el değiştirir. Sahiplik değişmez, yalnızca kontrol değişir; haritada işgal taraması görünür.
+- Geri alınan il savaştan önceki hâline döner.
+- **İkmal:** cephedeki illerin başkente, tarafın tuttuğu topraklar üzerinden bağlı olanlarının payı. Bağlantısı kesilen kuvvet yarı gücüyle savaşır. 32 ülkenin başkenti veride.
+
+**Savaş yorgunluğu**, kesimlere göre:
+- Her hafta birikir. Kaynakları: kayıplar (tutuma göre), işgal edilen nüfus payı, düşen başkent ve geçen zaman.
+- Herkesin onayını düşürür.
+- Askerlik çağındaki gençleri (18-29) daha çok etkiler; zorunlu askerlik seviyesiyle bu etki artar.
+- Askerin çoğunu veren kırsalı da daha çok etkiler.
+- Onay düşünce protesto, darbe riski ve seçim kaybı mevcut sistemlerden kendiliğinden gelir.
+- Savaşın başında halk kenetlenir: savunan +6, saldıran +2 onay, altı ayda söner.
+- Barıştan sonra yorgunluğun kalanı bir yılda söner.
+
+**Ekonomi:**
+- Savaş ana taraflara yılda GSYH'nin %1,5'i, müttefiklere %0,5'i kadar bütçe yükü getirir.
+- Büyümeden yılda 2 puan götürür. İşgal edilen her nüfus payı için ek kayıp vardır.
+
+**Barış:** pazarlıkla, yalnızca talep edilen toprak el değiştirir.
+- Ana taraflardan biri teklif verir; diğeri bir ay içinde kabul ya da reddeder.
+- Kazanan taraf şunları isteyebilir:
+  - Krizdeki talebin kabulü. Savunan kazanırsa saldıran toprak talebinden vazgeçer.
+  - Kendi tarafının tuttuğu ve kendisinin talep ettiği iller. Başkent ve devri talebi aşan iller (Ebu Musa'nın bulunduğu Hürmüzgan) bunun dışındadır.
+  - Beş yıl boyunca, yılda GSYH'nin %0,5'i olan 1-3 seviyede tazminat.
+- Devredilen ilin halkı ve GSYH payı yeni sahibine geçer. Halk yeni ülkenin görüş dağılımını alır ve ilk kimlik grubunda sayılır. Bu, iller kendi hücrelerini tutana kadar bir sadeleştirmedir.
+- Savaşın aldığı diğer her il eski hâline döner.
+- Kazananın lideri ve ordusu kazanır, kaybedeninki kaybeder; kararlılık itibarı da buna göre değişir.
+
+**AI**, Fearon'a göre: savaş, iki taraf da savaşmayı masadaki barıştan daha değerli gördükçe sürer.
+- Her lider karşı tarafın gücünü kriz sırasındaki yanılgısıyla okur. Cephe gerçeği gösterdikçe yanılgı yaklaşık altı ayda kaybolur.
+- Kabul edilebilir en kötü barışın hesabı: savaşın durumu, beklenen güç payı (gözü kara liderde daha çok) ve yorgunluğun bedeli. Yorgunluk 1,2'yi aşan ülke neredeyse her şeyi kabul eder.
+- Lider ayda bir, karşı tarafın kabul edeceğini düşündüğü en iyi barışı önerir.
+- Cephede tahmini güç oranı 1,3'ü aşarsa taarruz, 0,8'in altındaysa savunma seçer. Yorgunluk 0,9'u geçince savunmaya döner.
+- Ültimatomda savaşı, ancak sınırlı çatışmadan ve geri adımdan açıkça daha değerliyse seçer.
+- Müttefik, yorgunluğu 0,8'i geçince çekilir.
+- Büyük güçler, önem verdikleri ve çok daha iyi gördükleri tarafın çağrısına uyar.
+
+**İlk on yılda:** AI iki savaş başlattı. İkisi de İsrail–Filistin savaşıydı (Doğu Kudüs). Türkiye ve Sana yönetimi Filistin'in, ABD İsrail'in yanında yer aldı; iki savaş da birkaç ay içinde beyaz barışla bitti.
+
+Elle başlatılan denemelerde:
+- Sırbistan–Kosova: ABD Kosova'nın yanında savaşa girdi; Sırbistan yedi hafta sonra Kosova talebinden vazgeçti.
+- Saldırıda bırakılan Kosova–Sırbistan: beş ayda Kosova bir Sırp ilini aldı.
+- Türkiye–Yunanistan: Kıbrıs Yunanistan'ın, Kuzey Kıbrıs ve Suriye Türkiye'nin yanında girdi; Yunanistan bir ay sonra Ege talebini tanıdı.
+- Moldova–Transdinyester: Rusya Transdinyester'in yanında girdi; Moldova üç ay sonra vazgeçti.
+
 ## 7. Bilgi Savaşı ve Dış Müdahale (ilk sürümü uygulandı, 2026-12-19; sayılar taslak)
 
 Ülkeler birbirinin iç işlerine karışabilir. Modern çağın ana aracı bilgidir.
@@ -948,7 +1014,7 @@ En fazla 3–4 ana kaynak. Örnek aday listesi, kesin değil:
 - Diplomatik sermaye / itibar
 - İstihbarat (bilgi kendi başına bir kaynak gibi davranır)
 
-Savaş operasyonel seviyede tutulur: bölgeler arası hareket eden ordular, ikmal, yıpranma ve arazi. Taktik muharebe mikro yönetimi yok. Oyunun odağı siyaset olduğu için savaş sistemi bilerek sade tutulur.
+Savaş operasyonel seviyede tutulur ve bilerek sadedir, çünkü oyunun odağı siyasettir. Ordular tek tek yönetilmez: cepheler, ikmal, yıpranma ve kent savaşı vardır (§6.16, 2026-12-19 kararı; önceki "bölgeler arası hareket eden ordular" fikrinin yerine geçti). Taktik muharebe mikro yönetimi yok.
 
 ## 12. Sanat Yönetimi ve "AI Slop" Karşıtlığı
 
@@ -1049,6 +1115,17 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - [ ] Diplomasi verisi (`tools/diplomacy/diplomacy_2027.toml`) taslak: ilişkiler, başlangıç anlaşmaları, yardım tutarları, büyük güçlerin çıkarları ve halkların yabancılara bakışı gözden geçirilmeli (§6.14).
 - [ ] Diplomasi (§6.14): kırmızı çizgiler ayrı kavram değil; AB'ye katılım süreci yok; oyuncu AB üyesiyken AB kararlarında oy sorulmuyor (veto bakışla otomatik); NATO ve diğer örgütler yok; büyük güçlerin iradesi değişmiyor.
 - [ ] Diplomasi görünümünde ülkeler kodla (TUR, GRC) gösteriliyor; ad ya da bayrak sanat tasarımıyla (§6.14).
+- [ ] Savaş (§6.16):
+  - Sayıların hepsi taslak.
+  - AI hedef seçmiyor, cepheler kendiliğinden yön buluyor.
+  - Deniz yok: kara sınırı olmayan ülkeler yalnızca sınırlı çatışma yapabilir. Çıkarma ve deniz ablukası da yok.
+  - Hedefin kriz sırasındaki direnme hesabı yalnızca sınırlı çatışmayı düşünüyor, savaş ihtimalini düşünmüyor.
+  - Barışta yalnızca beş hazır teklif var; oyuncu şartları tek tek seçemiyor.
+  - Devredilen ilin halkı yeni ülkenin görüşlerini alıyor.
+  - Büyük güçler savaş başlatmıyor; gücünün bir kısmıyla destek veriyor, cephesi yok.
+  - Kayıplar sayı olarak gösterilmiyor; yalnızca yorgunluk var.
+  - Savaş sırasında seçim ertelenmiyor.
+  - İşgal edilen ilde direniş ve işgal yönetimi yok.
 - [ ] Kriz pazarlığı (§6.15): sayıların hepsi taslak. Büyük güçler kriz başlatmıyor, yalnızca güvence veriyor. Karşı teklif ve kısmi uzlaşma yok: hedef ya boyun eğiyor ya direniyor. Talep edilebilecek politikalar az. Tanınan toprak talebinin şimdilik bir sonucu yok; savaş ve barış konferansında kullanılacak. Sınırlı çatışma savaş sistemi gelince onun parçası olacak. AB üyesine baskının AB'den bir tepkisi yok. Krizler haritada gösterilmiyor.
 - [ ] Sesleniş ve propaganda (§7.3, §8.1): tutumlar, ton değerleri, kanal denetim ağırlıkları ve operasyon olasılıkları taslak. Muhalefetin kendi seslenişleri yok. Seslenişin etkisi yalnızca onay; güven ve aktivizm etkilenmiyor. Operasyonlar ilişkiye yalnızca ifşa olunca yansıyor; üçüncü ülkelerin tepkisi yok. AI yalnızca sunduğu kanunlar için söz verdiğinden tutulmayan söz pek görülmüyor.
 - [ ] Çok oyunculu mod olacak mı? (Olacaksa bilgisayarlar arası determinizm için sabit noktalı sayılar gerekebilir, Bölüm 10.4)
@@ -1124,3 +1201,10 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - **2026-12-19:** Diplomasi ve dış güçler uygulandı (§6.14). Kullanıcı dört konuda da önerilen seçeneği seçti: yönlü bakış, güven ve modifier hafızası (önemli çiftler elle, gerisi türetilir); açıklama, yardım, yaptırım ve kabul gerektiren ticaret ve güvenlik anlaşmaları, AB üyeliği ve oybirliği vetosu; halkın yabancılara bakışı, onaya ve ekonomiye etki, büyük güç desteğinin elitlere etkisi; savaş şimdilik yok. Büyük güçler haritaya `power` türüyle eklendi ve kurallı bir AI'la (`PowerBrain`) yönetiliyor. AI lider dış adımları politikalarla aynı ölçüyle ve "dış itibar" güdüsüyle tartıyor. §6.13'teki "Somaliland" hatası "Sana yönetimi" olarak düzeltildi. 94 test geçiyor, simülasyon deterministik.
 - **2026-12-19:** Ulusa sesleniş ve bilgi savaşı uygulandı (§7.3, §8.1). Kullanıcı dört konuda da önerilen seçeneği seçti: konu, tutum, ton ve kitle ile sesleniş; politikaya bağlı söz ve güvenilirlik; kanallar ve erişim, denetim mevcut politikalardan; ifşa riskli propaganda operasyonları. Modifier'a kanal alanı eklendi: etki kesime o kanalı kullanma oranında ulaşır. Veri `speech_2027.toml` dosyasında, politika pipeline'ının parçası. Olay kaydı artık tür başına toplam sayıyı da tutuyor; çalıştırıcı özetleri son 1000 olaya değil toplama bakıyor. 103 test geçiyor, simülasyon deterministik.
 - **2026-12-19:** Kriz pazarlığı ve toprak talepleri uygulandı (§6.15). Savaştan önce ayrı bir adım olarak yapıldı: Fearon'a göre savaş, pazarlığın başarısızlığıdır, bu yüzden önce pazarlık gelmeli. Kullanıcı dört konuda da önerilen seçeneği seçti: talepler politika, anlaşma, yaptırım ve toprak üzerine; tırmanma merdiveninin son basamağı savaş gelene kadar sınırlı sınır çatışması; kriz anında güvence istenir; liderler karşı tarafın gücünü gürültülü okur, blöf mümkün. Toprak talepleri katmanı (TARTISMALI_BOLGELER.md K2) ilk kez veriye girdi. İlk ayarda çatışma AI'a neredeyse bedava göründü (10 yılda 81 çatışma); kayıp, büyüme kaybı ve baskının dünyadaki bedeli eklenince 7'ye indi. Başka ülkeleri etkileyen sistem sonuçları artık paralel aşamanın sonuna erteleniyor (`WorldState.Defer`); bu, propagandadaki bir eşzamanlılık hatasını da düzeltti. 115 test geçiyor, simülasyon deterministik.
+- **2026-12-19:** Savaş ve barış uygulandı (§6.16). Kullanıcı dört konuda da önerilen seçeneği seçti:
+  - ordu birimi yerine cephe sistemi (tutum ve hedef);
+  - savaş yalnızca ültimatomu reddedilen krizden çıkar;
+  - barış pazarlıkla yapılır ve yalnızca talep edilen, işgal edilmiş iller devredilebilir;
+  - savaş yorgunluğu kesimlere göre işler.
+
+  §11'deki "bölgeler arası hareket eden ordular" fikri bu kararla terk edildi. Kriz, güç ve yanılgı altyapısı aynen kullanıldı; yeni olanlar cephe, ikmal, yorgunluk ve barış. 123 test geçiyor, simülasyon deterministik.

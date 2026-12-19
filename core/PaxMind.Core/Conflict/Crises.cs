@@ -23,6 +23,8 @@ public static class Crises
         var dip = world.Diplomacy;
         if (def.MaxAsChallenger <= 0) return "no crises in the data";
         if (challenger == target || !world.Politics.Has(challenger) || !world.Politics.Has(target)) return "only between countries on the map";
+        if (world.Wars.Between(challenger, target) is not null) return "at war with them";
+        if (world.Wars.AtWar(challenger)) return "at war";
         if (cr.LedBy(challenger).Count >= def.MaxAsChallenger) return "already leads a crisis";
         if (cr.Against(target).Count() >= def.MaxAsTarget) return "the target is in too many crises";
         if (cr.Between(challenger, target) is not null) return "already in a crisis with them";
@@ -199,7 +201,7 @@ public static class Crises
     };
 
     /// <summary>The target does what was demanded.</summary>
-    private static void Fulfil(WorldState world, Crisis c, int day)
+    internal static void Fulfil(WorldState world, Crisis c, int day)
     {
         var d = c.Demand;
         var dip = world.Diplomacy;
@@ -241,7 +243,7 @@ public static class Crises
     }
 
     /// <summary>The crisis ends; the requests about it lapse.</summary>
-    private static void End(WorldState world, Crisis c, int day)
+    internal static void End(WorldState world, Crisis c, int day)
     {
         foreach (var r in world.Crises.RequestsFor(c.Id).ToList()) world.Crises.RemoveRequest(r);
         world.Crises.Remove(c, day);

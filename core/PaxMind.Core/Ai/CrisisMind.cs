@@ -140,8 +140,11 @@ public static class CrisisMind
             if (c.Stage == Stage.Ultimatum)
             {
                 if (day < Crises.Deadline(world, c)) continue;
-                bool strike = ClashValue(world, c, me, Crises.Odds(world, c, me)) > BackDownValue(world, Stage.Ultimatum);
-                output.Add(strike ? new Strike(c.Id, Motive.Pressure) : new BackDown(c.Id, Motive.Pressure));
+                double clash = ClashValue(world, c, me, Crises.Odds(world, c, me)), back = BackDownValue(world, Stage.Ultimatum);
+                // a war (§6.16) only if it is clearly better than a skirmish or a climb-down
+                double war = Wars.CheckDeclare(world, c, me, day) is null ? WarMind.DeclareValue(world, c, me) : double.NegativeInfinity;
+                output.Add(war > Math.Max(clash, back) + StartMargin * threshold ? new DeclareWar(c.Id, Motive.Pressure)
+                    : clash > back ? new Strike(c.Id, Motive.Pressure) : new BackDown(c.Id, Motive.Pressure));
                 continue;
             }
             double on = PressOn(world, c), off = BackDownValue(world, c.Stage);

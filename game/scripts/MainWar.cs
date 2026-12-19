@@ -1,0 +1,224 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using PaxMind.Core;
+using PaxMind.Core.Ai;
+using PaxMind.Core.Commands;
+using PaxMind.Core.Conflict;
+
+namespace PaxMind;
+
+/// <summary>Wars, fronts, peace offers and calls to arms in the panels (TASARIM.md §6.16).</summary>
+public partial class Main
+{
+    private WarTable Wr => World.Wars;
+
+    private static readonly string[] PostureNames = ["savunma", "baskı", "taarruz"];
+
+    private string ProvinceName(int id) => id > 0 ? Def.Province(id).Name : "—";
+
+    private static string WarReject(string why) => why switch
+    {
+        "no war in the data" => "savaş yok",
+        "no land border between the sides" => "kara sınırı yok",
+        "not at war with them" => "savaşta değiliz",
+        "no front with them" => "cephe yok",
+        "they do not hold that province" => "onlarda değil",
+        "a main side ends the war only by a peace" => "barışla biter",
+        "answer their offer first" => "önce teklifi yanıtla",
+        _ => CrisisReject(why),
+    };
+
+    /// <summary>A war command as a link, or faint with the reason the rules give.</summary>
+    private string WarLink(string meta, string text, string? rejected)
+    {
+        string faint = InkFaint.ToHtml(false);
+        if (_pendingPolicies.Contains(meta)) return $"[color=#{faint}]{text} (sırada)[/color]";
+        if (rejected is not null) return $"[color=#{faint}]{text} ({Esc(WarReject(rejected))})[/color]";
+        return $"[url={meta}]{text}[/url]";
+    }
+
+    /// <summary>What a peace gives, from the point of view of <paramref name="me"/>: "talebimiz kabul edilir, 2 il, tazminat 1".</summary>
+    private string TermsText(War w, PeaceTerms t, int me)
+    {
+        if (t.IsWhite) return "beyaz barış (savaştan önceki duruma dönüş)";
+        bool ours = w.SideOf(me) == t.Winner;
+        int loser = w.Enemy(t.Winner);
+        var parts = new List<string>();
+        if (t.Demand)
+            parts.Add(t.Winner == w.Attacker
+                ? (ours ? "talebimiz kabul edilir" : "talepleri kabul edilir") + $" ({DemandText(w.Demand)})"
+                : ours ? "talebinden vazgeçer" : "talebimizden vazgeçeriz");
+        if (t.Cede.Count > 0)
+            parts.Add($"{CountryName(loser)} {t.Cede.Count} il bırakır: {string.Join(", ", t.Cede.Take(4).Select(ProvinceName))}{(t.Cede.Count > 4 ? "…" : "")}");
+        if (t.Reparations > 0)
+            parts.Add($"{CountryName(loser)} {Wars.Settings(World)!.ReparationYears} yıl, yılda GSYH'sinin %{Dec(t.Reparations * Wars.Settings(World)!.ReparationStep)}'i kadar tazminat öder");
+        return string.Join("; ", parts);
+    }
+
+    /// <summary>The player's war view: every war it is in, the fronts with its orders, the peace on the table, calls to arms.</summary>
+    private void DescribeWars(StringBuilder sb, int country)
+    {
+        string faint = InkFaint.ToHtml(false);
+        var s = Wars.Settings(World)!;
+        sb.Append($"{T("war_exhaustion", "Savaş yorgunluğu")}\u00A0%{Percent(Math.Min(1.5, Wr.Exhaustion(country)))}\n\n");
+        var wars = Wr.Of(country).ToList();
+        if (wars.Count == 0)
+            sb.Append($"[color=#{faint}]Savaşta değiliz. Savaş, ültimatomu reddedilen bir krizden çıkar (Kriz görünümü).[/color]\n");
+        foreach (var w in wars)
+        {
+            int side = w.SideOf(country), enemy = w.Enemy(side);
+            sb.Append($"{T("war", "Savaş")}: {Esc(CountryName(w.Attacker))} — {Esc(CountryName(w.Defender))}, {World.Day - w.Start} gündür\n");
+            sb.Append($"  [color=#{faint}]neden: {Esc(DemandText(w.Demand))}[/color]\n");
+            string Members(int x) => string.Join(", ", w.Members(x).Select(m => Esc(CountryName(m))));
+            sb.Append($"  bizim taraf: {Members(side)} · karşı taraf: {Members(enemy)}\n");
+            sb.Append($"  {T("war_score", "durum")}\u00A0{Points(Wars.Score(World, w, side))}");
+            sb.Append($" · yorgunluk: biz %{Percent(Math.Min(1.5, Wr.Exhaustion(side)))}, onlar %{Percent(Math.Min(1.5, Wr.Exhaustion(enemy)))}");
+            sb.Append($" · işgalde: bizden %{Percent(Wars.OccupiedShare(World, side))}, onlardan %{Percent(Wars.OccupiedShare(World, enemy))}\n");
+            sb.Append($"  {T("war_odds", "tahmini güç payımız")}\u00A0%{Percent(WarMind.Odds(World, w, side, country))}");
+            sb.Append($" · {T("supply", "ikmal")}\u00A0%{Percent(Wars.Supply(World, w, country))}\n");
+
+            var fronts = Wr.FrontsOf(w.Id, country).ToList();
+            if (fronts.Count == 0) sb.Append($"  [color=#{faint}]Cephemiz yok: gücümüzün bir kısmıyla tarafımıza destek veriyoruz.[/color]\n");
+            foreach (var f in fronts)
+            {
+                int foe = f.Enemy(country);
+                var (posture, target) = Wr.Order(w.Id, country, foe);
+                sb.Append($"  {T("front", "Cephe")}: {Esc(CountryName(foe))} ({f.Contacts} sınır)\n    {T("posture", "tutum")}: ");
+                sb.Append(string.Join(" · ", Enumerable.Range(0, 3).Select(i => i == (int)posture
+                    ? $"[u]{PostureNames[i]}[/u]"
+                    : WarLink($"wr:posture:{w.Id}:{Tag(foe)}:{i}:{target}", PostureNames[i], null))));
+                int contest = f.ContestOf(country);
+                sb.Append($"\n    ilerleme: {Esc(ProvinceName(contest))} %{Percent(f.ProgressOf(country))}");
+                var (theirs, _) = Wr.Order(w.Id, foe, country);
+                sb.Append($" · onların tutumu {PostureNames[(int)theirs]}, hedefi {Esc(ProvinceName(f.ContestOf(foe)))} %{Percent(f.ProgressOf(foe))}\n");
+                // the enemy-held provinces along this front, claimed ones first
+                var line = Def.Provinces.Where(p => World.Provinces.Controller(p.Id) == foe && p.Neighbors.Any(q => World.Provinces.Controller(q) == country))
+                    .OrderBy(p => Wars.ClaimOn(World, side, p.Id) is null).ThenBy(p => p.Name, StringComparer.Ordinal).Take(6).ToList();
+                sb.Append($"    {T("war_target", "hedef")}: ");
+                sb.Append(target <= 0 ? "[u]kendiliğinden[/u]" : WarLink($"wr:posture:{w.Id}:{Tag(foe)}:{(int)posture}:0", "kendiliğinden", null));
+                foreach (var p in line)
+                    sb.Append(" · ").Append(p.Id == target ? $"[u]{Esc(p.Name)}[/u]" : WarLink($"wr:posture:{w.Id}:{Tag(foe)}:{(int)posture}:{p.Id}", Esc(p.Name), null));
+                sb.Append('\n');
+            }
+
+            if (w.IsMain(country))
+            {
+                if (w.Offer is { } o && o.From != country)
+                {
+                    int left = s.OfferDays - (World.Day - o.Day);
+                    sb.Append($"  {T("peace", "Barış teklifi")}: {Esc(CountryName(o.From))} öneriyor [color=#{faint}]({left} gün)[/color]: {Esc(TermsText(w, o.Terms, country))}\n    ");
+                    sb.Append(WarLink($"wr:answer:{w.Id}:1", "kabul et", Wars.CheckTerms(World, w, o.From, o.Terms))).Append(" · ")
+                      .Append(WarLink($"wr:answer:{w.Id}:0", "reddet", null)).Append('\n');
+                }
+                else
+                {
+                    if (w.Offer is { } mine)
+                        sb.Append($"  [color=#{faint}]teklifimiz masada: {Esc(TermsText(w, mine.Terms, country))}[/color]\n");
+                    sb.Append($"  {T("peace", "Barış öner")}:\n");
+                    foreach (var t in Wars.Presets(World, w, country))
+                    {
+                        string meta = $"wr:peace:{w.Id}:{(t.Winner < 0 ? "" : Tag(t.Winner))}:{(t.Demand ? 1 : 0)}:{t.Reparations}:{string.Join(",", t.Cede)}";
+                        sb.Append($"    {WarLink(meta, Esc(TermsText(w, t, country)), Wars.CheckTerms(World, w, country, t))}\n");
+                    }
+                }
+            }
+            else
+                sb.Append("  ").Append(WarLink($"wr:leave:{w.Id}", "savaştan çekil", Wars.CheckLeave(w, country)))
+                  .Append($" [color=#{faint}]tarafımız ve herkes bize daha az güvenir[/color]\n");
+            sb.Append('\n');
+        }
+
+        var calls = Wr.CallsTo(country).ToList();
+        if (calls.Count > 0)
+        {
+            sb.Append(T("call_to_arms", "Savaşa çağrı")).Append('\n');
+            foreach (var (w, call) in calls)
+            {
+                int left = s.CallDays - (World.Day - call.Day);
+                sb.Append($"  {Esc(CountryName(call.Side))}, {Esc(CountryName(w.Enemy(call.Side)))} karşısında [color=#{faint}]({left} gün)[/color]: ");
+                sb.Append(WarLink($"wr:call:{w.Id}:1", "savaşa katıl", null)).Append(" · ").Append(WarLink($"wr:call:{w.Id}:0", "reddet", null)).Append('\n');
+            }
+        }
+    }
+
+    /// <summary>Wars in the "Dış" tab of any country.</summary>
+    private void DescribeCountryWars(StringBuilder sb, int country)
+    {
+        if (Wars.Settings(World) is null) return;
+        var wars = Wr.Of(country).ToList();
+        if (wars.Count == 0 && Wr.Exhaustion(country) < 0.01) return;
+        sb.Append('\n');
+        foreach (var w in wars)
+        {
+            int side = w.SideOf(country);
+            sb.Append($"{T("war", "Savaş")}: {Esc(CountryName(w.Attacker))} — {Esc(CountryName(w.Defender))}, {World.Day - w.Start} gündür");
+            if (!w.IsMain(country)) sb.Append($" ({Esc(CountryName(side))} yanında)");
+            sb.Append($" · işgalde %{Percent(Wars.OccupiedShare(World, country))}\n");
+        }
+        sb.Append($"{T("war_exhaustion", "Savaş yorgunluğu")}\u00A0%{Percent(Math.Min(1.5, Wr.Exhaustion(country)))}\n");
+    }
+
+    /// <summary>The war line under a crisis whose ultimatum ran out: a border clash or a war.</summary>
+    private string DeclareLink(Crisis c, int country)
+        => WarLink($"wr:declare:{c.Id}", "savaş ilan et", Wars.CheckDeclare(World, c, country, World.Day));
+
+    private bool WarClick(string meta)
+    {
+        if (!meta.StartsWith("wr:")) return false;
+        if (_player < 0 || _pendingPolicies.Contains(meta)) return true;
+        var p = meta.Split(':');
+        int Int(int i) => int.Parse(p[i], CultureInfo.InvariantCulture);
+        Command? cmd = p[1] switch
+        {
+            "declare" => new DeclareWar(Int(2)),
+            "posture" => new SetPosture(Int(2), p[3], (Posture)Int(4), Int(5)),
+            "peace" => new ProposePeace(Int(2), p[3], p[4] == "1", p[6].Length == 0 ? [] : p[6].Split(',').Select(x => int.Parse(x, CultureInfo.InvariantCulture)).ToArray(), Int(5)),
+            "answer" => new AnswerPeace(Int(2), p[3] == "1"),
+            "call" => new AnswerCall(Int(2), p[3] == "1"),
+            "leave" => new LeaveWar(Int(2)),
+            _ => null,
+        };
+        if (cmd is not null)
+        {
+            _sim.Commands.Submit(_player, cmd);
+            _pendingPolicies.Add(meta);
+        }
+        _tip.Visible = false;
+        ShowPolicies();
+        return true;
+    }
+
+    private string WarEventText(WorldEvent e)
+    {
+        var s = e.Subject.Split(':', 2);
+        string Name(string tag) => ByTag(tag) is var c and >= 0 ? Esc(CountryName(c)) : Esc(tag);
+        string rest = s.Length > 1 ? s[1] : "";
+        string Province(string id) => int.TryParse(id, NumberStyles.Integer, CultureInfo.InvariantCulture, out int p) && p > 0 ? Esc(ProvinceName(p)) : Esc(id);
+        string Terms(string key)
+        {
+            if (key == "white") return "beyaz barış";
+            var t = key.Split(':');
+            if (t.Length < 4) return Esc(key);
+            var parts = new List<string> { $"{Name(t[0])} lehine" };
+            if (t[1] == "1") parts.Add("talep");
+            if (t[2] != "0") parts.Add($"{t[2]} il");
+            if (t[3] != "0") parts.Add("tazminat");
+            return string.Join(", ", parts);
+        }
+        return e.Kind switch
+        {
+            EventKind.WarDeclared => $"{Name(s[0])} hükümetine savaş ilan etti",
+            EventKind.WarJoined => $"{Name(s[0])} yanında savaşa girdi",
+            EventKind.WarCallRefused => $"{Name(s[0])} hükümetinin savaşa çağrısına uymadı",
+            EventKind.WarLeft => $"{Name(s[0])} yanında girdiği savaştan çekildi",
+            EventKind.ProvinceTaken => $"{Province(s[0])} ilini {Name(rest)} kuvvetlerinden aldı",
+            EventKind.ProvinceCeded => $"barışla {Province(s[0])} ilini {Name(rest)} hükümetinden devraldı",
+            EventKind.PeaceOffered => $"{Name(s[0])} hükümetine barış önerdi: {Terms(rest)}",
+            EventKind.PeaceRefused => $"{Name(s[0])} hükümetinin barış önerisini reddetti",
+            _ => $"{Name(s[0])} ile barış imzalandı: {Terms(rest)}",
+        };
+    }
+}

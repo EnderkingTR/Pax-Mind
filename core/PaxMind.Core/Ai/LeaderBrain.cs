@@ -147,6 +147,8 @@ public sealed class LeaderBrain : ICountryBrain
         // crises (§6.15): answered every month, and a new one only if it is worth the gamble
         var crisisMoves = new List<Command>();
         CrisisMind.Think(world, country, ThresholdFor(leader), crisisMoves);
+        // wars (§6.16): fronts, peace and calls to arms
+        WarMind.Think(world, country, ThresholdFor(leader), crisisMoves);
         foreach (var m in crisisMoves) output.Add(m);
         if (CrisisMind.Start(world, country, ThresholdFor(leader)) is { } demand) output.Add(demand);
         // a decision, and separately an address: speaking does not take the place of governing

@@ -165,6 +165,7 @@ public partial class Main : Node2D
     ///   --tip=key          show the explanation of a glossary term (for screenshots)
     ///   --policy=TAG:key   switch a policy on for a country at start (e.g. TUR:social_media_limits)
     ///   --demand=TAG:TARGET:Kind:key  open a crisis at start (e.g. SRB:KOS:Recognise:kosovo)
+    ///   --war=TAG:TARGET:Kind:key     start a war at once over that demand (developer shortcut)
     ///   --tab=name         open a tab of the left panel: il, yonetim, halk, kamuoyu, ekonomi
     ///   --area=key         open a view of the policy panel: meclis, eylemler or a policy area (economy, media...)
     ///   --closed=a,b       close panels: info, policies, news
@@ -227,6 +228,12 @@ public partial class Main : Node2D
                 var v = arg["--demand=".Length..].Split(':');
                 if (Enum.TryParse<PaxMind.Core.Conflict.DemandKind>(v[2], out var kind))
                     _sim.Commands.Submit(Def.CountryIndex(v[0]), new MakeDemand(v[1], kind, v.Length > 3 ? v[3] : "", v.Length > 4 ? int.Parse(v[4]) : -1));
+            }
+            else if (arg.StartsWith("--war="))
+            {
+                var v = arg["--war=".Length..].Split(':');
+                if (Enum.TryParse<PaxMind.Core.Conflict.DemandKind>(v[2], out var kind))
+                    _sim.Commands.Submit(Def.CountryIndex(v[0]), new DebugStartWar(v[1], kind, v.Length > 3 ? v[3] : "", v.Length > 4 ? int.Parse(v[4]) : -1));
             }
             else if (arg.StartsWith("--area="))
             {
@@ -627,6 +634,7 @@ public partial class Main : Node2D
         if (country == _player) views.Add(("eylemler", "Eylemler"));
         if (country == _player) views.Add(("seslenis", "Sesleniş"));
         if (country == _player && World.Crises.Definition.MaxAsChallenger > 0) views.Add(("kriz", "Kriz"));
+        if (country == _player && PaxMind.Core.Conflict.Wars.Settings(World) is not null) views.Add(("savas", "Savaş"));
         if (country == _player && World.Diplomacy.IsActor(country)) views.Add(("diplomasi", "Diplomasi"));
         views.AddRange(_politics.Areas.Select(a => (a.Key, a.NameTr)));
         if (!views.Any(v => v.Key == _area)) _area = _politics.Areas.Count > 0 ? _politics.Areas[0].Key : "meclis";
@@ -640,6 +648,7 @@ public partial class Main : Node2D
             case "diplomasi": DescribeDiplomacy(sb, country); break;
             case "seslenis": DescribeSpeech(sb, country); break;
             case "kriz": DescribeCrises(sb, country); break;
+            case "savas": DescribeWars(sb, country); break;
             default: DescribeArea(sb, country, _area); break;
         }
         if (_player < 0 && Def.Countries[country].Playable)
@@ -717,6 +726,7 @@ public partial class Main : Node2D
         EventKind.Statement or EventKind.AidChanged or EventKind.SanctionImposed or EventKind.SanctionLifted or EventKind.TreatyProposed
             or EventKind.TreatySigned or EventKind.TreatyRefused or EventKind.TreatyBroken or EventKind.EuVeto => ForeignEventText(e),
         EventKind.Address or EventKind.PromiseKept or EventKind.PromiseBroken or EventKind.OperationExposed => SpeechEventText(e),
+        >= EventKind.WarDeclared => WarEventText(e),
         >= EventKind.CrisisStarted => CrisisEventText(e),
         _ => e.Subject,
     };
@@ -906,7 +916,7 @@ public partial class Main : Node2D
             TakeAction(meta);
             return;
         }
-        if (ForeignClick(meta) || SpeechClick(meta) || OperationClick(meta) || CrisisClick(meta)) return;
+        if (ForeignClick(meta) || SpeechClick(meta) || OperationClick(meta) || CrisisClick(meta) || WarClick(meta)) return;
         if (meta.StartsWith("area:"))
         {
             _area = meta["area:".Length..];

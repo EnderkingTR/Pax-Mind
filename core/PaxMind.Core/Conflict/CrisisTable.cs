@@ -161,6 +161,9 @@ public sealed class CrisisTable
         _lastPair[c.Challenger * _n + c.Target] = day;
     }
 
+    /// <summary>The pair waits before another crisis: after a war, from its peace.</summary>
+    internal void MarkPair(int challenger, int target, int day) => _lastPair[challenger * _n + target] = day;
+
     internal GuaranteeRequest AddRequest(int crisis, int from, int guarantor, int day)
     {
         var r = new GuaranteeRequest(_nextId++, crisis, from, guarantor, day);

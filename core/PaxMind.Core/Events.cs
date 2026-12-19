@@ -72,6 +72,24 @@ public enum EventKind
     GuaranteeRefused,
     /// <summary>Country went back on its guarantee. Subject: the side's tag.</summary>
     GuaranteeBroken,
+    /// <summary>A war began (§6.16); Country is the attacker. Subject: "TAG:demand", the defender.</summary>
+    WarDeclared,
+    /// <summary>Country joined a war. Subject: the tag of the main side it fights on.</summary>
+    WarJoined,
+    /// <summary>Country did not answer a call to arms. Subject: the tag of the side that called.</summary>
+    WarCallRefused,
+    /// <summary>Country left a war on its own. Subject: the tag of the side it left.</summary>
+    WarLeft,
+    /// <summary>Country took a province. Subject: "id:TAG", the province and who held it.</summary>
+    ProvinceTaken,
+    /// <summary>A province changed owner in a peace; Country is the new owner. Subject: "id:TAG", the old one.</summary>
+    ProvinceCeded,
+    /// <summary>Country offered a peace. Subject: "TAG:terms" (see <see cref="Conflict.Wars.TermsKey"/>).</summary>
+    PeaceOffered,
+    /// <summary>Country turned a peace down. Subject: "TAG:terms", the one who offered.</summary>
+    PeaceRefused,
+    /// <summary>A war ended; Country is the attacker. Subject: "TAG:terms", the defender.</summary>
+    PeaceSigned,
 }
 
 /// <summary>Why a government did something, as far as the decision maker says. The player gives none.</summary>

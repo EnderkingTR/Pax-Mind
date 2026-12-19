@@ -53,6 +53,9 @@ public sealed class WorldState
     /// <summary>Crises, territorial claims and reputations for resolve (§6.15).</summary>
     public Conflict.CrisisTable Crises { get; }
 
+    /// <summary>Wars: fronts, provinces taken, war exhaustion, reparations (§6.16).</summary>
+    public Conflict.WarTable Wars { get; }
+
     // what a country's phase decided that changes other countries: applied after the phase, in country order
     private readonly List<Action<WorldState>>[] _deferred;
 
@@ -84,6 +87,7 @@ public sealed class WorldState
         Diplomacy = new DiplomacyTable(diplomacy, this); // after politics and economy: it reads leaders' views and GDP
         Information = new Information.InformationTable(this);
         Crises = new Conflict.CrisisTable(diplomacy.Crisis(politics), this);
+        Wars = new Conflict.WarTable(map.CountryCount);
         // approval and bloc support start where views and trust put them
         for (int c = 0; c < map.CountryCount; c++) PublicOpinion.Step(this, c, settle: true);
         BlocBills.Seat(this); // the legislature as an election today would fill it (§6.13)
@@ -141,6 +145,7 @@ public sealed class WorldState
         Diplomacy.HashInto(ref h);
         Information.HashInto(ref h);
         Crises.HashInto(ref h);
+        Wars.HashInto(ref h);
         return h.Value;
     }
 }
@@ -185,6 +190,25 @@ public sealed class ProvinceTable
 
     /// <summary>Share of the province held by <see cref="Occupier"/> (0..1).</summary>
     public float OccupiedShare(int id) => OccupiedShareArr[id];
+
+    /// <summary>Puts a province back as it was held before (§6.16): a peace or a counter-attack.</summary>
+    internal void Restore(int id, int controller, int occupier, float share)
+    {
+        ControllerArr[id] = controller;
+        OccupierArr[id] = occupier;
+        OccupiedShareArr[id] = share;
+        _world.MarkChanged(id);
+    }
+
+    /// <summary>The province is handed over in a peace (§6.16): its new owner holds all of it.</summary>
+    internal void SetOwner(int id, int owner)
+    {
+        OwnerArr[id] = owner;
+        ControllerArr[id] = owner;
+        OccupierArr[id] = MapDefinition.None;
+        OccupiedShareArr[id] = 0;
+        _world.MarkChanged(id);
+    }
 
     internal void SetControl(int id, int controller)
     {

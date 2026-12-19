@@ -28,8 +28,59 @@ public enum ClaimStatus { Active, Recognised, Renounced }
 /// <param name="Against">The country the claim is against: the owner of its provinces.</param>
 /// <param name="Whole">The claim covers the whole of the other country.</param>
 /// <param name="Provinces">Province ids; empty for a claim with no line on the map (sea, airspace).</param>
+/// <param name="Cede">Its provinces may change hands in a peace (§6.16); false where the province is far more than the claim.</param>
 public sealed record ClaimDef(int Index, string Key, string NameTr, int Claimant, int Against, ClaimKind Kind, bool Sacred, bool Whole,
-    IReadOnlyList<int> Provinces);
+    IReadOnlyList<int> Provinces, bool Cede = true);
+
+/// <summary>How a posture fights on a front (§6.16).</summary>
+/// <param name="Attack">Weight of the push into the enemy's province; 0 never advances.</param>
+/// <param name="Defence">Weight of the hold against the enemy's push.</param>
+/// <param name="Weight">How much of the country's forces the front draws, against its other fronts.</param>
+/// <param name="Wear">Share of full-offensive losses and weariness.</param>
+public sealed record PostureDef(double Attack, double Defence, double Weight, double Wear);
+
+/// <summary>The numbers of war (tools/diplomacy/crisis_2027.toml [war], §6.16).</summary>
+public sealed record WarSettings
+{
+    public double Speed { get; init; }
+    public double Strength { get; init; }
+    public double OwnGround { get; init; }
+    public double UrbanDensity { get; init; }
+    public double UrbanSlowdown { get; init; }
+    public double OutOfSupply { get; init; }
+    public double Noise { get; init; }
+    public IReadOnlyList<double> Conscription { get; init; } = [1];
+    /// <summary>By <see cref="Posture"/>.</summary>
+    public IReadOnlyList<PostureDef> Postures { get; init; } = [];
+    public double Cost { get; init; }
+    public double AllyCost { get; init; }
+    public double Growth { get; init; }
+    public double OccupiedGrowth { get; init; }
+    public double RallyDefender { get; init; }
+    public double RallyAttacker { get; init; }
+    public int RallyDays { get; init; }
+    public double ExhaustionWeek { get; init; }
+    public double ExhaustionFight { get; init; }
+    public double ExhaustionOccupied { get; init; }
+    public double ExhaustionCapital { get; init; }
+    public double ExhaustionDecay { get; init; }
+    public double Weariness { get; init; }
+    public double WearinessYoung { get; init; }
+    public double WearinessRural { get; init; }
+    public double Weakness { get; init; }
+    public double ArmyTaken { get; init; }
+    public double ArmyLost { get; init; }
+    public double React { get; init; }
+    public int OfferDays { get; init; }
+    public int CallDays { get; init; }
+    public double ReparationStep { get; init; }
+    public int ReparationYears { get; init; }
+    public double WinnerApproval { get; init; }
+    public double LoserApproval { get; init; }
+    public double ArmyWinner { get; init; }
+    public double ArmyLoser { get; init; }
+    public double PeaceResolve { get; init; }
+}
 
 /// <summary>A rung of the escalation ladder.</summary>
 /// <param name="BackDownApproval">What backing down from this rung costs the challenger's leader at home.</param>
@@ -96,6 +147,14 @@ public sealed class CrisisDefinition
     public IReadOnlyList<DemandPolicy> Policies { get; private init; } = [];
     public IReadOnlyList<ClaimDef> Claims { get; private init; } = [];
 
+    /// <summary>War (§6.16); null when the data has none, and then no war can be declared.</summary>
+    public WarSettings? War { get; private init; }
+
+    /// <summary>Capital province per country, -1 for none.</summary>
+    public IReadOnlyList<int> Capitals { get; private init; } = [];
+
+    public int Capital(int country) => country < Capitals.Count ? Capitals[country] : -1;
+
     /// <summary>No crises at all: for tests and data without the section.</summary>
     public static readonly CrisisDefinition None = new()
     {
@@ -146,7 +205,36 @@ public sealed class CrisisDefinition
                 "core" => ClaimKind.Core,
                 "historic" => ClaimKind.Historic,
                 _ => ClaimKind.Symbolic,
-            }, x.Sacred, x.Whole, x.Provinces.Select(p => provinces.TryGetValue(p, out int id) ? id : throw new InvalidDataException($"crisis: no province '{p}'")).ToArray())).ToArray(),
+            }, x.Sacred, x.Whole, x.Provinces.Select(p => provinces.TryGetValue(p, out int id) ? id : throw new InvalidDataException($"crisis: no province '{p}'")).ToArray(),
+                x.Cede ?? true)).ToArray(),
+            War = f.War is { } w ? ParseWar(w) : null,
+            Capitals = Enumerable.Range(0, map.CountryCount).Select(c =>
+                f.War is { } w2 && w2.TryGetProperty("capitals", out var caps) && caps.TryGetProperty(map.Countries[c].Tag, out var key)
+                    ? provinces.TryGetValue(key.GetString()!, out int id) ? id : throw new InvalidDataException($"crisis: no capital '{key}'")
+                    : -1).ToArray(),
+        };
+    }
+
+    private static WarSettings ParseWar(JsonElement w)
+    {
+        double D(string k) => w.TryGetProperty(k, out var v) ? v.GetDouble() : throw new InvalidDataException($"crisis: missing war.{k}");
+        int I(string k) => (int)D(k);
+        double[] A(string k) => w.GetProperty(k).EnumerateArray().Select(x => x.GetDouble()).ToArray();
+        PostureDef P(string k) { var a = A(k); return new PostureDef(a[0], a[1], a[2], a[3]); }
+        return new WarSettings
+        {
+            Speed = D("speed"), Strength = D("strength"), OwnGround = D("own_ground"), UrbanDensity = D("urban_density"),
+            UrbanSlowdown = D("urban_slowdown"), OutOfSupply = D("out_of_supply"), Noise = D("noise"), Conscription = A("conscription"),
+            Postures = [P("defend"), P("press"), P("attack")],
+            Cost = D("cost"), AllyCost = D("ally_cost"), Growth = D("growth"), OccupiedGrowth = D("occupied_growth"),
+            RallyDefender = D("rally_defender"), RallyAttacker = D("rally_attacker"), RallyDays = I("rally_days"),
+            ExhaustionWeek = D("exhaustion_week"), ExhaustionFight = D("exhaustion_fight"), ExhaustionOccupied = D("exhaustion_occupied"),
+            ExhaustionCapital = D("exhaustion_capital"), ExhaustionDecay = D("exhaustion_decay"),
+            Weariness = D("weariness"), WearinessYoung = D("weariness_young"), WearinessRural = D("weariness_rural"), Weakness = D("weakness"),
+            ArmyTaken = D("army_taken"), ArmyLost = D("army_lost"), React = D("react"),
+            OfferDays = I("offer_days"), CallDays = I("call_days"), ReparationStep = D("reparation_step"), ReparationYears = I("reparation_years"),
+            WinnerApproval = D("winner_approval"), LoserApproval = D("loser_approval"), ArmyWinner = D("army_winner"), ArmyLoser = D("army_loser"),
+            PeaceResolve = D("peace_resolve"),
         };
     }
 
@@ -157,9 +245,10 @@ public sealed class CrisisDefinition
     private sealed record PolicyDemandJson(double Stake, List<PolicyJson> Policies);
     private sealed record StakeJson(double Stake);
     private sealed record DemandsJson(PolicyDemandJson Policy, StakeJson Treaty, StakeJson Sanction, Dictionary<string, double> Claim);
-    private sealed record ClaimJson(string Key, string NameTr, string Claimant, string Against, string Kind, bool Sacred, bool Whole, List<string> Provinces);
+    private sealed record ClaimJson(string Key, string NameTr, string Claimant, string Against, string Kind, bool Sacred, bool Whole, List<string> Provinces,
+        bool? Cede = null);
     private sealed record FileJson(Dictionary<string, double> Settings, Dictionary<string, double> Resolve, List<StageJson> Stages,
         Dictionary<string, double> Mobilisation, Dictionary<string, double> Concession, Dictionary<string, double> Clash,
         Dictionary<string, double> Guarantee, Dictionary<string, double> Belief, DemandsJson Demands, List<ClaimJson> Claims,
-        Dictionary<string, double>? Coercion = null);
+        Dictionary<string, double>? Coercion = null, JsonElement? War = null);
 }

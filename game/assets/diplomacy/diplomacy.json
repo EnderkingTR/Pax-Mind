@@ -4085,7 +4085,8 @@
     "kind": "core",
     "sacred": false,
     "whole": true,
-    "provinces": []
+    "provinces": [],
+    "cede": true
    },
    {
     "key": "north_cyprus",
@@ -4095,7 +4096,8 @@
     "kind": "core",
     "sacred": false,
     "whole": true,
-    "provinces": []
+    "provinces": [],
+    "cede": true
    },
    {
     "key": "transnistria",
@@ -4105,7 +4107,8 @@
     "kind": "core",
     "sacred": false,
     "whole": true,
-    "provinces": []
+    "provinces": [],
+    "cede": true
    },
    {
     "key": "yemen_north",
@@ -4115,7 +4118,8 @@
     "kind": "core",
     "sacred": false,
     "whole": true,
-    "provinces": []
+    "provinces": [],
+    "cede": true
    },
    {
     "key": "yemen_south",
@@ -4125,7 +4129,8 @@
     "kind": "core",
     "sacred": false,
     "whole": true,
-    "provinces": []
+    "provinces": [],
+    "cede": true
    },
    {
     "key": "golan",
@@ -4137,7 +4142,8 @@
     "whole": false,
     "provinces": [
      "SYR:Golan Heights"
-    ]
+    ],
+    "cede": true
    },
    {
     "key": "east_jerusalem",
@@ -4149,7 +4155,8 @@
     "whole": false,
     "provinces": [
      "PSE:East Jerusalem"
-    ]
+    ],
+    "cede": true
    },
    {
     "key": "hatay",
@@ -4161,7 +4168,8 @@
     "whole": false,
     "provinces": [
      "TUR:Hatay"
-    ]
+    ],
+    "cede": true
    },
    {
     "key": "gulf_islands",
@@ -4173,7 +4181,8 @@
     "whole": false,
     "provinces": [
      "IRN:Hormozgan"
-    ]
+    ],
+    "cede": false
    },
    {
     "key": "aegean_gr",
@@ -4183,7 +4192,8 @@
     "kind": "historic",
     "sacred": false,
     "whole": false,
-    "provinces": []
+    "provinces": [],
+    "cede": true
    },
    {
     "key": "aegean_tr",
@@ -4193,7 +4203,8 @@
     "kind": "historic",
     "sacred": false,
     "whole": false,
-    "provinces": []
+    "provinces": [],
+    "cede": true
    },
    {
     "key": "east_med",
@@ -4203,7 +4214,8 @@
     "kind": "historic",
     "sacred": false,
     "whole": false,
-    "provinces": []
+    "provinces": [],
+    "cede": true
    },
    {
     "key": "khor_abdullah",
@@ -4213,8 +4225,103 @@
     "kind": "historic",
     "sacred": false,
     "whole": false,
-    "provinces": []
+    "provinces": [],
+    "cede": true
    }
-  ]
+  ],
+  "war": {
+   "speed": 0.15,
+   "strength": 1.3,
+   "own_ground": 1.15,
+   "urban_density": 300,
+   "urban_slowdown": 0.5,
+   "out_of_supply": 0.5,
+   "noise": 0.15,
+   "conscription": [
+    1.0,
+    1.15,
+    1.3
+   ],
+   "defend": [
+    0.0,
+    1.25,
+    1.0,
+    0.25
+   ],
+   "press": [
+    0.5,
+    1.0,
+    1.3,
+    0.6
+   ],
+   "attack": [
+    1.0,
+    0.85,
+    1.8,
+    1.0
+   ],
+   "cost": 1.5,
+   "ally_cost": 0.5,
+   "growth": -2.0,
+   "occupied_growth": -8.0,
+   "rally_defender": 0.06,
+   "rally_attacker": 0.02,
+   "rally_days": 180,
+   "exhaustion_week": 0.004,
+   "exhaustion_fight": 0.02,
+   "exhaustion_occupied": 0.05,
+   "exhaustion_capital": 0.02,
+   "exhaustion_decay": 0.01,
+   "weariness": -0.12,
+   "weariness_young": -0.06,
+   "weariness_rural": -0.03,
+   "weakness": 0.3,
+   "army_taken": 0.01,
+   "army_lost": -0.015,
+   "react": -0.3,
+   "offer_days": 30,
+   "call_days": 30,
+   "reparation_step": 0.5,
+   "reparation_years": 5,
+   "winner_approval": 0.06,
+   "loser_approval": -0.08,
+   "army_winner": 0.06,
+   "army_loser": -0.1,
+   "peace_resolve": 0.1,
+   "capitals": {
+    "ALB": "ALB:Tiranë",
+    "ARE": "ARE:Abu Dhabi",
+    "BGR": "BGR:Grad Sofiya",
+    "BHR": "BHR:Bahrain",
+    "BIH": "BIH:Sarajevo",
+    "CYN": "CYN:Northern Cyprus",
+    "CYP": "CYP:Nicosia",
+    "EGY": "EGY:Al Qahirah",
+    "GRC": "GRC:Attiki",
+    "HRV": "HRV:Grad Zagreb",
+    "IRN": "IRN:Tehran",
+    "IRQ": "IRQ:Baghdad",
+    "ISR": "ISR:Jerusalem",
+    "JOR": "JOR:Amman",
+    "KOS": "KOS:Pristina",
+    "KWT": "KWT:Kuwait City",
+    "LBN": "LBN:Beirut and Mount Lebanon",
+    "MDA": "MDA:Chişinău",
+    "MKD": "MKD:Greater Skopje",
+    "MNE": "MNE:Central",
+    "OMN": "OMN:Muscat",
+    "PSE": "PSE:West Bank",
+    "QAT": "QAT:Qatar",
+    "ROU": "ROU:Bucharest",
+    "SAU": "SAU:Ar Riyad",
+    "SNA": "SNA:Amanat Al Asimah",
+    "SRB": "SRB:Grad Beograd",
+    "SVN": "SVN:Osrednjeslovenska",
+    "SYR": "SYR:Damascus",
+    "TRN": "TRN:Transnistria",
+    "TUR": "TUR:Ankara",
+    "YEM": "YEM:`Adan"
+   }
+  }
  }
 }

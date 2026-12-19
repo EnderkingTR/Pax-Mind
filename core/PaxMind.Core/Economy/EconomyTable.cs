@@ -28,6 +28,15 @@ public sealed class EconomyTable
 
     public bool Has(int country) => _has[country];
 
+    /// <summary>A share of one country's output goes with a province to another (§6.16).</summary>
+    internal void MoveGdp(int from, int to, double share)
+    {
+        if (!_has[from] || share <= 0) return;
+        double g = Now[from].Gdp * share;
+        Now[from] = Now[from] with { Gdp = Now[from].Gdp - g };
+        if (_has[to]) Now[to] = Now[to] with { Gdp = Now[to].Gdp + g };
+    }
+
     public Indicators Of(int country) => Now[country];
 
     /// <summary>Starting values, the yardstick people judge the economy by (§6.9).</summary>

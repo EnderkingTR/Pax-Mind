@@ -55,6 +55,9 @@ public sealed class PowerBrain : ICountryBrain
         foreach (var r in world.Crises.RequestsTo(me))
             if (world.Crises.Find(r.Crisis) is { } crisis)
                 commands.Add(new AnswerGuarantee(r.Id, CrisisMind.PowerGuarantees(world, me, crisis, r.From), Motive.Standing));
+        // a side of a war calls it in (§6.16)
+        foreach (var (war, call) in world.Wars.CallsTo(me).ToList())
+            commands.Add(new AnswerCall(war.Id, WarMind.PowerJoins(world, me, war, call.Side), Motive.Standing));
 
         // the countries it cares about, the most important first
         var cared = power.Interests.Where(kv => def.IsActor(kv.Key)).OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key).ToList();

@@ -344,6 +344,50 @@
     "claim": {
       "title": "Toprak talebi",
       "text": "Bir ülkenin başka bir ülkenin toprağı ya da deniz alanı üzerindeki talebi: çekirdek (vazgeçilmez), tarihî (pazarlık konusu) ya da sembolik. Haritada sahiplik değişmez. Krizde karşı taraftan talebin tanınması ya da talepten vazgeçilmesi istenebilir; tanınan talep ileride savaş ve barışta kullanılacak."
+    },
+    "war": {
+      "title": "Savaş",
+      "text": "Ültimatomu reddedilen bir krizden çıkar: tehdit eden sınırlı bir çatışma yerine savaş ilan edebilir. Krizde güvence verenler savaşa girer, iki tarafın güvenlik ortakları çağrılır. Ordular tek tek yönetilmez; iki tarafın toprağının değdiği yerde cepheler oluşur. Savaş yalnızca iki ana tarafın kabul ettiği bir barışla biter."
+    },
+    "clash": {
+      "title": "Sınır çatışması",
+      "text": "Ültimatomdan sonraki sınırlı seçenek: tek bir çarpışma, sonucu güç oranına göre şans belirler. Kazanan talebini alır. Savaştan ucuzdur ama toprak el değiştirmez."
+    },
+    "front": {
+      "title": "Cephe",
+      "text": "Bizim tuttuğumuz illerle bir düşman ülkenin tuttuğu illerin komşu olduğu hat. Kuvvetler cephelere uzunluklarına ve tutumlarına göre bölünür. Cephe haftada bir ilerler ya da geriler; ilerleme %100 olunca il el değiştirir. Kalabalık illerde kent savaşı ilerlemeyi yavaşlatır."
+    },
+    "posture": {
+      "title": "Tutum",
+      "text": "Bir cephede nasıl savaşıldığı. Savunma: ilerlemez ama en iyi tutar, en az kayıp verir. Baskı: biraz ilerler, iyi tutar. Taarruz: kuvveti bu cepheye toplar, en hızlı ilerler ama en çok kayıp verir ve savunmayı zayıflatır."
+    },
+    "war_target": {
+      "title": "Hedef",
+      "text": "Cephenin ilerleyeceği yön. Kendiliğinden bırakılırsa önce kendi tarafımızın işgal edilmiş toprağı, sonra talep ettiğimiz iller, sonra düşmanın başkentine giden yol seçilir."
+    },
+    "war_exhaustion": {
+      "title": "Savaş yorgunluğu",
+      "text": "Kayıplar, işgal edilen toprak, düşen başkent ve geçen zamanla birikir. Herkesin onayını düşürür; askerlik çağındaki gençlerde (zorunlu askerlik varsa daha da) ve askerin çoğunu veren kırsalda daha çok. Kuvveti de zayıflatır. Barıştan sonra yavaşça söner."
+    },
+    "war_score": {
+      "title": "Savaşın durumu",
+      "text": "Bizim için -100 ile +100 arası: düşmandan tuttuğumuz nüfus payı eksi kaybettiğimiz, iki tarafın yorgunluk farkı ve başkentler. Barış şartları buna göre kabul görür."
+    },
+    "war_odds": {
+      "title": "Tahmini güç payımız",
+      "text": "Liderimizin iki tarafın gücüne dair tahmini. Savaşın başında karşı tarafı kendi ölçüsünde yanlış okur; cephe gerçeği gösterdikçe, yaklaşık altı ayda, yanılgı kaybolur. AI liderler de barışa bu tahminle karar verir."
+    },
+    "supply": {
+      "title": "İkmal",
+      "text": "Cephedeki illerimizin başkente, tarafımızın tuttuğu topraklar üzerinden bağlı olanlarının payı. Bağlantısı kesilen kuvvet yarı gücüyle savaşır."
+    },
+    "peace": {
+      "title": "Barış",
+      "text": "Ana taraflardan biri önerir, diğeri bir ay içinde kabul ya da reddeder. Kazanan taraf talebinin kabulünü (savunan için saldırganın talebinden vazgeçmesini), işgal ettiği ve talep ettiği illeri (başkent hariç) ve beş yıl tazminat isteyebilir. İlin halkı ve ekonomisi yeni sahibine geçer. Savaşın aldığı diğer her il eski hâline döner."
+    },
+    "call_to_arms": {
+      "title": "Savaşa çağrı",
+      "text": "Savaşan bir güvenlik ortağı bizi yanına çağırır. Katılırsak gücümüzün bir kısmıyla, sınırımız varsa kendi cephelerimizle savaşırız. Reddetmek ortağın güvenini düşürür; savaştan sonradan çekilmek ise herkesin."
     }
   }
 }

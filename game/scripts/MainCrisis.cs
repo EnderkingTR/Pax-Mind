@@ -32,6 +32,8 @@ public partial class Main
         "already leads a crisis" => "zaten bir kriz yürütüyoruz",
         "the target is in too many crises" => "hedef başka krizlerde",
         "already in a crisis with them" => "kriz sürüyor",
+        "at war with them" => "savaştayız",
+        "at war" => "savaştayız",
         "a crisis with them ended too recently" => "yakında kriz yaşandı",
         "started a crisis too recently" => "yılda bir kriz",
         "already at that level" => "zaten öyle",
@@ -118,7 +120,10 @@ public partial class Main
                 if (c.Stage < Stage.Ultimatum)
                     links.Add(CrisisLink($"cr:escalate:{c.Id}", $"tırmandır: {StageName(c.Stage + 1)}", Crises.CheckEscalate(World, c, country, World.Day)));
                 else
-                    links.Add(CrisisLink($"cr:strike:{c.Id}", "saldır", Crises.CheckStrike(World, c, country, World.Day)));
+                {
+                    links.Add(CrisisLink($"cr:strike:{c.Id}", T("clash", "sınır çatışması"), Crises.CheckStrike(World, c, country, World.Day)));
+                    if (Wars.Settings(World) is not null) links.Add(DeclareLink(c, country));
+                }
                 var back = Cr.Definition.Stages[(int)c.Stage];
                 string cost = back.BackDownApproval < 0 ? $" [color=#{faint}]onay {Points(back.BackDownApproval)}[/color]" : "";
                 links.Add(CrisisLink($"cr:back:{c.Id}", "geri adım", null) + cost);

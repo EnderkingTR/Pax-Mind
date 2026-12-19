@@ -250,6 +250,30 @@ public sealed class SocietyTable
         return total > 0 ? sums[value] / total : 0;
     }
 
+    /// <summary>
+    /// A province changes country (§6.16). Its people leave the old country's cells and join the
+    /// new one's, each in proportion; they take on the new country's mix of views and count as
+    /// its first identity group, until provinces keep their own cells.
+    /// </summary>
+    internal void MoveProvince(int province, int from, int to)
+    {
+        double pop = ProvincePopulation(province);
+        if (Has(from))
+        {
+            double f = Math.Clamp(1 - pop / Math.Max(1, Population(from)), 0, 1);
+            for (int i = 0; i < CellCount[from]; i++) CellPeople[Offset[from] + i] *= f;
+            ChildrenArr[from] *= f;
+        }
+        if (Has(to))
+        {
+            double f = 1 + pop / Math.Max(1, Population(to));
+            for (int i = 0; i < CellCount[to]; i++) CellPeople[Offset[to] + i] *= f;
+            ChildrenArr[to] *= f;
+        }
+        ProvinceCountry[province] = to;
+        ProvinceIdentityOffset[province] = -1;
+    }
+
     /// <summary>People living in a province (all ages).</summary>
     public double ProvincePopulation(int province) => ProvinceUrbanArr[province] + ProvinceRuralArr[province];
 

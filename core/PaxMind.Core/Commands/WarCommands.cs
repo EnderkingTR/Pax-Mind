@@ -1,0 +1,119 @@
+using PaxMind.Core.Conflict;
+
+namespace PaxMind.Core.Commands;
+
+/// <summary>The challenger goes to war when its ultimatum ran out, instead of a border clash (§6.16).</summary>
+public sealed record DeclareWar(int Crisis, Motive Motive = Motive.None) : Command
+{
+    internal override CommandResult Apply(WorldState world, in CommandContext ctx)
+    {
+        if (world.Crises.Find(Crisis) is not { } c) return CommandResult.Rejected("no such crisis");
+        if (Wars.CheckDeclare(world, c, ctx.Issuer, ctx.Day) is { } why) return CommandResult.Rejected(why);
+        Wars.Declare(world, c, ctx.Day, Motive);
+        return CommandResult.Ok;
+    }
+}
+
+/// <summary>
+/// How the issuer fights on its front with <paramref name="Enemy"/>: a posture, and optionally a
+/// province of the enemy's to aim at (0 = let the front choose).
+/// </summary>
+public sealed record SetPosture(int War, string Enemy, Posture Posture, int Target = 0, Motive Motive = Motive.None) : Command
+{
+    internal override CommandResult Apply(WorldState world, in CommandContext ctx)
+    {
+        if (world.Wars.Find(War) is not { } w) return CommandResult.Rejected("no such war");
+        if (!world.Map.TryGetCountry(Enemy, out var e)) return CommandResult.Rejected("no such country");
+        if (Wars.CheckPosture(world, w, ctx.Issuer, e.Index, Target) is { } why) return CommandResult.Rejected(why);
+        Wars.SetPosture(world, w, ctx.Issuer, e.Index, Posture, Target > 0 ? Target : -1);
+        return CommandResult.Ok;
+    }
+}
+
+/// <summary>
+/// A main side puts a peace to the other: <paramref name="Winner"/> is the tag of the side that
+/// gains ("" for a white peace); provinces by id. It replaces the issuer's earlier offer.
+/// </summary>
+public sealed record ProposePeace(int War, string Winner, bool Demand, int[] Cede, int Reparations, Motive Motive = Motive.None) : Command
+{
+    public static ProposePeace From(WorldState world, int war, PeaceTerms t, Motive motive = Motive.None)
+        => new(war, t.Winner < 0 ? "" : world.Map.Countries[t.Winner].Tag, t.Demand, [.. t.Cede], t.Reparations, motive);
+
+    internal override CommandResult Apply(WorldState world, in CommandContext ctx)
+    {
+        if (world.Wars.Find(War) is not { } w) return CommandResult.Rejected("no such war");
+        int winner = -1;
+        if (Winner != "")
+        {
+            if (!world.Map.TryGetCountry(Winner, out var c)) return CommandResult.Rejected("no such country");
+            winner = c.Index;
+        }
+        var t = new PeaceTerms(winner, Demand, Cede ?? [], Reparations);
+        if (Wars.CheckTerms(world, w, ctx.Issuer, t) is { } why) return CommandResult.Rejected(why);
+        if (w.Offer is { } o && o.From != ctx.Issuer) return CommandResult.Rejected("answer their offer first");
+        Wars.Offer(world, w, ctx.Issuer, t, ctx.Day, Motive);
+        return CommandResult.Ok;
+    }
+}
+
+/// <summary>The other main side accepts or turns down the peace on the table.</summary>
+public sealed record AnswerPeace(int War, bool Accept, Motive Motive = Motive.None) : Command
+{
+    internal override CommandResult Apply(WorldState world, in CommandContext ctx)
+    {
+        if (world.Wars.Find(War) is not { } w || w.Offer is not { } o) return CommandResult.Rejected("no offer");
+        if (!w.IsMain(ctx.Issuer) || o.From == ctx.Issuer) return CommandResult.Rejected("not yours to answer");
+        // the map may have moved since: provinces no longer held cannot be handed over
+        if (Accept && Wars.CheckTerms(world, w, o.From, o.Terms) is { } why) return CommandResult.Rejected(why);
+        if (Accept) Wars.MakePeace(world, w, o.Terms, ctx.Day, Motive);
+        else Wars.Refuse(world, w, ctx.Issuer, ctx.Day, Motive);
+        return CommandResult.Ok;
+    }
+}
+
+/// <summary>A security partner answers a call to arms.</summary>
+public sealed record AnswerCall(int War, bool Join, Motive Motive = Motive.None) : Command
+{
+    internal override CommandResult Apply(WorldState world, in CommandContext ctx)
+    {
+        int issuer = ctx.Issuer;
+        if (world.Wars.Find(War) is not { } w || w.Calls.FirstOrDefault(c => c.Country == issuer) is not { } call)
+            return CommandResult.Rejected("no call");
+        if (Join) Wars.Join(world, w, ctx.Issuer, call.Side, ctx.Day, Motive);
+        else Wars.Decline(world, w, ctx.Issuer, ctx.Day, Motive);
+        return CommandResult.Ok;
+    }
+}
+
+/// <summary>A country that joined a war leaves it on its own.</summary>
+public sealed record LeaveWar(int War, Motive Motive = Motive.None) : Command
+{
+    internal override CommandResult Apply(WorldState world, in CommandContext ctx)
+    {
+        if (world.Wars.Find(War) is not { } w) return CommandResult.Rejected("no such war");
+        if (Wars.CheckLeave(w, ctx.Issuer) is { } why) return CommandResult.Rejected(why);
+        Wars.Leave(world, w, ctx.Issuer, ctx.Day, Motive);
+        return CommandResult.Ok;
+    }
+}
+
+/// <summary>
+/// Developer command: opens a crisis with the issuer's demand and goes straight to war over it,
+/// skipping the ladder. For tests and screenshots, not a game action.
+/// </summary>
+public sealed record DebugStartWar(string Target, Conflict.DemandKind Kind, string Key = "", int Level = -1) : Command
+{
+    internal override CommandResult Apply(WorldState world, in CommandContext ctx)
+    {
+        if (!world.Map.TryGetCountry(Target, out var t)) return CommandResult.Rejected("no such target");
+        if (new MakeDemand(Target, Kind, Key, Level).Resolve(world) is not { } d) return CommandResult.Rejected("unknown demand");
+        if (Crises.CheckDemand(world, ctx.Issuer, t.Index, d, ctx.Day) is { } why) return CommandResult.Rejected(why);
+        Crises.Start(world, ctx.Issuer, t.Index, d, ctx.Day, Motive.None);
+        var c = world.Crises.LedBy(ctx.Issuer)[^1];
+        if (Wars.Settings(world) is null) return CommandResult.Rejected("no war in the data");
+        var (a, b) = Wars.SidesOf(c);
+        if (!Wars.Touch(world, a, b)) return CommandResult.Rejected("no land border between the sides");
+        Wars.Declare(world, c, ctx.Day, Motive.None);
+        return CommandResult.Ok;
+    }
+}

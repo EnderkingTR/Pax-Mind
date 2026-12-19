@@ -111,6 +111,94 @@ refused_treaty = -0.1      # güvenlik ortağının isteğini reddetmenin güven
 noise = 0.5
 
 # ---------------------------------------------------------------------------
+# Savaş (TASARIM.md §6.16). Ültimatom süresi dolunca tehdit eden sınırlı çatışma yerine savaş
+# ilan edebilir; iki ülkenin (ya da müttefiklerinin) kara sınırı olmalı. Ordular tek tek
+# yönetilmez: komşu iller boyunca cepheler oluşur, her ülke cephe başına tutum ve hedef seçer.
+# Cephe haftada bir ilerler. Sayılar taslak.
+# ---------------------------------------------------------------------------
+[war]
+speed = 0.15            # 1:1 güçte taarruzun haftalık ilerlemesi (bir il = 1)
+strength = 1.3          # savaşta iki taraf da seferber: gücün çarpanı
+own_ground = 1.15       # kendi toprağını savunana
+urban_density = 300     # km² başına bu kadar kişinin üstünde kent savaşı
+urban_slowdown = 0.5    # kent savaşında ilerleme çarpanı
+out_of_supply = 0.5     # başkente bağlantısı kesilen cephe kuvvetinin çarpanı
+noise = 0.15            # haftalık şans payı
+# zorunlu askerlik seviyelerine göre insan gücü (Yok, Kısa, Uzun)
+conscription = [1.0, 1.15, 1.3]
+# tutumlar: taarruz gücü, savunma gücü, cepheye ayrılan kuvvetin ağırlığı, yıpranma
+defend = [0.0, 1.25, 1.0, 0.25]
+press = [0.5, 1.0, 1.3, 0.6]
+attack = [1.0, 0.85, 1.8, 1.0]
+# ekonomi: bütçeye yük (GSYH %), büyüme kaybı, işgal edilen nüfus payı başına büyüme kaybı
+cost = 1.5
+ally_cost = 0.5
+growth = -2.0
+occupied_growth = -8.0
+# halk: savaşın başında hükümetin etrafında kenetlenme, sonra yorgunluk
+rally_defender = 0.06
+rally_attacker = 0.02
+rally_days = 180
+exhaustion_week = 0.004     # haftalık temel yorgunluk
+exhaustion_fight = 0.02     # tam taarruzda haftalık
+exhaustion_occupied = 0.05  # işgal edilen nüfus payı başına haftalık
+exhaustion_capital = 0.02   # başkent işgaldeyse haftalık
+exhaustion_decay = 0.01     # barışta haftalık azalma
+weariness = -0.12           # yorgunluk 1 iken onay
+weariness_young = -0.06     # 18-29 yaşa ek; zorunlu askerlik seviyesiyle artar
+weariness_rural = -0.03     # kırsala ek (askerin çoğu oradan)
+weakness = 0.3              # yorgunluk 1 iken kuvvet kaybı
+army_taken = 0.01           # il alan ordunun lidere sadakati
+army_lost = -0.015          # il kaybeden
+# savaş ilanı: dünyanın saldırgana tepkisi (hedefe bakışı oranında)
+react = -0.3
+# barış
+offer_days = 30
+call_days = 30
+reparation_step = 0.5       # tazminat seviyesi başına yıllık, ödeyenin GSYH %'si
+reparation_years = 5
+winner_approval = 0.06
+loser_approval = -0.08
+army_winner = 0.06
+army_loser = -0.1
+peace_resolve = 0.1         # kazanana kararlılık itibarı
+
+# Başkentler: cephe ikmali başkente kara bağlantısıyla hesaplanır
+[war.capitals]
+ALB = "ALB:Tiranë"
+ARE = "ARE:Abu Dhabi"
+BGR = "BGR:Grad Sofiya"
+BHR = "BHR:Bahrain"
+BIH = "BIH:Sarajevo"
+CYN = "CYN:Northern Cyprus"
+CYP = "CYP:Nicosia"
+EGY = "EGY:Al Qahirah"
+GRC = "GRC:Attiki"
+HRV = "HRV:Grad Zagreb"
+IRN = "IRN:Tehran"
+IRQ = "IRQ:Baghdad"
+ISR = "ISR:Jerusalem"
+JOR = "JOR:Amman"
+KOS = "KOS:Pristina"
+KWT = "KWT:Kuwait City"
+LBN = "LBN:Beirut and Mount Lebanon"
+MDA = "MDA:Chişinău"
+MKD = "MKD:Greater Skopje"
+MNE = "MNE:Central"
+OMN = "OMN:Muscat"
+PSE = "PSE:West Bank"
+QAT = "QAT:Qatar"
+ROU = "ROU:Bucharest"
+SAU = "SAU:Ar Riyad"
+SNA = "SNA:Amanat Al Asimah"
+SRB = "SRB:Grad Beograd"
+SVN = "SVN:Osrednjeslovenska"
+SYR = "SYR:Damascus"
+TRN = "TRN:Transnistria"
+TUR = "TUR:Ankara"
+YEM = "YEM:`Adan"
+
+# ---------------------------------------------------------------------------
 # Talep türleri
 # ---------------------------------------------------------------------------
 
@@ -143,7 +231,9 @@ symbolic = 0.3
 sacred = 1.5   # kutsal / bölünemez yerlerde çarpan
 
 # ---------------------------------------------------------------------------
-# Toprak talepleri (TARTISMALI_BOLGELER.md). against: talebin yöneldiği ülke; provinces:
+# Toprak talepleri (TARTISMALI_BOLGELER.md). Barışta yalnızca talep edilen ve işgal edilmiş iller
+# devredilebilir (cede = false olanlar hiç); başkent devredilmez.
+# against: talebin yöneldiği ülke; provinces:
 # haritada talep edilen iller (boşsa deniz ya da hava sahası gibi çizgisi olmayan bir talep).
 # ---------------------------------------------------------------------------
 
@@ -219,6 +309,7 @@ claimant = "ARE"
 against = "IRN"
 kind = "core"
 provinces = ["IRN:Hormozgan"]
+cede = false   # adalar haritada ayrı il değil: ili devretmek talebi aşar
 
 [[claims]]
 key = "aegean_gr"

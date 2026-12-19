@@ -195,7 +195,35 @@ def build_crisis(actor, playable: set) -> dict:
                 raise BuildError(f"{where}: {p} belongs to {provinces[p]['owner']}, not {b}")
         claims.append({"key": c["key"], "name_tr": c["name_tr"], "claimant": a, "against": b, "kind": c["kind"],
                        "sacred": bool(c.get("sacred", False)), "whole": bool(c.get("whole", False)),
-                       "provinces": c.get("provinces", [])})
+                       "provinces": c.get("provinces", []), "cede": bool(c.get("cede", True))})
+
+    w = cfg["war"]
+    war = {}
+    for k, v in w.items():
+        if k == "capitals":
+            continue
+        if k in ("conscription", "defend", "press", "attack"):
+            war[k] = [unit(x, f"war.{k}", 0, 3) for x in v]
+        elif k in ("offer_days", "call_days", "reparation_years", "rally_days", "urban_density"):
+            if not isinstance(v, int) or v < 1:
+                raise BuildError(f"war.{k}: {v!r} is not a positive whole number")
+            war[k] = v
+        else:
+            war[k] = unit(v, f"war.{k}", -10, 10)
+    if len(war["conscription"]) != len(policies["conscription"]["levels"]):
+        raise BuildError("war.conscription: one value per conscription level")
+    if any(len(war[k]) != 4 for k in ("defend", "press", "attack")):
+        raise BuildError("war.defend/press/attack: attack, defence, weight, wear")
+    capitals = {}
+    for tag, p in w["capitals"].items():
+        t = actor(tag, "war.capitals")
+        if p not in provinces or provinces[p]["owner"] != t:
+            raise BuildError(f"war.capitals.{tag}: {p} is not a province of {t}")
+        capitals[t] = p
+    missing = playable - set(capitals)
+    if missing:
+        raise BuildError(f"war.capitals: no capital for {sorted(missing)}")
+    war["capitals"] = capitals
 
     return {
         "settings": settings, "resolve": numbers("resolve", -1, 1, ints=("drift_days",)), "stages": stages,
@@ -207,6 +235,7 @@ def build_crisis(actor, playable: set) -> dict:
                     "sanction": {"stake": unit(d["sanction"]["stake"], "demands.sanction.stake", 0, 1)},
                     "claim": {k: unit(d["claim"][k], f"demands.claim.{k}", 0, 2) for k in ("core", "historic", "symbolic", "sacred")}},
         "claims": claims,
+        "war": war,
     }
 
 

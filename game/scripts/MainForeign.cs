@@ -79,6 +79,7 @@ public partial class Main
             foreach (int a in others.TakeLast(3).Reverse()) RelationLine(sb, country, a);
         }
         DescribeCountryCrises(sb, country);
+        DescribeCountryWars(sb, country);
     }
 
     /// <summary>One relation: the country's opinion and trust, the other side's opinion, the public's view, and the latest causes.</summary>
