@@ -675,6 +675,32 @@ Elle başlatılan denemelerde:
 - Türkiye–Yunanistan: Kıbrıs Yunanistan'ın, Kuzey Kıbrıs ve Suriye Türkiye'nin yanında girdi; Yunanistan bir ay sonra Ege talebini tanıdı.
 - Moldova–Transdinyester: Rusya Transdinyester'in yanında girdi; Moldova üç ay sonra vazgeçti.
 
+### 6.17 Ordu, savaş sanayii ve insan gücü (not: istendi, henüz tasarlanmadı ve uygulanmadı)
+
+Kullanıcı askerî tarafta büyük bir derinlik istiyor (2026-12-19). Şimdilik yalnızca not; ayrıntılar ve sayılar ayrıca tasarlanacak. Buna önce üç altyapı gerekiyor: bina inşası, birlikler ve insan gücü.
+
+**İstenen döngü:**
+1. **Sanayi:** Oyuncu fabrika kurar (bina inşası, il düzeyinde). Fabrikalar savaş araçları ve mühimmat üretir.
+2. **İnsan gücü:** Orduya asker alınır. İnsan gücü toplum hücrelerinden gelir: yaş, yerleşim, kimlik ve zorunlu askerlik politikası. Askere alınan, iş gücünden ve ekonomiden düşer.
+3. **Birlikler:** Asker ve araçlar birliklere toplanır. Birlikler eğitim, donanım ve moral taşır.
+4. **Cepheye sevk:** Birlikler cephelere gönderilir. Cephede yalnızca orada bulunan birlikler savaşır.
+
+**Mevcut sistemle ilişkisi (§6.16):**
+- Cephe sistemi kalır. Bu katman onun yerine geçmez, altına girer.
+- Bugün cephe gücü, ülkenin soyut askerî ağırlığından (`Strength`) ve tutumdan geliyor. Yeni sistemde bu güç, cepheye sürülmüş birliklerin toplamından gelecek.
+- Tutum, hedef, ikmal, yorgunluk ve barış aynen kalır.
+- Oyuncu birliklerini cepheler arasında kaydırır, ama haritada tek tek yürütmez. Böylece §11'deki "mikro yönetim yok" ilkesi korunur.
+
+**Tasarımda gözetilecekler:**
+- **Siyasete bağlılık:** Kural 6'ya göre yeni mekanik mevcut sistemlere bağlanmalı, oyunun odağı da siyasette kalmalı:
+  - fabrikalar bütçeden ve ekonomiden beslenir;
+  - asker almak gençleri ve aileleri etkiler (kesimler);
+  - ordu bir elittir; büyüklüğü ve donanımı sadakatini ve darbe gücünü değiştirir;
+  - kayıplar savaş yorgunluğuna eklenir.
+- **AI:** AI ülkeler de aynı kurallarla üretir ve asker alır (kural 7).
+- **Performans:** birlikler ülke ve cephe düzeyinde toplu tutulur (kural 8).
+- **Başlangıç verisi:** 2027'deki ordu büyüklükleri ve envanterler için ticari kullanıma uygun bir veri kaynağı bulunmalı (açık soru).
+
 ## 7. Bilgi Savaşı ve Dış Müdahale (ilk sürümü uygulandı, 2026-12-19; sayılar taslak)
 
 Ülkeler birbirinin iç işlerine karışabilir. Modern çağın ana aracı bilgidir.
@@ -1041,7 +1067,7 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 | **0. Tasarım** | Temel prensipler, kaynak sistemi, bu doküman | Kesinleşmiş tasarım dokümanı |
 | **0.5. Performans denemesi ✅** | Tüm dünya ölçeğinde sahte veriyle (200 ülke, kesimler, AI döngüsü iskeleti) headless C# benchmark | Tamamlandı, bkz. Bölüm 10.4 |
 | **1. Harita prototipi 🟡** | Balkanlar, Orta Doğu, Mısır ve Moldova; Natural Earth'ten Godot'ya pipeline | İlk sürüm çalışıyor (§9.3). Doğrulama ve iyileştirmeler bekliyor. |
-| **2. Simülasyon çekirdeği 🟡** | Toplum modeli (kesimler, kamuoyu), basit ekonomi, soyut ordular, diplomasi ve sözleşmeler | Arayüzsüz çalışan simülasyon |
+| **2. Simülasyon çekirdeği 🟡** | Toplum modeli (kesimler, kamuoyu), basit ekonomi, soyut ordular, diplomasi ve sözleşmeler; sonra bina inşası, insan gücü, birlikler ve savaş sanayii (§6.17) | Arayüzsüz çalışan simülasyon |
 | **3. AI v1** | Pazarlık, kazanan koalisyon, hafıza ve algı | Gözlemci modu: AI'ları izleyip "mantıklı mı?" diye sormak |
 | **4. Oynanabilir dilim** | Oyuncu arayüzü, ulusa sesleniş, istihbarat ve diplomasi ekranları | Arkadaşlarla playtest |
 | **5. Genişleme** | Bilgi savaşı, tüm dünya, sanat, ses | Steam "Coming Soon" sayfası, wishlist |
@@ -1115,6 +1141,14 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - [ ] Diplomasi verisi (`tools/diplomacy/diplomacy_2027.toml`) taslak: ilişkiler, başlangıç anlaşmaları, yardım tutarları, büyük güçlerin çıkarları ve halkların yabancılara bakışı gözden geçirilmeli (§6.14).
 - [ ] Diplomasi (§6.14): kırmızı çizgiler ayrı kavram değil; AB'ye katılım süreci yok; oyuncu AB üyesiyken AB kararlarında oy sorulmuyor (veto bakışla otomatik); NATO ve diğer örgütler yok; büyük güçlerin iradesi değişmiyor.
 - [ ] Diplomasi görünümünde ülkeler kodla (TUR, GRC) gösteriliyor; ad ya da bayrak sanat tasarımıyla (§6.14).
+- [ ] Ordu, savaş sanayii ve insan gücü (§6.17), tasarlanacak:
+  - Bina inşası nasıl olacak: hangi binalar, il düzeyinde mi?
+  - Fabrika türleri ve hangi savaş araçlarını ürettikleri.
+  - İnsan gücünün hücrelerden nasıl türetileceği.
+  - Birlik türleri ve neleri taşıdıkları (eğitim, donanım, moral).
+  - Birliklerin cepheler arasında nasıl kaydırılacağı ve yolda geçen süre.
+  - 2027 başlangıç ordu verisinin kaynağı ve lisansı.
+  - Bütün bunların siyaset odağını gölgelememesi.
 - [ ] Savaş (§6.16):
   - Sayıların hepsi taslak.
   - AI hedef seçmiyor, cepheler kendiliğinden yön buluyor.
@@ -1208,3 +1242,4 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
   - savaş yorgunluğu kesimlere göre işler.
 
   §11'deki "bölgeler arası hareket eden ordular" fikri bu kararla terk edildi. Kriz, güç ve yanılgı altyapısı aynen kullanıldı; yeni olanlar cephe, ikmal, yorgunluk ve barış. 123 test geçiyor, simülasyon deterministik.
+- **2026-12-19:** Kullanıcı askerî tarafta büyük bir derinlik istedi: fabrika kurmak, savaş aracı üretmek, asker almak, birlikleri cepheye sürmek; cephede yalnızca orada bulunan birlikler savaşacak. Bina inşası, birlik ve insan gücü henüz olmadığı için şimdilik yalnızca not olarak yazıldı (§6.17). Cephe sistemi (§6.16) kalacak; birlikler onun altına girecek, gücü soyut askerî ağırlığın yerine onlar verecek.
