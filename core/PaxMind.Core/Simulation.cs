@@ -70,6 +70,7 @@ public sealed class Simulation
             AddSystem(new LegislatureSystem(_options.BlocBills));
             AddSystem(new DiplomacySystem());
             AddSystem(new InformationSystem());
+            AddSystem(new CrisisSystem());
         }
     }
 
@@ -94,6 +95,7 @@ public sealed class Simulation
         ApplyCommands();
         long t1 = Stopwatch.GetTimestamp();
         if (_systems.Count > 0) RunPerCountry(_systemPhase);
+        World.RunDeferred();
         World.Events.Flush();
         long t2 = Stopwatch.GetTimestamp();
         RunPerCountry(_aiPhase);

@@ -54,6 +54,24 @@ public enum EventKind
     PromiseBroken,
     /// <summary>A propaganda operation in Country came to light (§7.2). Subject: "TAG:against" or "TAG:for", the issuer.</summary>
     OperationExposed,
+    /// <summary>A crisis began (§6.15); Country is the challenger. Subject: "TAG:demand" (see <see cref="Conflict.Crises.DemandKey"/>).</summary>
+    CrisisStarted,
+    /// <summary>The challenger climbed a rung. Subject: "TAG:stage" (threat, mobilised, ultimatum).</summary>
+    CrisisEscalated,
+    /// <summary>The target mobilised. Subject: the challenger's tag.</summary>
+    CrisisMobilised,
+    /// <summary>The target gave in; Country is the target. Subject: "TAG:demand", the challenger.</summary>
+    CrisisConceded,
+    /// <summary>The challenger backed down. Subject: "TAG:stage", the target and the rung it backed down from.</summary>
+    CrisisBackedDown,
+    /// <summary>A border clash; Country is the challenger. Subject: "TAG:won" or "TAG:lost", the target.</summary>
+    Clash,
+    /// <summary>Country stood by a side. Subject: "SIDE:OTHER".</summary>
+    GuaranteeGiven,
+    /// <summary>Country refused to stand by a side. Subject: the side's tag.</summary>
+    GuaranteeRefused,
+    /// <summary>Country went back on its guarantee. Subject: the side's tag.</summary>
+    GuaranteeBroken,
 }
 
 /// <summary>Why a government did something, as far as the decision maker says. The player gives none.</summary>
@@ -71,6 +89,8 @@ public enum Motive
     Standing,
     /// <summary>A promise made in an address (§8): keeping it, or not breaking it.</summary>
     Promise,
+    /// <summary>Pressure from abroad: a demand given in to, or a crisis (§6.15).</summary>
+    Pressure,
 }
 
 /// <summary>Something that happened in a country, for the news line of the interface and for replays.</summary>

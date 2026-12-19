@@ -69,9 +69,24 @@ public sealed class DiplomacyDefinition
     private readonly double[] _trust;
     private readonly Dictionary<(int Country, int Group, int Actor), double> _public = [];
 
+    private readonly JsonElement? _crisisJson;
+    private Conflict.CrisisDefinition? _crisis;
+
+    /// <summary>The rules of crises and the territorial claims (§6.15), read once with the policies they name.</summary>
+    public Conflict.CrisisDefinition Crisis(Politics.PoliticsDefinition politics)
+    {
+        if (_crisis is null)
+        {
+            var parsed = _crisisJson is { } j ? Conflict.CrisisDefinition.Parse(j, Map, politics) : Conflict.CrisisDefinition.None;
+            Interlocked.CompareExchange(ref _crisis, parsed, null);
+        }
+        return _crisis;
+    }
+
     private DiplomacyDefinition(MapDefinition map, DiplomacyFile f, SocietyDefinition society)
     {
         Map = map;
+        _crisisJson = f.Crisis is { ValueKind: JsonValueKind.Object } cj ? cj.Clone() : null;
         int n = map.CountryCount;
         int Tag(string tag, string where) => map.TryGetCountry(tag, out var c)
             ? c.Index : throw new InvalidDataException($"{where}: unknown country '{tag}'");
@@ -203,5 +218,6 @@ public sealed class DiplomacyDefinition
 
     private sealed record DiplomacyFile(
         DefaultsJson Defaults, Dictionary<string, string> Regions, List<PowerJson> Powers, Dictionary<string, double> Strength, EuJson Eu,
-        List<RelationJson> Relations, List<TreatyJson> Treaties, List<AidJson> Aid, List<SanctionJson> Sanctions, List<PublicJson> Public);
+        List<RelationJson> Relations, List<TreatyJson> Treaties, List<AidJson> Aid, List<SanctionJson> Sanctions, List<PublicJson> Public,
+        JsonElement? Crisis = null);
 }

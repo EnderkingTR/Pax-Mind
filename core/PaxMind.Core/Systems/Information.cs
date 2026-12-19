@@ -8,7 +8,8 @@ namespace PaxMind.Core.Systems;
 /// <summary>
 /// Daily upkeep of a country's information space (§7, §8): a new ruler starts with a clean
 /// slate, promises are judged as kept or broken, and the operations running in the country may
-/// come to light, once a month each. Changes only the country's own data.
+/// come to light, once a month each. Changes only the country's own data; an exposure, which
+/// touches the issuer too, is deferred to the end of the phase.
 /// </summary>
 public sealed class InformationSystem : ISystem
 {
@@ -41,7 +42,9 @@ public sealed class InformationSystem : ISystem
             int age = ctx.Day - o.Day;
             if (age <= 0 || age % 30 != 0) continue;
             var rng = ctx.Random(country, (ulong)o.Id);
-            if (rng.Chance((float)info.ExposureChance(country))) Operations.Expose(world, o, ctx.Day);
+            // the issuer's data changes too: done after the phase (WorldState.Defer)
+            int day = ctx.Day;
+            if (rng.Chance((float)info.ExposureChance(country))) world.Defer(country, w => Operations.Expose(w, o, day));
         }
     }
 }

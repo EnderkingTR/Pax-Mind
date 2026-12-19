@@ -50,6 +50,12 @@ public sealed class WorldState
     /// <summary>Credibility, promises and propaganda operations (§7, §8).</summary>
     public Information.InformationTable Information { get; }
 
+    /// <summary>Crises, territorial claims and reputations for resolve (§6.15).</summary>
+    public Conflict.CrisisTable Crises { get; }
+
+    // what a country's phase decided that changes other countries: applied after the phase, in country order
+    private readonly List<Action<WorldState>>[] _deferred;
+
     private readonly bool[] _changed;
     private readonly List<int> _changedList = [];
 
@@ -66,6 +72,8 @@ public sealed class WorldState
         if (!ReferenceEquals(diplomacy.Map, map))
             throw new ArgumentException("the diplomacy data was loaded for a different map", nameof(diplomacy));
         Map = map;
+        _deferred = new List<Action<WorldState>>[map.CountryCount];
+        for (int c = 0; c < map.CountryCount; c++) _deferred[c] = [];
         Provinces = new ProvinceTable(map, this);
         Society = new SocietyTable(society, politics);
         Politics = new PoliticsTable(politics, seed);
@@ -75,6 +83,7 @@ public sealed class WorldState
         Economy = new EconomyTable(economy);
         Diplomacy = new DiplomacyTable(diplomacy, this); // after politics and economy: it reads leaders' views and GDP
         Information = new Information.InformationTable(this);
+        Crises = new Conflict.CrisisTable(diplomacy.Crisis(politics), this);
         // approval and bloc support start where views and trust put them
         for (int c = 0; c < map.CountryCount; c++) PublicOpinion.Step(this, c, settle: true);
         BlocBills.Seat(this); // the legislature as an election today would fill it (§6.13)
@@ -100,6 +109,23 @@ public sealed class WorldState
         return result;
     }
 
+    /// <summary>
+    /// A system running for <paramref name="country"/> may decide something that changes other
+    /// countries' data (an operation exposed, a crisis that lapses). It cannot do it in the
+    /// parallel phase, where others read that data; it defers it to the end of the phase, where
+    /// the simulation applies every deferred change in country order.
+    /// </summary>
+    internal void Defer(int country, Action<WorldState> change) => _deferred[country].Add(change);
+
+    internal void RunDeferred()
+    {
+        foreach (var list in _deferred)
+        {
+            foreach (var change in list) change(this);
+            list.Clear();
+        }
+    }
+
     /// <summary>Hash of the whole simulated state, for determinism checks (FNV-1a, 64 bit).</summary>
     public ulong ComputeHash()
     {
@@ -114,6 +140,7 @@ public sealed class WorldState
         Memory.HashInto(ref h);
         Diplomacy.HashInto(ref h);
         Information.HashInto(ref h);
+        Crises.HashInto(ref h);
         return h.Value;
     }
 }

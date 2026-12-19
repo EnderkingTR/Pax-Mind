@@ -1,0 +1,165 @@
+using System.Text.Json;
+using PaxMind.Core.Map;
+using PaxMind.Core.Politics;
+
+namespace PaxMind.Core.Conflict;
+
+/// <summary>What one country demands of another in a crisis (§6.15).</summary>
+public enum DemandKind
+{
+    /// <summary>Set a policy to a level.</summary>
+    Policy,
+    /// <summary>Leave the security treaty with a third country.</summary>
+    Treaty,
+    /// <summary>Lift the sanctions on the challenger.</summary>
+    Sanction,
+    /// <summary>Recognise the challenger's territorial claim.</summary>
+    Recognise,
+    /// <summary>Give up a territorial claim on the challenger.</summary>
+    Renounce,
+}
+
+public enum ClaimKind { Core, Historic, Symbolic }
+
+/// <summary>Where a claim stands: asserted, accepted by the other side, or given up.</summary>
+public enum ClaimStatus { Active, Recognised, Renounced }
+
+/// <summary>A territorial claim (TARTISMALI_BOLGELER.md K2). The map's owner never changes through it.</summary>
+/// <param name="Against">The country the claim is against: the owner of its provinces.</param>
+/// <param name="Whole">The claim covers the whole of the other country.</param>
+/// <param name="Provinces">Province ids; empty for a claim with no line on the map (sea, airspace).</param>
+public sealed record ClaimDef(int Index, string Key, string NameTr, int Claimant, int Against, ClaimKind Kind, bool Sacred, bool Whole,
+    IReadOnlyList<int> Provinces);
+
+/// <summary>A rung of the escalation ladder.</summary>
+/// <param name="BackDownApproval">What backing down from this rung costs the challenger's leader at home.</param>
+/// <param name="BackDownResolve">And its reputation for resolve.</param>
+/// <param name="Rally">The challenger's people rally behind it when it climbs to this rung.</param>
+public sealed record StageDef(string Key, string NameTr, double BackDownApproval, double BackDownResolve, double Rally);
+
+/// <summary>A policy others may demand: <paramref name="Up"/> is the direction they want; <paramref name="Kin"/> or for a rival.</summary>
+public sealed record DemandPolicy(int Policy, bool Up, bool Kin);
+
+public sealed record ClashSettings(double Defender, double GuarantorShare, double PowerShare, double WinnerApproval, double LoserApproval, double Casualties,
+    double Growth, double LoserGrowth, double ArmyWinner, double ArmyLoser, double Opinion, double Trust, double Public, double GuarantorOpinion);
+
+public sealed record GuaranteeSettings(int RequestDays, double GivenOpinion, double OpposingOpinion, double BrokenTrust, double BrokenOthers,
+    double BrokenResolve, double TreatyExpect, double RefusedTreaty);
+
+/// <summary>
+/// The rules of crises and the territorial claims (tools/diplomacy/crisis_2027.toml, §6.15).
+/// Read-only; what changes in play lives in <see cref="CrisisTable"/>.
+/// </summary>
+public sealed class CrisisDefinition
+{
+    public int MaxAsChallenger { get; private init; }
+    public int MaxAsTarget { get; private init; }
+    public int PairCooldown { get; private init; }
+    public int StartCooldown { get; private init; }
+    public int StageDays { get; private init; }
+    public int UltimatumDays { get; private init; }
+    public int GraceDays { get; private init; }
+    public int ExpireDays { get; private init; }
+
+    /// <summary>Days a policy changed under pressure stays where it is.</summary>
+    public int CommitmentDays { get; private init; }
+
+    public double ResolveStart { get; private init; }
+    public double ResolveFought { get; private init; }
+    public double ResolveConceded { get; private init; }
+    public int ResolveDriftDays { get; private init; }
+
+    public IReadOnlyList<StageDef> Stages { get; private init; } = [];
+
+    /// <summary>Yearly cost of a mobilisation, % of GDP; its multiplier of strength; the army's loyalty.</summary>
+    public double MobilisationCost { get; private init; }
+    public double MobilisationStrength { get; private init; }
+    public double MobilisationArmy { get; private init; }
+
+    public double ConcedeApproval { get; private init; }
+    public double ConcedeWinnerApproval { get; private init; }
+    public double ConcedeOpinion { get; private init; }
+
+    public ClashSettings Clash { get; private init; } = null!;
+    public GuaranteeSettings Guarantee { get; private init; } = null!;
+    public double BeliefNoise { get; private init; }
+
+    /// <summary>How a demand and each rung cool on the challenger those who like the target.</summary>
+    public double CoercionOpinion { get; private init; }
+
+    public double PolicyStake { get; private init; }
+    public double TreatyStake { get; private init; }
+    public double SanctionStake { get; private init; }
+    public double SacredFactor { get; private init; }
+    private double _core, _historic, _symbolic;
+
+    public IReadOnlyList<DemandPolicy> Policies { get; private init; } = [];
+    public IReadOnlyList<ClaimDef> Claims { get; private init; } = [];
+
+    /// <summary>No crises at all: for tests and data without the section.</summary>
+    public static readonly CrisisDefinition None = new()
+    {
+        Stages = [new("warning", "uyarı", 0, 0, 0), new("threat", "açık tehdit", 0, 0, 0), new("mobilised", "askerî yığınak", 0, 0, 0), new("ultimatum", "ültimatom", 0, 0, 0)],
+        Clash = new(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+        Guarantee = new(30, 0, 0, 0, 0, 0, 0, 0),
+        MaxAsChallenger = 0,
+    };
+
+    public double ClaimStake(ClaimDef c) => (c.Kind switch { ClaimKind.Core => _core, ClaimKind.Historic => _historic, _ => _symbolic })
+        * (c.Sacred ? SacredFactor : 1);
+
+    public DemandPolicy? DemandPolicy(int policy) => Policies.FirstOrDefault(p => p.Policy == policy);
+
+    public static CrisisDefinition Parse(JsonElement e, MapDefinition map, PoliticsDefinition politics)
+    {
+        var f = e.Deserialize<FileJson>(Json) ?? throw new InvalidDataException("crisis: empty");
+        int Country(string tag) => map.TryGetCountry(tag, out var c) ? c.Index : throw new InvalidDataException($"crisis: unknown country '{tag}'");
+        var provinces = map.Provinces.ToDictionary(p => p.Key, p => p.Id);
+        int I(Dictionary<string, double> d, string key) => (int)d[key];
+        double D(Dictionary<string, double> d, string key) => d.TryGetValue(key, out double v) ? v : throw new InvalidDataException($"crisis: missing '{key}'");
+        var s = f.Settings;
+        var c = f.Clash;
+        var g = f.Guarantee;
+        return new CrisisDefinition
+        {
+            MaxAsChallenger = I(s, "max_as_challenger"), MaxAsTarget = I(s, "max_as_target"), PairCooldown = I(s, "pair_cooldown"),
+            StartCooldown = I(s, "start_cooldown"), StageDays = I(s, "stage_days"), UltimatumDays = I(s, "ultimatum_days"),
+            GraceDays = I(s, "grace_days"), ExpireDays = I(s, "expire_days"), CommitmentDays = I(s, "commitment_days"),
+            ResolveStart = D(f.Resolve, "start"), ResolveFought = D(f.Resolve, "fought"), ResolveConceded = D(f.Resolve, "conceded"),
+            ResolveDriftDays = I(f.Resolve, "drift_days"),
+            Stages = f.Stages.Select(x => new StageDef(x.Key, x.NameTr, x.BackDownApproval, x.BackDownResolve, x.Rally)).ToArray(),
+            MobilisationCost = D(f.Mobilisation, "cost"), MobilisationStrength = D(f.Mobilisation, "strength"), MobilisationArmy = D(f.Mobilisation, "army_loyalty"),
+            ConcedeApproval = D(f.Concession, "approval"), ConcedeWinnerApproval = D(f.Concession, "winner_approval"), ConcedeOpinion = D(f.Concession, "opinion"),
+            Clash = new ClashSettings(D(c, "defender"), D(c, "guarantor_share"), D(c, "power_share"), D(c, "winner_approval"), D(c, "loser_approval"), D(c, "casualties"),
+                D(c, "growth"), D(c, "loser_growth"), D(c, "army_winner"), D(c, "army_loser"), D(c, "opinion"), D(c, "trust"), D(c, "public"), D(c, "guarantor_opinion")),
+            Guarantee = new GuaranteeSettings(I(g, "request_days"), D(g, "given_opinion"), D(g, "opposing_opinion"), D(g, "broken_trust"), D(g, "broken_others"),
+                D(g, "broken_resolve"), D(g, "treaty_expect"), D(g, "refused_treaty")),
+            BeliefNoise = D(f.Belief, "noise"), CoercionOpinion = f.Coercion is { } co ? D(co, "opinion") : 0,
+            PolicyStake = f.Demands.Policy.Stake, TreatyStake = f.Demands.Treaty.Stake, SanctionStake = f.Demands.Sanction.Stake,
+            _core = D(f.Demands.Claim, "core"), _historic = D(f.Demands.Claim, "historic"), _symbolic = D(f.Demands.Claim, "symbolic"),
+            SacredFactor = D(f.Demands.Claim, "sacred"),
+            Policies = f.Demands.Policy.Policies.Select(p => new DemandPolicy(
+                politics.FindPolicy(p.Key)?.Index ?? throw new InvalidDataException($"crisis: unknown policy '{p.Key}'"),
+                p.Direction == "up", p.Reason == "kin")).ToArray(),
+            Claims = f.Claims.Select((x, i) => new ClaimDef(i, x.Key, x.NameTr, Country(x.Claimant), Country(x.Against), x.Kind switch
+            {
+                "core" => ClaimKind.Core,
+                "historic" => ClaimKind.Historic,
+                _ => ClaimKind.Symbolic,
+            }, x.Sacred, x.Whole, x.Provinces.Select(p => provinces.TryGetValue(p, out int id) ? id : throw new InvalidDataException($"crisis: no province '{p}'")).ToArray())).ToArray(),
+        };
+    }
+
+    private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
+
+    private sealed record StageJson(string Key, string NameTr, double BackDownApproval, double BackDownResolve, double Rally);
+    private sealed record PolicyJson(string Key, string Direction, string Reason);
+    private sealed record PolicyDemandJson(double Stake, List<PolicyJson> Policies);
+    private sealed record StakeJson(double Stake);
+    private sealed record DemandsJson(PolicyDemandJson Policy, StakeJson Treaty, StakeJson Sanction, Dictionary<string, double> Claim);
+    private sealed record ClaimJson(string Key, string NameTr, string Claimant, string Against, string Kind, bool Sacred, bool Whole, List<string> Provinces);
+    private sealed record FileJson(Dictionary<string, double> Settings, Dictionary<string, double> Resolve, List<StageJson> Stages,
+        Dictionary<string, double> Mobilisation, Dictionary<string, double> Concession, Dictionary<string, double> Clash,
+        Dictionary<string, double> Guarantee, Dictionary<string, double> Belief, DemandsJson Demands, List<ClaimJson> Claims,
+        Dictionary<string, double>? Coercion = null);
+}

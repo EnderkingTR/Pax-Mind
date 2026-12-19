@@ -96,9 +96,10 @@ public class LeaderBrainTests
         sim.SetBrain(tur, null); // the player's country: no AI
         Run(sim, 400);
 
-        // the government's own decisions; bills of the blocs in the legislature carry no motive
+        // the government's own decisions; bills of the blocs in the legislature carry no motive,
+        // and a demand given in to (§6.15) comes from a Concede command, not a policy one
         var events = sim.World.Events.All.Where(e => e.Kind is EventKind.PolicyEnacted or EventKind.PolicyRepealed or EventKind.ActionTaken
-            && PolicyChanges.Parse(e.Subject).Bloc is null).ToList();
+            && PolicyChanges.Parse(e.Subject).Bloc is null && e.Motive != Motive.Pressure).ToList();
         Assert.NotEmpty(events);
         Assert.DoesNotContain(events, e => e.Country == tur);
         Assert.All(events, e => Assert.NotEqual(Motive.None, e.Motive));

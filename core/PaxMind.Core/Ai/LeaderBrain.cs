@@ -144,6 +144,11 @@ public sealed class LeaderBrain : ICountryBrain
             bool yes = o is not null && o.Utility > ThresholdFor(leader) && world.Diplomacy.Trust(country, p.From) > 0.25;
             output.Add(new ForeignMove(yes ? MoveKind.Accept : MoveKind.Decline, Id: p.Id, Motive: o?.Motive ?? Motive.Standing));
         }
+        // crises (§6.15): answered every month, and a new one only if it is worth the gamble
+        var crisisMoves = new List<Command>();
+        CrisisMind.Think(world, country, ThresholdFor(leader), crisisMoves);
+        foreach (var m in crisisMoves) output.Add(m);
+        if (CrisisMind.Start(world, country, ThresholdFor(leader)) is { } demand) output.Add(demand);
         // a decision, and separately an address: speaking does not take the place of governing
         var options = Options(world, country, world.Day);
         if (options.FirstOrDefault(o => o.Custom is not GiveAddress) is { } choice && choice.Utility > ThresholdFor(leader))

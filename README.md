@@ -51,7 +51,8 @@ The United States, Russia, the EU and China act from off the map.
 | Leader personality and memory | Each leader has six traits drawn from the seed: appetite for risk, populism, patience, thrift, paranoia and grudge. They shift how it weighs its options; how it came to power narrows them. Every leader misjudges some decisions. Three months later it looks at the result and learns, and the lesson fades in time. It distrusts coup plotters and elites that grew less loyal despite a concession. No language model is involved. |
 | Diplomacy | Every country and four great powers (USA, Russia, EU, China) see each other with an opinion and a trust that remember their causes. Important pairs are hand-written, the rest derived from region and ideology. Countries make statements, give or cut aid, impose sanctions, and offer trade and security treaties that the other side must accept. Each step moves approval by how the people see the other side, and aid, trade and sanctions change the economy. The EU acts only by unanimity, so a single member can veto. Great powers follow simple rules of interest; AI leaders weigh steps like policies, plus their standing abroad. |
 | Addresses and information war | A leader addresses the nation by choosing a topic, a stance, a tone, an audience and a channel; the text is put together from short sentences, with no language model. People react by their views, by how much they care about the topic and by whether they get their news from that channel. A promise to change a policy within a year makes the address land harder; keeping or breaking it moves the leader's credibility. The state's grip on each channel comes from press freedom and media policies. Countries run secret propaganda operations in each other's channels, which may be exposed each month. |
-| Interface | The info panel has tabs: Province, Government, People, Opinion, Economy, Foreign. The policy panel is split by area and has parliament, address and diplomacy views. Panels can be closed and reopened from the toolbar. The interface is in Turkish only for now. |
+| Crises and claims | A country demands something of another (a policy, leaving a pact, lifting sanctions, recognising a territorial claim) and climbs a ladder: warning, open threat, mobilisation, ultimatum. Backing down costs more the higher it climbed. The target gives in or holds out; either side may ask others to stand by it. A refused ultimatum may end in a limited border clash. Leaders misread the other side's strength, so bluffs and wars of misperception happen. Thirteen territorial claims are in the data; the map never changes hands through them. |
+| Interface | The info panel has tabs: Province, Government, People, Opinion, Economy, Foreign. The policy panel is split by area and has parliament, address, crisis and diplomacy views. Panels can be closed and reopened from the toolbar. The interface is in Turkish only for now. |
 
 ![Iran selected, government tab open](docs/images/government.png)
 
@@ -137,6 +138,7 @@ Oyun erken geliştirme aşamasında. İlk harita Balkanlar, Orta Doğu, Mısır 
 - 12 alanda 48 politika; meclis, kanun, kararname ve veto
 - diplomasi: dört büyük güç, yardım, yaptırım, anlaşmalar, AB vetosu
 - ulusa sesleniş, sözler ve güvenilirlik, kanallar, propaganda operasyonları
+- kriz pazarlığı: talepler, tırmanma merdiveni, güvenceler, sınırlı çatışma, toprak talepleri
 - sekmeli bilgi paneli
 
 Tasarım belgesi: [docs/TASARIM.md](docs/TASARIM.md).

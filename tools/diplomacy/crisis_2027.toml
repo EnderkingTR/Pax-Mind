@@ -1,0 +1,249 @@
+# Kriz pazarlığı ve toprak talepleri (TASARIM.md §6.15, TARTISMALI_BOLGELER.md K2).
+# build.py bunu denetler ve diplomacy.json içine "crisis" olarak yazar. Sayıların hepsi taslak.
+#
+# Bir ülke diğerinden bir şey talep eder, talebi bir merdivende tırmandırır, karşı taraf ya
+# kabul eder ya da direnir. Son basamaktan sonra tehdit eden ya geri adım atar ya da sınırlı bir
+# çatışma başlatır. Etkiler onay, güven ve ekonomiye modifier olarak girer.
+
+[settings]
+# aynı anda en çok bu kadar krizin tehdit eden tarafı, bu kadarının hedefi olunabilir
+max_as_challenger = 1
+max_as_target = 2
+# bir kriz bittikten sonra aynı ülkeye yeni talep için beklenen gün
+pair_cooldown = 365
+# bir ülke yeni bir krizi en erken bu kadar gün sonra başlatabilir
+start_cooldown = 365
+# bir basamakta en az bu kadar gün beklenir
+stage_days = 14
+# ültimatomun süresi; süre bitince tehdit edenin karar vermek için kalan günü (AI ayda bir düşünür)
+ultimatum_days = 30
+grace_days = 30
+# tırmandırılmayan kriz bu kadar gün sonra söner (tehdit eden sessizce geri adım atmış sayılır)
+expire_days = 240
+# baskıyla değiştirilen politika bu kadar gün geri alınamaz (verilen söz)
+commitment_days = 1825
+
+# Kararlılık itibarı (0..1): tehditlerin ne kadar ciddiye alındığı. Geri adım düşürür,
+# çatışmaya girmek artırır; yavaşça başlangıca geri kayar.
+[resolve]
+start = 0.5
+fought = 0.15
+conceded = -0.1
+drift_days = 1460
+
+# Merdivenin basamakları, sırayla. back_down: o basamaktan geri adım atan liderin onay kaybı
+# (halkın önünde verilen sözün bedeli) ve itibar kaybı.
+[[stages]]
+key = "warning"
+name_tr = "uyarı"
+back_down_approval = 0.0
+back_down_resolve = 0.0
+
+[[stages]]
+key = "threat"
+name_tr = "açık tehdit"
+back_down_approval = -0.02
+back_down_resolve = -0.08
+# tehdidi yapanın halkı bir süre arkasında toplanır
+rally = 0.01
+
+[[stages]]
+key = "mobilised"
+name_tr = "askerî yığınak"
+back_down_approval = -0.035
+back_down_resolve = -0.12
+rally = 0.01
+
+[[stages]]
+key = "ultimatum"
+name_tr = "ültimatom"
+back_down_approval = -0.05
+back_down_resolve = -0.18
+rally = 0.0
+
+# Askerî yığınak: iki taraf da yapabilir
+[mobilisation]
+cost = 0.4          # yıllık, GSYH'nin yüzdesi; yığınak sürdükçe
+strength = 1.3      # çatışmada gücün çarpanı
+army_loyalty = 0.02 # ordunun lidere sadakati
+
+# Baskının dünyadaki bedeli: talep ve her tırmanış, hedefi seven ülkeleri baskı yapandan soğutur
+# (hedefi sevmeyenleri yaklaştırır), hedefe ne kadar önem verdikleri oranında.
+[coercion]
+opinion = -0.06
+
+# Talep kabul edilince. stake: talebin hedef için ağırlığı (0..1), aşağıda türe göre.
+[concession]
+approval = -0.08    # × stake: boyun eğen liderin onay kaybı
+winner_approval = 0.03  # × stake: talebi kabul ettirenin onay kazancı
+opinion = -0.1      # boyun eğenin talep edene bakışı (kalıcı payı yarısı)
+
+# Sınırlı çatışma: ültimatom reddedilince tehdit eden saldırırsa
+[clash]
+defender = 1.25         # savunanın avantajı
+guarantor_share = 0.6   # garantörün gücünün ne kadarı sınır çatışmasına gelir
+power_share = 0.4       # büyük gücün
+winner_approval = 0.03
+loser_approval = -0.06
+casualties = -0.03      # iki tarafta da kayıpların onaya bedeli
+growth = -1.5           # iki taraf için, bir yıl, büyüme puanı
+loser_growth = -1.0     # kaybedene ek
+army_winner = 0.04
+army_loser = -0.08
+opinion = -0.5          # iki tarafın birbirine bakışı; payının üçte biri kalıcı
+trust = -0.3
+public = -0.4
+guarantor_opinion = -0.25  # karşı tarafın garantöre bakışı
+
+# Garantiler: krizdeki bir taraf başka bir ülkeden açık destek ister
+[guarantee]
+request_days = 30
+given_opinion = 0.1        # korunanın garantöre bakışı
+opposing_opinion = -0.15   # karşı tarafın garantöre bakışı
+broken_trust = -0.3        # garantiyi geri çeken: korunanın güveni
+broken_others = -0.05      # herkesin güveni
+broken_resolve = -0.1
+treaty_expect = 0.6        # garanti vermemiş güvenlik ortağının geleceği beklentisi
+refused_treaty = -0.1      # güvenlik ortağının isteğini reddetmenin güvene bedeli
+
+# Liderin karşı tarafın gücünü yanlış okuması: en sabırsız liderde en çok bu pay
+[belief]
+noise = 0.5
+
+# ---------------------------------------------------------------------------
+# Talep türleri
+# ---------------------------------------------------------------------------
+
+# Bir politikayı belli bir seviyeye getirmesi. reason, AI'ın bu talebi ne zaman düşündüğüdür:
+#   kin   — hedefte, talep edene yakın duran bir kimlik grubu var (soydaş)
+#   rival — talep eden hedefi çok kötü görüyor
+# Oyuncu listedeki her politikayı talep edebilir.
+[demands.policy]
+stake = 0.5
+policies = [
+  { key = "minority_language_education", direction = "up", reason = "kin" },
+  { key = "decentralisation", direction = "up", reason = "kin" },
+  { key = "defence_spending", direction = "down", reason = "rival" },
+]
+
+# Bir ülkeyle güvenlik anlaşmasından çekilmesi
+[demands.treaty]
+stake = 0.6
+
+# Talep edene uyguladığı yaptırımı kaldırması
+[demands.sanction]
+stake = 0.3
+
+# Toprak talebi: talep sahibi hedeften talebini tanımasını, hedef talep sahibinden talebinden
+# vazgeçmesini isteyebilir. Haritada sahiplik değişmez; tanınan talep savaş ve barışta kullanılacak.
+[demands.claim]
+core = 1.0
+historic = 0.6
+symbolic = 0.3
+sacred = 1.5   # kutsal / bölünemez yerlerde çarpan
+
+# ---------------------------------------------------------------------------
+# Toprak talepleri (TARTISMALI_BOLGELER.md). against: talebin yöneldiği ülke; provinces:
+# haritada talep edilen iller (boşsa deniz ya da hava sahası gibi çizgisi olmayan bir talep).
+# ---------------------------------------------------------------------------
+
+[[claims]]
+key = "kosovo"
+name_tr = "Kosova"
+claimant = "SRB"
+against = "KOS"
+kind = "core"
+whole = true
+
+[[claims]]
+key = "north_cyprus"
+name_tr = "Kuzey Kıbrıs"
+claimant = "CYP"
+against = "CYN"
+kind = "core"
+whole = true
+
+[[claims]]
+key = "transnistria"
+name_tr = "Transdinyester"
+claimant = "MDA"
+against = "TRN"
+kind = "core"
+whole = true
+
+[[claims]]
+key = "yemen_north"
+name_tr = "Kuzey Yemen"
+claimant = "YEM"
+against = "SNA"
+kind = "core"
+whole = true
+
+[[claims]]
+key = "yemen_south"
+name_tr = "Güney ve doğu Yemen"
+claimant = "SNA"
+against = "YEM"
+kind = "core"
+whole = true
+
+[[claims]]
+key = "golan"
+name_tr = "Golan Tepeleri"
+claimant = "ISR"
+against = "SYR"
+kind = "core"
+provinces = ["SYR:Golan Heights"]
+
+[[claims]]
+key = "east_jerusalem"
+name_tr = "Doğu Kudüs"
+claimant = "ISR"
+against = "PSE"
+kind = "core"
+sacred = true
+provinces = ["PSE:East Jerusalem"]
+
+[[claims]]
+key = "hatay"
+name_tr = "Hatay"
+claimant = "SYR"
+against = "TUR"
+kind = "symbolic"
+provinces = ["TUR:Hatay"]
+
+[[claims]]
+key = "gulf_islands"
+name_tr = "Ebu Musa ve Tunb adaları"
+claimant = "ARE"
+against = "IRN"
+kind = "core"
+provinces = ["IRN:Hormozgan"]
+
+[[claims]]
+key = "aegean_gr"
+name_tr = "Ege'de kıta sahanlığı ve hava sahası"
+claimant = "GRC"
+against = "TUR"
+kind = "historic"
+
+[[claims]]
+key = "aegean_tr"
+name_tr = "Ege'de adaların statüsü ve deniz yetki alanları"
+claimant = "TUR"
+against = "GRC"
+kind = "historic"
+
+[[claims]]
+key = "east_med"
+name_tr = "Doğu Akdeniz'de deniz yetki alanları"
+claimant = "TUR"
+against = "CYP"
+kind = "historic"
+
+[[claims]]
+key = "khor_abdullah"
+name_tr = "Abdullah Körfezi"
+claimant = "IRQ"
+against = "KWT"
+kind = "historic"

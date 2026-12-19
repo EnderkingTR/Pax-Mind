@@ -51,6 +51,10 @@ public sealed class PowerBrain : ICountryBrain
             bool yes = dip.Opinion(me, p.From) > bar && dip.Trust(me, p.From) > 0.3;
             commands.Add(new ForeignMove(yes ? MoveKind.Accept : MoveKind.Decline, Id: p.Id, Motive: Motive.Standing));
         }
+        // a side of a crisis asks it to stand by it (§6.15)
+        foreach (var r in world.Crises.RequestsTo(me))
+            if (world.Crises.Find(r.Crisis) is { } crisis)
+                commands.Add(new AnswerGuarantee(r.Id, CrisisMind.PowerGuarantees(world, me, crisis, r.From), Motive.Standing));
 
         // the countries it cares about, the most important first
         var cared = power.Interests.Where(kv => def.IsActor(kv.Key)).OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key).ToList();

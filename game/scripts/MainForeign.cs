@@ -78,6 +78,7 @@ public partial class Main
             sb.Append(T("relations", "En gergin")).Append('\n');
             foreach (int a in others.TakeLast(3).Reverse()) RelationLine(sb, country, a);
         }
+        DescribeCountryCrises(sb, country);
     }
 
     /// <summary>One relation: the country's opinion and trust, the other side's opinion, the public's view, and the latest causes.</summary>
@@ -158,6 +159,7 @@ public partial class Main
             ? (new Move(MoveKind.LiftSanction, t), "kaldır")
             : (new Move(MoveKind.Sanction, t), "uygula"));
         DescribeOperations(sb, country, t);
+        DescribeDemands(sb, country, t);
     }
 
     /// <summary>A step as a link, or faint with the reason the rules give; queued steps are marked.</summary>

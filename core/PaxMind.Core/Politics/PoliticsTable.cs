@@ -73,6 +73,7 @@ public sealed class PoliticsTable
     private readonly List<Bill>[] _bills;   // per country, by id
     private readonly int[] _nextBill;
     private readonly int[] _policyChanged; // country * policy count: day of the last change
+    private readonly int[] _policyLocked;  // country * policy count: day until which a commitment holds it (§6.15)
     private readonly int[] _government;    // bloc in power, or -1 where no blocs are modelled
     private readonly int[] _nextElection;  // day, or int.MaxValue
     private readonly ElectionResult?[] _lastElection;
@@ -101,6 +102,7 @@ public sealed class PoliticsTable
         }
         _policyChanged = new int[n * def.Policies.Count];
         Array.Fill(_policyChanged, -PolicyCooldownDays);
+        _policyLocked = new int[n * def.Policies.Count];
         RegimeArr = new double[n * 4];
         ElitePowerArr = new double[n * PoliticsDefinition.EliteKinds];
         EliteLoyaltyArr = new double[n * PoliticsDefinition.EliteKinds];
@@ -288,7 +290,13 @@ public sealed class PoliticsTable
     public int PolicyChangedDay(int country, int policy) => _policyChanged[country * Definition.Policies.Count + policy];
 
     /// <summary>True if the cool-down since the last change is over.</summary>
-    public bool CanChangePolicy(int country, int policy, int day) => day - PolicyChangedDay(country, policy) >= PolicyCooldownDays;
+    public bool CanChangePolicy(int country, int policy, int day)
+        => day - PolicyChangedDay(country, policy) >= PolicyCooldownDays && day >= PolicyLockedUntil(country, policy);
+
+    /// <summary>Day until which the country is bound to keep the policy where it is: a demand it gave in to (§6.15), or 0.</summary>
+    public int PolicyLockedUntil(int country, int policy) => _policyLocked[country * Definition.Policies.Count + policy];
+
+    internal void LockPolicy(int country, int policy, int until) => _policyLocked[country * Definition.Policies.Count + policy] = until;
 
     internal void SetPolicy(int country, int policy, int level, int day)
     {
@@ -320,6 +328,7 @@ public sealed class PoliticsTable
             }
         }
         foreach (int d in _policyChanged) h.Add(d);
+        foreach (int d in _policyLocked) h.Add(d);
         foreach (int g in _government) h.Add(g);
         foreach (int d in _nextElection) h.Add(d);
         foreach (var r in _lastElection)

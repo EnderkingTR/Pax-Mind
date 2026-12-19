@@ -312,6 +312,38 @@
     "channel_control": {
       "title": "Devlet denetimi",
       "text": "Devletin her kanal üzerindeki hâkimiyeti. Basın özgürlüğünden ve medya politikalarından (devlet medyası, basına lisans, sosyal medya kısıtlaması, internet kesintisi) gelir. Denetlenen kanal hükümetin sesini taşır, yabancı propagandayı dışarıda tutar."
+    },
+    "crisis": {
+      "title": "Kriz",
+      "text": "Bir ülkenin diğerinden bir şey talep ettiği ve bunu tehditle desteklediği durum. Hedef ya boyun eğer ya direnir; tehdit eden ya tırmandırır ya geri adım atar. Son basamakta, ültimatom reddedilirse sınırlı bir çatışma çıkabilir. Bir ülke aynı anda yalnızca bir kriz yürütebilir, yılda en çok bir kriz başlatabilir."
+    },
+    "demand": {
+      "title": "Talep",
+      "text": "Krizde istenen şey: bir politikanın değişmesi (örneğin soydaş azınlığa ana dilde eğitim), bir ülkeyle güvenlik anlaşmasından çekilme, yaptırımların kaldırılması, bir toprak talebinin tanınması ya da bir talepten vazgeçilmesi. Baskıyla değiştirilen politika beş yıl geri alınamaz."
+    },
+    "crisis_stage": {
+      "title": "Tırmanma merdiveni",
+      "text": "Uyarı, açık tehdit, askerî yığınak, ültimatom. Her basamak hedefe baskıyı artırır ama geri adımı pahalılaştırır: halkının önünde tehdit eden lider geri adım atarsa onay ve kararlılık itibarı kaybeder. Her basamak, hedefi seven ülkeleri de soğutur. Yığınak bütçeye yük olur, çatışmada gücü artırır."
+    },
+    "ultimatum": {
+      "title": "Ültimatom",
+      "text": "Son basamak. Süresi bir aydır. Süre dolunca tehdit eden ya saldırır ya da geri adım atar; bir ay daha karar vermezse geri adım atmış sayılır."
+    },
+    "clash_odds": {
+      "title": "Çatışmada tahmini şans",
+      "text": "Liderimizin sınırlı bir çatışmayı kazanma olasılığına dair tahmini. Askerî güç, yığınak, ordunun sadakati, savunmanın avantajı ve güvence verenler hesaba girer. Tahmin yanılabilir: liderler karşı tarafın gücünü kendi ölçüleriyle yanlış okur, sabırlı liderler daha az yanılır. AI liderler de aynı yanılgılarla karar verir."
+    },
+    "resolve": {
+      "title": "Kararlılık itibarı",
+      "text": "Ülkenin tehditlerinin ve güvencelerinin ne kadar ciddiye alındığı. Geri adım atan, boyun eğen ya da güvencesinden dönen kaybeder, çatışmaya giren kazanır. Karşı taraf saldırıp saldırmayacağınızı buna bakarak tahmin eder. Zamanla ortalamaya döner."
+    },
+    "guarantee": {
+      "title": "Güvence",
+      "text": "Krizdeki bir tarafın başka bir ülkeden açık destek istemesi. Güvence veren, çatışma çıkarsa gücünün bir kısmıyla o tarafın yanında yer alır; büyük güçler uzaktan daha az katkı verir. Güvenceden dönmek korunan ülkenin ve herkesin güvenini düşürür. Güvenlik ortağının isteğini reddetmek de güveni sarsar."
+    },
+    "claim": {
+      "title": "Toprak talebi",
+      "text": "Bir ülkenin başka bir ülkenin toprağı ya da deniz alanı üzerindeki talebi: çekirdek (vazgeçilmez), tarihî (pazarlık konusu) ya da sembolik. Haritada sahiplik değişmez. Krizde karşı taraftan talebin tanınması ya da talepten vazgeçilmesi istenebilir; tanınan talep ileride savaş ve barışta kullanılacak."
     }
   }
 }

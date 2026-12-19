@@ -130,6 +130,19 @@ if (report)
         Console.WriteLine($"  {map.StartDate.AddDays(e.Day):yyyy-MM-dd} {map.Countries[e.Country].Tag} {e.Kind} {e.Subject}");
     Console.WriteLine("  operations running: " + string.Join(", ", map.Countries.SelectMany(c => info.OperationsIn(c.Index))
         .Select(o => $"{map.Countries[o.Issuer].Tag}>{map.Countries[o.Target].Tag} ({info.Definition.Channels[o.Channel].Key})")));
+    Console.WriteLine("crises:");
+    var crises = w.Crises;
+    foreach (var k in new[] { EventKind.CrisisStarted, EventKind.CrisisEscalated, EventKind.CrisisMobilised, EventKind.CrisisConceded,
+                 EventKind.CrisisBackedDown, EventKind.Clash, EventKind.GuaranteeGiven, EventKind.GuaranteeRefused, EventKind.GuaranteeBroken })
+        Console.Write($"  {k} {w.Events.TotalOf(k)}");
+    Console.WriteLine();
+    Console.WriteLine("  resolve: " + string.Join(" ", map.Countries.Where(c => w.Diplomacy.IsActor(c.Index)).Select(c => $"{c.Tag} {crises.Resolve(c.Index):0.00}")));
+    Console.WriteLine("  claims: " + string.Join(", ", crises.Definition.Claims.Select(c => $"{c.Key} {crises.Status(c.Index)}")));
+    foreach (var c in crises.All)
+        Console.WriteLine($"  open: {map.Countries[c.Challenger].Tag} > {map.Countries[c.Target].Tag} {PaxMind.Core.Conflict.Crises.DemandKey(w, c.Demand)} {c.Stage}"
+            + $" guarantees {string.Join(",", c.Guarantees.Select(g => $"{map.Countries[g.Guarantor].Tag}>{map.Countries[g.Side].Tag}"))}");
+    foreach (var e in w.Events.All.Where(e => e.Kind is >= EventKind.CrisisStarted).TakeLast(40))
+        Console.WriteLine($"  {map.StartDate.AddDays(e.Day):yyyy-MM-dd} {map.Countries[e.Country].Tag} {e.Kind} {e.Subject}");
     Console.WriteLine("elections and changes of power:");
     foreach (var e in w.Events.All.Where(e => e.Kind is EventKind.Election or EventKind.GovernmentChanged or EventKind.Coup or EventKind.CoupFailed or EventKind.Revolution))
     {

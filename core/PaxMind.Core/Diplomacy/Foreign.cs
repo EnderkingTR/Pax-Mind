@@ -283,6 +283,16 @@ public static class Foreign
         return false;
     }
 
+    /// <summary>Applies a plan's effects (not those of an offer, which wait for the answer).</summary>
+    internal static void Apply(WorldState world, ForeignPlan plan)
+    {
+        var dip = world.Diplomacy;
+        foreach (var (holder, source) in plan.RemoveRelations) dip.RemoveSource(holder, source);
+        foreach (var (holder, m) in plan.Relations) dip.Add(holder, m);
+        foreach (var (c, source) in plan.RemovePeople) world.Modifiers.RemoveSource(c, source);
+        foreach (var (c, m) in plan.People) world.Modifiers.Add(c, m);
+    }
+
     public static double AidOpinion(DiplomacyTable dip, int to, double amount)
         => amount > 0 ? Math.Min(AidOpinionMax, 0.05 + AidOpinionPerShare * amount / dip.Gdp(to)) : 0;
 
@@ -294,7 +304,7 @@ public static class Foreign
         return plan;
     }
 
-    private static void Rel(ForeignPlan plan, int holder, int target, RelationStat stat, int group, string source, string label,
+    internal static void Rel(ForeignPlan plan, int holder, int target, RelationStat stat, int group, string source, string label,
         double value, int day, int fade, double lasting)
     {
         if (Math.Abs(value) < 1e-6) return;
@@ -305,7 +315,7 @@ public static class Foreign
     /// Everyone else sees the move through how they see its target: a friend of the target
     /// warms to who backs it and cools on who hits it, the more the more it cares (§6.14).
     /// </summary>
-    private static void React(WorldState world, ForeignPlan plan, int issuer, int about, double weight, string source, string label, int day)
+    internal static void React(WorldState world, ForeignPlan plan, int issuer, int about, double weight, string source, string label, int day)
     {
         var dip = world.Diplomacy;
         foreach (int c in dip.Definition.Actors)
@@ -320,7 +330,7 @@ public static class Foreign
     /// The issuer's people judge the move by how each group sees the other side: backing a
     /// country they like pleases them, backing one they dislike angers them.
     /// </summary>
-    private static void Approval(WorldState world, ForeignPlan plan, int country, int about, double weight, string source, string label,
+    internal static void Approval(WorldState world, ForeignPlan plan, int country, int about, double weight, string source, string label,
         int day, int fade, double lasting)
     {
         if (!world.Society.Has(country) || !world.Politics.Has(country)) return;
@@ -335,7 +345,7 @@ public static class Foreign
         }
     }
 
-    private static void Elites(WorldState world, ForeignPlan plan, int country, string source, string label, double value,
+    internal static void Elites(WorldState world, ForeignPlan plan, int country, string source, string label, double value,
         int day, int fade, double lasting, params EliteKind[] kinds)
     {
         if (!world.Politics.Has(country)) return;

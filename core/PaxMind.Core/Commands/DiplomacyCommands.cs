@@ -32,13 +32,7 @@ public sealed record ForeignMove(MoveKind Kind, string Target = "", double Amoun
         }
         if (plan.Rejected is { } reason) return CommandResult.Rejected(reason);
 
-        if (!plan.Hypothetical)
-        {
-            foreach (var (holder, source) in plan.RemoveRelations) dip.RemoveSource(holder, source);
-            foreach (var (holder, m) in plan.Relations) dip.Add(holder, m);
-            foreach (var (c, source) in plan.RemovePeople) world.Modifiers.RemoveSource(c, source);
-            foreach (var (c, m) in plan.People) world.Modifiers.Add(c, m);
-        }
+        if (!plan.Hypothetical) Foreign.Apply(world, plan);
 
         string Tag(int c) => world.Map.Countries[c].Tag;
         static string KindKey(TreatyKind k) => k == TreatyKind.Trade ? "trade" : "security";

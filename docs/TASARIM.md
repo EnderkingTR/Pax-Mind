@@ -560,6 +560,55 @@ Amaç, ülkelerin birbirine ve büyük güçlere karşı davranması ve bunun i�
 
 **İlk on yılda:** ~370 açıklama, ~80 teklif ve ~20 yeni anlaşma, birkaç yaptırım ve yardım değişikliği. Adaylar AB'ye ısınıyor, İsrail–Filistin gerginleşiyor. Ortalama tick ~1,2 ms. Simülasyon deterministik.
 
+### 6.15 Kriz pazarlığı ve toprak talepleri (kesinleşti ve ilk sürümü uygulandı, 2026-12-19; sayılar taslak)
+
+Savaştan önceki adım. Fearon'a göre (§4.2) savaş, pazarlığın başarısız olmasıdır. Ülkeler önce birbirinden bir şey isteyebilmeli, ancak ondan sonra savaş gelir. Kullanıcı dört konuda da önerilen seçeneği seçti. Veri `tools/diplomacy/crisis_2027.toml` dosyasında, `diplomacy.json` içine yazılır; çekirdekte `Conflict/`, `WorldState.Crises`, AI'da `Ai/CrisisMind.cs`.
+
+**Talepler** (`MakeDemand`):
+- **Politika:** bir politikanın belli bir seviyeye gelmesi. Listede soydaş azınlığa ana dilde eğitim ve yerinden yönetim (soydaş talebi) ile askerî harcamanın azaltılması (rakip talebi) var.
+- **Anlaşma:** bir ülkeyle güvenlik anlaşmasından çekilme.
+- **Yaptırım:** talep edene uygulanan yaptırımların kaldırılması.
+- **Toprak:** talep sahibi karşı taraftan talebini **tanımasını**, karşı taraf da talep sahibinden talebinden **vazgeçmesini** isteyebilir.
+
+TARTISMALI_BOLGELER.md'deki toprak talepleri katmanı ilk kez veriye girdi. 13 talep var: Kosova, Kuzey Kıbrıs, Transdinyester, iki Yemen, Golan, Doğu Kudüs (kutsal), Hatay (sembolik), Ebu Musa ve Tunb, Ege'de iki taraflı talepler, Doğu Akdeniz, Abdullah Körfezi. Talep türü çekirdek, tarihî ya da sembolik olabilir. Haritada sahiplik değişmez; tanınan talep savaş ve barışta kullanılmak üzere kayıtta kalır. Baskıyla değiştirilen politika beş yıl geri alınamaz.
+
+**Tırmanma merdiveni:**
+- Basamaklar: uyarı → açık tehdit → askerî yığınak → ültimatom. Her basamakta en az iki hafta beklenir.
+- Açık tehditten sonra geri adım atan lider halkın önünde verdiği sözün bedelini öder: onay ve **kararlılık itibarı** kaybeder. Bedel basamakla büyür (audience cost).
+- Her basamak, hedefi seven ülkeleri baskı yapandan soğutur.
+- Hedef de yığınak yapabilir. Yığınak bütçeye yıllık GSYH'nin %0,4'ü kadar yük getirir, çatışmada gücü ×1,3 artırır.
+- Ültimatom bir ay sürer. Süre dolunca tehdit eden ya saldırır ya da geri adım atar. Bir ay daha bir şey yapmazsa geri adım atmış sayılır; tırmanmadan bekleyen kriz de sekiz ayda söner.
+- Bir ülke aynı anda bir kriz yürütebilir, yılda en çok bir kriz başlatabilir. Bir ülke en çok iki krizin hedefi olabilir.
+
+**Boyun eğme:** Hedef istenen şeyi yapar. Onay kaybı talebin ağırlığıyla orantılıdır (çekirdek toprak 1, kutsal ×1,5), itibarı düşer, baskı yapana bakışı kötüleşir. Talep eden kazanır.
+
+**Sınırlı çatışma** (savaş sistemi gelene kadar son basamak):
+- Sonucu güç oranına göre zar belirler. Güç şunlardan gelir: askerî ağırlık, yığınak, ordunun sadakati, savunanın ×1,25 avantajı ve güvence verenlerin katkısı (gücünün %60'ı, büyük güçlerin %40'ı).
+- Tehdit eden kazanırsa hedef talebi yerine getirir.
+- İki taraf da kayıp ve bir yıllık büyüme kaybı yaşar; kaybedenin ordusu liderine soğur.
+- İki taraf birbirini kalıcı olarak kötü görür. Diğer ülkeler saldırana, hedefe bakışlarına göre tepki verir.
+
+**Güvenceler:** Krizdeki iki taraf da başka ülkelerden açık destek isteyebilir, her tarafta en çok iki garantör olabilir. Güvence veren çatışmaya kendi gücüyle girer. Güvenceden dönmek, korunanın ve herkesin güvenini, ayrıca kararlılık itibarını düşürür. Güvenlik ortağının isteğini reddetmek de güveni sarsar. Büyük güçler önem verdikleri ve daha iyi gördükleri tarafa kurallı biçimde güvence verir.
+
+**Gürültülü inanç:**
+- Her lider karşı tarafın gücünü kendi ölçüsünde yanlış okur. En sabırsız lider ±%50'ye kadar yanılır. Yanılgı lider ve ülke başına sabittir, liderin algı tohumundan gelir (§6.12).
+- Güvence verenlerin gelip gelmeyeceğini onların itibarından tahmin eder; güvence vermemiş güvenlik ortaklarından da biraz yardım bekler.
+- Karşı tarafın gerçekten saldırıp saldırmayacağını itibarından ve saldırının ona değip değmeyeceğinden kestirir.
+- Oyuncu da şansını kendi liderinin gözüyle görür (kural 7).
+
+**AI:**
+- Her seçeneği diğer kararlarla aynı birimde (koalisyonun onayı) tartar: boyun eğmenin, geri adımın ve çatışmanın değerini, inandığı olasılıklarla.
+- Tehdit eden, hedefin boyun eğip eğmeyeceğini kendi tahminiyle hesaplar. Gözü kara liderler kazancı daha çok önemser.
+- Yeni krize ancak kazanç eşiğin dört katını geçerse girer.
+- Böylece güçlü taraf zayıfı zorlar, güçlü bir garantör tehdidi geri adıma çevirir, yanlış okunan güç çatışmaya yol açar.
+
+**İlk on yılda:** Yaklaşık 24 kriz, 11 boyun eğme, 4 geri adım, 7 çatışma ve 36 güvence. Örnekler:
+- Yunanistan, Kuzey Kıbrıs'tan yaptırımını kaldırmasını istedi; Türkiye Kuzey Kıbrıs'a güvence verince geri adım attı.
+- İsrail, Suriye'den askerî harcamayı azaltmasını istedi; Suriye boyun eğdi.
+- Türkiye, Bulgaristan'dan Türk azınlık için yerinden yönetim istedi.
+
+**Altyapı:** Bir ülkenin sistemi, başka ülkelerin verisini değiştiren bir sonuca karar verirse (ifşa olan operasyon, süresi dolan kriz), bunu paralel aşamada yapmaz. Sonuç aşamanın sonuna ertelenir ve ülke sırasıyla uygulanır (`WorldState.Defer`). Propagandada bu kural ihlal edilmişti ve nadir bir çökme ile determinizm riski doğuruyordu; birlikte düzeltildi.
+
 ## 7. Bilgi Savaşı ve Dış Müdahale (ilk sürümü uygulandı, 2026-12-19; sayılar taslak)
 
 Ülkeler birbirinin iç işlerine karışabilir. Modern çağın ana aracı bilgidir.
@@ -1000,6 +1049,7 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - [ ] Diplomasi verisi (`tools/diplomacy/diplomacy_2027.toml`) taslak: ilişkiler, başlangıç anlaşmaları, yardım tutarları, büyük güçlerin çıkarları ve halkların yabancılara bakışı gözden geçirilmeli (§6.14).
 - [ ] Diplomasi (§6.14): kırmızı çizgiler ayrı kavram değil; AB'ye katılım süreci yok; oyuncu AB üyesiyken AB kararlarında oy sorulmuyor (veto bakışla otomatik); NATO ve diğer örgütler yok; büyük güçlerin iradesi değişmiyor.
 - [ ] Diplomasi görünümünde ülkeler kodla (TUR, GRC) gösteriliyor; ad ya da bayrak sanat tasarımıyla (§6.14).
+- [ ] Kriz pazarlığı (§6.15): sayıların hepsi taslak. Büyük güçler kriz başlatmıyor, yalnızca güvence veriyor. Karşı teklif ve kısmi uzlaşma yok: hedef ya boyun eğiyor ya direniyor. Talep edilebilecek politikalar az. Tanınan toprak talebinin şimdilik bir sonucu yok; savaş ve barış konferansında kullanılacak. Sınırlı çatışma savaş sistemi gelince onun parçası olacak. AB üyesine baskının AB'den bir tepkisi yok. Krizler haritada gösterilmiyor.
 - [ ] Sesleniş ve propaganda (§7.3, §8.1): tutumlar, ton değerleri, kanal denetim ağırlıkları ve operasyon olasılıkları taslak. Muhalefetin kendi seslenişleri yok. Seslenişin etkisi yalnızca onay; güven ve aktivizm etkilenmiyor. Operasyonlar ilişkiye yalnızca ifşa olunca yansıyor; üçüncü ülkelerin tepkisi yok. AI yalnızca sunduğu kanunlar için söz verdiğinden tutulmayan söz pek görülmüyor.
 - [ ] Çok oyunculu mod olacak mı? (Olacaksa bilgisayarlar arası determinizm için sabit noktalı sayılar gerekebilir, Bölüm 10.4)
 
@@ -1073,3 +1123,4 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - **2026-12-19:** Karar süreci uygulandı (§6.13). Kullanıcı politikaların "pat diye" yürürlüğe girmesi yerine ülkelerin gerçek karar yollarını, çok daha fazla politikayı, kapatılabilir panelleri ve meclisin kendi kararlarını istedi; dört konuda da önerilen seçeneği seçti: kanun ve kararname ayrımı ve veto sahipleri; sandalyeler seçimden türer; bloklar kendi tekliflerini verir; alanlar ve seviyeler. Politikalar 6'dan 48'e çıktı, 12 alanda. Her ülke 2027'deki seviyesinden başlar ve etkiler bu başlangıçtan farka göre hesaplanır. AI lider ayda 8 politikalık dönen bir gündeme bakar ve geçmeyecek tasarıyı sunmaz. 85 test geçiyor, simülasyon deterministik.
 - **2026-12-19:** Diplomasi ve dış güçler uygulandı (§6.14). Kullanıcı dört konuda da önerilen seçeneği seçti: yönlü bakış, güven ve modifier hafızası (önemli çiftler elle, gerisi türetilir); açıklama, yardım, yaptırım ve kabul gerektiren ticaret ve güvenlik anlaşmaları, AB üyeliği ve oybirliği vetosu; halkın yabancılara bakışı, onaya ve ekonomiye etki, büyük güç desteğinin elitlere etkisi; savaş şimdilik yok. Büyük güçler haritaya `power` türüyle eklendi ve kurallı bir AI'la (`PowerBrain`) yönetiliyor. AI lider dış adımları politikalarla aynı ölçüyle ve "dış itibar" güdüsüyle tartıyor. §6.13'teki "Somaliland" hatası "Sana yönetimi" olarak düzeltildi. 94 test geçiyor, simülasyon deterministik.
 - **2026-12-19:** Ulusa sesleniş ve bilgi savaşı uygulandı (§7.3, §8.1). Kullanıcı dört konuda da önerilen seçeneği seçti: konu, tutum, ton ve kitle ile sesleniş; politikaya bağlı söz ve güvenilirlik; kanallar ve erişim, denetim mevcut politikalardan; ifşa riskli propaganda operasyonları. Modifier'a kanal alanı eklendi: etki kesime o kanalı kullanma oranında ulaşır. Veri `speech_2027.toml` dosyasında, politika pipeline'ının parçası. Olay kaydı artık tür başına toplam sayıyı da tutuyor; çalıştırıcı özetleri son 1000 olaya değil toplama bakıyor. 103 test geçiyor, simülasyon deterministik.
+- **2026-12-19:** Kriz pazarlığı ve toprak talepleri uygulandı (§6.15). Savaştan önce ayrı bir adım olarak yapıldı: Fearon'a göre savaş, pazarlığın başarısızlığıdır, bu yüzden önce pazarlık gelmeli. Kullanıcı dört konuda da önerilen seçeneği seçti: talepler politika, anlaşma, yaptırım ve toprak üzerine; tırmanma merdiveninin son basamağı savaş gelene kadar sınırlı sınır çatışması; kriz anında güvence istenir; liderler karşı tarafın gücünü gürültülü okur, blöf mümkün. Toprak talepleri katmanı (TARTISMALI_BOLGELER.md K2) ilk kez veriye girdi. İlk ayarda çatışma AI'a neredeyse bedava göründü (10 yılda 81 çatışma); kayıp, büyüme kaybı ve baskının dünyadaki bedeli eklenince 7'ye indi. Başka ülkeleri etkileyen sistem sonuçları artık paralel aşamanın sonuna erteleniyor (`WorldState.Defer`); bu, propagandadaki bir eşzamanlılık hatasını da düzeltti. 115 test geçiyor, simülasyon deterministik.
