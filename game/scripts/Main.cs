@@ -7,6 +7,7 @@ using Godot;
 using PaxMind.Core;
 using PaxMind.Core.Ai;
 using PaxMind.Core.Commands;
+using PaxMind.Core.Diplomacy;
 using PaxMind.Core.Economy;
 using PaxMind.Core.Map;
 using PaxMind.Core.Modifiers;
@@ -68,10 +69,10 @@ public partial class Main : Node2D
     private int _selected;
     private int _hovered;
 
-    private enum InfoTab { Province, Government, People, Opinion, Economy }
+    private enum InfoTab { Province, Government, People, Opinion, Economy, Foreign }
 
     private static readonly (InfoTab Tab, string Title)[] TabTitles =
-        [(InfoTab.Province, "İl"), (InfoTab.Government, "Yönetim"), (InfoTab.People, "Halk"), (InfoTab.Opinion, "Kamuoyu"), (InfoTab.Economy, "Ekonomi")];
+        [(InfoTab.Province, "İl"), (InfoTab.Government, "Yönetim"), (InfoTab.People, "Halk"), (InfoTab.Opinion, "Kamuoyu"), (InfoTab.Economy, "Ekonomi"), (InfoTab.Foreign, "Dış")];
 
     private MapDefinition Def => _data.Definition;
     private WorldState World => _sim.World;
@@ -83,10 +84,15 @@ public partial class Main : Node2D
         var politics = PoliticsDefinition.Parse(FileAccess.GetFileAsString("res://assets/politics/politics.json"), _data.Definition, _society);
         _politics = politics;
         var economy = EconomyDefinition.Parse(FileAccess.GetFileAsString("res://assets/economy/economy.json"), _data.Definition);
-        _sim = new Simulation(new WorldState(_data.Definition, _society, politics, economy, seed: 1), seed: 1);
-        // every country is run by an AI leader until the player takes one over (rule 7: same rules)
+        var diplomacy = DiplomacyDefinition.Parse(FileAccess.GetFileAsString("res://assets/diplomacy/diplomacy.json"), _data.Definition, _society);
+        _sim = new Simulation(new WorldState(_data.Definition, _society, politics, economy, diplomacy, seed: 1), seed: 1);
+        // every country is run by an AI leader until the player takes one over (rule 7: same rules);
+        // great powers have their own simple brain (§9.2)
         foreach (var c in _data.Definition.Countries)
+        {
             if (c.Playable) _sim.SetBrain(c.Index, new LeaderBrain());
+            if (c.Kind == CountryKind.Power) _sim.SetBrain(c.Index, new PowerBrain());
+        }
         _clock = new GameClock(_sim);
         AddChild(_clock);
         _clock.DaysAdvanced += OnDaysAdvanced;
@@ -206,6 +212,7 @@ public partial class Main : Node2D
                     "halk" => InfoTab.People,
                     "kamuoyu" => InfoTab.Opinion,
                     "ekonomi" => InfoTab.Economy,
+                    "dis" => InfoTab.Foreign,
                     _ => InfoTab.Province,
                 };
             }
@@ -574,6 +581,7 @@ public partial class Main : Node2D
             _tabButtons[InfoTab.People].Visible = people;
             _tabButtons[InfoTab.Opinion].Visible = people;
             _tabButtons[InfoTab.Economy].Visible = World.Economy.Has(owner);
+            _tabButtons[InfoTab.Foreign].Visible = World.Diplomacy.IsActor(owner);
             if (!_tabButtons[_tab].Visible) _tab = InfoTab.Province;
             _tabRow.Visible = true;
             StyleTabs();
@@ -585,6 +593,7 @@ public partial class Main : Node2D
                 case InfoTab.People: DescribePeople(sb, owner); break;
                 case InfoTab.Opinion: DescribeOpinion(sb, owner); break;
                 case InfoTab.Economy: DescribeEconomy(sb, owner); break;
+                case InfoTab.Foreign: DescribeForeign(sb, owner); break;
                 default: DescribeProvince(sb, _selected); break;
             }
             _info.Text = sb.ToString().TrimEnd('\n');
@@ -609,6 +618,7 @@ public partial class Main : Node2D
         // views: the legislature, the player's actions, then the policy areas
         var views = new List<(string Key, string Name)> { ("meclis", "Meclis") };
         if (country == _player) views.Add(("eylemler", "Eylemler"));
+        if (country == _player && World.Diplomacy.IsActor(country)) views.Add(("diplomasi", "Diplomasi"));
         views.AddRange(_politics.Areas.Select(a => (a.Key, a.NameTr)));
         if (!views.Any(v => v.Key == _area)) _area = _politics.Areas.Count > 0 ? _politics.Areas[0].Key : "meclis";
         sb.Append(string.Join(" · ", views.Select(v => v.Key == _area
@@ -618,6 +628,7 @@ public partial class Main : Node2D
         {
             case "meclis": DescribeLegislature(sb, country); break;
             case "eylemler": DescribeActions(sb, country); break;
+            case "diplomasi": DescribeDiplomacy(sb, country); break;
             default: DescribeArea(sb, country, _area); break;
         }
         if (_player < 0 && Def.Countries[country].Playable)
@@ -692,6 +703,8 @@ public partial class Main : Node2D
         EventKind.CoupFailed => $"{EliteWho(e.Subject)} içinden darbe girişimi bastırıldı",
         EventKind.Revolution => e.Subject == "" ? "kitlesel gösteriler hükümeti devirdi"
             : $"kitlesel gösteriler hükümeti devirdi, {Esc(BlocName(e.Country, e.Subject))} yönetimi devraldı",
+        EventKind.Statement or EventKind.AidChanged or EventKind.SanctionImposed or EventKind.SanctionLifted or EventKind.TreatyProposed
+            or EventKind.TreatySigned or EventKind.TreatyRefused or EventKind.TreatyBroken or EventKind.EuVeto => ForeignEventText(e),
         _ => e.Subject,
     };
 
@@ -880,6 +893,7 @@ public partial class Main : Node2D
             TakeAction(meta);
             return;
         }
+        if (ForeignClick(meta)) return;
         if (meta.StartsWith("area:"))
         {
             _area = meta["area:".Length..];
@@ -927,6 +941,7 @@ public partial class Main : Node2D
         {
             CountryKind.DeFacto => " (tanınmamış fiili devlet)",
             CountryKind.OffMap => " (harita dışı)",
+            CountryKind.Power => " (büyük güç)",
             _ => "",
         };
         string line = Esc(CountryName(owner)) + kind;
@@ -1054,6 +1069,7 @@ public partial class Main : Node2D
                 Motive.Budget => " — bütçe için",
                 Motive.Power => " — iktidarını korumak için",
                 Motive.Experience => " — deneyimine dayanarak",
+                Motive.Standing => " — dış itibarı için",
                 _ => "",
             };
             sb.Append($"  {FormatDate(Def.StartDate.AddDays(e.Day))}: {EventText(e)}[color=#{InkFaint.ToHtml(false)}]{why}[/color]\n");

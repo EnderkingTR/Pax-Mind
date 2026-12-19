@@ -467,8 +467,8 @@
   {
    "tag": "RUS",
    "name": "Russia",
-   "name_tr": null,
-   "kind": "offmap",
+   "name_tr": "Rusya",
+   "kind": "power",
    "playable": false,
    "color": "#D6D1C4"
   },
@@ -565,6 +565,30 @@
    "name": "Vatican",
    "name_tr": null,
    "kind": "offmap",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "USA",
+   "name": "United States",
+   "name_tr": "ABD",
+   "kind": "power",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "EUU",
+   "name": "European Union",
+   "name_tr": "Avrupa Birliği",
+   "kind": "power",
+   "playable": false,
+   "color": "#D6D1C4"
+  },
+  {
+   "tag": "CHN",
+   "name": "China",
+   "name_tr": "Çin",
+   "kind": "power",
    "playable": false,
    "color": "#D6D1C4"
   }

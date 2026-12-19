@@ -68,7 +68,9 @@ public static class EconomyModel
             cost += p.Levels[level].Cost - p.Levels[start].Cost;
             growth += p.Levels[level].Growth - p.Levels[start].Growth;
         }
-        return (cost, growth);
+        // aid, trade and sanctions, also against the start (§6.14)
+        var (foreignCost, foreignGrowth) = world.Diplomacy.EconomicEffects(country);
+        return (cost + foreignCost, growth + foreignGrowth);
     }
 
     /// <summary>The economy one month on.</summary>

@@ -1,4 +1,5 @@
 using PaxMind.Core.Commands;
+using PaxMind.Core.Diplomacy;
 using PaxMind.Core.Economy;
 using PaxMind.Core.Modifiers;
 using PaxMind.Core.People;
@@ -104,6 +105,15 @@ public sealed class LeaderBrain : ICountryBrain
     /// <summary>Policies a leader considers in a month, besides the bills waiting for its signature (rule 8: thinking is spread over time).</summary>
     public const int Agenda = 8;
 
+    /// <summary>Countries and powers a leader looks at in a month, besides the offers it must answer (rule 8).</summary>
+    public const int ForeignAgenda = 2;
+
+    /// <summary>Utility of one point of opinion of the country, per point of the other side's weight (§6.14).</summary>
+    public const double StandingWeight = 0.03;
+
+    /// <summary>Belief per point of the leader's own opinion of the other side: leaders like to back friends and hit rivals.</summary>
+    public const double ForeignBelief = 0.01;
+
     public void Think(WorldState world, in BrainContext ctx, CommandBuffer output)
     {
         int country = ctx.Country;
@@ -117,8 +127,64 @@ public sealed class LeaderBrain : ICountryBrain
             if (Weigh(world, country, world.Day, [(policy, bill.Level)], actions: false).FirstOrDefault() is { } o && o.Utility < -ThresholdFor(leader))
                 output.Add(new VetoBill(bill.Id, o.Motive));
         }
+        // offers of treaties: answered every time, yes if the treaty is worth having and the other side is trusted
+        foreach (var p in world.Diplomacy.ProposalsTo(country))
+        {
+            var o = Weigh(world, country, world.Day, [], actions: false, [new Move(MoveKind.Accept, p.From, Id: p.Id)]).FirstOrDefault();
+            bool yes = o is not null && o.Utility > ThresholdFor(leader) && world.Diplomacy.Trust(country, p.From) > 0.25;
+            output.Add(new ForeignMove(yes ? MoveKind.Accept : MoveKind.Decline, Id: p.Id, Motive: o?.Motive ?? Motive.Standing));
+        }
         if (Best(world, country, world.Day) is { } choice && choice.Utility > ThresholdFor(leader))
             output.Add(choice.ToCommand());
+    }
+
+    /// <summary>
+    /// The diplomatic steps a leader considers this month (§6.14): toward the few countries on its
+    /// foreign agenda, which turns over month by month. The great powers, its own region and the
+    /// countries it is tied to or feels strongly about are on it; the rest of the world is not.
+    /// </summary>
+    public static List<Move> ForeignMoves(WorldState world, int country, int day)
+    {
+        var dip = world.Diplomacy;
+        var def = dip.Definition;
+        var moves = new List<Move>();
+        if (!def.IsActor(country)) return moves;
+        var relevant = def.Actors.Where(x => x != country && (def.IsPower(x)
+            || (def.Region(x) >= 0 && def.Region(x) == def.Region(country))
+            || dip.TreatiesOf(country).Any(t => t.Has(x)) || dip.Aid(x, country) > 0 || dip.Aid(country, x) > 0
+            || dip.Sanctions(x, country) || dip.Sanctions(country, x) || Math.Abs(dip.Opinion(country, x)) > 0.5)).ToList();
+        if (relevant.Count == 0) return moves;
+        int first = (day / 30 * ForeignAgenda + country * 5) % relevant.Count;
+        bool rich = BudgetPressure(world, country) <= 1;
+        for (int i = 0; i < Math.Min(ForeignAgenda, relevant.Count); i++)
+        {
+            int t = relevant[(first + i) % relevant.Count];
+            double o = dip.Opinion(country, t);
+            // statements only where the leader feels strongly
+            if (dip.CanStatement(country, t, day))
+            {
+                if (o > 0.6) moves.Add(new Move(MoveKind.Support, t));
+                if (o < -0.6) moves.Add(new Move(MoveKind.Condemn, t));
+                if (o < -0.75) moves.Add(new Move(MoveKind.Recall, t));
+            }
+            // trade with a partner big enough to matter; security with a great power or a close neighbour it trusts
+            // no offers to who sees us badly: a refusal is likely
+            bool welcome = dip.Opinion(t, country) >= 0;
+            if (welcome && o > 0.2 && dip.Weight(country, t) >= 0.1 && dip.TreatyBetween(TreatyKind.Trade, country, t) is null)
+                moves.Add(new Move(MoveKind.ProposeTrade, t));
+            if (welcome && o > 0.5 && dip.Trust(country, t) > 0.5 && (def.IsPower(t) || def.Region(t) == def.Region(country))
+                && dip.TreatyBetween(TreatyKind.Security, country, t) is null)
+                moves.Add(new Move(MoveKind.ProposeSecurity, t));
+            foreach (var tr in dip.TreatiesOf(country).Where(tr => tr.Has(t)))
+                if (o < -0.3) moves.Add(new Move(MoveKind.Leave, t, Id: tr.Id));
+            if (!dip.Sanctions(country, t) && o < -0.5) moves.Add(new Move(MoveKind.Sanction, t));
+            if (dip.Sanctions(country, t) && o > -0.2) moves.Add(new Move(MoveKind.LiftSanction, t));
+            double aid = dip.Aid(country, t);
+            if (aid == 0 && rich && o > 0.3 && dip.Gdp(country) > 3 * dip.Gdp(t))
+                moves.Add(new Move(MoveKind.Aid, t, Math.Round(0.002 * dip.Gdp(country), 2)));
+            if (aid > 0 && o < 0) moves.Add(new Move(MoveKind.Aid, t, 0));
+        }
+        return moves;
     }
 
     /// <summary>
@@ -158,17 +224,22 @@ public sealed class LeaderBrain : ICountryBrain
     /// <param name="Memory">Utility of what the leader learned from the same decision before (§6.12).</param>
     /// <param name="Misjudged">Share by which the leader over- or underrates the change's effect on approval; it learns the truth later.</param>
     /// <param name="Level">The level a policy would move to.</param>
+    /// <param name="Foreign">A diplomatic step (§6.14), or null.</param>
+    /// <param name="Standing">Utility of how other governments will see the country after the step.</param>
     public sealed record Option(Policy? Policy, ActionDef? Action, int Elite, int Level, bool Enact,
-        double Support, double Belief, double Budget, double Power, double Memory, double Utility, Motive Motive, double Misjudged)
+        double Support, double Belief, double Budget, double Power, double Memory, double Utility, Motive Motive, double Misjudged,
+        Move? Foreign = null, double Standing = 0, string ForeignTag = "")
     {
-        public string Key => Policy?.Key ?? Action!.Key;
+        public string Key => Policy?.Key ?? Action?.Key ?? $"foreign:{Foreign!.Kind}:{ForeignTag}";
 
         /// <summary>The decision's key as memories name it.</summary>
-        public string Subject => Policy is { } p ? Decisions.Policy(p.Key) : Decisions.Action(Action!.Key, Elite);
+        public string Subject => Policy is { } p ? Decisions.Policy(p.Key) : Action is not null ? Decisions.Action(Action.Key, Elite) : Key;
 
         public Command ToCommand() => Policy is { } p
             ? new SetPolicy(p.Key, Level, Motive, Misjudged)
-            : new TakeAction(Action!.Key, Elite >= 0 ? (EliteKind)Elite : null, Motive, Misjudged);
+            : Action is not null
+                ? new TakeAction(Action.Key, Elite >= 0 ? (EliteKind)Elite : null, Motive, Misjudged)
+                : new ForeignMove(Foreign!.Kind, ForeignTag, Foreign.Amount, Foreign.Id, Motive);
     }
 
     /// <summary>
@@ -184,10 +255,12 @@ public sealed class LeaderBrain : ICountryBrain
 
     /// <summary>The policy changes on the leader's agenda and every action it could take today, best first. For the brain, tests and a future "advisor" view.</summary>
     public static List<Option> Options(WorldState world, int country, int day)
-        => world.Politics.Has(country) && world.Society.Has(country) ? Weigh(world, country, day, AgendaChanges(world, country, day).ToList(), actions: true) : [];
+        => world.Politics.Has(country) && world.Society.Has(country)
+            ? Weigh(world, country, day, AgendaChanges(world, country, day).ToList(), actions: true, ForeignMoves(world, country, day)) : [];
 
-    /// <summary>Weighs the given policy changes, and the actions if asked; best first.</summary>
-    public static List<Option> Weigh(WorldState world, int country, int day, IReadOnlyList<(Policy Policy, int Level)> changes, bool actions)
+    /// <summary>Weighs the given policy changes and diplomatic steps, and the actions if asked; best first.</summary>
+    public static List<Option> Weigh(WorldState world, int country, int day, IReadOnlyList<(Policy Policy, int Level)> changes, bool actions,
+        IReadOnlyList<Move>? moves = null)
     {
         var pol = world.Politics;
         var options = new List<Option>();
@@ -209,7 +282,7 @@ public sealed class LeaderBrain : ICountryBrain
         // options that only move elites (concessions) share one opinion forecast per cost
         var onlyElites = new Dictionary<(double, double), Outlook>();
         void Weigh(Policy? policy, ActionDef? action, int elite, int level, bool enact, IReadOnlyList<Modifier> changed, double extraCost, double extraGrowth, double belief,
-            bool peopleUnchanged = false)
+            bool peopleUnchanged = false, Move? move = null, double standing = 0, double chance = 1)
         {
             var mods = WithEconomy(world, country, changed, cost + extraCost, growth + extraGrowth, day, horizon, out var eco);
             Outlook after;
@@ -222,7 +295,8 @@ public sealed class LeaderBrain : ICountryBrain
             // personality (§6.12): the populist weighs the public, the thrifty the budget, the bold fears less,
             // the paranoid fears the armed forces most
             // what the leader believes, not what the model says; lessons correct it (§6.12)
-            string subject = policy is not null ? Decisions.Policy(policy.Key) : Decisions.Action(action!.Key, elite);
+            string tag = move is null ? "" : world.Map.Countries[move.Target].Tag;
+            string subject = policy is not null ? Decisions.Policy(policy.Key) : action is not null ? Decisions.Action(action.Key, elite) : $"foreign:{move!.Kind}:{tag}";
             double raw = Misjudgement(leader, subject), learned = world.Memory.Lesson(country, subject, day);
             double misjudged = raw + learned;
             double delta = after.Approval - now.Approval;
@@ -243,9 +317,44 @@ public sealed class LeaderBrain : ICountryBrain
             if (conviction > best) { motive = Motive.Conviction; best = conviction; }
             if (budget > best) { motive = Motive.Budget; best = budget; }
             if (power > best) { motive = Motive.Power; best = power; }
-            if (lesson > best) motive = Motive.Experience;
+            if (lesson > best) { motive = Motive.Experience; best = lesson; }
+            if (standing > best) motive = Motive.Standing;
             options.Add(new Option(policy, action, elite, level, enact, support, belief, budget, power, lesson,
-                support + conviction + budget + power + lesson, motive, misjudged));
+                chance * (support + conviction + budget + power + lesson + standing), motive, misjudged, move, standing, tag));
+        }
+
+        // diplomatic steps (§6.14): the same weighing, plus how other governments will see the country
+        var dip = world.Diplomacy;
+        double StandingOf(int holder) => dip.Definition.Strength(holder) + 20 * dip.Aid(holder, country) / dip.Gdp(country)
+            + (dip.TreatyBetween(TreatyKind.Security, holder, country) is not null ? 0.3 : 0);
+        foreach (var move in moves ?? [])
+        {
+            var plan = Foreign.Plan(world, country, move, day);
+            if (plan.Rejected is not null) continue;
+            double standing = 0;
+            foreach (var (holder, m) in plan.Relations)
+                if (m.Target == country && m.Stat == RelationStat.Opinion) standing += m.Value * m.AverageStrength(day, horizon) * StandingOf(holder);
+            foreach (var (holder, source) in plan.RemoveRelations)
+                foreach (var m in dip.ModifiersOf(holder))
+                    if (m.Source == source && m.Target == country && m.Stat == RelationStat.Opinion)
+                        standing -= m.Value * m.AverageStrength(day, horizon) * StandingOf(holder);
+            int other = move.Kind is MoveKind.Accept or MoveKind.Decline ? dip.FindProposal(move.Id)!.From
+                : move.Kind == MoveKind.Leave ? dip.FindTreaty(move.Id)!.Other(country) : move.Target;
+            double o = dip.Opinion(country, other);
+            double belief = ForeignBelief * move.Kind switch
+            {
+                MoveKind.Support or MoveKind.ProposeTrade or MoveKind.ProposeSecurity or MoveKind.Accept => o,
+                MoveKind.Condemn or MoveKind.Decline => -o,
+                MoveKind.Recall => -o - 0.3,
+                MoveKind.Sanction => -o - 0.4,
+                MoveKind.LiftSanction => o + 0.2,
+                MoveKind.Leave => -o - 0.2,
+                _ => move.Amount > dip.Aid(country, other) ? o : -o,
+            };
+            // an offer counts as much as the other side is likely to accept it
+            double chance = plan.Hypothetical ? Math.Clamp(0.5 + dip.Opinion(other, country), 0.05, 1) : 1;
+            Weigh(null, null, -1, 0, true, plan.PeopleOf(world, country), plan.Cost, plan.Growth, belief, false,
+                move with { Target = other }, StandingWeight * standing, chance);
         }
 
         foreach (var (p, to) in changes)

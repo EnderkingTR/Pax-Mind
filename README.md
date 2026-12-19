@@ -49,15 +49,15 @@ The United States, Russia, the EU and China act from off the map.
 | Elites and the street | Seven kinds of elite (army, security, business, clergy, party, tribes, unions) each have power and loyalty. Loyalty moves with policies, the economy, the leader's support and protests, and the panel says why. People protest when approval is low, an election was bent or a benefit was taken away; fear keeps them home where the press and courts are not free. Powerful, disloyal armed forces may stage a coup, and mass protests can topple a ruler whose forces waver. The odds are shown. A ruler can buy an elite's loyalty or crack down, at a price. |
 | AI leaders | The player picks a country on the map; AI leaders run the rest. Once a month each leader weighs the policies on its agenda, which turns over month by month, by the approval of its winning coalition, which is wide in a democracy and narrow in an autocracy, by its own convictions, by what the policy costs when the budget is tight, and by the risk of losing power. It acts through the same commands as the player, counts the votes before it submits a bill, vetoes bills it dislikes, and its decisions appear in the news with their motive. |
 | Leader personality and memory | Each leader has six traits drawn from the seed: appetite for risk, populism, patience, thrift, paranoia and grudge. They shift how it weighs its options; how it came to power narrows them. Every leader misjudges some decisions. Three months later it looks at the result and learns, and the lesson fades in time. It distrusts coup plotters and elites that grew less loyal despite a concession. No language model is involved. |
-| Interface | The info panel has tabs: Province, Government, People, Opinion, Economy. The policy panel is split by area and has a parliament view. Panels can be closed and reopened from the toolbar. The interface is in Turkish only for now. |
+| Diplomacy | Every country and four great powers (USA, Russia, EU, China) see each other with an opinion and a trust that remember their causes. Important pairs are hand-written, the rest derived from region and ideology. Countries make statements, give or cut aid, impose sanctions, and offer trade and security treaties that the other side must accept. Each step moves approval by how the people see the other side, and aid, trade and sanctions change the economy. The EU acts only by unanimity, so a single member can veto. Great powers follow simple rules of interest; AI leaders weigh steps like policies, plus their standing abroad. |
+| Interface | The info panel has tabs: Province, Government, People, Opinion, Economy, Foreign. The policy panel is split by area and has parliament and diplomacy views. Panels can be closed and reopened from the toolbar. The interface is in Turkish only for now. |
 
 ![Iran selected, government tab open](docs/images/government.png)
 
 Most numbers are drafts and need calibrating against surveys. Not built yet:
 - taxes, monetary policy and trade
 - coalition governments and bargaining
-- diplomacy
-- AI decisions beyond policies and the two domestic actions (diplomacy, alliances)
+- war, bases, mediation, organisations other than the EU, EU accession
 - saving and loading
 
 ## Architecture
@@ -91,7 +91,7 @@ dotnet run --project core/PaxMind.Runner -c Release -- --days 3650 --ai --verify
 
 To run the game, open the `game` folder in Godot, or build it with `dotnet build game/PaxMind.csproj` and run it from the editor. The generated data in `game/assets` is checked in, so you do not need Python to play.
 
-To rebuild the data, see the README in each folder under `tools/` (`mapgen`, `society`, `politics`). Run them in that order.
+To rebuild the data, see the README in each folder under `tools/` (`mapgen`, `society`, `politics`, then `economy` and `diplomacy`). Run them in that order.
 
 ## Data sources
 
@@ -134,6 +134,7 @@ Oyun erken geliştirme aşamasında. İlk harita Balkanlar, Orta Doğu, Mısır 
 - siyasi yapı
 - haftalık kamuoyu
 - 12 alanda 48 politika; meclis, kanun, kararname ve veto
+- diplomasi: dört büyük güç, yardım, yaptırım, anlaşmalar, AB vetosu
 - sekmeli bilgi paneli
 
 Tasarım belgesi: [docs/TASARIM.md](docs/TASARIM.md).

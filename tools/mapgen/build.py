@@ -428,6 +428,14 @@ def main() -> int:
             continue
         country_list.append({"tag": t, "name": "United Kingdom" if t == "GBR" else name, "name_tr": None,
                              "kind": "offmap", "playable": False, "color": OFFMAP_COLOR})
+    # great powers (TASARIM §9.2): one on the map keeps its provinces, the others have none
+    for p in sc.get("powers", []):
+        known = next((cl for cl in country_list if cl["tag"] == p["tag"]), None)
+        if known is not None:
+            known.update({"name": p["name"], "name_tr": p["name_tr"], "kind": "power"})
+        else:
+            country_list.append({"tag": p["tag"], "name": p["name"], "name_tr": p["name_tr"],
+                                 "kind": "power", "playable": False, "color": OFFMAP_COLOR})
 
     # ---- 11. write outputs
     OUT_GAME.mkdir(parents=True, exist_ok=True)

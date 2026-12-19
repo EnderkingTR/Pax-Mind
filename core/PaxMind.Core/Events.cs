@@ -30,6 +30,23 @@ public enum EventKind
     Coup,
     /// <summary>Protests brought the ruler down; Subject is the new government bloc's key, or empty.</summary>
     Revolution,
+    /// <summary>A statement about another country (§6.14). Subject: "support:TAG", "condemn:TAG" or "recall:TAG".</summary>
+    Statement,
+    /// <summary>Aid changed. Subject: "TAG:amount" (billion US$ a year, invariant culture).</summary>
+    AidChanged,
+    /// <summary>Subject: the target's tag.</summary>
+    SanctionImposed,
+    SanctionLifted,
+    /// <summary>An offer of a treaty. Subject: "trade:TAG" or "security:TAG", the country asked.</summary>
+    TreatyProposed,
+    /// <summary>A treaty was signed; Country accepted it. Subject: "kind:TAG" of the side that offered it.</summary>
+    TreatySigned,
+    /// <summary>An offer was refused; Country refused it. Subject: "kind:TAG" of the side that offered it.</summary>
+    TreatyRefused,
+    /// <summary>A country left a treaty. Subject: "kind:TAG" of the partner.</summary>
+    TreatyBroken,
+    /// <summary>An EU member blocked the EU's step; Country is the member. Subject: "sanction:TAG", "trade:TAG" or "security:TAG".</summary>
+    EuVeto,
 }
 
 /// <summary>Why a government did something, as far as the decision maker says. The player gives none.</summary>
@@ -43,6 +60,8 @@ public enum Motive
     Power,
     /// <summary>What the same decision taught the leader before (§6.12).</summary>
     Experience,
+    /// <summary>Standing abroad: how other governments, above all the strong, will see the country (§6.14).</summary>
+    Standing,
 }
 
 /// <summary>Something that happened in a country, for the news line of the interface and for replays.</summary>

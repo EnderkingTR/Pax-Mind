@@ -489,3 +489,27 @@ parts = [
 [dependencies]
 WSB = { owner = "GBR", name = "Akrotiri" }
 ESB = { owner = "GBR", name = "Dhekelia" }
+
+# ---------------------------------------------------------------------------
+# Büyük güçler (TASARIM §9.2): oynanamaz, kendi yapay zekâları var.
+# Haritada toprağı olan (Rusya) illerini korur; ABD, AB ve Çin toprağı olmayan aktörlerdir.
+# ---------------------------------------------------------------------------
+[[powers]]
+tag = "USA"
+name = "United States"
+name_tr = "ABD"
+
+[[powers]]
+tag = "RUS"
+name = "Russia"
+name_tr = "Rusya"
+
+[[powers]]
+tag = "EUU"
+name = "European Union"
+name_tr = "Avrupa Birliği"
+
+[[powers]]
+tag = "CHN"
+name = "China"
+name_tr = "Çin"

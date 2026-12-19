@@ -68,6 +68,7 @@ public sealed class Simulation
             AddSystem(new StabilitySystem());
             AddSystem(new MemorySystem());
             AddSystem(new LegislatureSystem(_options.BlocBills));
+            AddSystem(new DiplomacySystem());
         }
     }
 

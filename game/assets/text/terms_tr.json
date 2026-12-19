@@ -232,6 +232,54 @@
     "bills": {
       "title": "Gündemdeki tasarılar",
       "text": "Yolda olan değişiklikler: görüşülen, oylanmayı bekleyen ya da onay bekleyen. Bir politika hakkında aynı anda tek tasarı olabilir."
+    },
+    "eu": {
+      "title": "Avrupa Birliği",
+      "text": "AB üyeleri ortak pazarda ve ortak savunma maddesine bağlıdır; aralarında ayrı anlaşma gerekmez. AB bir karar alırken her üyenin onayı gerekir: karşı tarafa çok olumsuz ya da (yaptırımda) çok olumlu bakan tek bir üye kararı veto eder. Aday ülkeler üyelik bekler."
+    },
+    "trade_treaty": {
+      "title": "Ticaret anlaşması",
+      "text": "Gümrükleri düşüren karşılıklı anlaşma. İki tarafın da büyümesini artırır; küçük ekonomi büyüğünden daha çok kazanır. İki taraf da kabul etmeli; çekilmek ortağı kızdırır ve herkesin güvenini biraz azaltır."
+    },
+    "security_treaty": {
+      "title": "Güvenlik anlaşması",
+      "text": "Savunma işbirliği ya da ittifak. Taraflar birbirine daha olumlu bakar; büyük güçle yapılırsa ordu memnun olur. Çekilmek ticaret anlaşmasından çok daha pahalıdır: herkes size daha az güvenir."
+    },
+    "aid": {
+      "title": "Dış yardım",
+      "text": "Yıllık milyar dolar olarak. Veren için bütçe yükü, alan için bütçe rahatlığıdır. Alan hükümet ve halkı verene ısınır, ordu ve iş dünyası memnun olur. Yardımı kesmek alanı bir süre kızdırır. Küçük ülkeler GSYİH'lerinin %2'sinden fazlasını veremez."
+    },
+    "sanctions": {
+      "title": "Yaptırım",
+      "text": "Bir ülkeyle ticareti ve finansı kısmak. Hedefin büyümesini düşürür (büyük güçlerinki çok daha sert), iş dünyasını kızdırır; ama hedefin halkı bir süre hükümetinin arkasında toplanır. Uygulayan da biraz kaybeder."
+    },
+    "great_powers": {
+      "title": "Büyük güçler",
+      "text": "ABD, Rusya, Avrupa Birliği ve Çin. Kendi çıkarlarına göre basit kurallarla davranırlar: dostlarına yardım ve anlaşma, düşmanlarına yaptırım. Onların gözündeki yeriniz, hükümetin dış politika kararlarında ağır basar."
+    },
+    "relations": {
+      "title": "İlişkiler",
+      "text": "Hükümetin diğer ülkelere bakışı, −1 (düşmanca) ile +1 (yakın) arası. Başlangıç değerleri bölge, ideoloji yakınlığı ve elle yazılmış tarihsel ilişkilerden gelir; sonrasında açıklamalar, yardım, yaptırım ve anlaşmalarla değişir."
+    },
+    "diplomatic_trust": {
+      "title": "Diplomatik güven",
+      "text": "Karşı tarafın sözünü tutacağına inanç. Anlaşma imzalamak yavaş yavaş artırır, anlaşmadan çekilmek herkesin gözünde düşürür. Düşük güvenle anlaşma teklifleri reddedilir."
+    },
+    "public_view": {
+      "title": "Halkın bakışı",
+      "text": "Halkın o ülkeye bakışı, −1 ile +1 arası, nüfusa göre ortalama. Kimlik grupları farklı bakabilir. Hükümet halkın sevdiği ülkeyle yakınlaşınca onayı artar, kızdığı ülkeyle yakınlaşınca düşer."
+    },
+    "treaty_offer": {
+      "title": "Anlaşma teklifi",
+      "text": "Başka bir ülkenin önerdiği anlaşma. 30 gün içinde yanıtlanmazsa düşer ve reddedilmiş sayılır. Reddedilen taraf bir yıl aynı teklifi yineleyemez."
+    },
+    "statement": {
+      "title": "Diplomatik açıklama",
+      "text": "Destek, kınama ya da büyükelçiyi çağırmak. Karşı tarafın ve onu önemseyen ülkelerin bakışını bir süre değiştirir, halkın görüşüne göre onayı etkiler. Aynı ülke için yılda bir yapılabilir."
+    },
+    "foreign_opinion": {
+      "title": "Bakış",
+      "text": "Bu hükümetin karşı tarafa bakışı, −1 (düşmanca) ile +1 (yakın) arası. \"Onlar\" karşı tarafın bu ülkeye bakışıdır; ikisi farklı olabilir. Altındaki satır en büyük nedenleri gösterir: açıklamaların etkisi zamanla tamamen söner, eylemlerinki kısmen kalır."
     }
   }
 }

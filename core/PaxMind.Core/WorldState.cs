@@ -1,3 +1,4 @@
+using PaxMind.Core.Diplomacy;
 using PaxMind.Core.Economy;
 using PaxMind.Core.Map;
 using PaxMind.Core.Modifiers;
@@ -43,11 +44,15 @@ public sealed class WorldState
     /// <summary>What each leader remembers: grudges and lessons (§6.12).</summary>
     public MemoryTable Memory { get; }
 
+    /// <summary>Relations between countries and great powers: opinions, treaties, aid, sanctions (§6.14).</summary>
+    public DiplomacyTable Diplomacy { get; }
+
     private readonly bool[] _changed;
     private readonly List<int> _changedList = [];
 
     /// <param name="seed">Draws what the data leaves open at game start, such as the leaders' names.</param>
-    public WorldState(MapDefinition map, SocietyDefinition society, PoliticsDefinition politics, EconomyDefinition economy, ulong seed)
+    public WorldState(MapDefinition map, SocietyDefinition society, PoliticsDefinition politics, EconomyDefinition economy,
+        DiplomacyDefinition diplomacy, ulong seed)
     {
         if (!ReferenceEquals(society.Map, map))
             throw new ArgumentException("the society data was loaded for a different map", nameof(society));
@@ -55,6 +60,8 @@ public sealed class WorldState
             throw new ArgumentException("the politics data was loaded for a different map", nameof(politics));
         if (!ReferenceEquals(economy.Map, map))
             throw new ArgumentException("the economy data was loaded for a different map", nameof(economy));
+        if (!ReferenceEquals(diplomacy.Map, map))
+            throw new ArgumentException("the diplomacy data was loaded for a different map", nameof(diplomacy));
         Map = map;
         Provinces = new ProvinceTable(map, this);
         Society = new SocietyTable(society, politics);
@@ -63,6 +70,7 @@ public sealed class WorldState
         Events = new EventLog(map.CountryCount);
         Memory = new MemoryTable(map.CountryCount);
         Economy = new EconomyTable(economy);
+        Diplomacy = new DiplomacyTable(diplomacy, this); // after politics and economy: it reads leaders' views and GDP
         // approval and bloc support start where views and trust put them
         for (int c = 0; c < map.CountryCount; c++) PublicOpinion.Step(this, c, settle: true);
         BlocBills.Seat(this); // the legislature as an election today would fill it (§6.13)
@@ -100,6 +108,7 @@ public sealed class WorldState
         Modifiers.HashInto(ref h);
         Events.HashInto(ref h);
         Memory.HashInto(ref h);
+        Diplomacy.HashInto(ref h);
         return h.Value;
     }
 }

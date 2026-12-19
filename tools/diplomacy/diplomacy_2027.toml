@@ -1,0 +1,655 @@
+# Ülkeler arası ilişkiler, 1 Ocak 2027 (TASARIM.md §6.14).
+# ELLE YAZILMIŞ TASLAK: kullanıcı gözden geçirecek. Değerler 2026 sonuna kadar bilinen
+# genel duruma dayanır; kesin anket ya da veri değildir.
+#
+# Ölçekler:
+#   opinion  -1 (düşman) .. +1 (yakın dost): bir hükümetin öbürüne bakışı
+#   trust     0 (sözüne hiç güvenmez) .. 1 (tam güvenir)
+#   public   -1 .. +1: halkın bir ülkeye ya da güce bakışı
+#
+# Yazılmayan çiftler türetilir: aynı bölge biraz yakınlaştırır, liderlerin ideoloji farkı
+# uzaklaştırır. Yazılmayan halk görüşü, hükümetin görüşünün yarısıdır.
+
+[defaults]
+opinion = 0.0
+trust = 0.35
+region_bonus = 0.1        # aynı bölgedeki iki ülke
+ideology_weight = 0.12    # ideoloji uzaklığı başına (üç eksen, Öklid)
+
+# Ülkelerin bölgeleri: yalnızca türetilen görüş için
+[regions]
+balkans = ["SVN", "HRV", "BIH", "SRB", "MNE", "KOS", "ALB", "MKD", "BGR", "ROU", "GRC", "MDA", "TRN"]
+east_med = ["TUR", "CYP", "CYN", "SYR", "LBN", "ISR", "PSE", "JOR", "EGY"]
+gulf = ["SAU", "KWT", "BHR", "QAT", "ARE", "OMN", "YEM", "SNA", "IRQ", "IRN"]
+
+# ---------------------------------------------------------------------------
+# Büyük güçler (§9.2)
+#   gdp       milyar dolar
+#   strength  0..1 askerî ve siyasi ağırlık
+#   will      0..1 dış meselelerle ilgilenme isteği
+#   budget    yıllık dış yardım bütçesi, milyar dolar (bu haritaya ayrılan)
+#   ideology  [ekonomi (+piyasa), değerler (+ilerici), otorite (+özgürlükçü)]
+#   interests ülke başına 0..1: o ülkenin hangi tarafta durması ne kadar önemli
+# ---------------------------------------------------------------------------
+[powers.USA]
+gdp = 29000
+strength = 1.0
+will = 0.55
+budget = 9.0
+ideology = [0.5, 0.0, 0.4]
+interests = { ISR = 1.0, SAU = 0.8, EGY = 0.7, JOR = 0.7, TUR = 0.7, IRN = 0.9, QAT = 0.6, ARE = 0.6, BHR = 0.5, KWT = 0.5, IRQ = 0.6, SYR = 0.5, GRC = 0.5, ROU = 0.5, KOS = 0.5, LBN = 0.4, CYP = 0.3, OMN = 0.4, BGR = 0.4, SRB = 0.4 }
+
+[powers.RUS]
+gdp = 2100
+strength = 0.7
+will = 0.6
+budget = 1.0
+ideology = [-0.2, -0.5, -0.7]
+interests = { TRN = 1.0, MDA = 0.8, SRB = 0.8, SYR = 0.6, IRN = 0.7, TUR = 0.7, BIH = 0.5, BGR = 0.5, EGY = 0.4, ARE = 0.4, SAU = 0.4, GRC = 0.3, MNE = 0.3, ISR = 0.3, CYP = 0.3, MKD = 0.3, ROU = 0.3 }
+
+[powers.EUU]
+gdp = 19000
+strength = 0.6
+will = 0.5
+budget = 6.0
+ideology = [0.2, 0.5, 0.5]
+interests = { MDA = 0.8, SRB = 0.8, TUR = 0.8, BIH = 0.6, MNE = 0.6, ALB = 0.6, MKD = 0.6, KOS = 0.5, EGY = 0.5, ISR = 0.4, PSE = 0.4, LBN = 0.4, JOR = 0.4, SYR = 0.4, IRN = 0.4, CYN = 0.3, TRN = 0.3 }
+
+[powers.CHN]
+gdp = 18700
+strength = 0.6
+will = 0.35
+budget = 2.0
+ideology = [-0.3, -0.2, -0.8]
+interests = { IRN = 0.7, SAU = 0.7, ARE = 0.6, EGY = 0.5, SRB = 0.5, IRQ = 0.5, TUR = 0.4, QAT = 0.4, OMN = 0.3, HRV = 0.2, GRC = 0.3 }
+
+# Haritadaki ülkelerin askerî ve siyasi ağırlığı (0..1); yazılmayanlar 0,1
+[strength]
+TUR = 0.45
+IRN = 0.4
+ISR = 0.45
+SAU = 0.35
+EGY = 0.3
+ARE = 0.25
+GRC = 0.2
+ROU = 0.15
+SRB = 0.12
+IRQ = 0.15
+QAT = 0.15
+SYR = 0.08
+SNA = 0.1
+
+# Avrupa Birliği: üyeler ve adaylar. AB'nin bir ülkeyle anlaşması ya da ona yaptırımı oybirliği
+# ister: o ülkeye bakışı çok kötü olan bir üye engeller.
+[eu]
+members = ["SVN", "HRV", "ROU", "BGR", "GRC", "CYP"]
+candidates = ["SRB", "MNE", "ALB", "MKD", "BIH", "MDA", "TUR"]
+veto_below = -0.35
+
+# ---------------------------------------------------------------------------
+# Hükümetlerin birbirine bakışı. "A-B" iki yönde aynı; "A>B" yalnızca A'nın B'ye bakışı.
+# ---------------------------------------------------------------------------
+[relations]
+# büyük güçler arası
+"USA-RUS" = { opinion = -0.6, trust = 0.1 }
+"USA-CHN" = { opinion = -0.4, trust = 0.2 }
+"USA-EUU" = { opinion = 0.4, trust = 0.55 }
+"EUU-RUS" = { opinion = -0.7, trust = 0.05 }
+"EUU-CHN" = { opinion = -0.1, trust = 0.3 }
+"RUS-CHN" = { opinion = 0.5, trust = 0.45 }
+
+# ABD
+"USA-ISR" = { opinion = 0.8, trust = 0.7 }
+"USA-SAU" = { opinion = 0.5, trust = 0.5 }
+"USA-ARE" = { opinion = 0.5, trust = 0.5 }
+"USA-QAT" = { opinion = 0.5, trust = 0.5 }
+"USA-BHR" = { opinion = 0.5, trust = 0.55 }
+"USA-KWT" = { opinion = 0.5, trust = 0.55 }
+"USA-JOR" = { opinion = 0.6, trust = 0.6 }
+"USA-EGY" = { opinion = 0.35, trust = 0.45 }
+"USA-TUR" = { opinion = 0.15, trust = 0.3 }
+"USA-GRC" = { opinion = 0.5, trust = 0.6 }
+"USA-CYP" = { opinion = 0.35, trust = 0.5 }
+"USA-ROU" = { opinion = 0.55, trust = 0.6 }
+"USA-BGR" = { opinion = 0.45, trust = 0.55 }
+"USA-KOS" = { opinion = 0.6, trust = 0.55 }
+"USA-ALB" = { opinion = 0.5, trust = 0.55 }
+"USA-IRN" = { opinion = -0.8, trust = 0.05 }
+"USA-SNA" = { opinion = -0.8, trust = 0.0 }
+"USA-SYR" = { opinion = 0.0, trust = 0.2 }
+"USA-IRQ" = { opinion = 0.15, trust = 0.3 }
+"USA-SRB" = { opinion = 0.0, trust = 0.3 }
+"USA-PSE" = { opinion = -0.1, trust = 0.25 }
+"PSE>USA" = { opinion = -0.5, trust = 0.1 }
+"USA-LBN" = { opinion = 0.15, trust = 0.3 }
+"USA-OMN" = { opinion = 0.4, trust = 0.5 }
+
+# Rusya
+"RUS-SRB" = { opinion = 0.55, trust = 0.5 }
+"RUS-TRN" = { opinion = 0.8, trust = 0.7 }
+"RUS-MDA" = { opinion = -0.4, trust = 0.1 }
+"RUS-IRN" = { opinion = 0.5, trust = 0.4 }
+"RUS-TUR" = { opinion = 0.15, trust = 0.3 }
+"RUS-SYR" = { opinion = -0.05, trust = 0.2 }
+"RUS-ARE" = { opinion = 0.3, trust = 0.4 }
+"RUS-SAU" = { opinion = 0.25, trust = 0.35 }
+"RUS-EGY" = { opinion = 0.25, trust = 0.35 }
+"RUS-ROU" = { opinion = -0.4, trust = 0.1 }
+"RUS-BGR" = { opinion = -0.1, trust = 0.2 }
+"RUS-GRC" = { opinion = -0.2, trust = 0.2 }
+"RUS-CYP" = { opinion = -0.1, trust = 0.25 }
+"RUS-HRV" = { opinion = -0.3, trust = 0.15 }
+"RUS-SVN" = { opinion = -0.3, trust = 0.15 }
+"RUS-MNE" = { opinion = -0.3, trust = 0.15 }
+"RUS-KOS" = { opinion = -0.6, trust = 0.05 }
+"RUS-ISR" = { opinion = 0.0, trust = 0.3 }
+"RUS-ALB" = { opinion = -0.3, trust = 0.15 }
+"RUS-MKD" = { opinion = -0.2, trust = 0.15 }
+"RUS-BIH" = { opinion = 0.0, trust = 0.2 }
+
+# AB
+"EUU-MDA" = { opinion = 0.6, trust = 0.55 }
+"EUU-SRB" = { opinion = 0.05, trust = 0.3 }
+"EUU-TUR" = { opinion = 0.05, trust = 0.3 }
+"EUU-MNE" = { opinion = 0.5, trust = 0.5 }
+"EUU-ALB" = { opinion = 0.45, trust = 0.5 }
+"EUU-MKD" = { opinion = 0.4, trust = 0.45 }
+"EUU-BIH" = { opinion = 0.25, trust = 0.35 }
+"EUU-KOS" = { opinion = 0.35, trust = 0.4 }
+"EUU-EGY" = { opinion = 0.3, trust = 0.35 }
+"EUU-ISR" = { opinion = 0.0, trust = 0.35 }
+"EUU-PSE" = { opinion = 0.3, trust = 0.35 }
+"EUU-IRN" = { opinion = -0.5, trust = 0.1 }
+"EUU-TRN" = { opinion = -0.4, trust = 0.1 }
+"EUU-CYN" = { opinion = -0.2, trust = 0.2 }
+"EUU-SVN" = { opinion = 0.7, trust = 0.75 }
+"EUU-HRV" = { opinion = 0.7, trust = 0.7 }
+"EUU-ROU" = { opinion = 0.7, trust = 0.7 }
+"EUU-BGR" = { opinion = 0.65, trust = 0.65 }
+"EUU-GRC" = { opinion = 0.65, trust = 0.65 }
+"EUU-CYP" = { opinion = 0.65, trust = 0.65 }
+
+# Çin
+"CHN-IRN" = { opinion = 0.45, trust = 0.4 }
+"CHN-SAU" = { opinion = 0.4, trust = 0.4 }
+"CHN-ARE" = { opinion = 0.4, trust = 0.4 }
+"CHN-EGY" = { opinion = 0.35, trust = 0.4 }
+"CHN-SRB" = { opinion = 0.5, trust = 0.5 }
+"CHN-IRQ" = { opinion = 0.3, trust = 0.35 }
+"CHN-QAT" = { opinion = 0.3, trust = 0.35 }
+"CHN-ISR" = { opinion = 0.0, trust = 0.3 }
+"CHN-TUR" = { opinion = 0.15, trust = 0.3 }
+"CHN-KOS" = { opinion = -0.3, trust = 0.15 }
+
+# bölge içi
+"TUR-GRC" = { opinion = -0.15, trust = 0.25 }
+"TUR-CYP" = { opinion = -0.5, trust = 0.1 }
+"TUR-CYN" = { opinion = 0.85, trust = 0.75 }
+"GRC-CYP" = { opinion = 0.85, trust = 0.8 }
+"GRC-CYN" = { opinion = -0.5, trust = 0.1 }
+"CYP-CYN" = { opinion = -0.4, trust = 0.15 }
+"TUR-ISR" = { opinion = -0.6, trust = 0.1 }
+"TUR-SYR" = { opinion = 0.55, trust = 0.45 }
+"TUR-QAT" = { opinion = 0.65, trust = 0.6 }
+"TUR-IRN" = { opinion = -0.1, trust = 0.25 }
+"TUR-IRQ" = { opinion = 0.15, trust = 0.3 }
+"TUR-SAU" = { opinion = 0.25, trust = 0.35 }
+"TUR-ARE" = { opinion = 0.2, trust = 0.3 }
+"TUR-EGY" = { opinion = 0.2, trust = 0.3 }
+"TUR-ALB" = { opinion = 0.45, trust = 0.45 }
+"TUR-KOS" = { opinion = 0.45, trust = 0.45 }
+"TUR-BIH" = { opinion = 0.4, trust = 0.45 }
+"TUR-SRB" = { opinion = 0.15, trust = 0.35 }
+"TUR-BGR" = { opinion = 0.15, trust = 0.35 }
+"TUR-ROU" = { opinion = 0.25, trust = 0.4 }
+"TUR-PSE" = { opinion = 0.6, trust = 0.4 }
+"TUR-LBN" = { opinion = 0.1, trust = 0.3 }
+"TUR-MDA" = { opinion = 0.2, trust = 0.35 }
+"ISR-IRN" = { opinion = -0.95, trust = 0.0 }
+"ISR-SNA" = { opinion = -0.9, trust = 0.0 }
+"ISR-PSE" = { opinion = -0.6, trust = 0.05 }
+"ISR-LBN" = { opinion = -0.5, trust = 0.05 }
+"ISR-SYR" = { opinion = -0.3, trust = 0.1 }
+"ISR-EGY" = { opinion = 0.05, trust = 0.35 }
+"EGY>ISR" = { opinion = -0.15, trust = 0.3 }
+"ISR-JOR" = { opinion = 0.0, trust = 0.35 }
+"JOR>ISR" = { opinion = -0.3, trust = 0.25 }
+"ISR-ARE" = { opinion = 0.3, trust = 0.35 }
+"ARE>ISR" = { opinion = 0.05, trust = 0.3 }
+"ISR-BHR" = { opinion = 0.2, trust = 0.3 }
+"BHR>ISR" = { opinion = 0.0, trust = 0.3 }
+"ISR-SAU" = { opinion = 0.1, trust = 0.2 }
+"SAU>ISR" = { opinion = -0.25, trust = 0.15 }
+"ISR-QAT" = { opinion = -0.3, trust = 0.15 }
+"ISR-GRC" = { opinion = 0.45, trust = 0.5 }
+"ISR-CYP" = { opinion = 0.45, trust = 0.5 }
+"IRN-SAU" = { opinion = -0.3, trust = 0.15 }
+"IRN-ARE" = { opinion = -0.25, trust = 0.2 }
+"IRN-BHR" = { opinion = -0.5, trust = 0.1 }
+"IRN-IRQ" = { opinion = 0.45, trust = 0.4 }
+"IRN-SNA" = { opinion = 0.7, trust = 0.55 }
+"IRN-LBN" = { opinion = 0.3, trust = 0.35 }
+"IRN-SYR" = { opinion = -0.4, trust = 0.1 }
+"IRN-QAT" = { opinion = 0.3, trust = 0.4 }
+"IRN-OMN" = { opinion = 0.35, trust = 0.45 }
+"IRN-KWT" = { opinion = -0.1, trust = 0.25 }
+"IRN-JOR" = { opinion = -0.2, trust = 0.2 }
+"IRN-EGY" = { opinion = -0.1, trust = 0.25 }
+"SAU-ARE" = { opinion = 0.5, trust = 0.45 }
+"SAU-BHR" = { opinion = 0.8, trust = 0.7 }
+"SAU-KWT" = { opinion = 0.6, trust = 0.6 }
+"SAU-QAT" = { opinion = 0.3, trust = 0.35 }
+"SAU-OMN" = { opinion = 0.45, trust = 0.5 }
+"SAU-EGY" = { opinion = 0.55, trust = 0.5 }
+"SAU-JOR" = { opinion = 0.5, trust = 0.5 }
+"SAU-YEM" = { opinion = 0.6, trust = 0.4 }
+"SAU-SNA" = { opinion = -0.6, trust = 0.1 }
+"SAU-SYR" = { opinion = 0.45, trust = 0.35 }
+"SAU-IRQ" = { opinion = 0.1, trust = 0.3 }
+"SAU-LBN" = { opinion = 0.0, trust = 0.25 }
+"ARE-QAT" = { opinion = 0.2, trust = 0.3 }
+"ARE-EGY" = { opinion = 0.6, trust = 0.55 }
+"ARE-YEM" = { opinion = 0.3, trust = 0.3 }
+"ARE-SNA" = { opinion = -0.6, trust = 0.1 }
+"ARE-BHR" = { opinion = 0.6, trust = 0.6 }
+"QAT-EGY" = { opinion = 0.15, trust = 0.3 }
+"QAT-SYR" = { opinion = 0.55, trust = 0.45 }
+"QAT-PSE" = { opinion = 0.4, trust = 0.4 }
+"EGY-JOR" = { opinion = 0.55, trust = 0.55 }
+"EGY-PSE" = { opinion = 0.35, trust = 0.35 }
+"EGY-SNA" = { opinion = -0.4, trust = 0.1 }
+"JOR-PSE" = { opinion = 0.5, trust = 0.4 }
+"JOR-SYR" = { opinion = 0.3, trust = 0.35 }
+"JOR-IRQ" = { opinion = 0.35, trust = 0.4 }
+"IRQ-SYR" = { opinion = 0.0, trust = 0.25 }
+"IRQ-KWT" = { opinion = 0.2, trust = 0.3 }
+"LBN-SYR" = { opinion = 0.1, trust = 0.25 }
+"YEM-SNA" = { opinion = -0.8, trust = 0.0 }
+"YEM-OMN" = { opinion = 0.3, trust = 0.4 }
+"SNA-OMN" = { opinion = 0.3, trust = 0.35 }
+"SNA-PSE" = { opinion = 0.6, trust = 0.3 }
+
+# Balkanlar
+"SRB-KOS" = { opinion = -0.8, trust = 0.05 }
+"SRB-BIH" = { opinion = 0.0, trust = 0.25 }
+"SRB-HRV" = { opinion = -0.3, trust = 0.2 }
+"SRB-MNE" = { opinion = 0.1, trust = 0.35 }
+"SRB-ALB" = { opinion = -0.3, trust = 0.2 }
+"SRB-MKD" = { opinion = 0.3, trust = 0.4 }
+"ALB-KOS" = { opinion = 0.85, trust = 0.75 }
+"KOS-MNE" = { opinion = 0.2, trust = 0.35 }
+"KOS-MKD" = { opinion = 0.3, trust = 0.4 }
+"ALB-MKD" = { opinion = 0.3, trust = 0.4 }
+"ALB-GRC" = { opinion = 0.1, trust = 0.35 }
+"MKD-BGR" = { opinion = -0.3, trust = 0.2 }
+"MKD-GRC" = { opinion = 0.15, trust = 0.4 }
+"HRV-BIH" = { opinion = 0.1, trust = 0.35 }
+"HRV-SVN" = { opinion = 0.3, trust = 0.5 }
+"BGR-GRC" = { opinion = 0.4, trust = 0.5 }
+"BGR-ROU" = { opinion = 0.4, trust = 0.5 }
+"ROU-MDA" = { opinion = 0.8, trust = 0.7 }
+"MDA-TRN" = { opinion = -0.5, trust = 0.1 }
+"TRN>MDA" = { opinion = -0.4, trust = 0.1 }
+"ROU-TRN" = { opinion = -0.4, trust = 0.1 }
+"CYP-EGY" = { opinion = 0.45, trust = 0.5 }
+"GRC-EGY" = { opinion = 0.45, trust = 0.5 }
+
+# ---------------------------------------------------------------------------
+# 2027 başında yürürlükte olanlar. Başlangıç durumu ekonomiye zaten işlemiştir;
+# etkiler buna göre değil, değişikliğe göre hesaplanır.
+# ---------------------------------------------------------------------------
+[start]
+# kind: "trade" (ticaret anlaşması, gümrük birliği) ya da "security" (güvenlik işbirliği, savunma anlaşması)
+treaties = [
+  { kind = "security", between = ["USA", "ISR"] },
+  { kind = "security", between = ["USA", "SAU"] },
+  { kind = "security", between = ["USA", "QAT"] },
+  { kind = "security", between = ["USA", "BHR"] },
+  { kind = "security", between = ["USA", "KWT"] },
+  { kind = "security", between = ["USA", "ARE"] },
+  { kind = "security", between = ["USA", "JOR"] },
+  { kind = "security", between = ["USA", "EGY"] },
+  { kind = "security", between = ["USA", "TUR"] },   # NATO
+  { kind = "security", between = ["USA", "GRC"] },   # NATO
+  { kind = "security", between = ["USA", "ROU"] },   # NATO
+  { kind = "security", between = ["USA", "BGR"] },   # NATO
+  { kind = "security", between = ["USA", "ALB"] },   # NATO
+  { kind = "security", between = ["USA", "HRV"] },   # NATO
+  { kind = "security", between = ["USA", "SVN"] },   # NATO
+  { kind = "security", between = ["USA", "MNE"] },   # NATO
+  { kind = "security", between = ["USA", "MKD"] },   # NATO
+  { kind = "security", between = ["USA", "KOS"] },
+  { kind = "security", between = ["RUS", "TRN"] },
+  { kind = "security", between = ["RUS", "IRN"] },
+  { kind = "security", between = ["TUR", "CYN"] },
+  { kind = "security", between = ["TUR", "QAT"] },
+  { kind = "security", between = ["TUR", "SYR"] },
+  { kind = "security", between = ["TUR", "ALB"] },
+  { kind = "security", between = ["GRC", "CYP"] },
+  { kind = "security", between = ["SAU", "BHR"] },
+  { kind = "security", between = ["SAU", "ARE"] },
+  { kind = "security", between = ["IRN", "SNA"] },
+  { kind = "trade", between = ["EUU", "TUR"] },      # gümrük birliği
+  { kind = "trade", between = ["EUU", "SRB"] },
+  { kind = "trade", between = ["EUU", "MNE"] },
+  { kind = "trade", between = ["EUU", "ALB"] },
+  { kind = "trade", between = ["EUU", "MKD"] },
+  { kind = "trade", between = ["EUU", "BIH"] },
+  { kind = "trade", between = ["EUU", "KOS"] },
+  { kind = "trade", between = ["EUU", "MDA"] },
+  { kind = "trade", between = ["EUU", "EGY"] },
+  { kind = "trade", between = ["EUU", "ISR"] },
+  { kind = "trade", between = ["EUU", "JOR"] },
+  { kind = "trade", between = ["EUU", "LBN"] },
+  { kind = "trade", between = ["USA", "ISR"] },
+  { kind = "trade", between = ["USA", "JOR"] },
+  { kind = "trade", between = ["USA", "BHR"] },
+  { kind = "trade", between = ["USA", "OMN"] },
+  { kind = "trade", between = ["TUR", "ISR"] },      # askıya alındı ama metin yürürlükte; oyun içinde bozulabilir
+  { kind = "trade", between = ["TUR", "EGY"] },
+  { kind = "trade", between = ["TUR", "JOR"] },
+  { kind = "trade", between = ["TUR", "ARE"] },
+  { kind = "trade", between = ["TUR", "SRB"] },
+  { kind = "trade", between = ["TUR", "BIH"] },
+  { kind = "trade", between = ["TUR", "ALB"] },
+  { kind = "trade", between = ["TUR", "KOS"] },
+  { kind = "trade", between = ["TUR", "MKD"] },
+  { kind = "trade", between = ["TUR", "MNE"] },
+  { kind = "trade", between = ["TUR", "MDA"] },
+  { kind = "trade", between = ["ARE", "ISR"] },
+  { kind = "trade", between = ["CHN", "SRB"] },
+  { kind = "trade", between = ["RUS", "SRB"] },
+]
+
+# Yıllık yardım, milyar dolar (askerî ve ekonomik birlikte)
+aid = [
+  { from = "USA", to = "ISR", amount = 3.8 },
+  { from = "USA", to = "EGY", amount = 1.4 },
+  { from = "USA", to = "JOR", amount = 1.5 },
+  { from = "USA", to = "LBN", amount = 0.2 },
+  { from = "USA", to = "IRQ", amount = 0.3 },
+  { from = "EUU", to = "EGY", amount = 1.5 },
+  { from = "EUU", to = "MDA", amount = 0.5 },
+  { from = "EUU", to = "JOR", amount = 0.4 },
+  { from = "EUU", to = "PSE", amount = 0.5 },
+  { from = "EUU", to = "SRB", amount = 0.2 },
+  { from = "EUU", to = "BIH", amount = 0.15 },
+  { from = "EUU", to = "SYR", amount = 0.3 },
+  { from = "EUU", to = "LBN", amount = 0.2 },
+  { from = "RUS", to = "TRN", amount = 0.3 },
+  { from = "TUR", to = "CYN", amount = 0.6 },
+  { from = "SAU", to = "EGY", amount = 1.0 },
+  { from = "SAU", to = "YEM", amount = 1.0 },
+  { from = "ARE", to = "EGY", amount = 1.0 },
+  { from = "QAT", to = "SYR", amount = 0.3 },
+  { from = "IRN", to = "SNA", amount = 0.3 },
+]
+
+# Yaptırımlar: kimden kime
+sanctions = [
+  { from = "USA", to = "IRN" },
+  { from = "EUU", to = "IRN" },
+  { from = "USA", to = "RUS" },
+  { from = "EUU", to = "RUS" },
+  { from = "USA", to = "SNA" },
+  { from = "EUU", to = "SNA" },
+]
+
+# ---------------------------------------------------------------------------
+# Halkın dış ülkelere ve güçlere bakışı. Ülke düzeyi, sonra kimlik grubuna göre istisna.
+# ---------------------------------------------------------------------------
+[public.TUR]
+USA = -0.45
+RUS = -0.15
+EUU = -0.1
+CHN = -0.2
+ISR = -0.8
+GRC = -0.35
+CYN = 0.6
+QAT = 0.2
+IRN = -0.3
+SYR = 0.0
+[public.TUR.kurd]
+USA = 0.1
+SYR = -0.3
+[public.TUR.syrian]
+SYR = 0.4
+
+[public.GRC]
+TUR = -0.6
+USA = 0.1
+RUS = -0.05
+EUU = 0.2
+CYP = 0.8
+CYN = -0.6
+ISR = 0.0
+[public.GRC.thrace_minority]
+TUR = 0.5
+
+[public.CYP]
+TUR = -0.75
+CYN = -0.4
+GRC = 0.8
+RUS = 0.0
+USA = 0.0
+EUU = 0.35
+
+[public.CYN]
+TUR = 0.6
+CYP = -0.3
+GRC = -0.4
+EUU = 0.0
+
+[public.SRB]
+RUS = 0.6
+CHN = 0.5
+USA = -0.4
+EUU = 0.0
+KOS = -0.85
+HRV = -0.35
+ALB = -0.4
+TUR = 0.1
+[public.SRB.albanian]
+KOS = 0.7
+RUS = -0.3
+USA = 0.4
+[public.SRB.bosniak]
+TUR = 0.5
+RUS = -0.1
+
+[public.KOS]
+USA = 0.85
+SRB = -0.7
+ALB = 0.8
+RUS = -0.7
+EUU = 0.4
+TUR = 0.5
+[public.KOS.serb]
+USA = -0.4
+SRB = 0.8
+ALB = -0.4
+RUS = 0.6
+EUU = -0.1
+TUR = 0.0
+
+[public.BIH]
+TUR = 0.3
+RUS = 0.0
+USA = 0.1
+EUU = 0.3
+SRB = 0.0
+[public.BIH.bosniak]
+TUR = 0.7
+RUS = -0.4
+USA = 0.4
+SRB = -0.5
+[public.BIH.serb]
+TUR = -0.3
+RUS = 0.7
+USA = -0.4
+SRB = 0.8
+[public.BIH.croat]
+TUR = -0.2
+HRV = 0.8
+EUU = 0.4
+
+[public.MDA]
+RUS = -0.1
+EUU = 0.4
+ROU = 0.5
+TRN = -0.2
+USA = 0.1
+[public.MDA.gagauz]
+RUS = 0.6
+EUU = -0.3
+ROU = -0.2
+TUR = 0.6
+[public.MDA.russian_speaking]
+RUS = 0.5
+EUU = -0.2
+
+[public.ROU]
+RUS = -0.6
+USA = 0.6
+EUU = 0.4
+MDA = 0.6
+
+[public.BGR]
+RUS = 0.1
+USA = 0.2
+EUU = 0.3
+MKD = -0.3
+TUR = -0.1
+[public.BGR.turk]
+TUR = 0.6
+
+[public.ISR]
+USA = 0.7
+IRN = -0.9
+TUR = -0.5
+EUU = -0.1
+RUS = -0.2
+PSE = -0.6
+[public.ISR.arab]
+USA = -0.4
+PSE = 0.6
+TUR = 0.3
+IRN = -0.2
+
+[public.EGY]
+USA = -0.4
+ISR = -0.75
+RUS = 0.15
+CHN = 0.2
+SAU = 0.2
+TUR = 0.15
+PSE = 0.6
+EUU = 0.0
+
+[public.JOR]
+USA = -0.3
+ISR = -0.8
+PSE = 0.6
+SAU = 0.2
+IRN = -0.3
+
+[public.IRN]
+USA = -0.4
+ISR = -0.6
+RUS = -0.1
+CHN = 0.0
+SAU = -0.3
+EUU = 0.0
+TUR = 0.0
+
+[public.IRQ]
+USA = -0.3
+IRN = 0.0
+TUR = -0.1
+SAU = 0.0
+[public.IRQ.shia_arab]
+IRN = 0.3
+USA = -0.4
+[public.IRQ.sunni_arab]
+IRN = -0.5
+SAU = 0.4
+TUR = 0.2
+[public.IRQ.kurd]
+USA = 0.5
+IRN = -0.2
+TUR = -0.2
+
+[public.LBN]
+USA = -0.1
+IRN = 0.0
+ISR = -0.85
+SAU = 0.2
+SYR = -0.2
+[public.LBN.shia]
+IRN = 0.6
+USA = -0.6
+SAU = -0.3
+[public.LBN.sunni]
+IRN = -0.5
+SAU = 0.5
+TUR = 0.4
+[public.LBN.christian]
+USA = 0.3
+EUU = 0.5
+IRN = -0.5
+
+[public.SYR]
+TUR = 0.3
+RUS = -0.4
+IRN = -0.6
+ISR = -0.7
+USA = -0.1
+SAU = 0.4
+QAT = 0.5
+[public.SYR.alawite]
+TUR = -0.4
+RUS = 0.3
+IRN = 0.0
+[public.SYR.kurd]
+TUR = -0.6
+USA = 0.4
+[public.SYR.druze]
+ISR = 0.0
+TUR = -0.2
+
+[public.SAU]
+USA = 0.1
+IRN = -0.6
+ISR = -0.6
+CHN = 0.3
+TUR = 0.1
+[public.SAU.shia_citizen]
+IRN = 0.1
+
+[public.BHR]
+IRN = -0.3
+USA = 0.1
+SAU = 0.4
+[public.BHR.shia_citizen]
+IRN = 0.3
+SAU = -0.3
+USA = -0.3
+ISR = -0.8
+[public.BHR.sunni_citizen]
+IRN = -0.7
+SAU = 0.7
+
+[public.PSE]
+ISR = -0.95
+USA = -0.7
+TUR = 0.5
+QAT = 0.5
+EGY = 0.1
+EUU = 0.1
+IRN = 0.0
+
+[public.SNA]
+USA = -0.9
+ISR = -0.95
+SAU = -0.6
+IRN = 0.5

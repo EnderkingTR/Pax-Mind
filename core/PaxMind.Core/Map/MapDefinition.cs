@@ -9,6 +9,7 @@ public enum CountryKind
     State,      // recognised state
     DeFacto,    // unrecognised de facto state (Northern Cyprus, Transnistria, Sanaa Authority...)
     OffMap,     // shown on the map for context, not simulated
+    Power,      // a great power (§9.2): not playable, acts through diplomacy; may have no provinces
 }
 
 public enum PowerCenterLevel
@@ -114,6 +115,7 @@ public sealed class MapDefinition
                 "state" => CountryKind.State,
                 "defacto" => CountryKind.DeFacto,
                 "offmap" => CountryKind.OffMap,
+                "power" => CountryKind.Power,
                 _ => throw new InvalidDataException($"country {c.Tag}: unknown kind '{c.Kind}'"),
             };
             countries.Add(new CountryDef(countries.Count, c.Tag, c.Name, c.NameTr, kind, c.Playable, c.Color));

@@ -513,7 +513,7 @@ Amaç, bir politikanın her ülkede o ülkenin gerçek karar yoluyla değişmesi
 
 **Kurumlar** (`tools/politics/institutions_2027.toml`): her ülkenin meclisi (adı, sandalye sayısı, seçim sistemi, baraj, yetkisi, görüşme süresi), varsa yürütme vetosu (meclisin aşmak için gereken payı) ve varsa denetim kurulu (görüşleriyle). Meclisin yetkisi üç türlüdür:
 - **Tam** (22 ülke): kanun gerektiren politika meclise tasarı olarak gider; görüşülür, sonra oylanır.
-- **Danışma** (7 ülke: Suudi Arabistan, Katar, BAE, Umman, Bahreyn, Suriye, Somaliland): meclis görüşür, engelleyemez.
+- **Danışma** (7 ülke: Suudi Arabistan, Katar, BAE, Umman, Bahreyn, Suriye, Sana yönetimi): meclis görüşür, engelleyemez.
 - **Yok** (Filistin, Yemen, Kuveyt): her şey kararnameyle.
 
 Politikanın `law` alanı kanun mu kararname mi gerektiğini söyler. Kararname 7 günde yürürlüğe girer. Bloğu tek olan bir ülkede tam yetkili meclis danışmaya düşer.
@@ -534,6 +534,31 @@ Politikanın `law` alanı kanun mu kararname mi gerektiğini söyler. Kararname 
 **Arayüz:** Paneller kapatılabilir; üstteki çubuktan (Bilgi, Politika, Haber) ya da B, P, H tuşlarıyla yeniden açılır. Boyut ve yer değiştirme sanat tasarımıyla gelecek. Politika paneli alanlara ayrıldı; her politika seviyeleriyle, maliyetiyle ve karar yoluyla (kanun, danışma, kararname) görünür; oyuncu bir seviyeye tıklayarak önerir. "Meclis" görünümü sandalyeleri, vetoyu, kurulu, mahkemeleri, gündemdeki tasarıları ve son oylamaları gösterir; oyuncu onay bekleyen kanunu buradan veto eder. Haberler tasarıları, oylamaları, vetoları ve iptalleri yazar.
 
 **İlk on yılda:** AI liderler 10 yılda ~560 politika değişikliği yapıyor (önceki 6 politikalı sürümde birkaç düzine). Hükümetler çoğunluğunu koruduğu için muhalefet teklifleri az. Mahkemeler birkaç değişikliği iptal ediyor. Ortalama tick 1,2–1,5 ms (makine meşguldü; AI payı ~1 ms). Simülasyon deterministik.
+
+### 6.14 Diplomasi ve dış güçler (kesinleşti ve ilk sürümü uygulandı, 2026-12-19; ilişkiler ve sayılar taslak)
+
+Amaç, ülkelerin birbirine ve büyük güçlere karşı davranması ve bunun iç siyasete yansıması. Savaş yok; askerî güç şimdilik yalnızca bir sayı. Kullanıcı dört konuda da önerilen seçeneği seçti.
+
+**Aktörler:** Haritadaki 32 oynanabilir ülke ve dört büyük güç (ABD, Rusya, AB, Çin; §9.2). Haritada `power` türüyle yer alırlar; Rusya illerini korur, diğerlerinin ili yok.
+
+**İlişkiler** (`tools/diplomacy/diplomacy_2027.toml` → `game/assets/diplomacy/diplomacy.json`, çekirdekte `Diplomacy/`): Her yönlü çiftin bir **bakışı** (−1 düşmanca, +1 yakın) ve bir **güveni** (0–1) var. Önemli çiftler elle yazılır, iki yönlü ya da tek yönlü; geri kalanı türetilir: aynı bölgeden olmak artı, ideoloji uzaklığı eksi. Değişiklikler kaynağıyla `RelationModifier` olarak kaydedilir, söner ya da kalıcı bir pay bırakır; bu hafızadır ve arayüz nedenini gösterir. Her kimlik grubunun da yabancı aktörlere bir **bakışı** var (elle yazılmamışsa hükümetin bakışının yarısı).
+
+**Araçlar** (`ForeignMove` komutu, kurallar `Foreign.Plan` içinde; oyuncu ve AI için aynı):
+- **Açıklama:** destek, kınama, büyükelçiyi çağırmak. Karşı tarafın ve onu önemseyen ülkelerin bakışını bir süre değiştirir; etkisi tamamen söner. Aynı ülke için yılda bir.
+- **Yardım:** yıllık tutar. Veren için bütçe yükü, alan için rahatlık; alan ısınır, ordusu ve iş dünyası memnun olur. Kesmek bir süre kızdırır. Küçük ülkeler GSYİH'nin %2'sinden fazlasını veremez; büyük güçlerin bir yardım bütçesi var.
+- **Yaptırım:** hedefin büyümesini düşürür (büyük gücünkü çok daha sert), iş dünyasını kızdırır, ama halk bir süre hükümetin arkasında toplanır. Uygulayan da biraz kaybeder.
+- **Anlaşmalar:** ticaret ve güvenlik. Karşı taraf kabul etmeli; teklif 30 gün bekler, yanıtsız kalırsa düşer. Reddedilen bir yıl aynı teklifi yineleyemez; bir ülke yılda bir teklif verebilir. Ticaret büyümeyi artırır (küçük ekonomi daha çok kazanır); güvenlik bakışı ve büyük güçle yapılırsa ordunun sadakatini artırır. Çekilmek ortağı kızdırır ve herkesin güvenini azaltır, güvenlik anlaşmasında daha çok.
+- **AB:** üyeler ortak pazarda ve savunma maddesinde olduğundan aralarında ayrı anlaşma yapmaz. AB'nin her adımı oybirliği ister: karşı tarafa çok olumsuz bakan bir üye anlaşmayı, çok olumlu bakan bir üye yaptırımı veto eder. Veto haber olur.
+
+**İç siyasete etkisi:** Her adımın halkta karşılığı var: halkın sevdiği ülkeye destek onayı artırır, sevmediğine yakınlaşmak düşürür (kimlik grubuna göre). Yardım, yaptırım ve anlaşmalar ekonomiye başlangıca göre fark olarak girer (`EconomyModel.PolicyEffects`), bütçeyi ve büyümeyi değiştirir.
+
+**AI lider** (`LeaderBrain`): Ayda 2 aktörlük dönen bir dış gündeme bakar: büyük güçler, kendi bölgesi, bağı olan ve hakkında güçlü düşündüğü ülkeler. Adımları politikalarla aynı ölçüyle tartar (koalisyonun onayı, bütçe, güç, inanç) ve bir de **dış itibar** ekler: diğer hükümetlerin bakışındaki değişim, güçlerine, verdikleri yardıma ve güvenlik bağına göre ağırlıklı. Teklif, kabul edilme olasılığıyla çarpılır. Gelen teklifleri her ay yanıtlar.
+
+**Büyük güçlerin AI'ı** (`PowerBrain`): Aylık ve kurallı. Teklifleri bakışa ve güvene göre yanıtlar; sonra en çok bir adım: önem verdiği bir ülkeyle ilişki çökerse yaptırım, düzelirse kaldırma; dostuna yardım, düşmana kesme; dostuna anlaşma; bakışı belirgin değişince yılda bir açıklama.
+
+**Arayüz:** Bilgi panelinde "Dış" sekmesi: anlaşmalar, yardım, yaptırımlar, büyük güçlerle ve en yakın/en gergin ülkelerle ilişki (iki yönlü bakış, güven, halkın bakışı, nedenler). Oyuncunun politika panelinde "Diplomasi" görünümü: bekleyen teklifler (kabul/ret), karşı taraf seçimi ve adımlar; kuralın izin vermediği adım nedeniyle soluk görünür. Haberler adımları yazar.
+
+**İlk on yılda:** ~370 açıklama, ~80 teklif ve ~20 yeni anlaşma, birkaç yaptırım ve yardım değişikliği. Adaylar AB'ye ısınıyor, İsrail–Filistin gerginleşiyor. Ortalama tick ~1,2 ms. Simülasyon deterministik.
 
 ## 7. Bilgi Savaşı ve Dış Müdahale
 
@@ -611,6 +636,8 @@ Toplam 33 ülke. Macaristan ve Ukrayna gibi sınır komşuları harita kenarınd
 - propaganda
 
 **AI'ları:** Aylık ve sade. Çıkar ağırlığına göre en önemli ülkelere kaynak dağıtır, kırmızı çizgi ihlallerine tepki verir. Toplum modeli olmadığı için performans maliyeti ihmal edilebilir.
+
+**İlk sürümde (§6.14):** çıkar ağırlığı, yardım bütçesi, irade ve askerî güç veride. Kırmızı çizgiler ayrı bir kavram olarak yok; çıkar ağırlığıyla büyüyen tepkiler olarak sadeleştirildi. Üs, arabuluculuk ve propaganda yok. NATO yalnızca başlangıç güvenlik anlaşmaları olarak veride.
 
 **AB'nin iki rolü var:** Hem harita dışı bir güç, hem de üyeleri haritada olan bir **örgüt**. Haritadaki üyeler (Slovenya, Hırvatistan, Romanya, Bulgaristan, Yunanistan, Kıbrıs) AB kararlarını etkiler. Örneğin dış politikada oybirliği gerektiği için Kıbrıs veya Yunanistan, Türkiye ile ilgili bir kararı veto edebilir. Aday ülkeler de (Sırbistan, Karadağ, Arnavutluk, Kuzey Makedonya, Bosna, Moldova, Türkiye) üyelik süreciyle AB'ye bağlanır. Bu, zengin bir diplomasi alanı.
 
@@ -907,6 +934,9 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - [ ] 48 politikanın başlangıç seviyeleri, maliyetleri ve etkileri taslak; ülke ülke gözden geçirilmeli (§6.13).
 - [ ] Bazı politikalar (yargı bağımsızlığı, parti yasakları, seçim adaleti) rejim ayarlarını değiştirmiyor; yalnızca kamuoyunu etkiliyor. Bağlanmalı mı? (§6.6, §6.13)
 - [ ] Panellerin boyutunu ve yerini değiştirme, sanat tasarımı aşamasında (§6.13, §12).
+- [ ] Diplomasi verisi (`tools/diplomacy/diplomacy_2027.toml`) taslak: ilişkiler, başlangıç anlaşmaları, yardım tutarları, büyük güçlerin çıkarları ve halkların yabancılara bakışı gözden geçirilmeli (§6.14).
+- [ ] Diplomasi (§6.14): kırmızı çizgiler ayrı kavram değil; AB'ye katılım süreci yok; oyuncu AB üyesiyken AB kararlarında oy sorulmuyor (veto bakışla otomatik); NATO ve diğer örgütler yok; büyük güçlerin iradesi değişmiyor.
+- [ ] Diplomasi görünümünde ülkeler kodla (TUR, GRC) gösteriliyor; ad ya da bayrak sanat tasarımıyla (§6.14).
 - [ ] Çok oyunculu mod olacak mı? (Olacaksa bilgisayarlar arası determinizm için sabit noktalı sayılar gerekebilir, Bölüm 10.4)
 
 ## 15. Karar Günlüğü
@@ -977,3 +1007,4 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - **2026-12-18:** Elitler, protesto ve iktidar kaybı uygulandı (§6.11). Kullanıcı dört konuda da önerilen seçeneği seçti: sadakat politika verisi ve genel etkenlerle değişir; darbe görünür risk ve aylık zar; protesto yoğunluğu ve devrim yolu; liderin araçları elite ödün ve bastırma. Sadakat ve protesto da modifier'la çalışır (`loyalty`, `unrest`), böylece açıklanabilir. Eylemler yeni bir veri dosyasında (`actions_2027.toml`). AI eylemleri ilkeden değil sonuçlarından ötürü yapar. 70 test geçiyor, simülasyon deterministik.
 - **2026-12-19:** AI liderlere kişilik ve hafıza eklendi (§6.12). Kullanıcı ücretli bir LLM yerine ücretsiz ve hızlı bir sistem istedi; "kişilik + hafıza" yolunu ve dört konuda da önerilen seçeneği seçti: kişilik seed ile çekilir, sınırları veri belirler; hafıza hem kişileri hem sonuçları tutar; anılar modifier gibi söner, kişilik ne kadar süreceğini etkiler; kişilik açık, hafıza ipucuyla gösterilir. Dersin anlamlı olması için her liderin kararları kendine özgü bir oranda yanlış değerlendirmesi eklendi; ders bu yanılgıyı düzeltir. 75 test geçiyor, simülasyon deterministik.
 - **2026-12-19:** Karar süreci uygulandı (§6.13). Kullanıcı politikaların "pat diye" yürürlüğe girmesi yerine ülkelerin gerçek karar yollarını, çok daha fazla politikayı, kapatılabilir panelleri ve meclisin kendi kararlarını istedi; dört konuda da önerilen seçeneği seçti: kanun ve kararname ayrımı ve veto sahipleri; sandalyeler seçimden türer; bloklar kendi tekliflerini verir; alanlar ve seviyeler. Politikalar 6'dan 48'e çıktı, 12 alanda. Her ülke 2027'deki seviyesinden başlar ve etkiler bu başlangıçtan farka göre hesaplanır. AI lider ayda 8 politikalık dönen bir gündeme bakar ve geçmeyecek tasarıyı sunmaz. 85 test geçiyor, simülasyon deterministik.
+- **2026-12-19:** Diplomasi ve dış güçler uygulandı (§6.14). Kullanıcı dört konuda da önerilen seçeneği seçti: yönlü bakış, güven ve modifier hafızası (önemli çiftler elle, gerisi türetilir); açıklama, yardım, yaptırım ve kabul gerektiren ticaret ve güvenlik anlaşmaları, AB üyeliği ve oybirliği vetosu; halkın yabancılara bakışı, onaya ve ekonomiye etki, büyük güç desteğinin elitlere etkisi; savaş şimdilik yok. Büyük güçler haritaya `power` türüyle eklendi ve kurallı bir AI'la (`PowerBrain`) yönetiliyor. AI lider dış adımları politikalarla aynı ölçüyle ve "dış itibar" güdüsüyle tartıyor. §6.13'teki "Somaliland" hatası "Sana yönetimi" olarak düzeltildi. 94 test geçiyor, simülasyon deterministik.

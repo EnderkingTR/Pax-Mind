@@ -13,6 +13,7 @@ using System.Diagnostics;
 using System.Globalization;
 using PaxMind.Core;
 using PaxMind.Core.Ai;
+using PaxMind.Core.Diplomacy;
 using PaxMind.Core.Economy;
 using PaxMind.Core.Map;
 using PaxMind.Core.People;
@@ -47,11 +48,12 @@ var map = MapDefinition.Load(mapDir);
 var society = SocietyDefinition.Load(Path.Combine(mapDir, "..", "society", "society.json"), map);
 var politics = PoliticsDefinition.Load(Path.Combine(mapDir, "..", "politics", "politics.json"), map, society);
 var economy = EconomyDefinition.Load(Path.Combine(mapDir, "..", "economy", "economy.json"), map);
+var diplomacy = DiplomacyDefinition.Load(Path.Combine(mapDir, "..", "diplomacy", "diplomacy.json"), map, society);
 Console.WriteLine($"map: {map.ProvinceCount} provinces, {map.CountryCount} countries, start {map.StartDate:yyyy-MM-dd}; " +
                   $"society: {society.Countries.Count()} countries, {society.Countries.Sum(c => c.Population) / 1e6:F1} M people " +
                   $"(loaded in {load.ElapsedMilliseconds} ms)");
 
-var (hash, sim) = Run(map, society, politics, economy, seed, days, threads, chaos, ai);
+var (hash, sim) = Run(map, society, politics, economy, diplomacy, seed, days, threads, chaos, ai);
 var s = sim.Stats;
 Console.WriteLine($"simulated {days} days to {sim.World.Today:yyyy-MM-dd} with {threads} thread(s){(chaos ? ", chaos brains" : "")}");
 Console.WriteLine($"tick: avg {s.AverageMs:F3} ms, p99 {s.Percentile(0.99):F3} ms, max {s.MaxMs:F3} ms " +
@@ -104,6 +106,18 @@ if (report)
         .Select(k => (k, n: w.Events.All.Count(e => e.Kind == k))).Where(x => x.n > 0).Select(x => $"{x.k} {x.n}")) +
         $"; by blocs: {w.Events.All.Count(e => e.Kind is EventKind.BillSubmitted && e.Subject.Count(ch => ch == ':') == 2)}" +
         $" (last {w.Events.All.Count} of {w.Events.Total} events)");
+    var dip = w.Diplomacy;
+    Console.WriteLine("diplomacy (treaties, sanctions, aid, vetoes):");
+    foreach (var e in w.Events.All.Where(e => e.Kind is EventKind.TreatySigned or EventKind.TreatyBroken or EventKind.SanctionImposed
+                 or EventKind.SanctionLifted or EventKind.AidChanged or EventKind.EuVeto).Take(60))
+        Console.WriteLine($"  {map.StartDate.AddDays(e.Day):yyyy-MM-dd} {map.Countries[e.Country].Tag} {e.Kind} {e.Subject} ({e.Motive})");
+    var shifts = dip.Definition.Actors.SelectMany(a => dip.Definition.Actors.Where(b => b != a).Select(b => (a, b, d: dip.Opinion(a, b) - dip.StartOpinion(a, b))))
+        .OrderByDescending(x => Math.Abs(x.d)).Take(12);
+    Console.WriteLine("  largest opinion shifts: " + string.Join(", ", shifts.Select(x => $"{map.Countries[x.a].Tag}>{map.Countries[x.b].Tag} {x.d:+0.00;-0.00}")));
+    Console.WriteLine($"  treaties now {dip.Treaties.Count} (start {dip.Definition.Treaties.Count}); new: " + string.Join(", ",
+        dip.Treaties.Where(t => t.Day >= 0).Select(t => $"{(t.Kind == PaxMind.Core.Diplomacy.TreatyKind.Trade ? "T" : "S")} {map.Countries[t.A].Tag}-{map.Countries[t.B].Tag} {map.StartDate.AddDays(t.Day):yyyy}")));
+    Console.WriteLine("  statements by issuer: " + string.Join(" ", w.Events.All.Where(e => e.Kind == EventKind.Statement)
+        .GroupBy(e => map.Countries[e.Country].Tag).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}")));
     Console.WriteLine("elections and changes of power:");
     foreach (var e in w.Events.All.Where(e => e.Kind is EventKind.Election or EventKind.GovernmentChanged or EventKind.Coup or EventKind.CoupFailed or EventKind.Revolution))
     {
@@ -124,22 +138,26 @@ if (report)
 
 if (verify)
 {
-    var (single, _) = Run(map, society, politics, economy, seed, days, 1, chaos, ai);
+    var (single, _) = Run(map, society, politics, economy, diplomacy, seed, days, 1, chaos, ai);
     bool same = single == hash;
     Console.WriteLine($"single-thread hash: {single:X16} -> {(same ? "DETERMINISTIC" : "MISMATCH")}");
     if (!same) return 1;
 }
 return 0;
 
-static (ulong Hash, Simulation Sim) Run(MapDefinition map, SocietyDefinition society, PoliticsDefinition politics, EconomyDefinition economy, ulong seed, int days, int threads, bool chaos, bool ai)
+static (ulong Hash, Simulation Sim) Run(MapDefinition map, SocietyDefinition society, PoliticsDefinition politics, EconomyDefinition economy,
+    DiplomacyDefinition diplomacy, ulong seed, int days, int threads, bool chaos, bool ai)
 {
-    var sim = new Simulation(new WorldState(map, society, politics, economy, seed), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads });
+    var sim = new Simulation(new WorldState(map, society, politics, economy, diplomacy, seed), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads });
     if (chaos)
         foreach (var c in map.Countries)
             if (c.Playable) sim.SetBrain(c.Index, new ChaosBrain());
     if (ai)
         foreach (var c in map.Countries)
+        {
             if (c.Playable) sim.SetBrain(c.Index, new LeaderBrain());
+            if (c.Kind == CountryKind.Power) sim.SetBrain(c.Index, new PowerBrain());
+        }
     for (int d = 0; d < days; d++) sim.Tick();
     return (sim.World.ComputeHash(), sim);
 }
