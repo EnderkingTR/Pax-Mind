@@ -28,6 +28,22 @@ public readonly record struct Outlook(double Approval, double Trust, double Peop
 /// <param name="Effect">Average change of the target it causes, on the 0..1 scale.</param>
 public sealed record Reason(string Source, string LabelTr, double Effect);
 
+/// <summary>
+/// Precomputed effect of a country's current non-economic modifiers over one (day, horizon)
+/// window, so <see cref="Ai.LeaderBrain"/> can weigh dozens of options by applying only each
+/// option's small delta instead of cloning and re-scanning every modifier.
+/// </summary>
+internal sealed class ForecastBaseline
+{
+    public required List<Modifier> NonEcoMods { get; init; }
+    public required double[] NonEcoStrength { get; init; }
+    public required double[] BaseApproval { get; init; }
+    public required double[] BaseTrust { get; init; }
+    public required double[] BaseUnrest { get; init; }
+    public required double[] BaseLoyaltyPush { get; init; }
+    public required double Fear { get; init; }
+}
+
 /// <summary>The opinion model. Its numbers are a draft, tuned so the starting values look plausible.</summary>
 public static class PublicOpinion
 {
@@ -162,6 +178,167 @@ public static class PublicOpinion
         => soc.Media(country, cell, channel) * CountryOpinion.ChannelCount;
 
     /// <summary>
+    /// Precomputes the sum of a country's current non-economic modifiers per cell and per elite
+    /// over <paramref name="days"/> days, for fast delta forecasting.
+    /// </summary>
+    internal static ForecastBaseline BuildBaseline(WorldState world, int country, int day, int days)
+    {
+        var soc = world.Society;
+        int cells = soc.CellsOf(country);
+        int o = soc.Offset[country];
+        var values = soc.ValueArr;
+        var leaderIdeology = world.Politics.LeaderOf(country)!.Ideology;
+
+        var raw = world.Modifiers.Of(country);
+        var nonEco = new List<Modifier>(raw.Count);
+        var strength = new double[raw.Count];
+        int count = 0;
+        for (int k = 0; k < raw.Count; k++)
+        {
+            var m = raw[k];
+            if (m.Source.StartsWith(Economy.EconomyModel.SourcePrefix, StringComparison.Ordinal)) continue;
+            nonEco.Add(m);
+            strength[count++] = m.AverageStrength(day, days);
+        }
+
+        var baseApproval = new double[cells];
+        var baseTrust = new double[cells];
+        var baseUnrest = new double[cells];
+        var baseLoyalty = new double[Politics.PoliticsDefinition.EliteKinds];
+
+        for (int k = 0; k < count; k++)
+        {
+            var m = nonEco[k];
+            if (m.Stat == Stat.Loyalty && !m.Source.StartsWith(Stability.SourcePrefix, StringComparison.Ordinal))
+                baseLoyalty[m.Elite] += m.Value * strength[k];
+        }
+
+        for (int i = 0; i < cells; i++)
+        {
+            int v = (o + i) * VC;
+            double e = values[v + (int)Opinion.Economy], val = values[v + (int)Opinion.Values];
+            double a = values[v + (int)Opinion.Authority];
+            double modApproval = 0, modTrust = 0, modUnrest = 0;
+            for (int k = 0; k < count; k++)
+            {
+                var m = nonEco[k];
+                if (m.Stat == Stat.Loyalty || !m.Target.Matches(i)) continue;
+                double effect = m.On(e, val, a, CellFactor(soc, country, i, m)) * strength[k];
+                switch (m.Stat)
+                {
+                    case Stat.Approval: modApproval += effect; break;
+                    case Stat.Trust: modTrust += effect; break;
+                    default: modUnrest += effect; break;
+                }
+            }
+            baseTrust[i] = soc.BaseTrustArr[o + i] + modTrust;
+            baseApproval[i] = BaseApproval(e, val, a, values[v + (int)Opinion.Trust], leaderIdeology) + modApproval;
+            baseUnrest[i] = modUnrest;
+        }
+
+        return new ForecastBaseline
+        {
+            NonEcoMods = nonEco,
+            NonEcoStrength = strength,
+            BaseApproval = baseApproval,
+            BaseTrust = baseTrust,
+            BaseUnrest = baseUnrest,
+            BaseLoyaltyPush = baseLoyalty,
+            Fear = Fear(world.Politics.Settings(country)),
+        };
+    }
+
+    private static void ApplyCellModifier(SocietyTable soc, int country, int cells, int o, Modifier m, double strength,
+        Span<double> approval, Span<double> trust, Span<double> unrest)
+    {
+        if (m.Stat == Stat.Loyalty) return;
+        var values = soc.ValueArr;
+        for (int i = 0; i < cells; i++)
+        {
+            if (!m.Target.Matches(i)) continue;
+            int v = (o + i) * VC;
+            double effect = m.On(values[v + (int)Opinion.Economy], values[v + (int)Opinion.Values],
+                values[v + (int)Opinion.Authority], CellFactor(soc, country, i, m)) * strength;
+            switch (m.Stat)
+            {
+                case Stat.Approval: approval[i] += effect; break;
+                case Stat.Trust: trust[i] += effect; break;
+                default: unrest[i] += effect; break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Fast equivalent of <see cref="Forecast"/> against a precomputed <see cref="ForecastBaseline"/>:
+    /// adjusts only the removed sources, the added modifiers and the economic modifiers.
+    /// </summary>
+    internal static Outlook ForecastDelta(WorldState world, int country, ReadOnlySpan<double> weights,
+        ForecastBaseline baseline, ReadOnlySpan<string> removeSources, IReadOnlyList<Modifier>? addedMods,
+        IReadOnlyList<Modifier>? ecoMods, int day, int days)
+    {
+        var soc = world.Society;
+        int cells = soc.CellsOf(country);
+        int o = soc.Offset[country];
+        Span<double> approval = cells <= 128 ? stackalloc double[cells] : new double[cells];
+        Span<double> trust = cells <= 128 ? stackalloc double[cells] : new double[cells];
+        Span<double> unrest = cells <= 128 ? stackalloc double[cells] : new double[cells];
+        baseline.BaseApproval.AsSpan().CopyTo(approval);
+        baseline.BaseTrust.AsSpan().CopyTo(trust);
+        baseline.BaseUnrest.AsSpan().CopyTo(unrest);
+
+        if (removeSources.Length > 0)
+        {
+            var nonEco = baseline.NonEcoMods;
+            var str = baseline.NonEcoStrength;
+            for (int k = 0; k < nonEco.Count; k++)
+            {
+                var m = nonEco[k];
+                if (m.Stat == Stat.Loyalty) continue;
+                bool removed = false;
+                for (int r = 0; r < removeSources.Length; r++)
+                    if (m.Source == removeSources[r]) { removed = true; break; }
+                if (removed) ApplyCellModifier(soc, country, cells, o, m, -str[k], approval, trust, unrest);
+            }
+        }
+        if (addedMods is not null)
+        {
+            for (int k = 0; k < addedMods.Count; k++)
+            {
+                var m = addedMods[k];
+                if (m.Stat == Stat.Loyalty) continue;
+                ApplyCellModifier(soc, country, cells, o, m, m.AverageStrength(day, days), approval, trust, unrest);
+            }
+        }
+        if (ecoMods is not null)
+        {
+            for (int k = 0; k < ecoMods.Count; k++)
+            {
+                var m = ecoMods[k];
+                if (m.Stat == Stat.Loyalty) continue;
+                double s = m.Fade <= 0 ? 1 : m.AverageStrength(day, days);
+                ApplyCellModifier(soc, country, cells, o, m, s, approval, trust, unrest);
+            }
+        }
+
+        double fear = baseline.Fear;
+        double sumApproval = 0, sumTrust = 0, people = 0, peopleApproval = 0, protest = 0;
+        var values = soc.ValueArr;
+        for (int i = 0; i < cells; i++)
+        {
+            double a = Math.Clamp(approval[i], 0, 1);
+            double t = Math.Clamp(trust[i], 0, 1);
+            double u = unrest[i];
+            sumApproval += weights[i] * a;
+            sumTrust += weights[i] * t;
+            double n = soc.People(country, i);
+            people += n;
+            peopleApproval += n * a;
+            protest += n * ProtestTarget(values[(o + i) * VC + (int)Opinion.Activism], a, u, fear);
+        }
+        return people > 0 ? new Outlook(sumApproval, sumTrust, peopleApproval / people, protest / people) : new Outlook(sumApproval, sumTrust, 0, 0);
+    }
+
+    /// <summary>
     /// Where opinion heads over the next <paramref name="days"/> days if the country had these
     /// modifiers: what a leader expects from a decision. Approval and trust are weighted by the
     /// coalition, approval and protest also counted among all adults. Effects count with their
@@ -171,7 +348,7 @@ public static class PublicOpinion
         IReadOnlyList<Modifier> mods, int day, int days)
     {
         var soc = world.Society;
-        var strength = new double[mods.Count];
+        Span<double> strength = mods.Count <= 128 ? stackalloc double[mods.Count] : new double[mods.Count];
         for (int k = 0; k < mods.Count; k++) strength[k] = mods[k].AverageStrength(day, days);
         double fear = Fear(world.Politics.Settings(country));
         double approval = 0, trust = 0, people = 0, peopleApproval = 0, protest = 0;

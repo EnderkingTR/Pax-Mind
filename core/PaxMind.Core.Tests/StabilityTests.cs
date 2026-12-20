@@ -34,7 +34,7 @@ public class StabilityTests
         Assert.True(w.Politics.EliteLoyalty(tur, EliteKind.Clergy) > w.Politics.EliteBaseLoyalty(tur, EliteKind.Clergy) + 0.03);
         Assert.Contains(Stability.Reasons(w, tur, EliteKind.Clergy), r => r.Source == "policy:religious_education" && r.Effect > 0);
         // loyalty modifiers reach no people
-        Assert.All(w.Modifiers.Of(tur).Where(m => m.Stat == Stat.Loyalty), m => Assert.False(Enumerable.Range(0, 64).Any(m.Target.Matches)));
+        Assert.All(w.Modifiers.Of(tur).Where(m => m.Stat == Stat.Loyalty), m => Assert.DoesNotContain(Enumerable.Range(0, 64), m.Target.Matches));
     }
 
     [Fact]

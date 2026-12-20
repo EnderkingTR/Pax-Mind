@@ -36,35 +36,47 @@ public sealed record SetPolicy(string Policy, int Level, Motive Motive = Motive.
     }
 
     /// <summary>
+    /// The modifiers moving a policy to a level would add (after removing <see cref="Policy.Source"/>
+    /// and <see cref="Policy.RemovedSource"/>). Shared by <see cref="ModifiersAfter"/> and the
+    /// delta forecast in <see cref="Ai.LeaderBrain"/>.
+    /// </summary>
+    public static List<Modifier> AddedModifiers(WorldState world, int country, Policy policy, int level, int day)
+    {
+        var society = world.Society.Definition.For(country)!;
+        var issues = society.Opinion.Issues;
+        int issue = -1;
+        for (int i = 0; i < issues.Count; i++)
+            if (issues[i].Key == policy.Issue) { issue = i; break; }
+        int from = world.Politics.PolicyLevel(country, policy.Index), start = policy.StartLevel(country);
+        var added = new List<Modifier>();
+        if (level != start)
+        {
+            string label = policy.LabelTr(level);
+            foreach (var e in policy.Levels[level].Effects)
+                added.Add(Modifier.From(e, policy.Source, label, issue, society.Identities, day));
+            foreach (var e in policy.Levels[start].Effects) // what the status quo gave is taken back
+                added.Add(Modifier.From(e with { Value = -e.Value, Lean = [-e.Lean[0], -e.Lean[1], -e.Lean[2]] },
+                    policy.Source, label, issue, society.Identities, day));
+        }
+        if (level <= from)
+        {
+            string label = policy.IsSwitch ? policy.NameTr + " kaldırıldı" : policy.NameTr + " düşürüldü";
+            foreach (var e in policy.OnRemove)
+                added.Add(Modifier.From(e, policy.RemovedSource, label, issue, society.Identities, day));
+        }
+        return added;
+    }
+
+    /// <summary>
     /// The country's modifiers as they would be after a policy moved to a level on a day. Used when
     /// a change takes effect and by leaders weighing it, so both see the same consequences.
     /// Effects work relative to the country's start level, the status quo (§6.13).
     /// </summary>
     public static List<Modifier> ModifiersAfter(WorldState world, int country, Policy policy, int level, int day)
     {
-        var society = world.Society.Definition.For(country)!;
-        int issue = society.Opinion.Issues.ToList().FindIndex(i => i.Key == policy.Issue);
-        int from = world.Politics.PolicyLevel(country, policy.Index), start = policy.StartLevel(country);
         var mods = new List<Modifier>(world.Modifiers.Of(country));
-        mods.RemoveAll(m => m.Source == policy.Source);
-        if (level != start)
-        {
-            string label = policy.LabelTr(level);
-            foreach (var e in policy.Levels[level].Effects)
-                mods.Add(Modifier.From(e, policy.Source, label, issue, society.Identities, day));
-            foreach (var e in policy.Levels[start].Effects) // what the status quo gave is taken back
-                mods.Add(Modifier.From(e with { Value = -e.Value, Lean = [-e.Lean[0], -e.Lean[1], -e.Lean[2]] },
-                    policy.Source, label, issue, society.Identities, day));
-        }
-        if (level > from)
-            mods.RemoveAll(m => m.Source == policy.RemovedSource); // giving back calms the anger
-        else
-        {
-            mods.RemoveAll(m => m.Source == policy.RemovedSource);
-            string label = policy.IsSwitch ? policy.NameTr + " kaldırıldı" : policy.NameTr + " düşürüldü";
-            foreach (var e in policy.OnRemove)
-                mods.Add(Modifier.From(e, policy.RemovedSource, label, issue, society.Identities, day));
-        }
+        mods.RemoveAll(m => m.Source == policy.Source || m.Source == policy.RemovedSource);
+        mods.AddRange(AddedModifiers(world, country, policy, level, day));
         return mods;
     }
 

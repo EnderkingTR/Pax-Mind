@@ -12,6 +12,8 @@ namespace PaxMind.Core.Commands;
 /// <param name="Misjudged">How the issuing leader misjudged the action; it learns the truth later (§6.12). NaN = not judged (the player).</param>
 public sealed record TakeAction(string Action, EliteKind? Elite = null, Motive Motive = Motive.None, double Misjudged = double.NaN) : Command
 {
+    private static readonly EliteKind[] EliteKinds = Enum.GetValues<EliteKind>();
+
     internal override CommandResult Apply(WorldState world, in CommandContext ctx)
     {
         int country = ctx.Issuer;
@@ -31,7 +33,7 @@ public sealed record TakeAction(string Action, EliteKind? Elite = null, Motive M
                 elite >= 0 ? $"{action.NameTr} ({PoliticsDefinition.EliteNameTr((EliteKind)elite)})" : action.NameTr,
                 ctx.Day, action.Source(elite), Misjudged, elite >= 0 ? pol.EliteLoyalty(country, (EliteKind)elite) : double.NaN));
         world.Modifiers.Replace(country, ModifiersAfter(world, country, action, elite, ctx.Day));
-        foreach (var kind in Enum.GetValues<EliteKind>())
+        foreach (var kind in EliteKinds)
         {
             double change = action.Power[(int)kind] + ((int)kind == elite ? action.Power[PoliticsDefinition.EliteKinds] : 0);
             if (change != 0 && pol.HasElite(country, kind))
@@ -43,14 +45,29 @@ public sealed record TakeAction(string Action, EliteKind? Elite = null, Motive M
         return CommandResult.Ok;
     }
 
+    /// <summary>The modifiers an action would add, for the command and for leaders weighing it.</summary>
+    public static List<Modifier> AddedModifiers(WorldState world, int country, ActionDef action, int elite, int day)
+    {
+        var society = world.Society.Definition.For(country)!;
+        int issue = -1;
+        if (action.Issue is not null)
+        {
+            var issues = society.Opinion.Issues;
+            for (int i = 0; i < issues.Count; i++)
+                if (issues[i].Key == action.Issue) { issue = i; break; }
+        }
+        var added = new List<Modifier>(action.Effects.Count);
+        string source = action.Source(elite);
+        foreach (var e in action.Effects)
+            added.Add(Modifier.From(e, source, action.NameTr, issue, society.Identities, day, elite));
+        return added;
+    }
+
     /// <summary>The country's modifiers as they would be after the action: for the command and for leaders weighing it.</summary>
     public static List<Modifier> ModifiersAfter(WorldState world, int country, ActionDef action, int elite, int day)
     {
-        var society = world.Society.Definition.For(country)!;
-        int issue = action.Issue is null ? -1 : society.Opinion.Issues.ToList().FindIndex(i => i.Key == action.Issue);
         var mods = new List<Modifier>(world.Modifiers.Of(country));
-        foreach (var e in action.Effects)
-            mods.Add(Modifier.From(e, action.Source(elite), action.NameTr, issue, society.Identities, day, elite));
+        mods.AddRange(AddedModifiers(world, country, action, elite, day));
         return mods;
     }
 }

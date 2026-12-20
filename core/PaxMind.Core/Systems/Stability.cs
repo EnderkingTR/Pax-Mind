@@ -88,6 +88,30 @@ public static class Stability
         return mods;
     }
 
+    /// <summary>Allocation-free equivalent of <see cref="Factors"/> for forecasting: adds directly into <paramref name="push"/>.</summary>
+    internal static void AddFactors(WorldState world, int country, double approval, double protest, Indicators? eco, Span<double> push)
+    {
+        var pol = world.Politics;
+        static void Add(PoliticsTable pol, int country, Span<double> push, EliteKind k, double value)
+        {
+            if (pol.HasElite(country, k) && Math.Abs(value) >= 0.005)
+                push[(int)k] += value;
+        }
+
+        Add(pol, country, push, EliteKind.Army, Math.Clamp(0.3 * (approval - 0.45), -0.08, 0.08));
+        Add(pol, country, push, EliteKind.Party, Math.Clamp(0.4 * (approval - 0.45), -0.12, 0.12));
+        Add(pol, country, push, EliteKind.Army, -1.5 * protest);
+        Add(pol, country, push, EliteKind.Security, -2.5 * protest);
+        Add(pol, country, push, EliteKind.Business, -1.0 * protest);
+        if (eco is { } e && world.Economy.Has(country))
+        {
+            var s = world.Economy.Start(country);
+            double inflation = e.Inflation - s.Inflation, growth = e.Growth - s.Growth, jobs = e.Unemployment - s.Unemployment;
+            Add(pol, country, push, EliteKind.Business, Math.Clamp(-0.012 * inflation + 0.02 * growth - 0.01 * jobs, -0.25, 0.10));
+            Add(pol, country, push, EliteKind.Unions, Math.Clamp(-0.01 * inflation - 0.015 * jobs, -0.20, 0.08));
+        }
+    }
+
     /// <summary>Where an elite's loyalty heads with these modifiers at these strengths.</summary>
     private static double Target(WorldState world, int country, EliteKind kind, IReadOnlyList<Modifier> mods, Func<Modifier, double> strength)
     {
@@ -156,6 +180,49 @@ public static class Stability
         foreach (var m in Factors(world, country, outlook.PeopleApproval, outlook.Protest, eco, day)) push[m.Elite] += m.Value;
         int months = Math.Max(1, days / 30);
         double lag = (1 - Math.Pow(1 - LoyaltyRate, months)) / (months * LoyaltyRate); // share of the gap left on average
+        var loyalty = new double[PoliticsDefinition.EliteKinds];
+        foreach (var k in Kinds)
+        {
+            if (!pol.HasElite(country, k)) continue;
+            double target = Math.Clamp(pol.EliteBaseLoyalty(country, k) + push[(int)k], 0, 1);
+            loyalty[(int)k] = target + (pol.EliteLoyalty(country, k) - target) * lag;
+            if (distrust is not null) loyalty[(int)k] = Math.Max(0, loyalty[(int)k] - DistrustWeight * distrust[(int)k]);
+        }
+        return new Assessment(RiskOf(world, country, outlook.Protest, k => loyalty[(int)k]), loyalty);
+    }
+
+    /// <summary>Fast equivalent of <see cref="Assess"/> against a precomputed <see cref="ForecastBaseline"/>.</summary>
+    internal static Assessment AssessDelta(WorldState world, int country, ForecastBaseline baseline,
+        ReadOnlySpan<string> removeSources, IReadOnlyList<Modifier>? addedMods, Outlook outlook, Indicators? eco,
+        int day, int days, double[]? distrust = null)
+    {
+        var pol = world.Politics;
+        Span<double> push = stackalloc double[PoliticsDefinition.EliteKinds];
+        baseline.BaseLoyaltyPush.AsSpan().CopyTo(push);
+        if (removeSources.Length > 0)
+        {
+            var nonEco = baseline.NonEcoMods;
+            var str = baseline.NonEcoStrength;
+            for (int k = 0; k < nonEco.Count; k++)
+            {
+                var m = nonEco[k];
+                if (m.Stat != Stat.Loyalty || m.Source.StartsWith(SourcePrefix, StringComparison.Ordinal)) continue;
+                for (int r = 0; r < removeSources.Length; r++)
+                    if (m.Source == removeSources[r]) { push[m.Elite] -= m.Value * str[k]; break; }
+            }
+        }
+        if (addedMods is not null)
+        {
+            for (int k = 0; k < addedMods.Count; k++)
+            {
+                var m = addedMods[k];
+                if (m.Stat == Stat.Loyalty && !m.Source.StartsWith(SourcePrefix, StringComparison.Ordinal))
+                    push[m.Elite] += m.Value * m.AverageStrength(day, days);
+            }
+        }
+        AddFactors(world, country, outlook.PeopleApproval, outlook.Protest, eco, push);
+        int months = Math.Max(1, days / 30);
+        double lag = (1 - Math.Pow(1 - LoyaltyRate, months)) / (months * LoyaltyRate);
         var loyalty = new double[PoliticsDefinition.EliteKinds];
         foreach (var k in Kinds)
         {

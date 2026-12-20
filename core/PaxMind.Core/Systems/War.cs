@@ -18,6 +18,7 @@ public sealed class WarSystem : ISystem
         if (Wars.Settings(world) is not { } s) return;
         var wars = world.Wars;
         int day = ctx.Day;
+        if (country == 0 && day % 30 == 0) world.Defer(country, wd => wd.Wars.PruneReparations(day));
         if (!wars.AtWar(country))
         {
             if (wars.Exhaustion(country) > 0 && (day + country) % 7 == 0) wars.Exhaust(country, -s.ExhaustionDecay);
@@ -44,6 +45,5 @@ public sealed class WarSystem : ISystem
                     });
                 }
         }
-        if (country == 0 && day % 30 == 0) world.Defer(country, wd => wd.Wars.PruneReparations(day));
     }
 }

@@ -80,6 +80,9 @@ public sealed class DiplomacyTable
     private readonly WorldState _world;
     private readonly int _n;
     private readonly double[] _opinion0, _trust0;
+    private readonly double[] _opinionNow, _trustNow;
+    private int _cacheDay = -1;
+    private bool _dirty = true;
     private readonly double[]?[] _public0;           // [country][group * n + actor]
     private readonly List<RelationModifier>[] _mods;  // by holder
     private readonly List<Treaty> _treaties = [];
@@ -97,6 +100,8 @@ public sealed class DiplomacyTable
         int n = _n = world.Map.CountryCount;
         _opinion0 = new double[n * n];
         _trust0 = new double[n * n];
+        _opinionNow = new double[n * n];
+        _trustNow = new double[n * n];
         foreach (int a in def.Actors)
             foreach (int b in def.Actors)
             {
@@ -182,11 +187,53 @@ public sealed class DiplomacyTable
 
     public bool IsActor(int country) => Definition.IsActor(country);
 
+    /// <summary>
+    /// Rebuilds the daily O(1) opinion and trust cache between parallel phases.
+    /// Must be called sequentially (not while threads are mutating <see cref="_mods"/>).
+    /// </summary>
+    internal void RefreshCache()
+    {
+        int day = _world.Day;
+        if (!_dirty && _cacheDay == day) return;
+        Array.Copy(_opinion0, _opinionNow, _opinion0.Length);
+        Array.Copy(_trust0, _trustNow, _trust0.Length);
+        for (int h = 0; h < _n; h++)
+        {
+            int row = h * _n;
+            var list = _mods[h];
+            for (int k = 0; k < list.Count; k++)
+            {
+                var m = list[k];
+                if (m.Stat == RelationStat.Opinion) _opinionNow[row + m.Target] += m.Value * m.Strength(day);
+                else if (m.Stat == RelationStat.Trust) _trustNow[row + m.Target] += m.Value * m.Strength(day);
+            }
+        }
+        for (int i = 0; i < _opinionNow.Length; i++)
+        {
+            _opinionNow[i] = Math.Clamp(_opinionNow[i], -1, 1);
+            _trustNow[i] = Math.Clamp(_trustNow[i], 0, 1);
+        }
+        _cacheDay = day;
+        _dirty = false;
+    }
+
     /// <summary>How the government of <paramref name="from"/> sees <paramref name="to"/> today, -1..1.</summary>
-    public double Opinion(int from, int to) => from == to ? 1 : Math.Clamp(_opinion0[from * _n + to] + Sum(from, to, RelationStat.Opinion, -1), -1, 1);
+    public double Opinion(int from, int to)
+    {
+        if (from == to) return 1;
+        int idx = from * _n + to;
+        if (!_dirty && _cacheDay == _world.Day) return _opinionNow[idx];
+        return Math.Clamp(_opinion0[idx] + Sum(from, to, RelationStat.Opinion, -1), -1, 1);
+    }
 
     /// <summary>How far the government of <paramref name="from"/> trusts <paramref name="to"/>, 0..1.</summary>
-    public double Trust(int from, int to) => from == to ? 1 : Math.Clamp(_trust0[from * _n + to] + Sum(from, to, RelationStat.Trust, -1), 0, 1);
+    public double Trust(int from, int to)
+    {
+        if (from == to) return 1;
+        int idx = from * _n + to;
+        if (!_dirty && _cacheDay == _world.Day) return _trustNow[idx];
+        return Math.Clamp(_trust0[idx] + Sum(from, to, RelationStat.Trust, -1), 0, 1);
+    }
 
     /// <summary>How one identity group of a country sees an actor today, -1..1.</summary>
     public double PublicView(int country, int group, int actor)
@@ -332,9 +379,18 @@ public sealed class DiplomacyTable
 
     // ---- changing (commands, and the diplomacy system for its own country) ------------------
 
-    internal void Add(int holder, RelationModifier m) => _mods[holder].Add(m);
+    internal void Add(int holder, RelationModifier m)
+    {
+        _mods[holder].Add(m);
+        _dirty = true;
+    }
 
-    internal int RemoveSource(int holder, string source) => _mods[holder].RemoveAll(m => m.Source == source);
+    internal int RemoveSource(int holder, string source)
+    {
+        int removed = _mods[holder].RemoveAll(m => m.Source == source);
+        if (removed > 0) _dirty = true;
+        return removed;
+    }
 
     internal void Prune(int holder, int day) => _mods[holder].RemoveAll(m => m.Spent(day));
 
