@@ -1107,6 +1107,17 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
   - İlk oyunda kısa bir yönlendirme.
   - Terimlerin toplandığı bir başvuru sayfası.
 
+### 12.2 Ekran Düzeni (ilk sürüm, 2026-12-20)
+
+Ekranda her şeyin yeri sabit. Paneller üst üste binmez:
+
+- **Üst çubuk:** oyuncunun ülkesi bir bakışta: onay, büyüme, enflasyon, bütçe açığı, ordu gücü, savaş ve kriz sayısı. Sağında haberler düğmesi, tarih, hız ve tam ekran düğmesi var. Ülke seçilmeden önce ilk yapılacak şeyi söyler.
+- **Sol menü:** Devlet, Ekonomi, Toplum, Diplomasi ve Ordu. Her biri yanında tek bir ana panel açar. Panelin içindeki sekmeler o grubun görünümleridir; Ekonomi'de örneğin genel durum, ekonomi, vergi, sosyal yardım ve çalışma hayatı. Ana panel her zaman oyuncunun kendi ülkesini gösterir; oyuncu yalnızca onu değiştirir.
+- **Sağ panel:** haritada seçilen il ve ülkesi. Sekmeleri İl, Yönetim, Halk, Kamuoyu, Ekonomi, Dış ve Politikalar. Başka ülkelerin seçtiği politikalar buradan okunur. Ülke seçilmeden önce burada «Bu ülkeyle oyna» düğmesi görünür.
+- **Sağ alt:** son kararlar. **Sol alt:** farenin üstündeki il.
+
+Görünümlerin hangi menü grubunda olduğu arayüz kodunda (`MainLayout.cs`) yazılı. Veride yeni bir politika alanı açılırsa Toplum grubuna düşer.
+
 ## 13. Yol Haritası
 
 | Aşama | İçerik | Çıktı |
@@ -1325,3 +1336,11 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
   - arayüz pencereyle ölçekleniyor (taban 1600×900, `canvas_items`, `expand`);
   - politika paneli saatle haberler arasına sığıyor ve kaydırılıyor;
   - kökteki `Oyna.ps1` oyunu editörsüz başlatıyor.
+- **2026-12-20:** Arayüz düzeninin ikinci adımı (§12.2) yapıldı:
+  - üstte ülke özeti ve saat;
+  - solda beş gruplu menü ve oyuncunun ülkesini gösteren tek ana panel;
+  - sağda seçili il ve ülke; başka ülkelerin politikaları burada okunur;
+  - ülke seçimi «Bu ülkeyle oyna» düğmesiyle yapılır;
+  - politika, eylem ve veto tıklamaları artık seçili ile değil oyuncunun ülkesine gider.
+
+  Sırada AoH3 tarzı diplomasi menüsü ve harita modları var.

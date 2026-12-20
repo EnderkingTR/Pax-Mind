@@ -52,7 +52,7 @@ public partial class Main : Node2D
     private PanelContainer _newsPanel = null!;
     private readonly HashSet<string> _pendingPolicies = [];
     // panels the player closed, and the toolbar buttons that open them again
-    private readonly HashSet<string> _closed = [];
+    private readonly HashSet<string> _closed = ["policies"]; // the main panel opens from the menu
     private readonly Dictionary<string, Button> _panelButtons = [];
     // what the policy panel shows: "meclis", "eylemler" or a policy area's key
     private string _area = "";
@@ -70,10 +70,10 @@ public partial class Main : Node2D
     private int _selected;
     private int _hovered;
 
-    private enum InfoTab { Province, Government, People, Opinion, Economy, Foreign }
+    private enum InfoTab { Province, Government, People, Opinion, Economy, Foreign, Policies }
 
     private static readonly (InfoTab Tab, string Title)[] TabTitles =
-        [(InfoTab.Province, "İl"), (InfoTab.Government, "Yönetim"), (InfoTab.People, "Halk"), (InfoTab.Opinion, "Kamuoyu"), (InfoTab.Economy, "Ekonomi"), (InfoTab.Foreign, "Dış")];
+        [(InfoTab.Province, "İl"), (InfoTab.Government, "Yönetim"), (InfoTab.People, "Halk"), (InfoTab.Opinion, "Kamuoyu"), (InfoTab.Economy, "Ekonomi"), (InfoTab.Foreign, "Dış"), (InfoTab.Policies, "Politikalar")];
 
     private MapDefinition Def => _data.Definition;
     private WorldState World => _sim.World;
@@ -217,6 +217,7 @@ public partial class Main : Node2D
                     "kamuoyu" => InfoTab.Opinion,
                     "ekonomi" => InfoTab.Economy,
                     "dis" => InfoTab.Foreign,
+                    "politika" => InfoTab.Policies,
                     _ => InfoTab.Province,
                 };
             }
@@ -240,6 +241,7 @@ public partial class Main : Node2D
             else if (arg.StartsWith("--area="))
             {
                 _area = arg["--area=".Length..];
+                _closed.Remove("policies");
             }
             else if (arg.StartsWith("--closed="))
             {
@@ -279,118 +281,18 @@ public partial class Main : Node2D
     {
         var layer = new CanvasLayer();
         AddChild(layer);
-
-        // selection info, top left: a header, tabs, and the open tab's text. The text scrolls if it
-        // is taller than the window (small screens).
-        _infoPanel = new PanelContainer { Position = new Vector2(16, 16), CustomMinimumSize = new Vector2(540, 0) };
-        _infoPanel.AddThemeStyleboxOverride("panel", PanelStyle());
-        layer.AddChild(_infoPanel);
         _terms = Glossary.Load("res://assets/text/terms_tr.json");
-        var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 8);
-        _infoPanel.AddChild(column);
-        // fixed widths: a label laid out before it has a width measures one letter per line
-        _header = InfoLabel();
-        _header.CustomMinimumSize = new Vector2(480, 0);
-        _header.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        column.AddChild(WithClose(_header, "info"));
-        _tabRow = new HBoxContainer();
-        _tabRow.AddThemeConstantOverride("separation", 4);
-        column.AddChild(_tabRow);
-        foreach (var (tab, title) in TabTitles)
-        {
-            var b = new Button { Text = title, Flat = true, FocusMode = Control.FocusModeEnum.None };
-            b.Pressed += () => OpenTab(tab);
-            _tabButtons[tab] = b;
-            _tabRow.AddChild(b);
-        }
-        _scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        column.AddChild(_scroll);
-        _info = InfoLabel();
-        _info.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        _info.CustomMinimumSize = new Vector2(500, 0); // room for the scroll bar
-        _info.Finished += FitInfo;
-        GetViewport().SizeChanged += FitInfo;
-        _scroll.AddChild(_info);
 
-        // policies of the selected country, right; clicking one switches it (§6.7)
-        _policyPanel = new PanelContainer { Visible = false, CustomMinimumSize = new Vector2(440, 0) };
-        _policyPanel.AddThemeStyleboxOverride("panel", PanelStyle());
-        _policyPanel.AnchorLeft = _policyPanel.AnchorRight = 1;
-        _policyPanel.GrowHorizontal = Control.GrowDirection.Begin;
-        _policyPanel.OffsetRight = -16;
-        _policyPanel.OffsetTop = 84;
-        layer.AddChild(_policyPanel);
-        _policies = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false, MetaUnderlined = false };
-        _policies.AddThemeColorOverride("default_color", Ink);
-        _policies.MetaHoverStarted += meta => ShowTip(meta.AsString());
-        _policies.MetaHoverEnded += _ => _tip.Visible = false;
-        _policies.MetaClicked += meta => TogglePolicy(meta.AsString());
-        _policies.CustomMinimumSize = new Vector2(400, 0);
-        _policies.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        // the policy text scrolls between the clock bar and the news, so long views never run under them
-        _policyScroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        _policyScroll.AddChild(WithClose(_policies, "policies"));
-        _policyPanel.AddChild(_policyScroll);
-        _policies.Finished += FitPolicies;
-        GetViewport().SizeChanged += FitPolicies;
-
-        // explanation of the term under the mouse (TASARIM.md §12.1)
-        _tip = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
-        _tip.AddThemeStyleboxOverride("panel", PanelStyle());
-        _tipText = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(320, 0) };
-        _tipText.AddThemeColorOverride("font_color", Ink);
-        _tip.AddChild(_tipText);
-
-        // hover line, bottom left
-        var hoverPanel = new PanelContainer { Visible = false };
-        hoverPanel.AddThemeStyleboxOverride("panel", PanelStyle());
-        hoverPanel.AnchorTop = hoverPanel.AnchorBottom = 1;
-        hoverPanel.OffsetLeft = 16;
-        hoverPanel.OffsetTop = -52;
-        layer.AddChild(hoverPanel);
-        _hover = new Label();
-        _hover.AddThemeColorOverride("font_color", Ink);
-        hoverPanel.AddChild(_hover);
-
-        // latest decisions of all governments, bottom right
-        _newsPanel = new PanelContainer { CustomMinimumSize = new Vector2(480, 0) };
-        _newsPanel.AddThemeStyleboxOverride("panel", PanelStyle());
-        _newsPanel.AnchorLeft = _newsPanel.AnchorRight = _newsPanel.AnchorTop = _newsPanel.AnchorBottom = 1;
-        _newsPanel.GrowHorizontal = _newsPanel.GrowVertical = Control.GrowDirection.Begin;
-        _newsPanel.OffsetRight = _newsPanel.OffsetBottom = -16;
-        layer.AddChild(_newsPanel);
-        _news = InfoLabel();
-        _news.CustomMinimumSize = new Vector2(420, 0);
-        _news.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        _newsPanel.AddChild(WithClose(_news, "news"));
-        _newsPanel.Resized += FitPolicies;
-
-        // date and speed, top right
-        var clockPanel = new PanelContainer();
-        clockPanel.AddThemeStyleboxOverride("panel", PanelStyle());
-        clockPanel.AnchorLeft = clockPanel.AnchorRight = 1;
-        clockPanel.GrowHorizontal = Control.GrowDirection.Begin;
-        clockPanel.OffsetRight = -16;
-        clockPanel.OffsetTop = 16;
-        layer.AddChild(clockPanel);
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 6);
-        clockPanel.AddChild(row);
-
-        // panel toggles: a closed panel opens again from here (sizes and places come with the art pass)
-        foreach (var (panel, title, hint) in new[] { ("info", "Bilgi", "Sol panel (B)"), ("policies", "Politika", "Politika ve meclis paneli (P)"), ("news", "Haber", "Son kararlar (H)") })
-        {
-            var b = ClockButton(title, () => SetPanel(panel, _closed.Contains(panel)));
-            b.TooltipText = hint;
-            _panelButtons[panel] = b;
-            row.AddChild(b);
-        }
+        // top bar: the player's country at a glance, then the news toggle, the date and the speed (§12.2)
+        var row = BuildTopBar(layer);
+        var news = ClockButton("Haberler", () => SetPanel("news", _closed.Contains("news")));
+        news.TooltipText = "Son kararlar (H)";
+        _panelButtons["news"] = news;
+        row.AddChild(news);
         row.AddChild(new VSeparator());
         _date = new Label { Text = FormatDate(World.Today), CustomMinimumSize = new Vector2(150, 0) };
         _date.AddThemeColorOverride("font_color", Ink);
         row.AddChild(_date);
-
         _pause = ClockButton("II", () => _clock.SetPaused(!_clock.Paused));
         _pause.TooltipText = "Duraklat / devam (Boşluk)";
         row.AddChild(_pause);
@@ -410,6 +312,98 @@ public partial class Main : Node2D
         full.TooltipText = "Tam ekran / pencere (F11)";
         full.AddThemeColorOverride("font_color", Ink);
         row.AddChild(full);
+
+        // left: the menu and the one panel it opens, always about the player's own country
+        BuildMenu(layer);
+        _policyPanel = new PanelContainer { Visible = false, Position = new Vector2(16 + 110 + 28 + 10, TopY), CustomMinimumSize = new Vector2(480, 0) };
+        _policyPanel.AddThemeStyleboxOverride("panel", PanelStyle());
+        layer.AddChild(_policyPanel);
+        var main = new VBoxContainer();
+        main.AddThemeConstantOverride("separation", 8);
+        _policyPanel.AddChild(main);
+        main.AddChild(BuildViewHead());
+        _policies = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false, MetaUnderlined = false };
+        _policies.AddThemeColorOverride("default_color", Ink);
+        _policies.MetaHoverStarted += meta => ShowTip(meta.AsString());
+        _policies.MetaHoverEnded += _ => _tip.Visible = false;
+        _policies.MetaClicked += meta => TogglePolicy(meta.AsString());
+        _policies.CustomMinimumSize = new Vector2(440, 0);
+        _policies.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        // the text scrolls above the bottom edge, so long views never run off the screen
+        _policyScroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        _policyScroll.AddChild(_policies);
+        main.AddChild(_policyScroll);
+        _policies.Finished += () => CallDeferred(MethodName.FitPolicies);
+        GetViewport().SizeChanged += FitPolicies;
+
+        // right: the selected province and its country: a header, tabs, and the open tab's text
+        _infoPanel = new PanelContainer { CustomMinimumSize = new Vector2(470, 0) };
+        _infoPanel.AddThemeStyleboxOverride("panel", PanelStyle());
+        _infoPanel.AnchorLeft = _infoPanel.AnchorRight = 1;
+        _infoPanel.GrowHorizontal = Control.GrowDirection.Begin;
+        _infoPanel.OffsetRight = -16;
+        _infoPanel.OffsetTop = TopY;
+        layer.AddChild(_infoPanel);
+        var column = new VBoxContainer();
+        column.AddThemeConstantOverride("separation", 8);
+        _infoPanel.AddChild(column);
+        // fixed widths: a label laid out before it has a width measures one letter per line
+        _header = InfoLabel();
+        _header.CustomMinimumSize = new Vector2(400, 0);
+        _header.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        column.AddChild(WithClose(_header, "info"));
+        _playButton = ActionButton("Bu ülkeyle oyna", () => ChoosePlayer(World.Provinces.Owner(_selected)));
+        _playButton.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        column.AddChild(_playButton);
+        _tabRow = new HBoxContainer();
+        _tabRow.AddThemeConstantOverride("separation", 4);
+        column.AddChild(_tabRow);
+        foreach (var (tab, title) in TabTitles)
+        {
+            var b = new Button { Text = title, Flat = true, FocusMode = Control.FocusModeEnum.None };
+            b.Pressed += () => OpenTab(tab);
+            _tabButtons[tab] = b;
+            _tabRow.AddChild(b);
+        }
+        _scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        column.AddChild(_scroll);
+        _info = InfoLabel();
+        _info.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _info.CustomMinimumSize = new Vector2(420, 0); // room for the scroll bar
+        _info.Finished += FitInfo;
+        GetViewport().SizeChanged += FitInfo;
+        _scroll.AddChild(_info);
+
+        // explanation of the term under the mouse (TASARIM.md §12.1)
+        _tip = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _tip.AddThemeStyleboxOverride("panel", PanelStyle());
+        _tipText = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(320, 0) };
+        _tipText.AddThemeColorOverride("font_color", Ink);
+        _tip.AddChild(_tipText);
+
+        // hover line, bottom left
+        var hoverPanel = new PanelContainer { Visible = false };
+        hoverPanel.AddThemeStyleboxOverride("panel", PanelStyle());
+        hoverPanel.AnchorTop = hoverPanel.AnchorBottom = 1;
+        hoverPanel.OffsetLeft = 16;
+        hoverPanel.OffsetTop = -52;
+        layer.AddChild(hoverPanel);
+        _hover = new Label();
+        _hover.AddThemeColorOverride("font_color", Ink);
+        hoverPanel.AddChild(_hover);
+
+        // latest decisions of all governments, bottom right, under the selection
+        _newsPanel = new PanelContainer { CustomMinimumSize = new Vector2(470, 0) };
+        _newsPanel.AddThemeStyleboxOverride("panel", PanelStyle());
+        _newsPanel.AnchorLeft = _newsPanel.AnchorRight = _newsPanel.AnchorTop = _newsPanel.AnchorBottom = 1;
+        _newsPanel.GrowHorizontal = _newsPanel.GrowVertical = Control.GrowDirection.Begin;
+        _newsPanel.OffsetRight = _newsPanel.OffsetBottom = -16;
+        layer.AddChild(_newsPanel);
+        _news = InfoLabel();
+        _news.CustomMinimumSize = new Vector2(410, 0);
+        _news.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _newsPanel.AddChild(WithClose(_news, "news"));
+        _newsPanel.Resized += FitInfo;
         layer.AddChild(_tip);
     }
 
@@ -459,6 +453,7 @@ public partial class Main : Node2D
         _newsPanel.Visible = IsOpen("news");
         ShowPolicies();
         FitPolicies();
+        CallDeferred(MethodName.FitInfo);
         foreach (var (panel, b) in _panelButtons)
         {
             b.AddThemeColorOverride("font_color", IsOpen(panel) ? Ink : InkFaint);
@@ -488,23 +483,25 @@ public partial class Main : Node2D
         }
     }
 
-    /// <summary>Fits the policy panel between the clock bar and the news (or the bottom edge), scrolling what does not fit.</summary>
+    /// <summary>Fits the main panel above the bottom edge, scrolling what does not fit.</summary>
     private void FitPolicies()
     {
-        if (_policyScroll is null) return;
-        float bottom = GetViewport().GetVisibleRect().Size.Y - 16;
-        if (_newsPanel.Visible) bottom = _newsPanel.GlobalPosition.Y - 12;
-        float room = bottom - _policyPanel.GlobalPosition.Y - 24;
+        if (_policyScroll is null || !_policyPanel.Visible) return;
+        if (_policyScroll.GlobalPosition.Y < TopY) return; // not laid out yet; called again when it is
+        float bottom = GetViewport().GetVisibleRect().Size.Y - 52 - 10; // above the hover line
+        float room = bottom - _policyScroll.GlobalPosition.Y - 12;
         float text = _policies.GetContentHeight();
         if (text <= 0) return;
         _policyScroll.CustomMinimumSize = new Vector2(0, Mathf.Max(80, Mathf.Min(text, room)));
         _policyPanel.ResetSize();
     }
 
-    /// <summary>Fits the text area to the window: as tall as the text, but never past the hover line at the bottom.</summary>
+    /// <summary>Fits the text area to the window: as tall as the text, but never past the news (or the bottom edge).</summary>
     private void FitInfo()
     {
-        float room = GetViewport().GetVisibleRect().Size.Y - _scroll.GlobalPosition.Y - 16 - 12 - 44;
+        if (_newsPanel is null) return; // still building the interface
+        float bottom = _newsPanel.Visible ? _newsPanel.GlobalPosition.Y - 12 : GetViewport().GetVisibleRect().Size.Y - 16;
+        float room = bottom - _scroll.GlobalPosition.Y - 12;
         float text = _info.GetContentHeight();
         if (text <= 0) return; // not laid out yet; Finished calls again
         _scroll.CustomMinimumSize = new Vector2(0, Mathf.Max(60, Mathf.Min(text, room)));
@@ -516,10 +513,9 @@ public partial class Main : Node2D
         if (key.StartsWith("policy:"))
         {
             if (_politics.FindPolicy(key["policy:".Length..]) is not { } policy) return;
-            int country = _selected == 0 ? -1 : World.Provinces.Owner(_selected);
-            string how = country == _player ? "Değiştirmek için alttaki seviyelerden birine tıkla."
-                : _player < 0 ? "Bir ülke seçip oynamaya başlayınca onun politikalarını değiştirebilirsin."
-                : "Bu ülkeyi yapay zekâ yönetiyor.";
+            int country = _player >= 0 ? _player : _selected == 0 ? -1 : World.Provinces.Owner(_selected);
+            string how = _player < 0 ? "Bir ülke seçip oynamaya başlayınca onun politikalarını değiştirebilirsin."
+                : "Kendi ülkende değiştirmek için seviyelerden birine tıkla (soldaki menü).";
             var levels = new StringBuilder("Yıllık maliyet, GSYİH'ye oranla:");
             for (int i = 0; i < policy.Levels.Count; i++)
             {
@@ -582,6 +578,7 @@ public partial class Main : Node2D
                 break;
             case InputEventKey { Pressed: true, Echo: false } key when key.Keycode is Key.B or Key.P or Key.H:
                 string panel = key.Keycode switch { Key.B => "info", Key.P => "policies", _ => "news" };
+                if (panel == "policies" && _area == "") _area = "meclis";
                 SetPanel(panel, _closed.Contains(panel));
                 break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true }:
@@ -621,18 +618,21 @@ public partial class Main : Node2D
         {
             _header.Text = "Pax Mind — prototip";
             _tabRow.Visible = false;
-            string start = _player < 0 ? "Oynamak istediğin ülkeye tıkla, sağdaki panelden seç.\n\n" : "";
+            _playButton.Visible = false;
+            string start = _player < 0 ? "Oynamak istediğin ülkenin bir iline tıkla, sonra «Bu ülkeyle oyna» düğmesine bas.\n\n" : "";
             _info.Text = start + "Sol tık: il seç\nTekerlek: yakınlaştır\nSağ tık sürükle / WASD: kaydır\nBoşluk: duraklat, 1-5: hız";
         }
         else
         {
             int owner = World.Provinces.Owner(_selected);
             bool people = World.Society.Has(owner), politics = World.Politics.Has(owner);
+            _playButton.Visible = _player < 0 && owner >= 0 && Def.Countries[owner].Playable;
             _tabButtons[InfoTab.Government].Visible = politics;
             _tabButtons[InfoTab.People].Visible = people;
             _tabButtons[InfoTab.Opinion].Visible = people;
             _tabButtons[InfoTab.Economy].Visible = World.Economy.Has(owner);
             _tabButtons[InfoTab.Foreign].Visible = World.Diplomacy.IsActor(owner);
+            _tabButtons[InfoTab.Policies].Visible = politics && _politics.Policies.Count > 0;
             if (!_tabButtons[_tab].Visible) _tab = InfoTab.Province;
             _tabRow.Visible = true;
             StyleTabs();
@@ -645,53 +645,45 @@ public partial class Main : Node2D
                 case InfoTab.Opinion: DescribeOpinion(sb, owner); break;
                 case InfoTab.Economy: DescribeEconomy(sb, owner); break;
                 case InfoTab.Foreign: DescribeForeign(sb, owner); break;
+                case InfoTab.Policies: DescribeAllPolicies(sb, owner); break;
                 default: DescribeProvince(sb, _selected); break;
             }
             _info.Text = sb.ToString().TrimEnd('\n');
         }
         CallDeferred(MethodName.FitInfo);
         ShowPolicies();
+        ShowSummary();
     }
 
     /// <summary>
-    /// The selected country's policies. The player switches only its own country's; before choosing
-    /// a country the panel offers to play the selected one.
+    /// The main panel: one view of the player's own country, chosen from the left menu. Other
+    /// countries are read in the right panel; the player changes only its own (rule 7).
     /// </summary>
     private void ShowPolicies()
     {
-        int country = _selected == 0 ? -1 : World.Provinces.Owner(_selected);
-        _policyPanel.Visible = IsOpen("policies") && country >= 0 && World.Politics.Has(country) && _politics.Policies.Count > 0;
+        int country = _player;
+        _menuPanel.Visible = country >= 0;
+        string group = GroupOf(_area);
+        var views = country >= 0 && group != "" ? ViewsOf(group, country) : [];
+        if (views.Count > 0 && !views.Contains(_area)) _area = views[0];
+        _policyPanel.Visible = IsOpen("policies") && views.Count > 0;
+        StyleMenu();
         if (!_policyPanel.Visible) return;
-        string faint = InkFaint.ToHtml(false);
+        ShowViewHead(group, views);
         var sb = new StringBuilder();
-        sb.Append(T("policies", "Politikalar")).Append(" — ").Append(Esc(CountryName(country))).Append('\n');
-        sb.Append($"[color=#{faint}]").Append(country == _player ? "senin ülken" : "yapay zekâ yönetiyor").Append("[/color]\n");
-        // views: the legislature, the player's actions, then the policy areas
-        var views = new List<(string Key, string Name)> { ("meclis", "Meclis") };
-        if (country == _player) views.Add(("eylemler", "Eylemler"));
-        if (country == _player) views.Add(("seslenis", "Sesleniş"));
-        if (country == _player && World.Crises.Definition.MaxAsChallenger > 0) views.Add(("kriz", "Kriz"));
-        if (country == _player && PaxMind.Core.Conflict.Wars.Settings(World) is not null) views.Add(("savas", "Savaş"));
-        if (country == _player && World.Army is { } army && army.Has(country)) views.Add(("ordu", "Ordu"));
-        if (country == _player && World.Diplomacy.IsActor(country)) views.Add(("diplomasi", "Diplomasi"));
-        views.AddRange(_politics.Areas.Select(a => (a.Key, a.NameTr)));
-        if (!views.Any(v => v.Key == _area)) _area = _politics.Areas.Count > 0 ? _politics.Areas[0].Key : "meclis";
-        sb.Append(string.Join(" · ", views.Select(v => v.Key == _area
-            ? $"[u]{Esc(v.Name)}[/u]"
-            : $"[url=area:{v.Key}][color=#{faint}]{Esc(v.Name)}[/color][/url]"))).Append("\n\n");
         switch (_area)
         {
             case "meclis": DescribeLegislature(sb, country); break;
             case "eylemler": DescribeActions(sb, country); break;
-            case "diplomasi": DescribeDiplomacy(sb, country); break;
             case "seslenis": DescribeSpeech(sb, country); break;
+            case "durum": DescribeEconomy(sb, country); break;
+            case "kamuoyu": DescribeOpinion(sb, country); break;
+            case "diplomasi": DescribeDiplomacy(sb, country); break;
             case "kriz": DescribeCrises(sb, country); break;
             case "savas": DescribeWars(sb, country); break;
             case "ordu": DescribeArmy(sb, country); break;
             default: DescribeArea(sb, country, _area); break;
         }
-        if (_player < 0 && Def.Countries[country].Playable)
-            sb.Append($"\n[url=play:{country}]» Bu ülkeyle oyna[/url]");
         _policies.Text = sb.ToString().TrimEnd('\n');
     }
 
@@ -951,7 +943,7 @@ public partial class Main : Node2D
             ChoosePlayer(int.Parse(meta["play:".Length..], CultureInfo.InvariantCulture));
             return;
         }
-        if (meta.StartsWith("action:") && _selected != 0)
+        if (meta.StartsWith("action:") && _player >= 0)
         {
             TakeAction(meta);
             return;
@@ -964,9 +956,8 @@ public partial class Main : Node2D
             ShowPolicies();
             return;
         }
-        if (_selected == 0) return;
-        int country = World.Provinces.Owner(_selected);
-        if (country != _player) return;
+        int country = _player;
+        if (country < 0) return;
         if (meta.StartsWith("veto:"))
         {
             if (_pendingPolicies.Contains(meta)) return;
@@ -986,7 +977,7 @@ public partial class Main : Node2D
 
     private void TakeAction(string meta)
     {
-        int country = World.Provinces.Owner(_selected);
+        int country = _player;
         var parts = meta["action:".Length..].Split(':');
         if (country != _player || _pendingPolicies.Contains(meta) || _politics.FindAction(parts[0]) is not { } action) return;
         EliteKind? elite = parts.Length > 1 && Enum.TryParse<EliteKind>(parts[1], ignoreCase: true, out var k) ? k : null;
