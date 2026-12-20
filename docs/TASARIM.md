@@ -1314,3 +1314,14 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
   Başlangıç asker sayısı için Dünya Bankası'nın IISS kaynaklı serisi (CC BY 4.0) kullanıldı. SIPRI harcama verisi, lisansı uygun olmadığı için kullanılmadı. Fabrikalar ve bina inşası sonraya kaldı.
 
   133 test geçiyor, simülasyon deterministik. Kullanıcının bilgisayarı genellikle oyun ya da render ile meşgul olduğundan süre ölçümleri gürültülü.
+- **2026-12-20:** Kullanıcı oyunun şu an oynanabilir olmadığını söyledi: arayüz anlaşılmıyor, paneller üst üste biniyor, diplomasi AoH3'teki kadar basit değil, oyun Godot'nun küçük penceresinde açılıyor. Yeni mekanik bir süre durdu; arayüz dört adımda düzenlenecek:
+  1. pencere ve ölçekleme;
+  2. tek ana menülü ekran düzeni;
+  3. ülkeye tıklayınca açılan AoH3 tarzı diplomasi menüsü;
+  4. harita modları.
+
+  İlk adım yapıldı:
+  - oyun büyütülmüş pencerede açılıyor; F11 ve "Tam ekran" düğmesi tam ekrana geçiriyor;
+  - arayüz pencereyle ölçekleniyor (taban 1600×900, `canvas_items`, `expand`);
+  - politika paneli saatle haberler arasına sığıyor ve kaydırılıyor;
+  - kökteki `Oyna.ps1` oyunu editörsüz başlatıyor.

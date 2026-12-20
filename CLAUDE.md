@@ -70,6 +70,7 @@ Toplum verisi pipeline'ı çalışıyor (`tools/society/`, çıktı `game/assets
 - **Ordu verisini yeniden üretmek:** `tools/military` içinde `../mapgen/.venv/Scripts/python.exe build.py` (ilk sefer önce `download.py`; harita ve siyaset verisinden sonra).
 - **Ekonomi verisini yeniden üretmek:** `tools/economy` içinde `../mapgen/.venv/Scripts/python.exe build.py` (ilk sefer önce `download.py`).
 - **Siyaset verisini yeniden üretmek:** `tools/politics` içinde `../mapgen/.venv/Scripts/python.exe build.py` (toplum verisinden sonra; kimlik grubu anahtarlarını oradan denetler).
+- **Oyunu oynamak:** kökte `powershell -ExecutionPolicy Bypass -File .\Oyna.ps1` (derler, büyütülmüş pencerede açar; F11 tam ekran). Editörden çalıştırırken Game sekmesindeki "Embed Game on Next Play" kapatılmazsa oyun küçük gömülü pencerede açılır.
 - **C# derlemek:** `game` içinde `dotnet build PaxMind.csproj`
 - **Testler:** kökte `dotnet test core/PaxMind.Core.Tests`
 - **Arayüzsüz çalıştırıcı:** kökte `dotnet run --project core/PaxMind.Runner -c Release -- --days 3650 --chaos --verify` (`--report` her ülkenin onayını, güvenini, oy niyetini ve politikalarını yazar; `--chaos` yerine `--ai` AI liderleri koşturur; `--war SRB:KOS:Recognise:kosovo` ilk gün bir savaş başlatıp haftalık izler)

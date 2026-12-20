@@ -93,7 +93,7 @@ dotnet test core/PaxMind.Core.Tests
 dotnet run --project core/PaxMind.Runner -c Release -- --days 3650 --ai --verify --report
 ```
 
-To run the game, open the `game` folder in Godot, or build it with `dotnet build game/PaxMind.csproj` and run it from the editor. The generated data in `game/assets` is checked in, so you do not need Python to play.
+To play, run `Oyna.ps1` in the repository root. It builds the C# code and starts the game in a maximized window; F11 or the "Tam ekran" button switches to full screen. You can also open the `game` folder in Godot. Godot 4.4 and later run the game inside the editor's small Game tab by default; turn off "Embed Game on Next Play" there to get a normal window. The interface scales with the window. The generated data in `game/assets` is checked in, so you do not need Python to play.
 
 To rebuild the data, see the README in each folder under `tools/` (`mapgen`, `society`, `politics`, then `economy` and `diplomacy`). Run them in that order.
 

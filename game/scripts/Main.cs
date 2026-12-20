@@ -48,6 +48,7 @@ public partial class Main : Node2D
     private RichTextLabel _info = null!;
     private RichTextLabel _policies = null!;
     private PanelContainer _policyPanel = null!;
+    private ScrollContainer _policyScroll = null!;
     private PanelContainer _newsPanel = null!;
     private readonly HashSet<string> _pendingPolicies = [];
     // panels the player closed, and the toolbar buttons that open them again
@@ -327,7 +328,12 @@ public partial class Main : Node2D
         _policies.MetaClicked += meta => TogglePolicy(meta.AsString());
         _policies.CustomMinimumSize = new Vector2(400, 0);
         _policies.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        _policyPanel.AddChild(WithClose(_policies, "policies"));
+        // the policy text scrolls between the clock bar and the news, so long views never run under them
+        _policyScroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        _policyScroll.AddChild(WithClose(_policies, "policies"));
+        _policyPanel.AddChild(_policyScroll);
+        _policies.Finished += FitPolicies;
+        GetViewport().SizeChanged += FitPolicies;
 
         // explanation of the term under the mouse (TASARIM.md §12.1)
         _tip = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -358,6 +364,7 @@ public partial class Main : Node2D
         _news.CustomMinimumSize = new Vector2(420, 0);
         _news.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         _newsPanel.AddChild(WithClose(_news, "news"));
+        _newsPanel.Resized += FitPolicies;
 
         // date and speed, top right
         var clockPanel = new PanelContainer();
@@ -398,6 +405,11 @@ public partial class Main : Node2D
             _speedButtons[s].TooltipText = $"Hız {s} ({s} tuşu)";
             row.AddChild(_speedButtons[s]);
         }
+        row.AddChild(new VSeparator());
+        var full = ClockButton("Tam ekran", ToggleFullscreen);
+        full.TooltipText = "Tam ekran / pencere (F11)";
+        full.AddThemeColorOverride("font_color", Ink);
+        row.AddChild(full);
         layer.AddChild(_tip);
     }
 
@@ -446,6 +458,7 @@ public partial class Main : Node2D
         _infoPanel.Visible = IsOpen("info");
         _newsPanel.Visible = IsOpen("news");
         ShowPolicies();
+        FitPolicies();
         foreach (var (panel, b) in _panelButtons)
         {
             b.AddThemeColorOverride("font_color", IsOpen(panel) ? Ink : InkFaint);
@@ -475,10 +488,23 @@ public partial class Main : Node2D
         }
     }
 
-    /// <summary>Fits the text area to the window: as tall as the text, but never past the bottom edge.</summary>
+    /// <summary>Fits the policy panel between the clock bar and the news (or the bottom edge), scrolling what does not fit.</summary>
+    private void FitPolicies()
+    {
+        if (_policyScroll is null) return;
+        float bottom = GetViewport().GetVisibleRect().Size.Y - 16;
+        if (_newsPanel.Visible) bottom = _newsPanel.GlobalPosition.Y - 12;
+        float room = bottom - _policyPanel.GlobalPosition.Y - 24;
+        float text = _policies.GetContentHeight();
+        if (text <= 0) return;
+        _policyScroll.CustomMinimumSize = new Vector2(0, Mathf.Max(80, Mathf.Min(text, room)));
+        _policyPanel.ResetSize();
+    }
+
+    /// <summary>Fits the text area to the window: as tall as the text, but never past the hover line at the bottom.</summary>
     private void FitInfo()
     {
-        float room = GetViewport().GetVisibleRect().Size.Y - _scroll.GlobalPosition.Y - 16 - 12;
+        float room = GetViewport().GetVisibleRect().Size.Y - _scroll.GlobalPosition.Y - 16 - 12 - 44;
         float text = _info.GetContentHeight();
         if (text <= 0) return; // not laid out yet; Finished calls again
         _scroll.CustomMinimumSize = new Vector2(0, Mathf.Max(60, Mathf.Min(text, room)));
@@ -540,10 +566,20 @@ public partial class Main : Node2D
         _date.AddThemeColorOverride("font_color", _clock.Paused ? InkFaint : Ink);
     }
 
+    /// <summary>Full screen and back to a maximized window (F11, or the button on the clock bar).</summary>
+    private static void ToggleFullscreen()
+    {
+        bool full = DisplayServer.WindowGetMode() is DisplayServer.WindowMode.Fullscreen or DisplayServer.WindowMode.ExclusiveFullscreen;
+        DisplayServer.WindowSetMode(full ? DisplayServer.WindowMode.Maximized : DisplayServer.WindowMode.Fullscreen);
+    }
+
     public override void _UnhandledInput(InputEvent e)
     {
         switch (e)
         {
+            case InputEventKey { Pressed: true, Echo: false, Keycode: Key.F11 }:
+                ToggleFullscreen();
+                break;
             case InputEventKey { Pressed: true, Echo: false } key when key.Keycode is Key.B or Key.P or Key.H:
                 string panel = key.Keycode switch { Key.B => "info", Key.P => "policies", _ => "news" };
                 SetPanel(panel, _closed.Contains(panel));
