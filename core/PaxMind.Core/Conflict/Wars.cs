@@ -196,6 +196,8 @@ public static class Wars
     public static double Force(WorldState world, int x)
     {
         var s = S(world);
+        if (Military.Armies.Has(world, x)) // the army carries loyalty and conscription itself (§6.17)
+            return Military.Armies.Weight(world, x) * s.Strength * (1 - s.Weakness * Math.Min(1, world.Wars.Exhaustion(x)));
         double f = world.Diplomacy.Definition.Strength(x) * s.Strength;
         if (world.Politics.Has(x))
         {
@@ -254,11 +256,62 @@ public static class Wars
     }
 
     /// <summary>
-    /// The forces each country and each side's helpers bring to each front this week: a country
-    /// splits its forces over its fronts by their length and its postures; members without a
-    /// front (far away, or great powers) add a share of their strength along their side's line.
+    /// The forces each country and each side's helpers bring to each front this week. With
+    /// armies (§6.17) a country fights with the units it has at that front; without, it splits
+    /// its forces over its fronts by their length and its postures. Members without a front (far
+    /// away, or great powers) add a share of their strength along their side's line, less what
+    /// the enemy's air defence there stops.
     /// </summary>
-    public static Dictionary<(int Front, int Country), double> FrontForces(WorldState world, War w, IReadOnlyList<Front> fronts)
+    public static Dictionary<(int Front, int Country), Military.FrontForce> FrontForces(WorldState world, War w, IReadOnlyList<Front> fronts)
+    {
+        if (world.Army is not null) return UnitForces(world, w, fronts);
+        var plain = PlainForces(world, w, fronts);
+        var result = new Dictionary<(int, int), Military.FrontForce>(plain.Count);
+        foreach (var (key, f) in plain) result[key] = new Military.FrontForce(f, f, f, 0);
+        return result;
+    }
+
+    private static Dictionary<(int Front, int Country), Military.FrontForce> UnitForces(WorldState world, War w, IReadOnlyList<Front> fronts)
+    {
+        var s = S(world);
+        var wars = world.Wars;
+        var inFront = new SortedSet<int>();
+        int total = 0;
+        foreach (var f in fronts) { inFront.Add(f.A); inFront.Add(f.B); total += f.Contacts; }
+        double Help(IEnumerable<int> members)
+        {
+            double h = 0;
+            foreach (int m in members)
+                if (!inFront.Contains(m)) h += Crises.Help(world, m) * (1 - s.Weakness * Math.Min(1, wars.Exhaustion(m)));
+            return h;
+        }
+        double helpA = Help(w.SideA), helpB = Help(w.SideB);
+        var factor = new SortedDictionary<int, double>();
+        foreach (int x in inFront)
+            factor[x] = SupplyFactor(world, w, x) * (1 - s.Weakness * Math.Min(1, wars.Exhaustion(x)));
+        var result = new Dictionary<(int, int), Military.FrontForce>();
+        for (int i = 0; i < fronts.Count; i++)
+        {
+            var f = fronts[i];
+            double share = total > 0 ? f.Contacts / (double)total : 0;
+            var a = Military.Armies.Has(world, f.A) ? Military.Armies.ForceAt(world, f.A, w.Id, f.B, s.Strength) : Plain(world, f.A, s);
+            var b = Military.Armies.Has(world, f.B) ? Military.Armies.ForceAt(world, f.B, w.Id, f.A, s.Strength) : Plain(world, f.B, s);
+            double ha = helpA * share * (1 - b.Cover), hb = helpB * share * (1 - a.Cover);
+            double fa = factor[f.A], fb = factor[f.B];
+            result[(i, f.A)] = new Military.FrontForce(a.Attack * fa + ha, a.Defence * fa + ha, a.UrbanAttack * fa + ha, a.Cover);
+            result[(i, f.B)] = new Military.FrontForce(b.Attack * fb + hb, b.Defence * fb + hb, b.UrbanAttack * fb + hb, b.Cover);
+        }
+        return result;
+    }
+
+    /// <summary>A country with no army data (none today on the map) fights with its whole weight.</summary>
+    private static Military.FrontForce Plain(WorldState world, int x, WarSettings s)
+    {
+        double f = world.Diplomacy.Definition.Strength(x) * s.Strength;
+        return new Military.FrontForce(f, f, f, 0);
+    }
+
+    private static Dictionary<(int Front, int Country), double> PlainForces(WorldState world, War w, IReadOnlyList<Front> fronts)
     {
         var s = S(world);
         var wars = world.Wars;
@@ -337,9 +390,12 @@ public static class Wars
             var f = fronts[i];
             var pa = s.Postures[(int)wars.Order(w.Id, f.A, f.B).Posture];
             var pb = s.Postures[(int)wars.Order(w.Id, f.B, f.A).Posture];
-            double fa = forces[(i, f.A)], fb = forces[(i, f.B)];
-            double gainA = Gain(world, w, fa * pa.Attack, fb * pb.Defence, f.ContestA, f.B);
-            double gainB = Gain(world, w, fb * pb.Attack, fa * pa.Defence, f.ContestB, f.A);
+            var fa = forces[(i, f.A)];
+            var fb = forces[(i, f.B)];
+            double pushA = Ground(world, f.ContestA) < 1 ? fa.UrbanAttack : fa.Attack;
+            double pushB = Ground(world, f.ContestB) < 1 ? fb.UrbanAttack : fb.Attack;
+            double gainA = Gain(world, w, pushA * pa.Attack, fb.Defence * pb.Defence, f.ContestA, f.B);
+            double gainB = Gain(world, w, pushB * pb.Attack, fa.Defence * pa.Defence, f.ContestB, f.A);
             double net = gainA - gainB + s.Noise * (2 * rng.NextFloat() - 1) * Math.Max(pa.Attack, pb.Attack);
             double move = s.Speed * net * Ground(world, net > 0 ? f.ContestA : f.ContestB);
             double progA = f.ProgressA, progB = f.ProgressB;
@@ -348,9 +404,29 @@ public static class Wars
             if (progA >= 1 && f.ContestA > 0) { Take(world, w, f.ContestA, f.A, day); progA = 0; moved = true; }
             else if (progB >= 1 && f.ContestB > 0) { Take(world, w, f.ContestB, f.B, day); progB = 0; moved = true; }
             next.Add(f with { ProgressA = Math.Min(1, progA), ProgressB = Math.Min(1, progB) });
-            double hard = s.ExhaustionFight * Math.Max(pa.Wear, pb.Wear);
-            wear[f.A] = wear.GetValueOrDefault(f.A) + hard * f.Contacts / weight[f.A];
-            wear[f.B] = wear.GetValueOrDefault(f.B) + hard * f.Contacts / weight[f.B];
+            if (world.Army is { } army)
+            {
+                // units bleed, and the people count the losses (§6.17)
+                double mix = 0.5 * (pa.Wear + pb.Wear);
+                double ownA = 0.5 * (fa.Attack + fa.Defence), ownB = 0.5 * (fb.Attack + fb.Defence);
+                var ms = army.Definition.Army;
+                if (army.Has(f.A))
+                {
+                    double lost = Military.Armies.Losses(world, f.A, w.Id, f.B, mix, ownA, ownB);
+                    wear[f.A] = wear.GetValueOrDefault(f.A) + ms.CasualtyExhaustion * lost / Math.Max(1, army.Men(f.A) + lost);
+                }
+                if (army.Has(f.B))
+                {
+                    double lost = Military.Armies.Losses(world, f.B, w.Id, f.A, mix, ownB, ownA);
+                    wear[f.B] = wear.GetValueOrDefault(f.B) + ms.CasualtyExhaustion * lost / Math.Max(1, army.Men(f.B) + lost);
+                }
+            }
+            else
+            {
+                double hard = s.ExhaustionFight * Math.Max(pa.Wear, pb.Wear);
+                wear[f.A] = wear.GetValueOrDefault(f.A) + hard * f.Contacts / weight[f.A];
+                wear[f.B] = wear.GetValueOrDefault(f.B) + hard * f.Contacts / weight[f.B];
+            }
         }
         wars.SetFronts(w.Id, next);
         if (moved) wars.SetFronts(w.Id, BuildFronts(world, w));
@@ -694,11 +770,12 @@ public static class Wars
         var wars = world.Wars;
         double cost = 0;
         foreach (var w in wars.Of(country)) cost += w.IsMain(country) ? s.Cost : s.AllyCost;
-        foreach (var (payer, payee, share, _) in wars.ReparationsOf(country))
+        foreach (var (payer, payee, share, until) in wars.ReparationsOf(country))
         {
+            if (world.Day > until) continue;
             if (payer == country) cost += share;
             else if (world.Economy.Has(payer) && world.Economy.Has(country))
-                cost -= share * world.Economy.Now[payer].Gdp / Math.Max(1e-9, world.Economy.Now[country].Gdp);
+                cost -= share * world.Economy.Start(payer).Gdp / Math.Max(1e-9, world.Economy.Start(country).Gdp);
         }
         return cost;
     }

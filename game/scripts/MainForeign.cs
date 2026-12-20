@@ -80,6 +80,7 @@ public partial class Main
         }
         DescribeCountryCrises(sb, country);
         DescribeCountryWars(sb, country);
+        DescribeCountryArmy(sb, country);
     }
 
     /// <summary>One relation: the country's opinion and trust, the other side's opinion, the public's view, and the latest causes.</summary>

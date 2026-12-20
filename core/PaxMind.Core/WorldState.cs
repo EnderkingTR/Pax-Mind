@@ -56,6 +56,9 @@ public sealed class WorldState
     /// <summary>Wars: fronts, provinces taken, war exhaustion, reparations (§6.16).</summary>
     public Conflict.WarTable Wars { get; }
 
+    /// <summary>Armies, kit and arms orders (§6.17); null when the game runs without army data.</summary>
+    public Military.ArmyTable? Army { get; }
+
     // what a country's phase decided that changes other countries: applied after the phase, in country order
     private readonly List<Action<WorldState>>[] _deferred;
 
@@ -64,7 +67,7 @@ public sealed class WorldState
 
     /// <param name="seed">Draws what the data leaves open at game start, such as the leaders' names.</param>
     public WorldState(MapDefinition map, SocietyDefinition society, PoliticsDefinition politics, EconomyDefinition economy,
-        DiplomacyDefinition diplomacy, ulong seed)
+        DiplomacyDefinition diplomacy, ulong seed, Military.MilitaryDefinition? military = null)
     {
         if (!ReferenceEquals(society.Map, map))
             throw new ArgumentException("the society data was loaded for a different map", nameof(society));
@@ -74,6 +77,8 @@ public sealed class WorldState
             throw new ArgumentException("the economy data was loaded for a different map", nameof(economy));
         if (!ReferenceEquals(diplomacy.Map, map))
             throw new ArgumentException("the diplomacy data was loaded for a different map", nameof(diplomacy));
+        if (military is not null && !ReferenceEquals(military.Map, map))
+            throw new ArgumentException("the military data was loaded for a different map", nameof(military));
         Map = map;
         _deferred = new List<Action<WorldState>>[map.CountryCount];
         for (int c = 0; c < map.CountryCount; c++) _deferred[c] = [];
@@ -88,6 +93,7 @@ public sealed class WorldState
         Information = new Information.InformationTable(this);
         Crises = new Conflict.CrisisTable(diplomacy.Crisis(politics), this);
         Wars = new Conflict.WarTable(map.CountryCount);
+        if (military is not null) Army = new Military.ArmyTable(military, this);
         // approval and bloc support start where views and trust put them
         for (int c = 0; c < map.CountryCount; c++) PublicOpinion.Step(this, c, settle: true);
         BlocBills.Seat(this); // the legislature as an election today would fill it (§6.13)
@@ -146,6 +152,7 @@ public sealed class WorldState
         Information.HashInto(ref h);
         Crises.HashInto(ref h);
         Wars.HashInto(ref h);
+        Army?.HashInto(ref h);
         return h.Value;
     }
 }

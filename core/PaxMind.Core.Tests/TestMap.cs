@@ -25,6 +25,11 @@ public static class TestMap
     private static readonly Lazy<DiplomacyDefinition> DiplomacyDef =
         new(() => DiplomacyDefinition.Load(Path.Combine(Assets.Value, "diplomacy", "diplomacy.json"), Map.Value, SocietyDef.Value));
 
+    private static readonly Lazy<PaxMind.Core.Military.MilitaryDefinition> MilitaryDef =
+        new(() => PaxMind.Core.Military.MilitaryDefinition.Load(Path.Combine(Assets.Value, "military", "military.json"), Map.Value));
+
+    public static PaxMind.Core.Military.MilitaryDefinition Military() => MilitaryDef.Value;
+
     public static DiplomacyDefinition Diplomacy() => DiplomacyDef.Value;
 
     public static SocietyDefinition Society() => SocietyDef.Value;
@@ -38,7 +43,8 @@ public static class TestMap
     public static string SocietyJson() => File.ReadAllText(Path.Combine(Assets.Value, "society", "society.json"));
 
     /// <summary>A fresh world in its starting state.</summary>
-    public static WorldState NewWorld(ulong seed = 1) => new(Map.Value, SocietyDef.Value, PoliticsDef.Value, EconomyDef.Value, DiplomacyDef.Value, seed);
+    public static WorldState NewWorld(ulong seed = 1, bool army = true)
+        => new(Map.Value, SocietyDef.Value, PoliticsDef.Value, EconomyDef.Value, DiplomacyDef.Value, seed, army ? MilitaryDef.Value : null);
 
     private static string FindAssets()
     {

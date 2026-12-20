@@ -388,6 +388,46 @@
     "call_to_arms": {
       "title": "Savaşa çağrı",
       "text": "Savaşan bir güvenlik ortağı bizi yanına çağırır. Katılırsak gücümüzün bir kısmıyla, sınırımız varsa kendi cephelerimizle savaşırız. Reddetmek ortağın güvenini düşürür; savaştan sonradan çekilmek ise herkesin."
+    },
+    "manpower": {
+      "title": "İnsan gücü",
+      "text": "Silah altında tutulabilecek en çok asker: 18-44 yaş yetişkinlerin bir payı. Pay zorunlu askerlikle büyür (yok %2,5, kısa %6, uzun %12). Askere alınan iş gücünden çıkar ve büyümeyi düşürür. Savaşta ölenler gençlerin nüfusundan düşer."
+    },
+    "army_power": {
+      "title": "Ordu gücü",
+      "text": "Birliklerin toplam savaş gücü, 2027'deki orduyla karşılaştırılarak. Krizlerde ve savaşta ülkenin askerî ağırlığı bununla büyür ya da küçülür."
+    },
+    "army_command": {
+      "title": "Komuta",
+      "text": "Genelkurmay birlikleri her gün cephelere, uzunluklarına ve tutuma göre dağıtır ve yıpranan birlikleri geri çeker; ordunun bir kısmı yedekte kalır. Elle yönetimde birlikler yalnızca senin gönderdiğin yere gider."
+    },
+    "equipment": {
+      "title": "Donanım",
+      "text": "Birliğin donanımının ne kadarının yerinde olduğu. Bir takım, tam bir tümeni donatır. Eksik donanım her hafta depodan tamamlanır; savaşta kayıplarla birlikte azalır. Donanımsız asker kötü savaşır."
+    },
+    "training": {
+      "title": "Eğitim",
+      "text": "Birliğin eğitim düzeyi. Her ay artar, cephede yarı hızla. Ulaşabileceği en yüksek düzey 2027'deki ordudan ve zorunlu askerlikten gelir: profesyonel ordu daha iyi eğitilir. Yeni askerler eğitimi düşürür."
+    },
+    "morale": {
+      "title": "Moral",
+      "text": "Birliğin savaşma isteği. Cephede, tutumun yıpratıcılığına göre düşer; ikmali kesilen birlikte daha hızlı. Yedekte toparlanır. Ordu lidere ne kadar sadıksa moral o kadar yüksek olabilir."
+    },
+    "reserve": {
+      "title": "Yedek",
+      "text": "Cepheye gönderilmemiş birlikler. Savaşmazlar; moral toplar, eğitim görürler. Darbe ve iç güvenlikte sayılırlar."
+    },
+    "raise_unit": {
+      "title": "Birlik kur",
+      "text": "Yeni bir tümen kurulur. Askerler insan gücünden gelir, donanım depodan. Yeni birlik eğitimsiz başlar ve aylar içinde eğitilir. Ordu birlik kurulmasından memnun olur, birlik dağıtılınca küser."
+    },
+    "arms": {
+      "title": "Donanım deposu ve siparişler",
+      "text": "Depodaki donanım birlikleri tamamlar ve yeni birlikleri donatır. Donanım yurt içinden, sanayinin yapabildiği türlerde, ya da bize satan bir büyük güçten alınır. Dışarıdan almak daha pahalıdır ve büyük gücün bize bakışına bağlıdır."
+    },
+    "arms_industry": {
+      "title": "Savunma sanayii",
+      "text": "Ülkenin kendi donanımını yapma gücü, 0-3. Seviye hangi türleri yapabileceğini (piyade her yerde; mekanize ve topçu 1; zırhlı ve hava savunma 2) ve yılda ne kadar üretebileceğini belirler."
     }
   }
 }

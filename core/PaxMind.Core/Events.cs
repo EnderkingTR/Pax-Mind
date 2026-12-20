@@ -90,6 +90,16 @@ public enum EventKind
     PeaceRefused,
     /// <summary>A war ended; Country is the attacker. Subject: "TAG:terms", the defender.</summary>
     PeaceSigned,
+    /// <summary>Country raised a unit. Subject: "kind:number".</summary>
+    UnitRaised,
+    /// <summary>Country disbanded a unit. Subject: "kind:number".</summary>
+    UnitDisbanded,
+    /// <summary>Country ordered kit. Subject: "SELLER:kind:sets", seller empty for its own industry.</summary>
+    ArmsOrdered,
+    /// <summary>Kit arrived. Subject: "SELLER:kind:sets".</summary>
+    ArmsDelivered,
+    /// <summary>A great power stopped an arms sale. Subject: "SELLER:kind:sets".</summary>
+    ArmsSaleHalted,
 }
 
 /// <summary>Why a government did something, as far as the decision maker says. The player gives none.</summary>
@@ -109,6 +119,8 @@ public enum Motive
     Promise,
     /// <summary>Pressure from abroad: a demand given in to, or a crisis (§6.15).</summary>
     Pressure,
+    /// <summary>Danger: a war or a crisis the army must be ready for (§6.17).</summary>
+    Security,
 }
 
 /// <summary>Something that happened in a country, for the news line of the interface and for replays.</summary>

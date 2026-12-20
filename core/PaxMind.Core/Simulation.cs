@@ -46,7 +46,8 @@ public sealed class Simulation
     private readonly ICountryBrain?[] _brains;
     private readonly CommandBuffer[] _buffers;
     private readonly List<CommandRecord> _journal = [];
-    private readonly Action<int> _systemPhase, _aiPhase;
+    private readonly int[] _due;
+    private readonly Action<int> _systemPhase;
 
     public Simulation(WorldState world, ulong seed, SimulationOptions? options = null)
     {
@@ -57,9 +58,9 @@ public sealed class Simulation
         int n = world.Map.CountryCount;
         _brains = new ICountryBrain?[n];
         _buffers = new CommandBuffer[n];
+        _due = new int[n];
         for (int c = 0; c < n; c++) _buffers[c] = new CommandBuffer();
         _systemPhase = SystemPhase;
-        _aiPhase = AiPhase;
         if (_options.StandardSystems)
         {
             AddSystem(new PublicOpinionSystem());
@@ -72,6 +73,7 @@ public sealed class Simulation
             AddSystem(new InformationSystem());
             AddSystem(new CrisisSystem());
             AddSystem(new WarSystem());
+            AddSystem(new ArmySystem());
         }
     }
 
@@ -95,11 +97,13 @@ public sealed class Simulation
         long t0 = Stopwatch.GetTimestamp();
         ApplyCommands();
         long t1 = Stopwatch.GetTimestamp();
+        World.Diplomacy.RefreshCache();
         if (_systems.Count > 0) RunPerCountry(_systemPhase);
         World.RunDeferred();
         World.Events.Flush();
         long t2 = Stopwatch.GetTimestamp();
-        RunPerCountry(_aiPhase);
+        World.Diplomacy.RefreshCache();
+        RunDueAi();
         CollectAiCommands();
         long t3 = Stopwatch.GetTimestamp();
         World.Day++;
@@ -134,11 +138,27 @@ public sealed class Simulation
         }
     }
 
+    private void RunDueAi()
+    {
+        int count = 0;
+        for (int c = 0; c < _brains.Length; c++)
+        {
+            var brain = _brains[c];
+            if (brain is not null && brain.Schedule.IsDue(World.Day, c, 0xB4A1))
+                _due[count++] = c;
+        }
+        if (count == 0) return;
+        if (count == 1 || !_options.Parallel)
+        {
+            for (int i = 0; i < count; i++) AiPhase(_due[i]);
+            return;
+        }
+        Parallel.For(0, count, _parallel, i => AiPhase(_due[i]));
+    }
+
     private void AiPhase(int country)
     {
-        var brain = _brains[country];
-        if (brain is null || !brain.Schedule.IsDue(World.Day, country, 0xB4A1)) return;
-        brain.Think(World, new BrainContext(country, World.Day, Seed), _buffers[country]);
+        _brains[country]!.Think(World, new BrainContext(country, World.Day, Seed), _buffers[country]);
     }
 
     private void CollectAiCommands()

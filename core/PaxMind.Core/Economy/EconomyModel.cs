@@ -72,8 +72,9 @@ public static class EconomyModel
         var (foreignCost, foreignGrowth) = world.Diplomacy.EconomicEffects(country);
         // secret operations abroad are paid from the budget too (§7.2), mobilisations and clashes (§6.15)
         // and wars, with their reparations (§6.16)
-        return (cost + foreignCost + world.Information.CostOf(country) + world.Crises.CostOf(country) + Conflict.Wars.CostOf(world, country),
-            growth + foreignGrowth + world.Crises.GrowthOf(country, world.Day) + Conflict.Wars.GrowthOf(world, country));
+        return (cost + foreignCost + world.Information.CostOf(country) + world.Crises.CostOf(country) + Conflict.Wars.CostOf(world, country)
+            + Military.Armies.CostOf(world, country),
+            growth + foreignGrowth + world.Crises.GrowthOf(country, world.Day) + Conflict.Wars.GrowthOf(world, country) + Military.Armies.GrowthOf(world, country));
     }
 
     /// <summary>The economy one month on.</summary>

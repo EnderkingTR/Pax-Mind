@@ -52,11 +52,12 @@ var society = SocietyDefinition.Load(Path.Combine(mapDir, "..", "society", "soci
 var politics = PoliticsDefinition.Load(Path.Combine(mapDir, "..", "politics", "politics.json"), map, society);
 var economy = EconomyDefinition.Load(Path.Combine(mapDir, "..", "economy", "economy.json"), map);
 var diplomacy = DiplomacyDefinition.Load(Path.Combine(mapDir, "..", "diplomacy", "diplomacy.json"), map, society);
+var military = PaxMind.Core.Military.MilitaryDefinition.Load(Path.Combine(mapDir, "..", "military", "military.json"), map);
 Console.WriteLine($"map: {map.ProvinceCount} provinces, {map.CountryCount} countries, start {map.StartDate:yyyy-MM-dd}; " +
                   $"society: {society.Countries.Count()} countries, {society.Countries.Sum(c => c.Population) / 1e6:F1} M people " +
                   $"(loaded in {load.ElapsedMilliseconds} ms)");
 
-var (hash, sim) = Run(map, society, politics, economy, diplomacy, seed, days, threads, chaos, ai, warArg);
+var (hash, sim) = Run(map, society, politics, economy, diplomacy, military, seed, days, threads, chaos, ai, warArg);
 var s = sim.Stats;
 Console.WriteLine($"simulated {days} days to {sim.World.Today:yyyy-MM-dd} with {threads} thread(s){(chaos ? ", chaos brains" : "")}");
 Console.WriteLine($"tick: avg {s.AverageMs:F3} ms, p99 {s.Percentile(0.99):F3} ms, max {s.MaxMs:F3} ms " +
@@ -156,8 +157,23 @@ if (report)
         Console.WriteLine($"  open: {map.Countries[war.Attacker].Tag} > {map.Countries[war.Defender].Tag} since {map.StartDate.AddDays(war.Start):yyyy-MM-dd}"
             + $" A {string.Join(",", war.SideA.Select(x => map.Countries[x].Tag))} B {string.Join(",", war.SideB.Select(x => map.Countries[x].Tag))}"
             + $" fronts {w.Wars.Fronts(war.Id).Count} taken {w.Wars.Taken(war.Id).Count} score {PaxMind.Core.Conflict.Wars.Score(w, war, war.Attacker):0.00}");
-    foreach (var e in w.Events.All.Where(e => e.Kind is >= EventKind.WarDeclared and not EventKind.ProvinceTaken).TakeLast(40))
+    foreach (var e in w.Events.All.Where(e => e.Kind is >= EventKind.WarDeclared and <= EventKind.PeaceSigned and not EventKind.ProvinceTaken).TakeLast(40))
         Console.WriteLine($"  {map.StartDate.AddDays(e.Day):yyyy-MM-dd} {map.Countries[e.Country].Tag} {e.Kind} {e.Subject}");
+    if (w.Army is { } army)
+    {
+        Console.WriteLine("armies (units, men against the start, power against the start, kit, training, morale, arms orders):");
+        foreach (var k in new[] { EventKind.UnitRaised, EventKind.UnitDisbanded, EventKind.ArmsOrdered, EventKind.ArmsDelivered, EventKind.ArmsSaleHalted })
+            Console.Write($"  {k} {w.Events.TotalOf(k)}");
+        Console.WriteLine();
+        foreach (var c in map.Countries.Where(c => army.Has(c.Index)))
+        {
+            var us = army.Of(c.Index);
+            Console.WriteLine($"  {c.Tag} {us.Count,3} units  men {army.Men(c.Index) / Math.Max(1, army.StartMen(c.Index)):0.00}  power {PaxMind.Core.Military.Armies.Power(army, c.Index) / Math.Max(1e-9, army.StartPower(c.Index)):0.00}"
+                + (us.Count == 0 ? "" : $"  kit {us.Average(u => u.Equipment):0.00}  train {us.Average(u => u.Training):0.00}  morale {us.Average(u => u.Morale):0.00}")
+                + $"  manpower {army.Men(c.Index) / Math.Max(1, PaxMind.Core.Military.Armies.Manpower(w, c.Index)):0.00}  orders {army.Orders(c.Index).Count}"
+                + $"  cost {PaxMind.Core.Military.Armies.CostOf(w, c.Index):0.00}%  growth {PaxMind.Core.Military.Armies.GrowthOf(w, c.Index):+0.00;-0.00}");
+        }
+    }
     Console.WriteLine("elections and changes of power:");
     foreach (var e in w.Events.All.Where(e => e.Kind is EventKind.Election or EventKind.GovernmentChanged or EventKind.Coup or EventKind.CoupFailed or EventKind.Revolution))
     {
@@ -178,7 +194,7 @@ if (report)
 
 if (verify)
 {
-    var (single, _) = Run(map, society, politics, economy, diplomacy, seed, days, 1, chaos, ai, warArg);
+    var (single, _) = Run(map, society, politics, economy, diplomacy, military, seed, days, 1, chaos, ai, warArg);
     bool same = single == hash;
     Console.WriteLine($"single-thread hash: {single:X16} -> {(same ? "DETERMINISTIC" : "MISMATCH")}");
     if (!same) return 1;
@@ -186,9 +202,9 @@ if (verify)
 return 0;
 
 static (ulong Hash, Simulation Sim) Run(MapDefinition map, SocietyDefinition society, PoliticsDefinition politics, EconomyDefinition economy,
-    DiplomacyDefinition diplomacy, ulong seed, int days, int threads, bool chaos, bool ai, string? war = null)
+    DiplomacyDefinition diplomacy, PaxMind.Core.Military.MilitaryDefinition military, ulong seed, int days, int threads, bool chaos, bool ai, string? war = null)
 {
-    var sim = new Simulation(new WorldState(map, society, politics, economy, diplomacy, seed), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads });
+    var sim = new Simulation(new WorldState(map, society, politics, economy, diplomacy, seed, military), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads });
     if (chaos)
         foreach (var c in map.Countries)
             if (c.Playable) sim.SetBrain(c.Index, new ChaosBrain());
@@ -218,6 +234,15 @@ static (ulong Hash, Simulation Sim) Run(MapDefinition map, SocietyDefinition soc
                     + $"score {PaxMind.Core.Conflict.Wars.Score(w, x, x.Attacker):+0.00;-0.00} taken {w.Wars.Taken(x.Id).Count} ex {w.Wars.Exhaustion(x.Attacker):0.00}/{w.Wars.Exhaustion(x.Defender):0.00} "
                     + string.Join(" ", w.Wars.Fronts(x.Id).Select(f => $"{T(f.A)}-{T(f.B)}x{f.Contacts} {w.Wars.Order(x.Id, f.A, f.B).Posture.ToString()[0]}{w.Wars.Order(x.Id, f.B, f.A).Posture.ToString()[0]} {f.ProgressA:0.00}/{f.ProgressB:0.00}"))
                     + (x.Offer is { } o ? $" offer {T(o.From)} {PaxMind.Core.Conflict.Wars.TermsKey(w, o.Terms)}" : ""));
+            if (w.Army is { } army)
+                foreach (var x in w.Wars.All)
+                    foreach (int m in x.SideA.Concat(x.SideB).Where(army.Has))
+                    {
+                        var us = army.Of(m);
+                        Console.WriteLine($"     army {T(m)}: {us.Count(u => u.AtFront(w.Day))} at front, {us.Count(u => u.OnTheWay(w.Day))} moving, {us.Count(u => u.InReserve)} reserve; "
+                            + $"men {army.Men(m):0}/{army.StartMen(m):0}, power {PaxMind.Core.Military.Armies.Power(army, m) / Math.Max(1e-9, army.StartPower(m)):0.00}, "
+                            + $"morale {(us.Count > 0 ? us.Average(u => u.Morale) : 0):0.00}, kit {(us.Count > 0 ? us.Average(u => u.Equipment) : 0):0.00}");
+                    }
             foreach (var e in w.Events.All.Where(e => e.Day >= w.Day - 7 && e.Kind is >= EventKind.WarDeclared))
                 Console.WriteLine($"     {e.Kind} {T(e.Country)} {e.Subject}");
         }

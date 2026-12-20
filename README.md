@@ -53,7 +53,8 @@ The United States, Russia, the EU and China act from off the map.
 | Addresses and information war | A leader addresses the nation by choosing a topic, a stance, a tone, an audience and a channel; the text is put together from short sentences, with no language model. People react by their views, by how much they care about the topic and by whether they get their news from that channel. A promise to change a policy within a year makes the address land harder; keeping or breaking it moves the leader's credibility. The state's grip on each channel comes from press freedom and media policies. Countries run secret propaganda operations in each other's channels, which may be exposed each month. |
 | Crises and claims | A country demands something of another (a policy, leaving a pact, lifting sanctions, recognising a territorial claim) and climbs a ladder: warning, open threat, mobilisation, ultimatum. Backing down costs more the higher it climbed. The target gives in or holds out; either side may ask others to stand by it. A refused ultimatum may end in a limited border clash. Leaders misread the other side's strength, so bluffs and wars of misperception happen. Thirteen territorial claims are in the data. |
 | War and peace | When an ultimatum runs out, the challenger may go to war instead of a border clash, if the sides share a land border. Guarantors join, security partners are called. No army units: fronts form where the sides' land touches; each country picks a posture (defend, press, attack) and a target per front. The line moves weekly by forces, supply to the capital and urban ground. War weariness hits the young (more with conscription) and the countryside hardest. A peace is bargained: the demand, claimed provinces the winner holds (they change owner with their people), reparations. Leaders' misreadings fade as the front shows the truth. |
-| Interface | The info panel has tabs: Province, Government, People, Opinion, Economy, Foreign. The policy panel is split by area and has parliament, address, crisis, war and diplomacy views. Panels can be closed and reopened from the toolbar. The interface is in Turkish only for now. |
+| Armies | Five kinds of division (infantry, mechanized, armour, artillery, air defence), each with men, kit, training and morale. Only units that have reached a front fight there; the general staff sends them by the fronts' length and posture, or the player does by hand. Manpower comes from the 18-44 age cells and conscription; the dead leave the population, losses raise war weariness. Kit comes from the store, the home arms industry (levels 0-3) or a great power that is willing to sell. A larger army costs budget and growth. No factories or buildings yet. |
+| Interface | The info panel has tabs: Province, Government, People, Opinion, Economy, Foreign. The policy panel is split by area and has parliament, address, crisis, war, army and diplomacy views. Panels can be closed and reopened from the toolbar. The interface is in Turkish only for now. |
 
 ![Iran selected, government tab open](docs/images/government.png)
 
@@ -107,6 +108,7 @@ Only sources that allow commercial use are used. Each one is credited in the gen
 | District borders: Jordan | geoBoundaries gbOpen | Public domain |
 | Population by single year of age, 2027 | UN World Population Prospects 2024 | CC BY 3.0 IGO |
 | Education, urban share, economy | World Bank WDI | CC BY 4.0 |
+| Armed forces personnel | World Bank WDI (from the IISS Military Balance) | CC BY 4.0 |
 | Budget and debt | Hand-written estimates (`tools/economy/economy_2027.toml`) | — |
 | Population grid | GHSL GHS-POP, EU Joint Research Centre | CC BY 4.0 |
 
@@ -141,6 +143,7 @@ Oyun erken geliştirme aşamasında. İlk harita Balkanlar, Orta Doğu, Mısır 
 - ulusa sesleniş, sözler ve güvenilirlik, kanallar, propaganda operasyonları
 - kriz pazarlığı: talepler, tırmanma merdiveni, güvenceler, sınırlı çatışma, toprak talepleri
 - savaş ve barış: cepheler, tutumlar, ikmal, savaş yorgunluğu, barış pazarlığı ve il devri
+- ordu: 5 tür tümen, insan gücü, genelkurmay ve elle sevk, kayıplar, donanım siparişi
 - sekmeli bilgi paneli
 
 Tasarım belgesi: [docs/TASARIM.md](docs/TASARIM.md).

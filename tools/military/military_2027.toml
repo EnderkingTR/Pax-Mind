@@ -1,0 +1,242 @@
+# Armies, manpower and arms (TASARIM.md §6.17). Draft values.
+#
+# The army is counted in divisions of five kinds. Each unit carries four things:
+#   men        soldiers on its rolls; a unit at full strength has `men` of its kind
+#   equipment  share of its kit it has (0..1); kit comes in "sets", one set equips a full unit
+#   training   0..1; rises month by month up to a cap set by conscription
+#   morale     0..1; falls at the front, comes back in reserve, capped by the army's loyalty
+#
+# Kinds:
+#   name_tr    name in the interface
+#   men        soldiers in a full unit
+#   attack     punch on the attack, per full unit
+#   defence    holding power, per full unit
+#   urban      factor on its attack into a crowded province (street fighting)
+#   support    true: counts only up to support_cap times the line units beside it
+#   air_cover  share of the enemy's outside help (great powers' air power) it can stop, per unit of line strength
+#   price      billion US$ for one set of its kit, bought at home
+#   tech       arms industry level a country needs to make the kit itself (0..3)
+
+[units.infantry]
+name_tr = "Piyade"
+men = 10000
+attack = 1.0
+defence = 1.2
+urban = 1.2
+price = 0.15
+tech = 0
+
+[units.mechanized]
+name_tr = "Mekanize"
+men = 9000
+attack = 1.4
+defence = 1.3
+urban = 1.0
+price = 0.6
+tech = 1
+
+[units.armour]
+name_tr = "Zırhlı"
+men = 8000
+attack = 2.0
+defence = 1.1
+urban = 0.6
+price = 1.2
+tech = 2
+
+[units.artillery]
+name_tr = "Topçu"
+men = 5000
+attack = 1.6
+defence = 1.4
+urban = 0.8
+support = true
+price = 0.5
+tech = 1
+
+[units.air_defence]
+name_tr = "Hava savunma"
+men = 3000
+attack = 0.2
+defence = 0.6
+urban = 1.0
+support = true
+air_cover = 0.6
+price = 1.5
+tech = 2
+
+[army]
+# Starting order of battle: personnel (World Bank, or an override) times ground_share is
+# split over the kinds by `mix` and rounded to units; what is left over below a full unit
+# makes one smaller unit when it is at least min_unit of a full one.
+ground_share = 0.45
+min_unit = 0.25
+mix = { infantry = 0.45, mechanized = 0.25, armour = 0.12, artillery = 0.12, air_defence = 0.06 }
+training = 0.6          # starting training where no override
+equipment = 0.85        # starting equipment where no override
+spare = 0.1             # spare sets in store at the start, per unit
+morale = 0.75
+
+# Manpower: the most a country can have under arms, as a share of its adults aged 18-44,
+# by conscription level (none, short, long).
+manpower = [0.025, 0.06, 0.12]
+# Training a unit can reach, by conscription level: a professional army trains better.
+training_cap = [0.9, 0.75, 0.7]
+training_new = 0.2      # a newly raised unit
+training_month = 0.08   # gained each month, half of it at the front
+morale_cap = 0.4        # morale cap = morale_cap + (1 - morale_cap) * army loyalty
+morale_week = 0.05      # regained each week in reserve
+morale_front = 0.02     # lost each week at the front, times the posture's wear
+morale_supply = 0.05    # lost each week cut off from the capital
+
+# Fighting: what a unit brings is men/full x kind x quality, where
+# quality = (q_equipment + (1 - q_equipment) * equipment) * (q_training + ...) * (q_morale + ...).
+q_equipment = 0.3
+q_training = 0.5
+q_morale = 0.4
+support_cap = 0.5
+max_cover = 0.6         # air defence stops at most this share of outside help on a front
+militia = 0.05          # a front with no units is held by border guards and militia: this share of the country's strength
+
+# Losses, each week at the front: men lost = men x casualties x posture wear x pressure,
+# pressure = 2 x enemy force / (enemy + own), at most 2. Kit is lost in step with men.
+casualties = 0.006
+killed = 0.25           # share of losses who die (they leave the population); the rest come back
+casualty_exhaustion = 4.0  # war exhaustion per share of the army lost
+reinforce = 0.1         # share of a unit's full strength refilled each week, from manpower and the store
+broken = 0.25           # auto command pulls a unit back below this share of its men or this morale,
+                        # and sends it again at twice this morale
+
+# Moving: units go by road and rail; a front is reached in distance / speed days.
+speed_km = 150
+min_days = 2
+reserve_share = 0.15    # auto command keeps this share of the army's strength in reserve at war
+
+# Economy, all against the start of 2027 (the starting army is in the budget already).
+upkeep = 1.5            # yearly cost of a soldier beyond the starting army, in GDP per person
+labour = -30.0          # growth points per share of the labour force drafted beyond the start
+labour_force = 0.55     # labour force as a share of adults
+foreign_markup = 1.25   # kit bought from a great power costs this much more
+delivery_days = 180     # a foreign order arrives this long after it is placed
+arms_opinion = 0.15     # a great power sells only to countries it sees at least this well
+industry = [0.0, 1.0, 3.0, 8.0]   # yearly output of the home arms industry, billion US$, by level
+
+# Army elite: raising and cutting units moves its loyalty.
+raise_loyalty = 0.01
+disband_loyalty = -0.02
+
+# Arms industry level, 0..3 (0 = can make infantry kit only). Missing countries are 0.
+[industry_level]
+TUR = 3
+ISR = 3
+IRN = 2
+EGY = 1
+SRB = 1
+ROU = 1
+BGR = 1
+HRV = 1
+GRC = 1
+ARE = 1
+SAU = 1
+JOR = 1
+SNA = 1
+
+# Hand-written personnel where the World Bank has none or it no longer fits (it stops at 2020).
+# Other fields: training, equipment, mix (replaces the default mix).
+[override.SYR]
+personnel = 80000        # the new army after December 2024, rough
+training = 0.4
+equipment = 0.5
+mix = { infantry = 0.7, mechanized = 0.15, armour = 0.05, artillery = 0.1, air_defence = 0.0 }
+
+[override.YEM]
+personnel = 150000       # the recognised government and its allied forces
+training = 0.45
+equipment = 0.55
+mix = { infantry = 0.75, mechanized = 0.1, armour = 0.05, artillery = 0.1, air_defence = 0.0 }
+
+[override.SNA]
+personnel = 200000       # Ansar Allah forces, rough
+training = 0.5
+equipment = 0.6
+mix = { infantry = 0.75, mechanized = 0.05, armour = 0.05, artillery = 0.1, air_defence = 0.05 }
+
+[override.PSE]
+personnel = 30000        # Palestinian Authority security forces
+training = 0.45
+equipment = 0.4
+mix = { infantry = 1.0, mechanized = 0.0, armour = 0.0, artillery = 0.0, air_defence = 0.0 }
+
+[override.KOS]
+personnel = 5000         # Kosovo Security Force
+training = 0.6
+mix = { infantry = 0.8, mechanized = 0.2, armour = 0.0, artillery = 0.0, air_defence = 0.0 }
+
+[override.CYN]
+personnel = 9000         # Security Forces Command; the Turkish troops on the island are Turkey's
+training = 0.6
+mix = { infantry = 0.8, mechanized = 0.1, armour = 0.0, artillery = 0.1, air_defence = 0.0 }
+
+[override.TRN]
+personnel = 7500
+training = 0.5
+equipment = 0.7
+mix = { infantry = 0.7, mechanized = 0.2, armour = 0.0, artillery = 0.1, air_defence = 0.0 }
+
+[override.MNE]
+personnel = 2500         # the World Bank figure counts the police
+mix = { infantry = 1.0, mechanized = 0.0, armour = 0.0, artillery = 0.0, air_defence = 0.0 }
+
+[override.MDA]
+training = 0.5
+equipment = 0.6
+mix = { infantry = 0.8, mechanized = 0.1, armour = 0.0, artillery = 0.1, air_defence = 0.0 }
+
+[override.LBN]
+equipment = 0.5
+mix = { infantry = 0.7, mechanized = 0.15, armour = 0.05, artillery = 0.1, air_defence = 0.0 }
+
+[override.EGY]
+personnel = 600000       # without most of the Central Security Forces
+training = 0.55
+
+[override.ISR]
+training = 0.85
+equipment = 0.95
+mix = { infantry = 0.3, mechanized = 0.25, armour = 0.2, artillery = 0.15, air_defence = 0.1 }
+
+[override.TUR]
+training = 0.7
+equipment = 0.9
+
+[override.IRN]
+training = 0.55
+equipment = 0.7
+
+[override.IRQ]
+training = 0.5
+equipment = 0.65
+
+[override.ARE]
+training = 0.7
+equipment = 0.95
+mix = { infantry = 0.3, mechanized = 0.3, armour = 0.12, artillery = 0.13, air_defence = 0.15 }
+
+[override.SAU]
+training = 0.55
+equipment = 0.95
+mix = { infantry = 0.3, mechanized = 0.3, armour = 0.12, artillery = 0.13, air_defence = 0.15 }
+
+[override.QAT]
+training = 0.65
+equipment = 0.95
+mix = { infantry = 0.35, mechanized = 0.3, armour = 0.1, artillery = 0.1, air_defence = 0.15 }
+
+[override.KWT]
+training = 0.6
+equipment = 0.9
+mix = { infantry = 0.35, mechanized = 0.3, armour = 0.1, artillery = 0.1, air_defence = 0.15 }
+
+[override.GRC]
+training = 0.7
+equipment = 0.85

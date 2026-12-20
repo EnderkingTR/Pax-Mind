@@ -116,8 +116,13 @@ public class WarTests
         int srb = C("SRB"), kos = C("KOS");
         sim.Commands.Submit(srb, new SetPosture(war.Id, "KOS", Posture.Attack));
         sim.Commands.Submit(kos, new SetPosture(war.Id, "SRB", Posture.Defend));
-        Run(sim, 7 * 30);
+        // the capital cannot be handed over: fight on until Serbia holds another claimed province
         var cede = Wars.Cedable(w, w.Wars.Find(war.Id)!, srb);
+        for (int week = 0; week < 80 && cede.Count == 0; week++)
+        {
+            Run(sim, 7);
+            cede = Wars.Cedable(w, w.Wars.Find(war.Id)!, srb);
+        }
         Assert.NotEmpty(cede);
         Assert.DoesNotContain(w.Crises.Definition.Capital(kos), cede);
         double srbPeople = w.Society.Population(srb), kosPeople = w.Society.Population(kos);
@@ -207,6 +212,31 @@ public class WarTests
         Run(sim, Wars.Settings(w)!.CallDays + 2);
         Assert.Empty(w.Wars.Find(war.Id)!.Calls);
         Assert.Contains(w.Events.All, e => e.Kind == EventKind.WarCallRefused);
+    }
+
+    [Fact]
+    public void Reparations_expire_in_peacetime()
+    {
+        var (sim, war) = KosovoWar();
+        var w = sim.World;
+        int srb = C("SRB"), kos = C("KOS");
+        var s = Wars.Settings(w)!;
+        sim.Commands.Submit(kos, new ProposePeace(war.Id, "KOS", false, [], 2));
+        Run(sim, 1);
+        sim.Commands.Submit(srb, new AnswerPeace(war.Id, true));
+        Run(sim, 1);
+        Assert.Empty(w.Wars.All);
+        Assert.True(Wars.CostOf(w, srb) > 0);
+        Assert.True(Wars.CostOf(w, kos) < 0);
+        Assert.NotEmpty(w.Wars.ReparationsOf(srb));
+        Assert.NotEmpty(w.Wars.ReparationsOf(kos));
+
+        // advance past the reparation term while country 0 is at peace
+        Run(sim, s.ReparationYears * 365 + 31);
+        Assert.Equal(0, Wars.CostOf(w, srb));
+        Assert.Equal(0, Wars.CostOf(w, kos));
+        Assert.Empty(w.Wars.ReparationsOf(srb));
+        Assert.Empty(w.Wars.ReparationsOf(kos));
     }
 
     [Fact]

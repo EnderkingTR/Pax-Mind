@@ -68,6 +68,8 @@ public sealed class LeaderBrain : ICountryBrain
     /// <summary>Smallest gain worth a change, in approval points among the coalition (0.004 = 0.4), for a leader of middling risk.</summary>
     public const double Threshold = 0.004;
 
+    private static readonly EliteKind[] EliteKinds = Enum.GetValues<EliteKind>();
+
     /// <summary>Largest share by which the least patient leader over- or underrates a decision's effect on approval.</summary>
     public const double MisjudgeMax = 0.6;
 
@@ -149,6 +151,7 @@ public sealed class LeaderBrain : ICountryBrain
         CrisisMind.Think(world, country, ThresholdFor(leader), crisisMoves);
         // wars (§6.16): fronts, peace and calls to arms
         WarMind.Think(world, country, ThresholdFor(leader), crisisMoves);
+        ArmyMind.Think(world, country, crisisMoves);
         foreach (var m in crisisMoves) output.Add(m);
         if (CrisisMind.Start(world, country, ThresholdFor(leader)) is { } demand) output.Add(demand);
         // a decision, and separately an address: speaking does not take the place of governing
@@ -290,30 +293,49 @@ public sealed class LeaderBrain : ICountryBrain
         var t = leader.Traits;
         int horizon = t.HorizonDays;
         var distrust = new double[PoliticsDefinition.EliteKinds];
-        foreach (var k in Enum.GetValues<EliteKind>()) distrust[(int)k] = world.Memory.Distrust(country, k, day);
+        foreach (var k in EliteKinds) distrust[(int)k] = world.Memory.Distrust(country, k, day);
         var weights = new double[world.Society.CellsOf(country)];
         Coalition.Weights(world, country, weights);
         var (cost, growth) = EconomyModel.PolicyEffects(world, country);
         double pressure = BudgetPressure(world, country);
         double narrow = 1 - pol.Settings(country).Coalition;
-        var baseMods = WithEconomy(world, country, world.Modifiers.Of(country), cost, growth, day, horizon, out var baseEco);
-        var now = PublicOpinion.Forecast(world, country, weights, baseMods, day, horizon);
-        var safeNow = Stability.Assess(world, country, baseMods, now, baseEco, day, horizon, distrust);
+        var baseline = PublicOpinion.BuildBaseline(world, country, day, horizon);
+        var ecoCache = new Dictionary<(double, double), (Indicators? Eco, List<Modifier>? Felt)>();
+        (Indicators? Eco, List<Modifier>? Felt) GetEco(double extraCost, double extraGrowth)
+        {
+            if (ecoCache.TryGetValue((extraCost, extraGrowth), out var cached)) return cached;
+            Indicators? eco = null;
+            List<Modifier>? felt = null;
+            if (world.Economy.Has(country))
+            {
+                var forecast = EconomyModel.Forecast(world, country, cost + extraCost, growth + extraGrowth, horizon / 30);
+                eco = forecast;
+                felt = EconomyModel.Felt(world, country, forecast, day);
+            }
+            cached = (eco, felt);
+            ecoCache[(extraCost, extraGrowth)] = cached;
+            return cached;
+        }
+        var (baseEco, baseEcoFelt) = GetEco(0, 0);
+        var now = PublicOpinion.ForecastDelta(world, country, weights, baseline, [], null, baseEcoFelt, day, horizon);
+        var safeNow = Stability.AssessDelta(world, country, baseline, [], null, now, baseEco, day, horizon, distrust);
 
         // options that only move elites (concessions) share one opinion forecast per cost
         var onlyElites = new Dictionary<(double, double), Outlook>();
-        void Weigh(Policy? policy, ActionDef? action, int elite, int level, bool enact, IReadOnlyList<Modifier> changed, double extraCost, double extraGrowth, double belief,
+        void Weigh(Policy? policy, ActionDef? action, int elite, int level, bool enact,
+            ReadOnlySpan<string> removeSources, IReadOnlyList<Modifier>? addedMods,
+            double extraCost, double extraGrowth, double belief,
             bool peopleUnchanged = false, Move? move = null, double standing = 0, double chance = 1, double promise = 0,
             Command? custom = null, string? customKey = null)
         {
-            var mods = WithEconomy(world, country, changed, cost + extraCost, growth + extraGrowth, day, horizon, out var eco);
+            var (eco, ecoFelt) = GetEco(extraCost, extraGrowth);
             Outlook after;
             if (!peopleUnchanged || !onlyElites.TryGetValue((extraCost, extraGrowth), out after))
             {
-                after = PublicOpinion.Forecast(world, country, weights, mods, day, horizon);
+                after = PublicOpinion.ForecastDelta(world, country, weights, baseline, removeSources, addedMods, ecoFelt, day, horizon);
                 if (peopleUnchanged) onlyElites[(extraCost, extraGrowth)] = after;
             }
-            var safe = Stability.Assess(world, country, mods, after, eco, day, horizon, distrust);
+            var safe = Stability.AssessDelta(world, country, baseline, removeSources, addedMods, after, eco, day, horizon, distrust);
             // personality (§6.12): the populist weighs the public, the thrifty the budget, the bold fears less,
             // the paranoid fears the armed forces most
             // what the leader believes, not what the model says; lessons correct it (§6.12)
@@ -327,7 +349,7 @@ public sealed class LeaderBrain : ICountryBrain
             double conviction = ConvictionWeight * leader.Conviction * belief;
             double budget = More(t.Thrift) * -extraCost * BudgetWeight * pressure;
             double elites = 0;
-            foreach (var k in Enum.GetValues<EliteKind>())
+            foreach (var k in EliteKinds)
                 if (pol.HasElite(country, k)) elites += pol.ElitePower(country, k) * (safe.Loyalty[(int)k] - safeNow.Loyalty[(int)k]);
             double safety = More(t.Paranoia) * (safeNow.Risk.Coup - safe.Risk.Coup) + (safeNow.Risk.Revolution - safe.Risk.Revolution);
             double power = Less(t.Risk) * SafetyWeight * safety + Less(t.Populism) * EliteWeight * narrow * elites;
@@ -376,14 +398,23 @@ public sealed class LeaderBrain : ICountryBrain
             };
             // an offer counts as much as the other side is likely to accept it
             double chance = plan.Hypothetical ? Math.Clamp(0.5 + dip.Opinion(other, country), 0.05, 1) : 1;
-            Weigh(null, null, -1, 0, true, plan.PeopleOf(world, country), plan.Cost, plan.Growth, belief, false,
+            string[]? removeRel = null;
+            List<string>? removeList = null;
+            foreach (var r in plan.RemovePeople)
+                if (r.Country == country) (removeList ??= []).Add(r.Source);
+            if (removeList is not null) removeRel = removeList.ToArray();
+            List<Modifier>? addedPeople = null;
+            foreach (var p in plan.People)
+                if (p.Country == country) (addedPeople ??= []).Add(p.Mod);
+            Weigh(null, null, -1, 0, true, removeRel, addedPeople, plan.Cost, plan.Growth, belief, false,
                 move with { Target = other }, StandingWeight * standing, chance);
         }
 
         foreach (var (p, to) in changes)
         {
             int from = pol.PolicyLevel(country, p.Index);
-            Weigh(p, null, -1, to, to > from, SetPolicy.ModifiersAfter(world, country, p, to, day),
+            string[] remove = [p.Source, p.RemovedSource];
+            Weigh(p, null, -1, to, to > from, remove, SetPolicy.AddedModifiers(world, country, p, to, day),
                 p.Levels[to].Cost - p.Levels[from].Cost, p.Levels[to].Growth - p.Levels[from].Growth, Fit(p, from, to, leader.Ideology),
                 promise: PromiseValue(world, country, p.Index, from, to));
         }
@@ -396,13 +427,12 @@ public sealed class LeaderBrain : ICountryBrain
             {
                 var ap = Speeches.Plan(world, country, a, day);
                 if (ap.Rejected is not null) continue;
-                var all = world.Modifiers.Of(country).Concat(ap.People).ToList();
                 var stance = info.Definition.Topics[a.Topic].Stances[a.Stance];
                 double norm = Math.Sqrt(stance.Lean.Sum(x => x * x));
                 double fit = norm > 0 ? stance.Lean.Select((x, i) => x * leader.Ideology[i]).Sum() / norm : 0;
                 // a promise is worth making on a bill the government has already put forward: it is likely kept
                 double promise = a.PromisePolicy >= 0 ? PromiseWeight * 0.5 : 0;
-                Weigh(null, null, -1, 0, true, all, 0, 0, AddressBelief * fit, promise: promise,
+                Weigh(null, null, -1, 0, true, [], ap.People, 0, 0, AddressBelief * fit, promise: promise,
                     custom: GiveAddress.From(world, a), customKey: $"address:{info.Definition.Topics[a.Topic].Key}");
             }
 
@@ -414,7 +444,7 @@ public sealed class LeaderBrain : ICountryBrain
             if (op.Rejected is not null || op.Strength < 0.1) continue;
             double p = info.ExposureChance(target), yearly = 1 - Math.Pow(1 - p, 12);
             double risk = Less(t.Risk) * StandingWeight * yearly * info.Definition.Operations.ExposedOpinion * 0.6 * StandingOf(target);
-            Weigh(null, null, -1, 0, true, world.Modifiers.Of(country), info.Definition.Operations.Cost, 0, 3 * ForeignBelief * -o,
+            Weigh(null, null, -1, 0, true, [], null, info.Definition.Operations.Cost, 0, 3 * ForeignBelief * -o,
                 peopleUnchanged: true, standing: risk, custom: new LaunchOperation(world.Map.Countries[target].Tag, info.Definition.Channels[channel].Key, Speeches.All, Narrative.Against),
                 customKey: $"op:{world.Map.Countries[target].Tag}");
         }
@@ -423,13 +453,13 @@ public sealed class LeaderBrain : ICountryBrain
             if (!a.TargetsElite)
             {
                 if (pol.CanTakeAction(country, a.Index, -1, day))
-                    Weigh(null, a, -1, 0, true, TakeAction.ModifiersAfter(world, country, a, -1, day), a.Cost, 0, 0); // actions are tools: taken for what they do, not on principle
+                    Weigh(null, a, -1, 0, true, [], TakeAction.AddedModifiers(world, country, a, -1, day), a.Cost, 0, 0); // actions are tools: taken for what they do, not on principle
                 continue;
             }
             bool peopleUnchanged = a.Effects.All(e => e.Stat == Stat.Loyalty);
-            foreach (var k in Enum.GetValues<EliteKind>())
+            foreach (var k in EliteKinds)
                 if (pol.HasElite(country, k) && pol.CanTakeAction(country, a.Index, (int)k, day))
-                    Weigh(null, a, (int)k, 0, true, TakeAction.ModifiersAfter(world, country, a, (int)k, day), a.Cost, 0, 0, peopleUnchanged);
+                    Weigh(null, a, (int)k, 0, true, [], TakeAction.AddedModifiers(world, country, a, (int)k, day), a.Cost, 0, 0, peopleUnchanged);
         }
         options.Sort((x, y) => y.Utility != x.Utility ? y.Utility.CompareTo(x.Utility)
             : string.CompareOrdinal(x.Key, y.Key) != 0 ? string.CompareOrdinal(x.Key, y.Key) : x.Elite.CompareTo(y.Elite));
@@ -466,7 +496,10 @@ public sealed class LeaderBrain : ICountryBrain
         var scored = new List<(int Topic, double Score)>();
         for (int k = 0; k < def.Topics.Count; k++)
         {
-            int issue = issues.ToList().FindIndex(x => x.Key == def.Topics[k].Key);
+            int issue = -1;
+            string key = def.Topics[k].Key;
+            for (int j = 0; j < issues.Count; j++)
+                if (issues[j].Key == key) { issue = j; break; }
             if (issue < 0) continue;
             double s = 0;
             for (int i = 0; i < weights.Length; i++) s += weights[i] * soc.Demand(country, i, issue);
@@ -533,24 +566,6 @@ public sealed class LeaderBrain : ICountryBrain
         return dip.Definition.Actors.Where(x => x != country && world.Society.Has(x) && world.Politics.Has(x))
             .Select(x => (x, dip.Opinion(country, x))).Where(x => x.Item2 < -0.5)
             .OrderBy(x => x.Item2).ThenBy(x => x.x).Take(2).ToList();
-    }
-
-    /// <summary>
-    /// The modifiers with today's economic ones swapped for those the economy would cause over the
-    /// horizon if the government's measures cost this much: the economic side of a forecast.
-    /// </summary>
-    private static List<Modifier> WithEconomy(WorldState world, int country, IReadOnlyList<Modifier> mods, double cost, double growth, int day,
-        int horizon, out Indicators? eco)
-    {
-        var list = mods.Where(m => !m.Source.StartsWith(EconomyModel.SourcePrefix, StringComparison.Ordinal)).ToList();
-        eco = null;
-        if (world.Economy.Has(country))
-        {
-            var forecast = EconomyModel.Forecast(world, country, cost, growth, horizon / 30);
-            eco = forecast;
-            list.AddRange(EconomyModel.Felt(world, country, forecast, day));
-        }
-        return list;
     }
 
     /// <summary>

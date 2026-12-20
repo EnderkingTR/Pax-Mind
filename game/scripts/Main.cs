@@ -85,7 +85,8 @@ public partial class Main : Node2D
         _politics = politics;
         var economy = EconomyDefinition.Parse(FileAccess.GetFileAsString("res://assets/economy/economy.json"), _data.Definition);
         var diplomacy = DiplomacyDefinition.Parse(FileAccess.GetFileAsString("res://assets/diplomacy/diplomacy.json"), _data.Definition, _society);
-        _sim = new Simulation(new WorldState(_data.Definition, _society, politics, economy, diplomacy, seed: 1), seed: 1);
+        var military = PaxMind.Core.Military.MilitaryDefinition.Parse(FileAccess.GetFileAsString("res://assets/military/military.json"), _data.Definition);
+        _sim = new Simulation(new WorldState(_data.Definition, _society, politics, economy, diplomacy, seed: 1, military), seed: 1);
         // every country is run by an AI leader until the player takes one over (rule 7: same rules);
         // great powers have their own simple brain (§9.2)
         foreach (var c in _data.Definition.Countries)
@@ -635,6 +636,7 @@ public partial class Main : Node2D
         if (country == _player) views.Add(("seslenis", "Sesleniş"));
         if (country == _player && World.Crises.Definition.MaxAsChallenger > 0) views.Add(("kriz", "Kriz"));
         if (country == _player && PaxMind.Core.Conflict.Wars.Settings(World) is not null) views.Add(("savas", "Savaş"));
+        if (country == _player && World.Army is { } army && army.Has(country)) views.Add(("ordu", "Ordu"));
         if (country == _player && World.Diplomacy.IsActor(country)) views.Add(("diplomasi", "Diplomasi"));
         views.AddRange(_politics.Areas.Select(a => (a.Key, a.NameTr)));
         if (!views.Any(v => v.Key == _area)) _area = _politics.Areas.Count > 0 ? _politics.Areas[0].Key : "meclis";
@@ -649,6 +651,7 @@ public partial class Main : Node2D
             case "seslenis": DescribeSpeech(sb, country); break;
             case "kriz": DescribeCrises(sb, country); break;
             case "savas": DescribeWars(sb, country); break;
+            case "ordu": DescribeArmy(sb, country); break;
             default: DescribeArea(sb, country, _area); break;
         }
         if (_player < 0 && Def.Countries[country].Playable)
@@ -726,6 +729,7 @@ public partial class Main : Node2D
         EventKind.Statement or EventKind.AidChanged or EventKind.SanctionImposed or EventKind.SanctionLifted or EventKind.TreatyProposed
             or EventKind.TreatySigned or EventKind.TreatyRefused or EventKind.TreatyBroken or EventKind.EuVeto => ForeignEventText(e),
         EventKind.Address or EventKind.PromiseKept or EventKind.PromiseBroken or EventKind.OperationExposed => SpeechEventText(e),
+        >= EventKind.UnitRaised => ArmyEventText(e),
         >= EventKind.WarDeclared => WarEventText(e),
         >= EventKind.CrisisStarted => CrisisEventText(e),
         _ => e.Subject,
@@ -916,7 +920,7 @@ public partial class Main : Node2D
             TakeAction(meta);
             return;
         }
-        if (ForeignClick(meta) || SpeechClick(meta) || OperationClick(meta) || CrisisClick(meta) || WarClick(meta)) return;
+        if (ForeignClick(meta) || SpeechClick(meta) || OperationClick(meta) || CrisisClick(meta) || WarClick(meta) || ArmyClick(meta)) return;
         if (meta.StartsWith("area:"))
         {
             _area = meta["area:".Length..];
@@ -1096,6 +1100,7 @@ public partial class Main : Node2D
                 Motive.Standing => " — dış itibarı için",
                 Motive.Promise => " — sözünü tutmak için",
                 Motive.Pressure => " — dış baskı",
+                Motive.Security => " — güvenlik için",
                 _ => "",
             };
             sb.Append($"  {FormatDate(Def.StartDate.AddDays(e.Day))}: {EventText(e)}[color=#{InkFaint.ToHtml(false)}]{why}[/color]\n");

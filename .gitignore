@@ -31,3 +31,6 @@ tools/society/out/
 
 # Downloaded raw economy data (re-downloaded by tools/economy/download.py)
 tools/economy/data/raw/
+
+# Downloaded raw military data (re-downloaded by tools/military/download.py)
+tools/military/data/raw/

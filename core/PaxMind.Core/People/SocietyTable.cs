@@ -274,6 +274,31 @@ public sealed class SocietyTable
         ProvinceIdentityOffset[province] = -1;
     }
 
+    /// <summary>
+    /// Soldiers killed in war leave the people (§6.17): seven in ten from the 18-29 cells, the
+    /// rest from the 30-44 cells, in proportion within each band.
+    /// </summary>
+    internal void Bury(int country, double dead)
+    {
+        if (!Has(country) || dead <= 0) return;
+        int o = Offset[country];
+        double young = 0, mid = 0;
+        for (int i = 0; i < CellCount[country]; i++)
+        {
+            var age = Cells.Age(i);
+            if (age == AgeBand.From18To29) young += CellPeople[o + i];
+            else if (age == AgeBand.From30To44) mid += CellPeople[o + i];
+        }
+        double fy = young > 0 ? Math.Max(0, 1 - 0.7 * dead / young) : 1;
+        double fm = mid > 0 ? Math.Max(0, 1 - 0.3 * dead / mid) : 1;
+        for (int i = 0; i < CellCount[country]; i++)
+        {
+            var age = Cells.Age(i);
+            if (age == AgeBand.From18To29) CellPeople[o + i] *= fy;
+            else if (age == AgeBand.From30To44) CellPeople[o + i] *= fm;
+        }
+    }
+
     /// <summary>People living in a province (all ages).</summary>
     public double ProvincePopulation(int province) => ProvinceUrbanArr[province] + ProvinceRuralArr[province];
 

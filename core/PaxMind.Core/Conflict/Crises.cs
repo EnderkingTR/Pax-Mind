@@ -116,7 +116,7 @@ public static class Crises
     public static double Power(WorldState world, Crisis c, int side)
     {
         var def = world.Crises.Definition;
-        double s = world.Diplomacy.Definition.Strength(side) * (c.Mobilised(side) ? def.MobilisationStrength : 1);
+        double s = Military.Armies.Weight(world, side) * (c.Mobilised(side) ? def.MobilisationStrength : 1);
         if (world.Politics.HasElite(side, EliteKind.Army)) s *= 0.5 + 0.5 * world.Politics.EliteLoyalty(side, EliteKind.Army);
         if (side == c.Target) s *= def.Clash.Defender;
         return s;
@@ -127,7 +127,7 @@ public static class Crises
     {
         var dip = world.Diplomacy.Definition;
         var s = world.Crises.Definition.Clash;
-        return dip.Strength(guarantor) * (dip.IsPower(guarantor) ? s.PowerShare : s.GuarantorShare);
+        return Military.Armies.Weight(world, guarantor) * (dip.IsPower(guarantor) ? s.PowerShare : s.GuarantorShare);
     }
 
     /// <summary>The chance the challenger wins a clash today, with every guarantee honoured.</summary>

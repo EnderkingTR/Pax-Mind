@@ -675,31 +675,78 @@ Elle başlatılan denemelerde:
 - Türkiye–Yunanistan: Kıbrıs Yunanistan'ın, Kuzey Kıbrıs ve Suriye Türkiye'nin yanında girdi; Yunanistan bir ay sonra Ege talebini tanıdı.
 - Moldova–Transdinyester: Rusya Transdinyester'in yanında girdi; Moldova üç ay sonra vazgeçti.
 
-### 6.17 Ordu, savaş sanayii ve insan gücü (not: istendi, henüz tasarlanmadı ve uygulanmadı)
+### 6.17 Ordu ve insan gücü (ilk sürümü uygulandı, 2026-12-20; sayılar taslak)
 
-Kullanıcı askerî tarafta büyük bir derinlik istiyor (2026-12-19). Şimdilik yalnızca not; ayrıntılar ve sayılar ayrıca tasarlanacak. Buna önce üç altyapı gerekiyor: bina inşası, birlikler ve insan gücü.
+Kullanıcı askerî tarafta büyük bir derinlik istedi (2026-12-19). Bu ilk adım insan gücünü ve birlikleri getiriyor. Fabrikalar ve bina inşası sonra gelecek.
 
-**İstenen döngü:**
-1. **Sanayi:** Oyuncu fabrika kurar (bina inşası, il düzeyinde). Fabrikalar savaş araçları ve mühimmat üretir.
-2. **İnsan gücü:** Orduya asker alınır. İnsan gücü toplum hücrelerinden gelir: yaş, yerleşim, kimlik ve zorunlu askerlik politikası. Askere alınan, iş gücünden ve ekonomiden düşer.
-3. **Birlikler:** Asker ve araçlar birliklere toplanır. Birlikler eğitim, donanım ve moral taşır.
-4. **Cepheye sevk:** Birlikler cephelere gönderilir. Cephede yalnızca orada bulunan birlikler savaşır.
+Kullanıcının dört kararı (üçünde önerilen seçenek):
+- tümen ölçeğinde 5 tür birlik;
+- donanım bütçeden ve büyük güçlerden;
+- cepheye atama, yol süresiyle;
+- insan gücü hücrelerden, kayıplar nüfustan düşer.
 
-**Mevcut sistemle ilişkisi (§6.16):**
-- Cephe sistemi kalır. Bu katman onun yerine geçmez, altına girer.
-- Bugün cephe gücü, ülkenin soyut askerî ağırlığından (`Strength`) ve tutumdan geliyor. Yeni sistemde bu güç, cepheye sürülmüş birliklerin toplamından gelecek.
-- Tutum, hedef, ikmal, yorgunluk ve barış aynen kalır.
-- Oyuncu birliklerini cepheler arasında kaydırır, ama haritada tek tek yürütmez. Böylece §11'deki "mikro yönetim yok" ilkesi korunur.
+Veri `tools/military/` klasöründe: `download.py` Dünya Bankası'ndan asker sayısını indirir, `military_2027.toml` elle yazılır, `build.py` dosyayı `game/assets/military/military.json` olarak üretir. Çekirdekte `Military/` (`MilitaryDefinition`, `ArmyTable`, `Armies` kuralları), `WorldState.Army` ve `Systems/Army.cs` var. AI kodu `Ai/ArmyMind.cs` dosyasında.
 
-**Tasarımda gözetilecekler:**
-- **Siyasete bağlılık:** Kural 6'ya göre yeni mekanik mevcut sistemlere bağlanmalı, oyunun odağı da siyasette kalmalı:
-  - fabrikalar bütçeden ve ekonomiden beslenir;
-  - asker almak gençleri ve aileleri etkiler (kesimler);
-  - ordu bir elittir; büyüklüğü ve donanımı sadakatini ve darbe gücünü değiştirir;
-  - kayıplar savaş yorgunluğuna eklenir.
-- **AI:** AI ülkeler de aynı kurallarla üretir ve asker alır (kural 7).
-- **Performans:** birlikler ülke ve cephe düzeyinde toplu tutulur (kural 8).
-- **Başlangıç verisi:** 2027'deki ordu büyüklükleri ve envanterler için ticari kullanıma uygun bir veri kaynağı bulunmalı (açık soru).
+**Başlangıç ordusu:**
+- Asker sayısı Dünya Bankası'nın MS.MIL.TOTL.P1 serisinden gelir. Seri IISS Military Balance kaynaklı, lisansı CC BY 4.0, son yılı 2020.
+- Askerî harcama serisi kullanılmadı, çünkü lisansı SIPRI'nin kendi şartları.
+- Veri olmayan ya da artık uymayan 8 ülkenin sayısı elle yazıldı: Suriye, Yemen, Sana, Filistin, Kosova, KKTC, Transdinyester, Karadağ.
+- Askerin %45'i kara birliklerine sayılır. Bu pay türlere bölünür ve tümenlere yuvarlanır.
+- Küçük ordularda artan kısım daha küçük bir birlik olur. Karadağ'ın tek tümeni 1.100 kişidir.
+- Sonuç: 32 ülkede 271 birlik.
+
+**Birlik türleri:** piyade, mekanize, zırhlı, topçu, hava savunma.
+- Her birliğin dört değeri var: asker, donanım dolululuğu, eğitim ve moral.
+- Her türün taarruz ve savunma gücü, kent savaşı çarpanı ve donanım fiyatı var.
+- Zırhlı birlik kentte zayıftır, piyade güçlüdür.
+- Topçu ve hava savunma destek birliğidir: hat birliklerinin en çok yarısı kadar sayılırlar.
+- Hava savunma, düşmanın dış yardımını (büyük güçlerin hava gücü) o cephede kısmen keser.
+
+**Savaşta yalnızca cephedeki birlikler savaşır.**
+- Cephe gücü, oraya varmış birliklerin toplamıdır: tür × büyüklük × kalite (donanım, eğitim, moral).
+- Ölçek korunur: 2027 ordusunun tamamı tek cephede olsa, ülkenin eski askerî ağırlığını verir. Böylece savaş ve kriz dengesi korunur.
+- Birliği olmayan cepheyi yalnızca sınır muhafızları ve milisler tutar, ülke gücünün %5'i kadar.
+- Krizlerde ülkenin askerî ağırlığı ordunun gücüyle büyür ya da küçülür.
+- Ordunun lidere sadakati ve zorunlu askerlik artık doğrudan çarpan değil. Moral ve insan gücü üzerinden etki eder.
+
+**Sevk ve komuta:**
+- Birlik bir cepheye atanır ve oraya karayoluyla, günde 150 km hesabıyla varır. Yolda savaşmaz. Yedekteki birlik savaşmaz.
+- Varsayılan komuta genelkurmaydadır. Genelkurmay birlikleri cephelere, uzunluklarına ve tutuma göre dağıtır; tutumun "ağırlığı" artık bu dağılımda kullanılır.
+- Ordunun %15'i yedekte kalır.
+- Askeri ya da morali çeyreğin altına düşen birlik geri çekilir. Moral toplayan birlik yeniden gönderilir.
+- Oyuncu bir birliği elle gönderince komuta elle yönetime geçer. Haritada tek tek yürütme yok.
+
+**İnsan gücü ve toplum:**
+- En çok silah altı, 18-44 yaş yetişkinlerin bir payıdır. Pay zorunlu askerliğe göre değişir: yok %2,5, kısa %6, uzun %12.
+- Birlikler haftada bir, kadrolarının %10'u kadar takviye alır: asker insan gücünden, donanım depodan gelir.
+- Savaşta haftalık kayıp, tutumun yıpratıcılığına ve düşmanın baskısına bağlıdır. Kayıpların dörtte biri ölür ve gençlerin hücrelerinden düşer (%70'i 18-29, %30'u 30-44 yaş).
+- Kayıplar savaş yorgunluğunu artırır. Yorgunluğu eskiden yalnızca tutumun sabit yıpratıcılığı belirliyordu; artık ordunun kaybettiği payla hesaplanır.
+- Eğitim her ay artar, cephede yarı hızla. Tavanı ülkenin 2027 düzeyidir ve zorunlu askerlik değişince kayar; profesyonel ordu daha iyi eğitilir.
+- Moral cephede düşer, ikmali kesilende daha hızlı; yedekte toparlanır. Tavanı ordunun lidere sadakatidir.
+- Birlik kurmak orduyu memnun eder, dağıtmak küstürür (elit sadakati modifier'ı).
+
+**Donanım ve sanayi:**
+- Bir "takım", tam bir tümeni donatır. Depodaki donanım birlikleri tamamlar ve yeni birlikleri donatır.
+- Yurt içi üretim savunma sanayii seviyesine (0-3) bağlıdır. Seviye hangi türlerin yapılabileceğini ve yılda kaç milyar dolarlık üretim olacağını belirler. Türkiye ve İsrail 3, İran 2, on ülke 1.
+- Büyük güçten alım: %25 daha pahalıdır ve 180 günde gelir. Satıcının alıcıya bakışı en az 0,15 olmalı; yaptırım ve karşı tarafta savaş olmamalı. Bu koşullar teslimden önce bozulursa satış durur.
+
+**Ekonomi:** 2027 ordusu bütçenin içinde. Yalnızca farklar sayılır:
+- başlangıçtan fazla her asker, kişi başı GSYH'nin 1,5 katı yıllık maliyet getirir;
+- sürmekte olan siparişler bütçeden ödenir;
+- iş gücünden çekilen her pay büyümeyi düşürür.
+
+**AI**, ayda bir ve oyuncuyla aynı kurallarla:
+- tehlikeye göre bir ordu gücü hedefler: savaşın ana tarafıyken 1,4, müttefikken 1,2, krizdeyken 1,15, barışta 1; açık büyükse 0,9;
+- başlangıçtaki tür karışımına göre birlik kurar, ama hedefi tam bir birlikle aşacaksa kurmaz;
+- eksik donanımı yurt içinden ya da kendisini en iyi gören büyük güçten sipariş eder;
+- barışta, bütçe sıkışınca fazla birliği dağıtır;
+- birlikleri genelkurmaya bırakır.
+
+**İlk on yılda:**
+- 27 birlik kuruldu, 38 birlik dağıtıldı.
+- Mısır, İran ve Irak barışta küçülüp donanımını tamamladı.
+- İsrail iki savaştan sonra ordusunu büyüttü.
+- Savaş sayısı değişmedi: 2.
 
 ## 7. Bilgi Savaşı ve Dış Müdahale (ilk sürümü uygulandı, 2026-12-19; sayılar taslak)
 
@@ -1067,7 +1114,7 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 | **0. Tasarım** | Temel prensipler, kaynak sistemi, bu doküman | Kesinleşmiş tasarım dokümanı |
 | **0.5. Performans denemesi ✅** | Tüm dünya ölçeğinde sahte veriyle (200 ülke, kesimler, AI döngüsü iskeleti) headless C# benchmark | Tamamlandı, bkz. Bölüm 10.4 |
 | **1. Harita prototipi 🟡** | Balkanlar, Orta Doğu, Mısır ve Moldova; Natural Earth'ten Godot'ya pipeline | İlk sürüm çalışıyor (§9.3). Doğrulama ve iyileştirmeler bekliyor. |
-| **2. Simülasyon çekirdeği 🟡** | Toplum modeli (kesimler, kamuoyu), basit ekonomi, soyut ordular, diplomasi ve sözleşmeler; sonra bina inşası, insan gücü, birlikler ve savaş sanayii (§6.17) | Arayüzsüz çalışan simülasyon |
+| **2. Simülasyon çekirdeği 🟡** | Toplum modeli (kesimler, kamuoyu), basit ekonomi, ordular (insan gücü ve birlikler, §6.17), diplomasi ve sözleşmeler; sonra bina inşası ve savaş sanayii | Arayüzsüz çalışan simülasyon |
 | **3. AI v1** | Pazarlık, kazanan koalisyon, hafıza ve algı | Gözlemci modu: AI'ları izleyip "mantıklı mı?" diye sormak |
 | **4. Oynanabilir dilim** | Oyuncu arayüzü, ulusa sesleniş, istihbarat ve diplomasi ekranları | Arkadaşlarla playtest |
 | **5. Genişleme** | Bilgi savaşı, tüm dünya, sanat, ses | Steam "Coming Soon" sayfası, wishlist |
@@ -1141,13 +1188,20 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 - [ ] Diplomasi verisi (`tools/diplomacy/diplomacy_2027.toml`) taslak: ilişkiler, başlangıç anlaşmaları, yardım tutarları, büyük güçlerin çıkarları ve halkların yabancılara bakışı gözden geçirilmeli (§6.14).
 - [ ] Diplomasi (§6.14): kırmızı çizgiler ayrı kavram değil; AB'ye katılım süreci yok; oyuncu AB üyesiyken AB kararlarında oy sorulmuyor (veto bakışla otomatik); NATO ve diğer örgütler yok; büyük güçlerin iradesi değişmiyor.
 - [ ] Diplomasi görünümünde ülkeler kodla (TUR, GRC) gösteriliyor; ad ya da bayrak sanat tasarımıyla (§6.14).
-- [ ] Ordu, savaş sanayii ve insan gücü (§6.17), tasarlanacak:
-  - Bina inşası nasıl olacak: hangi binalar, il düzeyinde mi?
-  - Fabrika türleri ve hangi savaş araçlarını ürettikleri.
-  - İnsan gücünün hücrelerden nasıl türetileceği.
-  - Birlik türleri ve neleri taşıdıkları (eğitim, donanım, moral).
-  - Birliklerin cepheler arasında nasıl kaydırılacağı ve yolda geçen süre.
-  - 2027 başlangıç ordu verisinin kaynağı ve lisansı.
+- [ ] Ordu ve insan gücü (§6.17):
+  - Sayıların hepsi taslak.
+  - Asker sayıları 2020'den. Kara payı (%45) ve tür karışımı kaba.
+  - Küçük ülkelerin "tümen"leri birkaç bin kişi.
+  - Genelkurmay tüm birliklerin morali aynı anda düştüğünde hepsini birden geri çekebiliyor; cephe kısa süre milislere kalıyor.
+  - Yığınak (kriz basamağı) birlikleri sınıra göndermiyor.
+  - Hava ve deniz kuvvetleri yok.
+  - Askerler iş gücünden çıkıyor ama işsizliğe yansımıyor.
+  - Ölenler ilin nüfusundan değil, yalnızca hücrelerden düşüyor.
+  - Silah satışı büyük gücün ilişkisini ya da gelirini değiştirmiyor.
+- [ ] Savaş sanayii ve bina inşası (§6.17'nin devamı), tasarlanacak:
+  - Hangi binalar olacak, il düzeyinde mi?
+  - Fabrika türleri ve ürettikleri.
+  - Bugünkü savunma sanayii seviyesinin fabrikalara dönüşmesi.
   - Bütün bunların siyaset odağını gölgelememesi.
 - [ ] Savaş (§6.16):
   - Sayıların hepsi taslak.
@@ -1243,3 +1297,20 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 
   §11'deki "bölgeler arası hareket eden ordular" fikri bu kararla terk edildi. Kriz, güç ve yanılgı altyapısı aynen kullanıldı; yeni olanlar cephe, ikmal, yorgunluk ve barış. 123 test geçiyor, simülasyon deterministik.
 - **2026-12-19:** Kullanıcı askerî tarafta büyük bir derinlik istedi: fabrika kurmak, savaş aracı üretmek, asker almak, birlikleri cepheye sürmek; cephede yalnızca orada bulunan birlikler savaşacak. Bina inşası, birlik ve insan gücü henüz olmadığı için şimdilik yalnızca not olarak yazıldı (§6.17). Cephe sistemi (§6.16) kalacak; birlikler onun altına girecek, gücü soyut askerî ağırlığın yerine onlar verecek.
+- **2026-12-20:** Çekirdek sağlamlaştırma ve performans turu yapıldı:
+  - **Hata düzeltmeleri:** Savaş tazminatlarının barışta silinmemesi düzeltildi (`Systems/War.cs` içinde `PruneReparations` erken dönüşün önüne alındı; `Conflict/Wars.cs` `CostOf` içinde `until` günü kontrolü eklendi) ve `Wars.CostOf` içindeki paralel GSYH okuma yarışı `Economy.Now` yerine değişmez `Economy.Start` kullanılarak giderildi. `WarTests.Reparations_expire_in_peacetime` testi eklendi; `StabilityTests.cs` içindeki `xUnit2012` uyarısı temizlendi.
+  - **Performans iyileştirmeleri (davranış ve durum özeti `2205385EC8038835` birebir korundu):**
+    - `SetPolicy.AddedModifiers` ve `TakeAction.AddedModifiers` delta yardımcıları eklendi; `PublicOpinion.ForecastBaseline` / `ForecastDelta` ve `Stability.AddFactors` / `AssessDelta` ile `LeaderBrain.Weigh` her seçenek için modifier listesini kopyalamak yerine önceden hesaplanmış taban üzerine yalnızca farkı uyguluyor; ekonomi tahminleri `(extraCost, extraGrowth)` başına önbellekleniyor; `Enum.GetValues<EliteKind>()` ve `.ToList().FindIndex` sıcak döngülerden çıkarıldı.
+    - `DiplomacyTable.Opinion` ve `Trust` için günlük O(1) önbellek eklendi (`RefreshCache`, paralel fazlar arasında çalışır).
+    - `Simulation.RunDueAi` artık o gün işi olan 0 veya 1 ülke varsa `Parallel.For` başlatmıyor.
+  - **Ölçüm (10 yıl / 3.650 gün, `--ai`, Release; makine yükü değişken):**
+    - Tek iş parçacığı: ort. `3,072` → `1,481 ms`, p99 `12,964` → `5,163 ms` (AI: `2,387` → `0,769 ms`, **−%68 / ~3,1× hızlı**).
+    - 16 iş parçacığı (ilk optimizasyon koşusu, boş makine): ort. `1,273` → `1,096 ms`, p99 `5,776` → `2,924 ms` (AI: `1,073` → `0,682 ms`). Önbellek sonrası 16 iş parçacıklı koşuda arka plan yükü nedeniyle ort. `1,442 ms` (AI `0,843 ms`, p99 `4,590 ms`) ölçüldü.
+  - **Doğrulama:** 124/124 test geçti (0 uyarı), Godot derlemesi 0 uyarı / 0 hata, `--verify` ile tek ve 16 iş parçacığı birebir deterministik (`3.741` kabul, `0` red).
+- **2026-12-20:** Ordu ve insan gücü uygulandı (§6.17). Kullanıcı birlikleri tümen ölçeğinde ve 5 türde istedi (öneri 3 türdü). Diğer üç konuda önerilen seçeneği seçti: donanım bütçeden ve büyük güçlerden gelir; birlikler cepheye atanır ve yol süresiyle varır; insan gücü hücrelerden gelir ve kayıplar nüfustan düşer.
+
+  Cephe sistemi (§6.16) kaldı; gücünü artık cephedeki birlikler veriyor. 2027 ordusu ülkenin eski askerî ağırlığına ölçeklendi, böylece kriz ve savaş dengesi bozulmadı.
+
+  Başlangıç asker sayısı için Dünya Bankası'nın IISS kaynaklı serisi (CC BY 4.0) kullanıldı. SIPRI harcama verisi, lisansı uygun olmadığı için kullanılmadı. Fabrikalar ve bina inşası sonraya kaldı.
+
+  133 test geçiyor, simülasyon deterministik. Kullanıcının bilgisayarı genellikle oyun ya da render ile meşgul olduğundan süre ölçümleri gürültülü.
