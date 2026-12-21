@@ -1118,6 +1118,23 @@ Ekranda her şeyin yeri sabit. Paneller üst üste binmez:
 
 Görünümlerin hangi menü grubunda olduğu arayüz kodunda (`MainLayout.cs`) yazılı. Veride yeni bir politika alanı açılırsa Toplum grubuna düşer.
 
+### 12.3 Tıklayınca Diplomasi (ilk sürüm, 2026-12-21)
+
+Oyuncu başka bir ülkenin iline tıklayınca sağ panelin en üstünde iki hükümetin birbirine bakışı ve güveni görünür. Hemen altında her adım için bir düğme var:
+- destek, kınama, büyükelçiyi çağırma;
+- ticaret ve güvenlik anlaşması önerme ya da anlaşmadan çekilme;
+- yardım gönderme ya da kesme;
+- yaptırım uygulama ya da kaldırma;
+- bekleyen teklifi kabul etme ya da reddetme.
+
+Kurallar bir adıma izin vermiyorsa düğme soluk görünür ve nedeni yanında yazar. Üzerine gelince adımın ne yaptığı ve bütçe yükü açıklanır. Talepler ve gizli operasyonlar ana paneldeki Diplomasi görünümünde, o ülke seçili olarak açılır.
+
+Anlaşma teklifinin yanında kabul ihtimali yazar (`LeaderBrain.AcceptChance`):
+- **Büyük güç:** çizgisi bilinir; görüş ve güven eşiği geçilmişse kabul eder.
+- **Lider:** hesabı dışarıdan görünmez. Tahmin karşı tarafın bakışından yapılır; güven %25'in altındaysa ret beklenir.
+
+AI liderler teklif verirken aynı tahmini kullanır (kural 7).
+
 ## 13. Yol Haritası
 
 | Aşama | İçerik | Çıktı |
@@ -1344,3 +1361,4 @@ Görünümlerin hangi menü grubunda olduğu arayüz kodunda (`MainLayout.cs`) y
   - politika, eylem ve veto tıklamaları artık seçili ile değil oyuncunun ülkesine gider.
 
   Sırada AoH3 tarzı diplomasi menüsü ve harita modları var.
+- **2026-12-21:** Arayüzün üçüncü adımı (§12.3) yapıldı: AoH3 tarzı diplomasi. Başka bir ülkeye tıklayınca sağ panelin üstünde ilişki ve diplomasi adımlarının düğmeleri çıkıyor. Kurala takılan adım soluk görünür ve nedenini söyler; anlaşma teklifinde kabul ihtimali yazar. Kabul eşikleri sabite çevrildi (`LeaderBrain.AcceptTrust`, `PowerBrain.AcceptTrust`); davranış değişmedi, hash aynı. Sırada harita modları var.

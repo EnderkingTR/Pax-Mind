@@ -261,6 +261,10 @@
       "title": "İlişkiler",
       "text": "Hükümetin diğer ülkelere bakışı, −1 (düşmanca) ile +1 (yakın) arası. Başlangıç değerleri bölge, ideoloji yakınlığı ve elle yazılmış tarihsel ilişkilerden gelir; sonrasında açıklamalar, yardım, yaptırım ve anlaşmalarla değişir."
     },
+    "diplomacy": {
+      "title": "Diplomasi",
+      "text": "Seçtiğin ülkenin hükümetinin sana bakışı ve güveni, ve atabileceğin adımlar. Soluk düğmeler şu an kurallara takılan adımlardır; yanlarında nedeni yazar. Anlaşma tekliflerinin yanında kabul ihtimali vardır: büyük güçlerin çizgisi bilinir, liderlerin hesabı görünmez, bu yüzden tahmin onların sana bakışına ve güvenine dayanır. Diğer liderler de aynı tahminle teklif verir."
+    },
     "diplomatic_trust": {
       "title": "Diplomatik güven",
       "text": "Karşı tarafın sözünü tutacağına inanç. Anlaşma imzalamak yavaş yavaş artırır, anlaşmadan çekilmek herkesin gözünde düşürür. Düşük güvenle anlaşma teklifleri reddedilir."

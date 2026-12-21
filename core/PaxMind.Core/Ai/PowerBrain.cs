@@ -16,6 +16,9 @@ public sealed class PowerBrain : ICountryBrain
     /// <summary>Lowest opinion at which a power accepts a trade and a security treaty.</summary>
     public const double AcceptTrade = 0.0, AcceptSecurity = 0.35;
 
+    /// <summary>Least trust in the asker a power accepts a treaty with.</summary>
+    public const double AcceptTrust = 0.3;
+
     /// <summary>A power sanctions a country it cares about below this opinion, and lifts them above <see cref="LiftAbove"/>.</summary>
     public const double SanctionBelow = -0.6, LiftAbove = -0.25;
 
@@ -48,7 +51,7 @@ public sealed class PowerBrain : ICountryBrain
         foreach (var p in dip.ProposalsTo(me))
         {
             double bar = p.Kind == TreatyKind.Trade ? AcceptTrade : AcceptSecurity;
-            bool yes = dip.Opinion(me, p.From) > bar && dip.Trust(me, p.From) > 0.3;
+            bool yes = dip.Opinion(me, p.From) > bar && dip.Trust(me, p.From) > AcceptTrust;
             commands.Add(new ForeignMove(yes ? MoveKind.Accept : MoveKind.Decline, Id: p.Id, Motive: Motive.Standing));
         }
         // a side of a crisis asks it to stand by it (§6.15)

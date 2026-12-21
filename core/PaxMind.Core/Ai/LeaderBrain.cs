@@ -92,6 +92,24 @@ public sealed class LeaderBrain : ICountryBrain
     /// <summary>The smallest gain this leader acts on: bold leaders act on less.</summary>
     public static double ThresholdFor(Leader leader) => Threshold * Less(leader.Traits.Risk);
 
+    /// <summary>Least trust in the asker a leader accepts a treaty with (§6.14).</summary>
+    public const double AcceptTrust = 0.25;
+
+    /// <summary>
+    /// How likely <paramref name="to"/> is to accept a treaty from <paramref name="from"/>, as far as
+    /// the asker can tell: a great power's bar is known; a leader weighs the treaty in ways the asker
+    /// cannot see, so its opinion of the asker stands in for that, and too little trust means no.
+    /// The same guess AI leaders make before they offer (rule 7).
+    /// </summary>
+    public static double AcceptChance(WorldState world, int from, int to, TreatyKind kind)
+    {
+        var dip = world.Diplomacy;
+        double opinion = dip.Opinion(to, from), trust = dip.Trust(to, from);
+        if (dip.Definition.IsPower(to))
+            return opinion > (kind == TreatyKind.Trade ? PowerBrain.AcceptTrade : PowerBrain.AcceptSecurity) && trust > PowerBrain.AcceptTrust ? 0.9 : 0.05;
+        return trust <= AcceptTrust ? 0.05 : Math.Clamp(0.5 + opinion, 0.05, 1);
+    }
+
     private const double TrustWeight = 0.3, ConvictionWeight = 0.5;
 
     /// <summary>Utility of one point of GDP a year, at no budget pressure.</summary>
@@ -143,7 +161,7 @@ public sealed class LeaderBrain : ICountryBrain
         foreach (var p in world.Diplomacy.ProposalsTo(country))
         {
             var o = Weigh(world, country, world.Day, [], actions: false, [new Move(MoveKind.Accept, p.From, Id: p.Id)]).FirstOrDefault();
-            bool yes = o is not null && o.Utility > ThresholdFor(leader) && world.Diplomacy.Trust(country, p.From) > 0.25;
+            bool yes = o is not null && o.Utility > ThresholdFor(leader) && world.Diplomacy.Trust(country, p.From) > AcceptTrust;
             output.Add(new ForeignMove(yes ? MoveKind.Accept : MoveKind.Decline, Id: p.Id, Motive: o?.Motive ?? Motive.Standing));
         }
         // crises (§6.15): answered every month, and a new one only if it is worth the gamble

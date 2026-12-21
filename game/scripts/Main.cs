@@ -355,6 +355,7 @@ public partial class Main : Node2D
         _playButton = ActionButton("Bu ülkeyle oyna", () => ChoosePlayer(World.Provinces.Owner(_selected)));
         _playButton.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
         column.AddChild(_playButton);
+        column.AddChild(BuildDiplomacyBox());
         _tabRow = new HBoxContainer();
         _tabRow.AddThemeConstantOverride("separation", 4);
         column.AddChild(_tabRow);
@@ -619,6 +620,7 @@ public partial class Main : Node2D
             _header.Text = "Pax Mind — prototip";
             _tabRow.Visible = false;
             _playButton.Visible = false;
+            _dipBox.Visible = false;
             string start = _player < 0 ? "Oynamak istediğin ülkenin bir iline tıkla, sonra «Bu ülkeyle oyna» düğmesine bas.\n\n" : "";
             _info.Text = start + "Sol tık: il seç\nTekerlek: yakınlaştır\nSağ tık sürükle / WASD: kaydır\nBoşluk: duraklat, 1-5: hız";
         }
@@ -627,6 +629,7 @@ public partial class Main : Node2D
             int owner = World.Provinces.Owner(_selected);
             bool people = World.Society.Has(owner), politics = World.Politics.Has(owner);
             _playButton.Visible = _player < 0 && owner >= 0 && Def.Countries[owner].Playable;
+            ShowDiplomacyBox(owner);
             _tabButtons[InfoTab.Government].Visible = politics;
             _tabButtons[InfoTab.People].Visible = people;
             _tabButtons[InfoTab.Opinion].Visible = people;
