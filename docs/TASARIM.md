@@ -1147,6 +1147,29 @@ Haritanın altında beş mod var. Modlar yalnızca illerin dolgu rengini değiş
 
 Diplomatik modlar oyuncunun ülkesinin gözünden çizilir; oyuncu ülke seçmeden önce seçili ülkenin gözünden. Sarı, bakılan ülkedir. Renkler soluk ve kâğıda uygundur (kural 1). Her ilin rengi arama dokusundan okunduğu için mod değiştirmek ucuzdur. Mod gün geçtikçe yeniden çizilir.
 
+### 12.5 Gündem ve Karar Pencereleri (ilk sürüm, 2026-12-21)
+
+Oyuncunun yanıt vermesi gereken her şey üst çubuktaki **Gündem** düğmesinde toplanır. Düğmede bekleyen sayısı kırmızıyla yazar. Yeni bir madde gelince oyun duraklar ve ortada kısa bir pencere açılır. Penceredeki yanıtlar düğmedir ve paneldeki bağlantılarla aynı komutu verir. "Sonra" pencereyi kapatır; madde gündemde kalır.
+
+Karar bekleyenler dünyanın durumundan okunur, ayrı bir kayıt tutulmaz:
+- anlaşma teklifi;
+- bize yöneltilen talep, her aşamada yeniden;
+- süresi dolan ültimatomumuz;
+- güvence isteği;
+- barış teklifi;
+- savaşa çağrı;
+- veto edilebilen ülkelerde imza bekleyen kanun.
+
+Bir kez gösterilip okununca kaybolan bilgi pencereleri de var:
+- yeni savaş;
+- kendi ülkemizde seçim, hükümet değişikliği, darbe, devrim ve mahkeme iptali;
+- bize yönelik anlaşma imzası, reddi ya da çekilme;
+- bize uygulanan yaptırım;
+- ifşa olan operasyon;
+- barış.
+
+Yanıtı süre içinde verilmeyen madde kurallara göre kendiliğinden kapanır: teklif düşer, çağrı reddedilmiş sayılır, kanun yürürlüğe girer.
+
 ## 13. Yol Haritası
 
 | Aşama | İçerik | Çıktı |
@@ -1375,3 +1398,4 @@ Diplomatik modlar oyuncunun ülkesinin gözünden çizilir; oyuncu ülke seçmed
   Sırada AoH3 tarzı diplomasi menüsü ve harita modları var.
 - **2026-12-21:** Arayüzün üçüncü adımı (§12.3) yapıldı: AoH3 tarzı diplomasi. Başka bir ülkeye tıklayınca sağ panelin üstünde ilişki ve diplomasi adımlarının düğmeleri çıkıyor. Kurala takılan adım soluk görünür ve nedenini söyler; anlaşma teklifinde kabul ihtimali yazar. Kabul eşikleri sabite çevrildi (`LeaderBrain.AcceptTrust`, `PowerBrain.AcceptTrust`); davranış değişmedi, hash aynı. Sırada harita modları var.
 - **2026-12-21:** Arayüzün dördüncü adımı (§12.4) yapıldı: harita modları. Siyasi, ilişkiler, anlaşmalar, savaş ve onay modları var; diplomatik modlar oyuncunun ülkesinin gözünden çizilir. Aşama 2'deki arayüz düzenlemesinin dört adımı tamamlandı.
+- **2026-12-21:** Gündem ve karar pencereleri (§12.5) eklendi. Oyuncudan yanıt bekleyen her şey üst çubuktaki Gündem'de toplanıyor. Yeni madde oyunu duraklatıp yanıt düğmeli bir pencere açıyor; büyük olaylar için bir kerelik bilgi pencereleri var. Sırada ilk oyun rehberi var.

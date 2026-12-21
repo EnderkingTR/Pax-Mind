@@ -149,6 +149,7 @@ public partial class Main : Node2D
         _date.Text = FormatDate(World.Today);
         RefreshMapMode();
         _pendingPolicies.Clear(); // commands apply at the start of a tick
+        UpdateAgenda();
         ShowSelection();
         ShowNews();
     }
@@ -266,6 +267,7 @@ public partial class Main : Node2D
         _clock.Advance(days);
         ShowSelection();
         ShowNews();
+        UpdateAgenda();
         if (tip is not null) ShowTip(tip);
         if (shot is null) return;
         for (int i = 0; i < 5; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
@@ -295,6 +297,7 @@ public partial class Main : Node2D
 
         // top bar: the player's country at a glance, then the news toggle, the date and the speed (§12.2)
         var row = BuildTopBar(layer);
+        row.AddChild(BuildAgendaButton());
         var news = ClockButton("Haberler", () => SetPanel("news", _closed.Contains("news")));
         news.TooltipText = "Son kararlar (H)";
         _panelButtons["news"] = news;
@@ -416,6 +419,7 @@ public partial class Main : Node2D
         _newsPanel.AddChild(WithClose(_news, "news"));
         _newsPanel.Resized += FitInfo;
         BuildMapModes(layer);
+        BuildDialog(layer);
         layer.AddChild(_tip);
     }
 
@@ -585,6 +589,9 @@ public partial class Main : Node2D
     {
         switch (e)
         {
+            case InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape } when _dialog.Visible:
+                CloseDialog();
+                break;
             case InputEventKey { Pressed: true, Echo: false, Keycode: Key.F11 }:
                 ToggleFullscreen();
                 break;
@@ -735,8 +742,10 @@ public partial class Main : Node2D
         if (country < 0 || !Def.Countries[country].Playable) return;
         _player = country;
         _sim.SetBrain(country, null);
+        _agendaEvents = World.Events.Total; // notes from now on
         ShowSelection();
         RefreshMapMode();
+        UpdateAgenda();
     }
 
     /// <summary>The latest decisions of all governments, newest first, in a dry wire style.</summary>
