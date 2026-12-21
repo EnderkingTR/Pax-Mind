@@ -30,6 +30,15 @@ public static class Crises
         if (cr.Between(challenger, target) is not null) return "already in a crisis with them";
         if (day - cr.LastPair(challenger, target) < def.PairCooldown) return "a crisis with them ended too recently";
         if (day - cr.LastStart(challenger) < def.StartCooldown) return "started a crisis too recently";
+        return CheckDemandKind(world, challenger, target, d);
+    }
+
+    /// <summary>Whether the demand itself can be made of the target: the policy, treaty, sanctions or claim exists.</summary>
+    public static string? CheckDemandKind(WorldState world, int challenger, int target, Demand d)
+    {
+        var cr = world.Crises;
+        var def = cr.Definition;
+        var dip = world.Diplomacy;
         switch (d.Kind)
         {
             case DemandKind.Policy:

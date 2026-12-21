@@ -8,6 +8,7 @@ using PaxMind.Core.Ai;
 using PaxMind.Core.Commands;
 using PaxMind.Core.Conflict;
 using PaxMind.Core.Military;
+using PaxMind.Core.Politics;
 
 namespace PaxMind;
 
@@ -29,6 +30,11 @@ public partial class Main
         "they do not hold that province" => "onlarda değil",
         "a main side ends the war only by a peace" => "barışla biter",
         "answer their offer first" => "önce teklifi yanıtla",
+        "an operation takes no land" => "operasyonda toprak alınmaz",
+        "a motion is already on its way" => "önerge mecliste",
+        "at war" => "savaştayız",
+        "at war with them" => "zaten savaştayız",
+        "no sanctions to lift" => "yaptırım yok",
         _ => CrisisReject(why),
     };
 
@@ -66,12 +72,15 @@ public partial class Main
         var s = Wars.Settings(World)!;
         sb.Append($"{T("war_exhaustion", "Savaş yorgunluğu")}\u00A0%{Percent(Math.Min(1.5, Wr.Exhaustion(country)))}\n\n");
         var wars = Wr.Of(country).ToList();
+        DescribeMotion(sb, country);
         if (wars.Count == 0)
-            sb.Append($"[color=#{faint}]Savaşta değiliz. Savaş, ültimatomu reddedilen bir krizden çıkar (Kriz görünümü).[/color]\n");
+            sb.Append($"[color=#{faint}]Savaşta değiliz. Savaş ya da askerî operasyon diplomasi görünümünden, bir talep seçilerek başlatılır; ültimatomu dolan bir krizden de çıkabilir.[/color]\n");
         foreach (var w in wars)
         {
             int side = w.SideOf(country), enemy = w.Enemy(side);
-            sb.Append($"{T("war", "Savaş")}: {Esc(CountryName(w.Attacker))} — {Esc(CountryName(w.Defender))}, {World.Day - w.Start} gündür\n");
+            string head = w.Operation ? T("military_operation", "Askerî operasyon") : T("war", "Savaş");
+            sb.Append($"{head}: {Esc(CountryName(w.Attacker))} — {Esc(CountryName(w.Defender))}, {World.Day - w.Start} gündür\n");
+            if (w.Operation) sb.Append($"  [color=#{faint}]savaş ilan edilmedi: ortaklar çağrılmaz, barışta il devredilmez[/color]\n");
             sb.Append($"  [color=#{faint}]neden: {Esc(DemandText(w.Demand))}[/color]\n");
             string Members(int x) => string.Join(", ", w.Members(x).Select(m => Esc(CountryName(m))));
             sb.Append($"  bizim taraf: {Members(side)} · karşı taraf: {Members(enemy)}\n");
@@ -167,16 +176,73 @@ public partial class Main
         foreach (var w in wars)
         {
             int side = w.SideOf(country);
-            sb.Append($"{T("war", "Savaş")}: {Esc(CountryName(w.Attacker))} — {Esc(CountryName(w.Defender))}, {World.Day - w.Start} gündür");
+            sb.Append($"{(w.Operation ? T("military_operation", "Askerî operasyon") : T("war", "Savaş"))}: {Esc(CountryName(w.Attacker))} — {Esc(CountryName(w.Defender))}, {World.Day - w.Start} gündür");
             if (!w.IsMain(country)) sb.Append($" ({Esc(CountryName(side))} yanında)");
             sb.Append($" · işgalde %{Percent(Wars.OccupiedShare(World, country))}\n");
         }
         sb.Append($"{T("war_exhaustion", "Savaş yorgunluğu")}\u00A0%{Percent(Math.Min(1.5, Wr.Exhaustion(country)))}\n");
     }
 
-    /// <summary>The war line under a crisis whose ultimatum ran out: a border clash or a war.</summary>
+    /// <summary>The war lines under a crisis whose ultimatum ran out: a war or an operation, each by its route.</summary>
     private string DeclareLink(Crisis c, int country)
-        => WarLink($"wr:declare:{c.Id}", "savaş ilan et", Wars.CheckDeclare(World, c, country, World.Day));
+    {
+        string? why = Wars.CheckDeclare(World, c, country, World.Day) ?? WarMotions.Check(World, country, c.Target, c.Demand, c.Id);
+        return WarLink($"wr:declare:{c.Id}:0", $"savaş ilan et{RouteWord(country, false)}", why) + " · "
+            + WarLink($"wr:declare:{c.Id}:1", $"askerî operasyon{RouteWord(country, true)}", why);
+    }
+
+    /// <summary>"(meclis oylar, %62 evet)", "(meclis görüşür)" or "" for a decree.</summary>
+    private string RouteWord(int country, bool operation, int target = -1, Demand? d = null)
+    {
+        string chamber = Esc(_politics.For(country)?.Institutions.Legislature.NameTr is { Length: > 0 } n ? n : "meclis");
+        return WarMotions.RouteOf(World, country, operation) switch
+        {
+            Route.Law when target >= 0 && d is { } dd =>
+                $" ({chamber} oylar, tahminen %{Percent(WarMotions.YesShare(World, country, target, dd, operation))} evet, gereken %{Percent(WarMotions.Majority(World, country))})",
+            Route.Law => $" ({chamber} oylar)",
+            Route.Consultation => $" ({chamber} görüşür)",
+            _ => "",
+        };
+    }
+
+    /// <summary>The war or operation waiting for the chamber, if any.</summary>
+    private void DescribeMotion(StringBuilder sb, int country)
+    {
+        if (Wr.MotionOf(country) is not { } m) return;
+        string what = m.Operation ? "askerî operasyon" : "savaş";
+        string chamber = Esc(_politics.For(country)?.Institutions.Legislature.NameTr is { Length: > 0 } n ? n : "meclis");
+        sb.Append($"{T("war_motion", "Önerge")}: {Esc(CountryName(m.Target))} hükümetine karşı {what}, {chamber} {Math.Max(0, m.Due - World.Day)} gün içinde ");
+        sb.Append(m.Route == Route.Law
+            ? $"oylayacak (tahminen %{Percent(WarMotions.YesShare(World, country, m.Target, m.Demand, m.Operation))} evet, gereken %{Percent(WarMotions.Majority(World, country))})\n\n"
+            : "görüşüp sonuçlandıracak\n\n");
+    }
+
+    /// <summary>
+    /// War and operation links for a demand in the diplomacy view, with no crisis before them,
+    /// and one faint note on who decides: "TBMM %64 evet, %50 gerekir · operasyon: hükümet".
+    /// </summary>
+    private string ProposeWarLinks(int country, int t, Demand d)
+    {
+        if (Wars.Settings(World) is null) return "";
+        string? why = WarMotions.Check(World, country, t, d, 0);
+        string Link(bool op) => WarLink($"wr:propose:{Tag(t)}:{d.Kind}:{d.Policy}:{d.Level}:{d.Third}:{d.Claim}:{(op ? 1 : 0)}",
+            op ? "operasyon" : "savaş", why); // plain text: a glossary link inside would take the click
+        string links = $" · {Link(false)} · {Link(true)}";
+        if (why is not null) return links;
+        string Who(bool op)
+        {
+            string chamber = _politics.For(country)?.Institutions.Legislature.NameTr is { Length: > 0 } n ? n : "meclis";
+            return WarMotions.RouteOf(World, country, op) switch
+            {
+                Route.Law => $"{chamber} %{Percent(WarMotions.YesShare(World, country, t, d, op))} evet, %{Percent(WarMotions.Majority(World, country))} gerekir",
+                Route.Consultation => $"{chamber} görüşür",
+                _ => "hükümet kararı",
+            };
+        }
+        string war = Who(false), op = Who(true);
+        string note = war == op ? war : $"savaş: {war} · operasyon: {op}";
+        return $"{links} [color=#{InkFaint.ToHtml(false)}]({Esc(note)})[/color]";
+    }
 
     private bool WarClick(string meta)
     {
@@ -186,7 +252,8 @@ public partial class Main
         int Int(int i) => int.Parse(p[i], CultureInfo.InvariantCulture);
         Command? cmd = p[1] switch
         {
-            "declare" => new DeclareWar(Int(2)),
+            "declare" => new DeclareWar(Int(2), p.Length > 3 && p[3] == "1"),
+            "propose" when Enum.TryParse<DemandKind>(p[3], out var kind) => ProposeOf(ByTag(p[2]), new Demand(kind, Int(4), Int(5), Int(6), Int(7)), p[8] == "1"),
             "posture" => new SetPosture(Int(2), p[3], (Posture)Int(4), Int(5)),
             "peace" => new ProposePeace(Int(2), p[3], p[4] == "1", p[6].Length == 0 ? [] : p[6].Split(',').Select(x => int.Parse(x, CultureInfo.InvariantCulture)).ToArray(), Int(5)),
             "answer" => new AnswerPeace(Int(2), p[3] == "1"),
@@ -202,6 +269,12 @@ public partial class Main
         _tip.Visible = false;
         ShowPolicies();
         return true;
+    }
+
+    private ProposeWar ProposeOf(int t, Demand d, bool operation)
+    {
+        var m = MakeDemand.From(World, t, d);
+        return new ProposeWar(m.Target, m.Kind, m.Key, m.Level, operation);
     }
 
     private string WarEventText(WorldEvent e)
@@ -224,6 +297,9 @@ public partial class Main
         return e.Kind switch
         {
             EventKind.WarDeclared => $"{Name(s[0])} hükümetine savaş ilan etti",
+            EventKind.OperationStarted => $"{Name(s[0])} topraklarında askerî operasyon başlattı",
+            EventKind.WarMotionSubmitted => $"{Name(s[0])} hükümetine karşı {(rest.StartsWith("op") ? "askerî operasyon" : "savaş")} önergesini meclise sundu",
+            EventKind.WarMotionFailed => $"meclis {Name(s[0])} hükümetine karşı {(rest.StartsWith("op") ? "askerî operasyon" : "savaş")} önergesini reddetti (%{rest.Split(':').Last()} evet)",
             EventKind.WarJoined => $"{Name(s[0])} yanında savaşa girdi",
             EventKind.WarCallRefused => $"{Name(s[0])} hükümetinin savaşa çağrısına uymadı",
             EventKind.WarLeft => $"{Name(s[0])} yanında girdiği savaştan çekildi",

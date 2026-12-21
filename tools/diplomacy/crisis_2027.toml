@@ -162,6 +162,21 @@ loser_approval = -0.08
 army_winner = 0.06
 army_loser = -0.1
 peace_resolve = 0.1         # kazanana kararlılık itibarı
+# savaş ilanı ve askerî operasyon (§6.16.2): ülkenin yolundan geçer (institutions_2027.toml, war)
+motion_days = 7             # meclisin bir savaş ya da operasyon önergesini oylama süresi
+motion_reluctance = 0.3     # bir blok savaşa bu kadar isteksiz başlar
+motion_operation = 0.15     # operasyona isteksizliği
+motion_hawk = 0.5           # otoriter ve gelenekçi bloklar savaşa yatkın (ideoloji başına)
+motion_view = 0.6           # halkın hedefe bakışı kötüyse evet (bakış başına)
+motion_claim = 0.3          # kendi toprak talebimiz için
+motion_attacked = 0.4       # hedef bize karşı kriz açmışsa
+motion_loyalty = 0.9        # hükümet bloğu lidere uyar; bu paydan kendi isteksizliği düşülür (en az yarısı uyar)
+failed_resolve = -0.15      # meclis reddederse liderin kararlılık itibarı
+failed_approval = -0.03     # lidere onay
+failed_army = -0.04         # ordunun sadakati
+direct_react = 1.5          # krizsiz savaşta dünyanın tepkisi bu kadar sert
+operation_react = 0.6       # operasyona tepki daha hafif
+operation_cost = 0.5        # operasyonun bütçe yükü ve büyüme kaybı, savaşa göre
 
 # Başkentler: cephe ikmali başkente kara bağlantısıyla hesaplanır
 [war.capitals]

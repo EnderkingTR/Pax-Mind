@@ -148,7 +148,7 @@ if (report)
     foreach (var e in w.Events.All.Where(e => e.Kind is >= EventKind.CrisisStarted and < EventKind.WarDeclared).TakeLast(40))
         Console.WriteLine($"  {map.StartDate.AddDays(e.Day):yyyy-MM-dd} {map.Countries[e.Country].Tag} {e.Kind} {e.Subject}");
     Console.WriteLine("wars:");
-    foreach (var k in new[] { EventKind.WarDeclared, EventKind.WarJoined, EventKind.WarCallRefused, EventKind.WarLeft, EventKind.ProvinceTaken,
+    foreach (var k in new[] { EventKind.WarDeclared, EventKind.OperationStarted, EventKind.WarMotionSubmitted, EventKind.WarMotionFailed, EventKind.WarJoined, EventKind.WarCallRefused, EventKind.WarLeft, EventKind.ProvinceTaken,
                  EventKind.ProvinceCeded, EventKind.PeaceOffered, EventKind.PeaceRefused, EventKind.PeaceSigned })
         Console.Write($"  {k} {w.Events.TotalOf(k)}");
     Console.WriteLine();

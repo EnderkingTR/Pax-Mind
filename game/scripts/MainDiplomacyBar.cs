@@ -95,7 +95,9 @@ public partial class Main
         buttons.Add(Dip.Sanctions(me, t)
             ? Step("Yaptırımı kaldır", "Ticaret yeniden açılır; ilişki iyileşir.", new Move(MoveKind.LiftSanction, t))
             : Step("Yaptırım uygula", "Ticareti keser: iki ekonomi de zarar görür, onlarınki daha çok. İlişki kötüleşir.", new Move(MoveKind.Sanction, t)));
-        buttons.Add(new DipButton("Talepler ve gizli operasyonlar…", "Toprak, politika ya da anlaşma talebi (kriz) ve propaganda operasyonları.", null, null, () => OpenDiplomacyWith(t)));
+        buttons.Add(new DipButton("Talepler, savaş ve gizli operasyonlar…",
+            "Toprak, politika ya da anlaşma talebi: kriz, savaş ya da askerî operasyon. Savaş ülkenin anayasal yolundan geçer; meclis oylaması gerekebilir. Propaganda operasyonları da burada.",
+            null, null, () => OpenDiplomacyWith(t)));
 
         // rebuild only when something changed, so a button under the mouse keeps its tooltip
         string signature = t + "|" + string.Join("|", buttons.Select(b => b.Text + b.Refused + b.Hint));

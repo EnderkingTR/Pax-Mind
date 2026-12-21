@@ -18,27 +18,40 @@
 # council          a body that checks every law and decree against its own views (Iran's Guardian
 #                  Council): name, name_tr, ideology [economy, values, authority]
 #
+# war            who takes the country to war (§6.16.2), each one of law | consultation | decree:
+#                  declare    a declared war; left out: law where the chamber passes laws, consultation
+#                             where it is only heard, decree where there is none
+#                  operation  a military operation without a declaration of war; left out: decree
+#                  majority   share of the seats a war or operation needs where it is a law (0.5)
+#                The chamber votes on it within war.motion_days (crisis_2027.toml), not its usual debate.
+#                Simplified from the constitutions; to be reviewed.
+#
 # The constitutional court is not listed: every country's courts may annul a decision that cuts
 # rights, more often the freer they are (regime.courts in politics_2027.toml).
 
 [TUR]
 legislature = { name = "Grand National Assembly", name_tr = "TBMM", seats = 600, system = "pr", threshold = 0.07, role = "full", debate = 30 }
 veto = { override = 0.5 }  # the president returns a law; an absolute majority passes it again
+war = { declare = "law", operation = "law" }  # Anayasa 92: war and sending forces abroad need the TBMM (the "tezkere")
 
 [IRN]
 legislature = { name = "Islamic Consultative Assembly", name_tr = "Meclis-i Şura", seats = 290, system = "majoritarian", role = "full", debate = 45 }
 veto = { override = 1.0 }  # the Supreme Leader's word is final
 council = { name = "Guardian Council", name_tr = "Anayasayı Koruyucular Konseyi", ideology = [-0.4, -0.9, -0.8] }
+war = { declare = "decree" }  # Art. 110: the Supreme Leader declares war
 
 [EGY]
 legislature = { name = "House of Representatives", name_tr = "Temsilciler Meclisi", seats = 596, system = "majoritarian", role = "full", debate = 30 }
 veto = { override = 0.67 }
+war = { declare = "law", majority = 0.67 }  # Art. 152: two thirds of the House
 
 [GRC]
 legislature = { name = "Hellenic Parliament", name_tr = "Yunan Parlamentosu", seats = 300, system = "mixed", threshold = 0.03, role = "full", debate = 45 }
+war = { declare = "decree" }  # Art. 36: the President declares war on the proposal of the government
 
 [ISR]
 legislature = { name = "Knesset", name_tr = "Knesset", seats = 120, system = "pr", threshold = 0.0325, role = "full", debate = 60 }
+war = { declare = "decree" }  # Basic Law: The Government, s. 40: the government decides; the Knesset is told
 
 [ALB]
 legislature = { name = "Parliament", name_tr = "Arnavutluk Meclisi", seats = 140, system = "pr", threshold = 0.01, role = "full", debate = 30 }
@@ -94,6 +107,7 @@ veto = { override = 0.5 }
 
 [IRQ]
 legislature = { name = "Council of Representatives", name_tr = "Temsilciler Konseyi", seats = 329, system = "pr", threshold = 0.0, role = "full", debate = 60 }
+war = { declare = "law", majority = 0.67 }  # Art. 61: two thirds of the Council of Representatives
 
 [SYR]
 legislature = { name = "People's Assembly", name_tr = "Halk Meclisi", seats = 210, system = "majoritarian", role = "advisory", debate = 30 }
@@ -101,10 +115,12 @@ legislature = { name = "People's Assembly", name_tr = "Halk Meclisi", seats = 21
 [LBN]
 legislature = { name = "Parliament", name_tr = "Lübnan Meclisi", seats = 128, system = "pr", threshold = 0.0, role = "full", debate = 60 }
 veto = { override = 0.5 }
+war = { declare = "decree" }  # Art. 65: the Council of Ministers, by two thirds of its members
 
 [JOR]
 legislature = { name = "House of Representatives", name_tr = "Temsilciler Meclisi", seats = 138, system = "pr", threshold = 0.025, role = "full", debate = 45 }
 veto = { override = 0.67 }  # the King's assent; two thirds of both houses override
+war = { declare = "decree" }  # Art. 33: the King declares war
 
 [PSE]
 legislature = { name = "Legislative Council", name_tr = "Yasama Konseyi", seats = 132, system = "mixed", threshold = 0.02, role = "none", debate = 30 }  # not met since 2007
@@ -117,18 +133,23 @@ legislature = { name = "House of Representatives", name_tr = "Temsilciler Meclis
 
 [SAU]
 legislature = { name = "Consultative Assembly", name_tr = "Şura Meclisi", seats = 150, system = "majoritarian", role = "advisory", debate = 30 }
+war = { declare = "decree" }
 
 [KWT]
 legislature = { name = "National Assembly", name_tr = "Millet Meclisi", seats = 50, system = "majoritarian", role = "none", debate = 30 }  # suspended since May 2024
 
 [QAT]
 legislature = { name = "Consultative Assembly", name_tr = "Şura Meclisi", seats = 45, system = "majoritarian", role = "advisory", debate = 30 }
+war = { declare = "decree" }
 
 [ARE]
 legislature = { name = "Federal National Council", name_tr = "Federal Ulusal Konsey", seats = 40, system = "majoritarian", role = "advisory", debate = 30 }
+war = { declare = "decree" }
 
 [OMN]
 legislature = { name = "Consultative Assembly", name_tr = "Şura Meclisi", seats = 86, system = "majoritarian", role = "advisory", debate = 30 }
+war = { declare = "decree" }
 
 [BHR]
 legislature = { name = "Council of Representatives", name_tr = "Temsilciler Konseyi", seats = 40, system = "majoritarian", role = "advisory", debate = 30 }
+war = { declare = "decree" }

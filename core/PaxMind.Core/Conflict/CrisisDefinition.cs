@@ -42,6 +42,27 @@ public sealed record PostureDef(double Attack, double Defence, double Weight, do
 /// <summary>The numbers of war (tools/diplomacy/crisis_2027.toml [war], §6.16).</summary>
 public sealed record WarSettings
 {
+    /// <summary>Days the chamber takes to vote on a war or an operation (§6.16.2).</summary>
+    public int MotionDays { get; init; }
+    /// <summary>How a bloc weighs a war: reluctance to a war and to an operation, the hawkish views, the people's view of the target, a claim of ours, a crisis the target opened against us.</summary>
+    public double MotionReluctance { get; init; }
+    public double MotionOperation { get; init; }
+    public double MotionHawk { get; init; }
+    public double MotionView { get; init; }
+    public double MotionClaim { get; init; }
+    public double MotionAttacked { get; init; }
+    /// <summary>Share of the government's bloc that follows the leader whatever it thinks; its own stance moves the rest (at least half follow).</summary>
+    public double MotionLoyalty { get; init; }
+    /// <summary>What a turned-down motion costs the leader: resolve, approval, the army's loyalty.</summary>
+    public double FailedResolve { get; init; }
+    public double FailedApproval { get; init; }
+    public double FailedArmy { get; init; }
+    /// <summary>The world's reaction to a war without a crisis, and to an operation, against a war after an ultimatum.</summary>
+    public double DirectReact { get; init; }
+    public double OperationReact { get; init; }
+    /// <summary>An operation's cost to the budget and growth against a war's.</summary>
+    public double OperationCost { get; init; }
+
     public double Speed { get; init; }
     public double Strength { get; init; }
     public double OwnGround { get; init; }
@@ -235,6 +256,10 @@ public sealed class CrisisDefinition
             OfferDays = I("offer_days"), CallDays = I("call_days"), ReparationStep = D("reparation_step"), ReparationYears = I("reparation_years"),
             WinnerApproval = D("winner_approval"), LoserApproval = D("loser_approval"), ArmyWinner = D("army_winner"), ArmyLoser = D("army_loser"),
             PeaceResolve = D("peace_resolve"),
+            MotionDays = I("motion_days"), MotionReluctance = D("motion_reluctance"), MotionOperation = D("motion_operation"),
+            MotionHawk = D("motion_hawk"), MotionView = D("motion_view"), MotionClaim = D("motion_claim"), MotionAttacked = D("motion_attacked"), MotionLoyalty = D("motion_loyalty"),
+            FailedResolve = D("failed_resolve"), FailedApproval = D("failed_approval"), FailedArmy = D("failed_army"),
+            DirectReact = D("direct_react"), OperationReact = D("operation_react"), OperationCost = D("operation_cost"),
         };
     }
 

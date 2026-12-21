@@ -182,9 +182,11 @@ public partial class Main : Node2D
     ///   --units=all|id     select the player's units (all, or those in a province)
     ///   --nodialog         close the decision window that the start opened
     ///   --shot=path.png    save a screenshot after a few frames and quit
+    ///   --click=prefix     click the first link in the main panel whose meta starts with prefix, before the days run
     /// </summary>
     private async void HandleDebugArgs(MapCamera camera)
     {
+        string? click = null;
         string? shot = null, tip = null, units = null;
         bool guide = false, noDialog = false;
         int days = 0;
@@ -249,6 +251,17 @@ public partial class Main : Node2D
                 if (Enum.TryParse<PaxMind.Core.Conflict.DemandKind>(v[2], out var kind))
                     _sim.Commands.Submit(Def.CountryIndex(v[0]), new DebugStartWar(v[1], kind, v.Length > 3 ? v[3] : "", v.Length > 4 ? int.Parse(v[4]) : -1));
             }
+            else if (arg.StartsWith("--propose="))
+            {
+                // TAG:TARGET:Kind:key[:level][:op]
+                var v = arg["--propose=".Length..].Split(':');
+                bool op = v[^1] == "op";
+                if (op) v = v[..^1];
+                if (Enum.TryParse<PaxMind.Core.Conflict.DemandKind>(v[2], out var kind))
+                    _sim.Commands.Submit(Def.CountryIndex(v[0]), new ProposeWar(v[1], kind, v.Length > 3 ? v[3] : "", v.Length > 4 ? int.Parse(v[4]) : -1, op));
+            }
+            else if (arg.StartsWith("--target="))
+                _dipTarget = Def.CountryIndex(arg["--target=".Length..]);
             else if (arg.StartsWith("--area="))
             {
                 _area = arg["--area=".Length..];
@@ -282,6 +295,18 @@ public partial class Main : Node2D
             {
                 shot = arg["--shot=".Length..];
             }
+            else if (arg.StartsWith("--click="))
+            {
+                click = arg["--click=".Length..];
+            }
+        }
+        if (click is not null)
+        {
+            // click the first link in the main panel whose meta starts with this, as the player would
+            ShowPolicies();
+            var m = System.Text.RegularExpressions.Regex.Match(_policies.Text, @"\[url=(" + System.Text.RegularExpressions.Regex.Escape(click) + @"[^\]]*)\]");
+            GD.Print(m.Success ? $"click: {m.Groups[1].Value}" : $"click: no link starting with {click}");
+            if (m.Success) TogglePolicy(m.Groups[1].Value);
         }
         _clock.Advance(days);
         ShowSelection();

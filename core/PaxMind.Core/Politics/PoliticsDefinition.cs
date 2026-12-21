@@ -105,12 +105,23 @@ public sealed record Legislature(string Name, string NameTr, int Seats, Electora
 /// <summary>A body that checks laws against its own views, such as Iran's Guardian Council.</summary>
 public sealed record Council(string Name, string NameTr, IReadOnlyList<double> Ideology);
 
+/// <summary>
+/// Who takes a country to war (§6.16.2): the route a declared war and a military operation take,
+/// and the share of the seats either needs where it is a law.
+/// </summary>
+public sealed record WarPowers(Route Declare, Route Operation, double Majority)
+{
+    public static readonly WarPowers Executive = new(Route.Decree, Route.Decree, 0.5);
+}
+
 /// <summary>How a country makes decisions (§6.13).</summary>
 /// <param name="VetoOverride">The executive may refuse a bill it did not propose; this share of seats passes it anyway. Null: no veto.</param>
 public sealed record Institutions(Legislature Legislature, double? VetoOverride, Council? Council)
 {
     /// <summary>A country with no working chamber: everything by decree.</summary>
     public static readonly Institutions Decree = new(new Legislature("", "", 10, ElectoralSystem.Proportional, 0, LegislatureRole.None, 30), null, null);
+
+    public WarPowers War { get; init; } = WarPowers.Executive;
 }
 
 /// <summary>One setting of a policy: none, partial, full; low, mid, high.</summary>
@@ -245,7 +256,8 @@ public sealed class PoliticsDefinition
     private sealed record LegislatureJson(string Name, string NameTr, int Seats, string System, double Threshold, string Role, int Debate);
     private sealed record VetoJson(double Override);
     private sealed record CouncilJson(string Name, string NameTr, double[] Ideology);
-    private sealed record InstitutionsJson(LegislatureJson Legislature, VetoJson? Veto, CouncilJson? Council);
+    private sealed record WarJson(string Declare, string Operation, double Majority);
+    private sealed record InstitutionsJson(LegislatureJson Legislature, VetoJson? Veto, CouncilJson? Council, WarJson? War = null);
     private sealed record EffectJson(string Stat, double Value, double[]? Lean, Dictionary<string, List<string>>? Target, int Fade, double Lasting, string? Elite);
     private sealed record ActionJson(string Key, string Name, string NameTr, string NoteTr, string? Issue, double Cost, int Cooldown,
         bool TargetElite, Dictionary<string, double>? Power, List<EffectJson> Effects);
@@ -353,8 +365,24 @@ public sealed class PoliticsDefinition
                 if (leg.Seats < 10 || leg.Debate < 1) throw new InvalidDataException($"politics {c.Tag}: bad legislature");
                 // a chamber with full powers needs blocs to vote; without them it can only be heard
                 if (leg.Role == LegislatureRole.Full && blocs.Count < 2) leg = leg with { Role = LegislatureRole.Advisory };
+                Route WarRoute(string r) => r switch
+                {
+                    "law" => Route.Law,
+                    "consultation" => Route.Consultation,
+                    "decree" => Route.Decree,
+                    _ => throw new InvalidDataException($"politics {c.Tag}: unknown war route '{r}'"),
+                };
+                // a law needs a chamber that votes; one that is only heard is consulted instead
+                Route Fit(Route r) => r == Route.Law && leg.Role != LegislatureRole.Full
+                    ? leg.Role == LegislatureRole.Advisory ? Route.Consultation : Route.Decree
+                    : r == Route.Consultation && leg.Role == LegislatureRole.None ? Route.Decree : r;
                 institutions = new Institutions(leg, inst.Veto is { } v ? Unit("veto override", v.Override, 0.5, 1) : null,
-                    inst.Council is { } k ? new Council(k.Name, k.NameTr, Ideology("council", k.Ideology)) : null);
+                    inst.Council is { } k ? new Council(k.Name, k.NameTr, Ideology("council", k.Ideology)) : null)
+                {
+                    War = inst.War is { } wj
+                        ? new WarPowers(Fit(WarRoute(wj.Declare)), Fit(WarRoute(wj.Operation)), Unit("war majority", wj.Majority, 0.5, 1))
+                        : WarPowers.Executive,
+                };
             }
 
             byCountry[country.Index] = new CountryPolitics(

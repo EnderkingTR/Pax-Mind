@@ -360,6 +360,7 @@ def policies(cfg: dict, areas: dict, issues: set[str], identities: set[str], tag
 
 ROLES_LEG = ("full", "advisory", "none")
 SYSTEMS = ("pr", "majoritarian", "mixed")
+WAR_ROUTES = ("law", "consultation", "decree")
 
 
 def institutions(cfg: dict, tags: list[str]) -> dict:
@@ -368,8 +369,8 @@ def institutions(cfg: dict, tags: list[str]) -> dict:
         raise BuildError(f"institutions: unknown {sorted(set(cfg) - set(tags))}, missing {sorted(set(tags) - set(cfg))}")
     out = {}
     for tag, c in cfg.items():
-        if set(c) - {"legislature", "veto", "council"}:
-            raise BuildError(f"institutions.{tag}: unknown fields {sorted(set(c) - {'legislature', 'veto', 'council'})}")
+        if set(c) - {"legislature", "veto", "council", "war"}:
+            raise BuildError(f"institutions.{tag}: unknown fields {sorted(set(c) - {'legislature', 'veto', 'council', 'war'})}")
         leg = c["legislature"]
         known = {"name", "name_tr", "seats", "system", "threshold", "role", "debate"}
         if set(leg) - known or not {"name", "name_tr", "seats", "system", "role"} <= set(leg):
@@ -391,7 +392,19 @@ def institutions(cfg: dict, tags: list[str]) -> dict:
             if set(veto) != {"override"}:
                 raise BuildError(f"institutions.{tag}.veto: needs override")
             veto = {"override": unit(f"institutions.{tag}.veto.override", veto["override"], 0.5, 1)}
+        # war powers (§6.16.2): who decides a war and an operation; by default the chamber that
+        # passes laws decides a war, and the executive alone an operation
+        war = dict(c.get("war", {}))
+        if set(war) - {"declare", "operation", "majority"}:
+            raise BuildError(f"institutions.{tag}.war: unknown fields {sorted(set(war) - {'declare', 'operation', 'majority'})}")
+        default = {"full": "law", "advisory": "consultation", "none": "decree"}[leg["role"]]
+        war = {"declare": war.get("declare", default), "operation": war.get("operation", "decree"),
+               "majority": unit(f"institutions.{tag}.war.majority", war.get("majority", 0.5), 0.5, 1)}
+        for k in ("declare", "operation"):
+            if war[k] not in WAR_ROUTES:
+                raise BuildError(f"institutions.{tag}.war.{k}: must be one of {WAR_ROUTES}")
         out[tag] = {
+            "war": war,
             "legislature": {"name": leg["name"], "name_tr": leg["name_tr"], "seats": leg["seats"], "system": leg["system"],
                             "threshold": unit(f"institutions.{tag}.threshold", leg.get("threshold", 0), 0, 0.2),
                             "role": leg["role"], "debate": debate},

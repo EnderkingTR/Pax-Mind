@@ -25,6 +25,8 @@ public sealed class WarSystem : ISystem
             var battleRng = ctx.Random(0, 0xBA771E5UL);
             world.Defer(country, wd => Battles.Day(wd, day, battleRng));
         }
+        if (wars.MotionOf(country) is { } motion && day >= motion.Due)
+            world.Defer(country, wd => WarMotions.Step(wd, country, day));
         if (!wars.AtWar(country))
         {
             if (wars.Exhaustion(country) > 0 && (day + country) % 7 == 0) wars.Exhaust(country, -s.ExhaustionDecay);

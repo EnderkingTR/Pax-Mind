@@ -635,6 +635,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "law",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Parliament",
      "name_tr": "Arnavutluk Meclisi",
@@ -705,6 +710,11 @@
    "female": 0.0,
    "blocs": [],
    "institutions": {
+    "war": {
+     "declare": "decree",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Federal National Council",
      "name_tr": "Federal Ulusal Konsey",
@@ -800,6 +810,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "law",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "National Assembly",
      "name_tr": "Millet Meclisi",
@@ -897,6 +912,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "decree",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Council of Representatives",
      "name_tr": "Temsilciler Konseyi",
@@ -996,6 +1016,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "law",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Parliamentary Assembly",
      "name_tr": "Parlamento Meclisi",
@@ -1095,6 +1120,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "law",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Assembly of the Republic",
      "name_tr": "Cumhuriyet Meclisi",
@@ -1196,6 +1226,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "law",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "House of Representatives",
      "name_tr": "Temsilciler Meclisi",
@@ -1299,6 +1334,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "law",
+     "operation": "decree",
+     "majority": 0.67
+    },
     "legislature": {
      "name": "House of Representatives",
      "name_tr": "Temsilciler Meclisi",
@@ -1410,6 +1450,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "decree",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Hellenic Parliament",
      "name_tr": "Yunan Parlamentosu",
@@ -1509,6 +1554,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "law",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Sabor",
      "name_tr": "Sabor",
@@ -1602,6 +1652,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "decree",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Islamic Consultative Assembly",
      "name_tr": "Meclis-i Şura",
@@ -1715,6 +1770,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "law",
+     "operation": "decree",
+     "majority": 0.67
+    },
     "legislature": {
      "name": "Council of Representatives",
      "name_tr": "Temsilciler Konseyi",
@@ -1828,6 +1888,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "decree",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Knesset",
      "name_tr": "Knesset",
@@ -1931,6 +1996,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "decree",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "House of Representatives",
      "name_tr": "Temsilciler Meclisi",
@@ -2032,6 +2102,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "law",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Assembly",
      "name_tr": "Kosova Meclisi",
@@ -2104,6 +2179,11 @@
    "female": 0.0,
    "blocs": [],
    "institutions": {
+    "war": {
+     "declare": "decree",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "National Assembly",
      "name_tr": "Millet Meclisi",
@@ -2203,6 +2283,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "decree",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Parliament",
      "name_tr": "Lübnan Meclisi",
@@ -2304,6 +2389,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "law",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Parliament",
      "name_tr": "Moldova Parlamentosu",
@@ -2405,6 +2495,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "law",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Assembly",
      "name_tr": "Sobranie",
@@ -2506,6 +2601,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "law",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Parliament",
      "name_tr": "Karadağ Meclisi",
@@ -2576,6 +2676,11 @@
    "female": 0.0,
    "blocs": [],
    "institutions": {
+    "war": {
+     "declare": "decree",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Consultative Assembly",
      "name_tr": "Şura Meclisi",
@@ -2644,6 +2749,11 @@
    "female": 0.0,
    "blocs": [],
    "institutions": {
+    "war": {
+     "declare": "decree",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Legislative Council",
      "name_tr": "Yasama Konseyi",
@@ -2708,6 +2818,11 @@
    "female": 0.0,
    "blocs": [],
    "institutions": {
+    "war": {
+     "declare": "decree",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Consultative Assembly",
      "name_tr": "Şura Meclisi",
@@ -2803,6 +2918,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "law",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Chamber of Deputies",
      "name_tr": "Temsilciler Meclisi",
@@ -2873,6 +2993,11 @@
    "female": 0.0,
    "blocs": [],
    "institutions": {
+    "war": {
+     "declare": "decree",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Consultative Assembly",
      "name_tr": "Şura Meclisi",
@@ -2941,6 +3066,11 @@
    "female": 0.0,
    "blocs": [],
    "institutions": {
+    "war": {
+     "declare": "consultation",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "House of Representatives",
      "name_tr": "Temsilciler Meclisi",
@@ -3036,6 +3166,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "law",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "National Assembly",
      "name_tr": "Millet Meclisi",
@@ -3137,6 +3272,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "law",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "National Assembly",
      "name_tr": "Ulusal Meclis",
@@ -3209,6 +3349,11 @@
    "female": 0.0,
    "blocs": [],
    "institutions": {
+    "war": {
+     "declare": "consultation",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "People's Assembly",
      "name_tr": "Halk Meclisi",
@@ -3304,6 +3449,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "law",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Supreme Council",
      "name_tr": "Yüksek Konsey",
@@ -3417,6 +3567,11 @@
     }
    ],
    "institutions": {
+    "war": {
+     "declare": "law",
+     "operation": "law",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "Grand National Assembly",
      "name_tr": "TBMM",
@@ -3491,6 +3646,11 @@
    "female": 0.0,
    "blocs": [],
    "institutions": {
+    "war": {
+     "declare": "decree",
+     "operation": "decree",
+     "majority": 0.5
+    },
     "legislature": {
      "name": "House of Representatives",
      "name_tr": "Temsilciler Meclisi",

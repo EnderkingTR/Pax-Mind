@@ -64,6 +64,7 @@ public partial class Main
             sb.Append($"  {T("crisis", "Kriz")}: {Esc(DemandText(open.Demand))}, {StageName(open.Stage)} [color=#{faint}](Kriz görünümünde)[/color]\n");
             return;
         }
+        DescribeMotion(sb, country);
         var demands = new List<Demand>();
         foreach (var c in Cr.ActiveClaims)
         {
@@ -78,11 +79,11 @@ public partial class Main
         foreach (var tr in Dip.TreatiesOf(t))
             if (tr.Kind == TreatyKind.Security && tr.Other(t) != country) demands.Add(new Demand(DemandKind.Treaty, Third: tr.Other(t)));
         if (Dip.Sanctions(t, country)) demands.Add(new Demand(DemandKind.Sanction));
-        sb.Append($"  {T("demand", "Talep")}:\n");
+        sb.Append($"  {T("demand", "Talep")} [color=#{faint}](kriz başlatır; ya da doğrudan {T("war", "savaş")} veya {T("military_operation", "operasyon")})[/color]:\n");
         foreach (var d in demands)
         {
             string meta = $"cr:demand:{Tag(t)}:{d.Kind}:{d.Policy}:{d.Level}:{d.Third}:{d.Claim}";
-            sb.Append($"    {CrisisLink(meta, Esc(DemandText(d)), Crises.CheckDemand(World, country, t, d, World.Day))}\n");
+            sb.Append($"    {CrisisLink(meta, Esc(DemandText(d)), Crises.CheckDemand(World, country, t, d, World.Day))}{ProposeWarLinks(country, t, d)}\n");
         }
     }
 
@@ -121,7 +122,7 @@ public partial class Main
                     links.Add(CrisisLink($"cr:escalate:{c.Id}", $"tırmandır: {StageName(c.Stage + 1)}", Crises.CheckEscalate(World, c, country, World.Day)));
                 else
                 {
-                    links.Add(CrisisLink($"cr:strike:{c.Id}", T("clash", "sınır çatışması"), Crises.CheckStrike(World, c, country, World.Day)));
+                    links.Add(CrisisLink($"cr:strike:{c.Id}", "sınır çatışması", Crises.CheckStrike(World, c, country, World.Day)));
                     if (Wars.Settings(World) is not null) links.Add(DeclareLink(c, country));
                 }
                 var back = Cr.Definition.Stages[(int)c.Stage];

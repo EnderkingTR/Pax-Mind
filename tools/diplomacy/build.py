@@ -204,7 +204,7 @@ def build_crisis(actor, playable: set) -> dict:
             continue
         if k in ("conscription", "defend", "press", "attack"):
             war[k] = [unit(x, f"war.{k}", 0, 3) for x in v]
-        elif k in ("offer_days", "call_days", "reparation_years", "rally_days", "urban_density"):
+        elif k in ("offer_days", "call_days", "reparation_years", "rally_days", "urban_density", "motion_days"):
             if not isinstance(v, int) or v < 1:
                 raise BuildError(f"war.{k}: {v!r} is not a positive whole number")
             war[k] = v

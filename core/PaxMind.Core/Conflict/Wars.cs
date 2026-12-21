@@ -57,6 +57,7 @@ public static class Wars
         if (t.Winner >= 0 && !w.IsMain(t.Winner)) return "the winner must be a main side";
         if (t.Reparations is < 0 or > 3) return "reparations are 0 to 3";
         if (t.Winner < 0) return t.Demand || t.Cede.Count > 0 || t.Reparations > 0 ? "a white peace gives nothing" : null;
+        if (w.Operation && t.Cede.Count > 0) return "an operation takes no land";
         if (t.Cede.Distinct().Count() != t.Cede.Count) return "a province twice";
         var ok = Cedable(world, w, t.Winner);
         foreach (int p in t.Cede)
@@ -509,14 +510,14 @@ public static class Wars
     public static List<PeaceTerms> Presets(WorldState world, War w, int me)
     {
         int enemy = w.Enemy(me);
-        var cede = Cedable(world, w, me);
+        var cede = w.Operation ? [] : Cedable(world, w, me);
         var list = new List<PeaceTerms> { PeaceTerms.White, new(me, true, [], 0) };
         if (cede.Count > 0) list.Add(new(me, true, cede, 0));
         list.Add(new(me, true, cede, 1));
         list.Add(new(me, true, cede, 2));
         list.Add(new(enemy, true, [], 0));
         list.Add(new(enemy, true, [], 1));
-        var theirs = Cedable(world, w, enemy);
+        var theirs = w.Operation ? [] : Cedable(world, w, enemy);
         if (theirs.Count > 0) list.Add(new(enemy, true, theirs, 1));
         return list;
     }
@@ -525,21 +526,23 @@ public static class Wars
 
     /// <summary>
     /// The challenger goes to war over its demand. Whoever stood by either side in the crisis is
-    /// in the war; each main side calls its security partners. The two sides turn on each
-    /// other, the world judges who struck first, and each people rally behind its leader.
+    /// in the war; in a declared war each main side calls its security partners, in an operation
+    /// no one is called (§6.16.2). The two sides turn on each other, the world judges who struck
+    /// first (harder without a crisis, softer for an operation), and each people rally behind
+    /// its leader. A crisis with an id of 0 is no crisis: the war came without one.
     /// </summary>
-    internal static War Declare(WorldState world, Crisis c, int day, Motive motive)
+    internal static War Declare(WorldState world, Crisis c, int day, Motive motive, bool operation = false, bool direct = false)
     {
         var s = S(world);
         var cl = world.Crises.Definition.Clash;
         var (a, b) = SidesOf(c);
         var calls = new List<CallToArms>();
-        foreach (var (main, enemy, members) in new[] { (c.Challenger, c.Target, a), (c.Target, c.Challenger, b) })
+        foreach (var (main, enemy, members) in operation ? [] : new[] { (c.Challenger, c.Target, a), (c.Target, c.Challenger, b) })
             foreach (int p in Crises.Partners(world, main).Distinct().Order())
                 if (!a.Contains(p) && !b.Contains(p) && !Crises.Partners(world, enemy).Contains(p) && calls.All(x => x.Country != p))
                     calls.Add(new CallToArms(p, main, day));
-        Crises.End(world, c, day);
-        var w = world.Wars.Add(c.Challenger, c.Target, c.Demand, day, a, b, calls);
+        if (c.Id > 0) Crises.End(world, c, day);
+        var w = world.Wars.Add(c.Challenger, c.Target, c.Demand, day, a, b, calls, operation);
         var plan = new ForeignPlan();
         string src = $"war:{w.Id}";
         foreach (var (side, other) in new[] { (c.Challenger, c.Target), (c.Target, c.Challenger) })
@@ -558,10 +561,13 @@ public static class Wars
             int against = w.Enemy(w.SideOf(g));
             Foreign.Rel(plan, against, g, RelationStat.Opinion, -1, src, $"Savaşta karşı tarafta: {Name(world, g)}", cl.GuarantorOpinion, day, 1825, 1.0 / 3);
         }
-        Foreign.React(world, plan, c.Challenger, c.Target, s.React, src, $"Savaş açtı: {Name(world, c.Challenger)}", day);
+        double react = s.React * (direct ? s.DirectReact : 1) * (operation ? s.OperationReact : 1);
+        Foreign.React(world, plan, c.Challenger, c.Target, react, src,
+            operation ? $"Askerî operasyon: {Name(world, c.Challenger)}" : $"Savaş açtı: {Name(world, c.Challenger)}", day);
         Foreign.Apply(world, plan);
         world.Wars.SetFronts(w.Id, BuildFronts(world, w));
-        world.Events.Add(new WorldEvent(day, c.Challenger, EventKind.WarDeclared, $"{Tag(world, c.Target)}:{Crises.DemandKey(world, c.Demand)}", motive));
+        world.Events.Add(new WorldEvent(day, c.Challenger, operation ? EventKind.OperationStarted : EventKind.WarDeclared,
+            $"{Tag(world, c.Target)}:{Crises.DemandKey(world, c.Demand)}", motive));
         foreach (int g in a.Skip(1).Concat(b.Skip(1)))
             world.Events.Add(new WorldEvent(day, g, EventKind.WarJoined, Tag(world, w.SideOf(g)), motive));
         return w;
@@ -723,7 +729,7 @@ public static class Wars
         if (Settings(world) is not { } s) return 0;
         var wars = world.Wars;
         double cost = 0;
-        foreach (var w in wars.Of(country)) cost += w.IsMain(country) ? s.Cost : s.AllyCost;
+        foreach (var w in wars.Of(country)) cost += (w.IsMain(country) ? s.Cost : s.AllyCost) * (w.Operation ? s.OperationCost : 1);
         foreach (var (payer, payee, share, until) in wars.ReparationsOf(country))
         {
             if (world.Day > until) continue;
@@ -738,7 +744,7 @@ public static class Wars
     public static double GrowthOf(WorldState world, int country)
     {
         if (Settings(world) is not { } s || !world.Wars.AtWar(country)) return 0;
-        bool main = world.Wars.Of(country).Any(w => w.IsMain(country));
-        return s.Growth * (main ? 1 : 0.5) + s.OccupiedGrowth * OccupiedShare(world, country);
+        double share = world.Wars.Of(country).Max(w => (w.IsMain(country) ? 1 : 0.5) * (w.Operation ? s.OperationCost : 1));
+        return s.Growth * share + s.OccupiedGrowth * OccupiedShare(world, country);
     }
 }

@@ -1,3 +1,4 @@
+using PaxMind.Core.Politics;
 using PaxMind.Core.Commands;
 using PaxMind.Core.Conflict;
 using PaxMind.Core.Diplomacy;
@@ -65,6 +66,12 @@ public class WarTests
         Run(sim, w.Crises.Definition.UltimatumDays);
         sim.Commands.Submit(srb, new DeclareWar(c.Id));
         Run(sim, 1);
+        // Serbia's war goes to the National Assembly first (§6.16.2)
+        Assert.Equal(Route.Law, WarMotions.RouteOf(w, srb, false));
+        Assert.NotNull(w.Wars.MotionOf(srb));
+        Assert.Empty(w.Wars.All);
+        Run(sim, w.Crises.Definition.War!.MotionDays);
+        Assert.Null(w.Wars.MotionOf(srb));
         Assert.Empty(w.Crises.All);
         var war = Assert.Single(w.Wars.All);
         Assert.Equal(srb, war.Attacker);
@@ -252,5 +259,80 @@ public class WarTests
             return sim.World.ComputeHash();
         }
         Assert.Equal(Hash(false), Hash(true));
+    }
+
+    [Fact]
+    public void An_operation_skips_a_chamber_that_does_not_decide_it_calls_no_one_and_takes_no_land()
+    {
+        var sim = NewSim();
+        var w = sim.World;
+        int srb = C("SRB"), kos = C("KOS");
+        Assert.Equal(Route.Law, WarMotions.RouteOf(w, srb, false));
+        Assert.Equal(Route.Decree, WarMotions.RouteOf(w, srb, true));
+        double before = w.Diplomacy.Opinion(C("ALB"), srb);
+        sim.Commands.Submit(srb, new ProposeWar("KOS", DemandKind.Recognise, "kosovo", Operation: true));
+        Run(sim, 1);
+        var war = Assert.Single(w.Wars.All);
+        Assert.True(war.Operation);
+        Assert.Empty(war.Calls);
+        Assert.Null(w.Wars.MotionOf(srb));
+        Assert.Contains(w.Events.All, e => e.Kind == EventKind.OperationStarted && e.Country == srb);
+        Assert.DoesNotContain(w.Events.All, e => e.Kind == EventKind.WarDeclared);
+        Assert.True(w.Diplomacy.Opinion(C("ALB"), srb) < before);
+        // the demand and reparations may be had, land may not
+        int pristina = w.Map.Provinces.First(p => w.Provinces.Owner(p.Id) == kos).Id;
+        Assert.Equal("an operation takes no land", Wars.CheckTerms(w, war, kos, new PeaceTerms(srb, true, [pristina], 1)));
+        Assert.Null(Wars.CheckTerms(w, war, kos, new PeaceTerms(srb, true, [], 1)));
+    }
+
+    [Fact]
+    public void Turkey_takes_even_an_operation_to_its_assembly_and_a_declared_war_without_a_crisis_waits_for_the_vote()
+    {
+        var sim = NewSim();
+        var w = sim.World;
+        int tur = C("TUR"), syr = C("SYR");
+        Assert.Equal(Route.Law, WarMotions.RouteOf(w, tur, true));
+        sim.Commands.Submit(tur, new ProposeWar("SYR", DemandKind.Recognise, "hatay", Operation: true));
+        Run(sim, 1);
+        Assert.Empty(w.Wars.All); // hatay is Syria's claim on Turkey, not the other way round
+        var d = new Demand(DemandKind.Sanction);
+        Assert.Equal("no sanctions to lift", WarMotions.Check(w, tur, syr, d, 0));
+
+        // Greece decides by decree, at once
+        int grc = C("GRC");
+        sim.Commands.Submit(grc, new ProposeWar("TUR", DemandKind.Recognise, "aegean_gr"));
+        Run(sim, 1);
+        var war = Assert.Single(w.Wars.All);
+        Assert.Equal(grc, war.Attacker);
+        Assert.False(war.Operation);
+        Assert.Empty(w.Crises.All);
+    }
+
+    [Fact]
+    public void A_chamber_turns_down_an_unwanted_war_and_the_leader_pays_for_it()
+    {
+        var sim = NewSim();
+        var w = sim.World;
+        int rou = C("ROU"), bgr = C("BGR");
+        // a war over a policy, with no claim and no grudge: Romania's parties will not have it
+        var def = w.Crises.Definition;
+        var (key, level) = Enumerable.Range(0, w.Politics.Definition.Policies.Count)
+            .Where(i => def.DemandPolicy(i) is not null)
+            .SelectMany(i => Enumerable.Range(0, w.Politics.Definition.Policies[i].Levels.Count).Select(l => (i, l)))
+            .Where(x => Crises.CheckDemandKind(w, rou, bgr, new Demand(DemandKind.Policy, x.i, x.l)) is null)
+            .Select(x => (w.Politics.Definition.Policies[x.i].Key, x.l)).First();
+        var d = new Demand(DemandKind.Policy, w.Politics.Definition.FindPolicy(key)!.Index, level);
+        Assert.False(WarMotions.WouldPass(w, rou, bgr, d, false));
+        double resolve = w.Crises.Resolve(rou);
+        sim.Commands.Submit(rou, new ProposeWar("BGR", DemandKind.Policy, key, level));
+        Run(sim, 1);
+        Assert.NotNull(w.Wars.MotionOf(rou));
+        Assert.Equal("a motion is already on its way", WarMotions.Check(w, rou, bgr, d, 0));
+        Run(sim, def.War!.MotionDays);
+        Assert.Empty(w.Wars.All);
+        Assert.Null(w.Wars.MotionOf(rou));
+        Assert.Contains(w.Events.All, e => e.Kind == EventKind.WarMotionFailed && e.Country == rou);
+        Assert.True(w.Crises.Resolve(rou) < resolve);
+        Assert.Contains(w.Modifiers.Of(rou), m => m.Source.StartsWith("war-motion:"));
     }
 }

@@ -351,7 +351,7 @@
     },
     "war": {
       "title": "Savaş",
-      "text": "Ültimatomu reddedilen bir krizden çıkar: tehdit eden sınırlı bir çatışma yerine savaş ilan edebilir. Krizde güvence verenler savaşa girer, iki tarafın güvenlik ortakları çağrılır. Ordular tek tek yönetilmez; iki tarafın toprağının değdiği yerde cepheler oluşur. Savaş yalnızca iki ana tarafın kabul ettiği bir barışla biter."
+      "text": "İki yoldan başlar: ültimatomu dolan bir krizden ya da doğrudan, bir talep seçilerek. Krizsiz savaşa dünya daha sert tepki verir. Savaş ülkenin anayasal yolundan geçer: meclisin oylaması gerekiyorsa önerge oraya gider. Krizde güvence verenler savaşa girer, iki tarafın güvenlik ortakları çağrılır. Birlikler haritada yürür ve çarpışır. Savaş yalnızca iki ana tarafın kabul ettiği bir barışla biter."
     },
     "clash": {
       "title": "Sınır çatışması",
@@ -440,6 +440,14 @@
     "siege": {
       "title": "Kuşatma",
       "text": "Düşmanın tuttuğu ve düşman birliği bulunmayan bir ilde duran birlikler ili kuşatır. Kuşatma birliklerin gücüne ve ilin yerel savunmasına göre ilerler; %100 olunca il el değiştirir. Kalabalık illerde iki kat uzun sürer. Oraya düşman birliği gelirse çarpışma başlar ve kuşatma sıfırlanır."
+    },
+    "military_operation": {
+      "title": "Askerî operasyon",
+      "text": "Savaş ilan etmeden kuvvet kullanmak. Birçok ülkede hükümet bunu meclise sormadan yapabilir (Türkiye'de tezkere gerekir). Güvenlik ortakları çağrılmaz, bütçeye yükü ve dünyanın tepkisi savaştan hafiftir. Kazanan talebini ve tazminat alabilir ama barışta il devredilmez; işgal edilen yerler geri verilir."
+    },
+    "war_motion": {
+      "title": "Savaş önergesi",
+      "text": "Hükümetin savaş ya da operasyon için meclisten izin istemesi. Meclis bir hafta içinde oylar. Hükümet bloğunun çoğu lidere uyar, sevilmeyen bir savaşta bir kısmı ayrılır. Diğer bloklar ideolojilerine, halkın hedefe bakışına, toprak talebine ve hedefin bizi tehdit edip etmediğine göre oy verir. Reddedilirse liderin kararlılık itibarı, onayı ve ordunun sadakati düşer. Danışma meclisi görüşür ama engelleyemez."
     }
   }
 }

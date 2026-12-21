@@ -2,14 +2,35 @@ using PaxMind.Core.Conflict;
 
 namespace PaxMind.Core.Commands;
 
-/// <summary>The challenger goes to war when its ultimatum ran out, instead of a border clash (§6.16).</summary>
-public sealed record DeclareWar(int Crisis, Motive Motive = Motive.None) : Command
+/// <summary>
+/// The challenger goes to war (or starts an operation) when its ultimatum ran out, instead of a
+/// border clash (§6.16). It takes the country's route (§6.16.2): the chamber may have to vote.
+/// </summary>
+public sealed record DeclareWar(int Crisis, bool Operation = false, Motive Motive = Motive.None) : Command
 {
     internal override CommandResult Apply(WorldState world, in CommandContext ctx)
     {
         if (world.Crises.Find(Crisis) is not { } c) return CommandResult.Rejected("no such crisis");
         if (Wars.CheckDeclare(world, c, ctx.Issuer, ctx.Day) is { } why) return CommandResult.Rejected(why);
-        Wars.Declare(world, c, ctx.Day, Motive);
+        if (WarMotions.Check(world, ctx.Issuer, c.Target, c.Demand, c.Id) is { } why2) return CommandResult.Rejected(why2);
+        WarMotions.Propose(world, ctx.Issuer, c.Target, c.Demand, Operation, c.Id, ctx.Day, Motive);
+        return CommandResult.Ok;
+    }
+}
+
+/// <summary>
+/// The issuer goes to war, or starts a military operation, against the target over a demand,
+/// with no crisis before it (§6.16.2). It takes the country's route; the world reacts harder
+/// than to a war after an ultimatum.
+/// </summary>
+public sealed record ProposeWar(string Target, DemandKind Kind, string Key = "", int Level = -1, bool Operation = false, Motive Motive = Motive.None) : Command
+{
+    internal override CommandResult Apply(WorldState world, in CommandContext ctx)
+    {
+        if (!world.Map.TryGetCountry(Target, out var t)) return CommandResult.Rejected("no such target");
+        if (new MakeDemand(Target, Kind, Key, Level).Resolve(world) is not { } d) return CommandResult.Rejected("unknown policy, country or claim");
+        if (WarMotions.Check(world, ctx.Issuer, t.Index, d, 0) is { } why) return CommandResult.Rejected(why);
+        WarMotions.Propose(world, ctx.Issuer, t.Index, d, Operation, 0, ctx.Day, Motive);
         return CommandResult.Ok;
     }
 }

@@ -74,6 +74,12 @@ public enum EventKind
     GuaranteeBroken,
     /// <summary>A war began (§6.16); Country is the attacker. Subject: "TAG:demand", the defender.</summary>
     WarDeclared,
+    /// <summary>Country began a military operation, not a declared war (§6.16.2). Subject as for WarDeclared.</summary>
+    OperationStarted,
+    /// <summary>Country's government put a war or an operation to its chamber. Subject: "TAG:war|op:route".</summary>
+    WarMotionSubmitted,
+    /// <summary>Country's chamber turned down a war or an operation. Subject: "TAG:war|op:yes share in percent".</summary>
+    WarMotionFailed,
     /// <summary>Country joined a war. Subject: the tag of the main side it fights on.</summary>
     WarJoined,
     /// <summary>Country did not answer a call to arms. Subject: the tag of the side that called.</summary>

@@ -50,6 +50,9 @@ public sealed record CallToArms(int Country, int Side, int Day);
 public sealed record War(int Id, int Attacker, int Defender, Demand Demand, int Start,
     IReadOnlyList<int> SideA, IReadOnlyList<int> SideB, PeaceOffer? Offer, IReadOnlyList<CallToArms> Calls)
 {
+    /// <summary>A military operation, not a declared war (§6.16.2): no partners are called and no land changes owner in the peace.</summary>
+    public bool Operation { get; init; }
+
     /// <summary>The main country of the side <paramref name="country"/> fights on, or -1.</summary>
     public int SideOf(int country) => SideA.Contains(country) ? Attacker : SideB.Contains(country) ? Defender : -1;
 
@@ -74,6 +77,12 @@ public readonly record struct HeldBefore(int Controller, int Occupier, float Sha
 /// reparations. Commands change it; the war system changes it only through deferred steps,
 /// which run in country order after the parallel phase, and a country's own exhaustion in peace.
 /// </summary>
+/// <summary>
+/// A country's proposal to go to war or start an operation (§6.16.2), on its way through the
+/// route its constitution sets. <paramref name="Crisis"/> is the crisis it comes from, or 0.
+/// </summary>
+public sealed record WarMotion(int Id, int Country, int Target, Demand Demand, bool Operation, int Crisis, Politics.Route Route, int Day, int Due, Motive Motive);
+
 public sealed class WarTable
 {
     private readonly int _n;
@@ -84,6 +93,8 @@ public sealed class WarTable
     private readonly double[] _exhaustion;
     private readonly List<(int Payer, int Payee, double Share, int Until)> _reparations = [];
     private readonly SortedDictionary<int, double> _siege = [];
+    private readonly List<WarMotion> _motions = [];
+    private int _nextMotion = 1;
     private int _nextId = 1;
 
     internal WarTable(int countries)
@@ -137,6 +148,11 @@ public sealed class WarTable
         return false;
     }
 
+    /// <summary>Motions for war or an operation on their way.</summary>
+    public IReadOnlyList<WarMotion> Motions => _motions;
+
+    public WarMotion? MotionOf(int country) => _motions.Find(m => m.Country == country);
+
     /// <summary>How far the units besieging a province have got, 0..1; at 1 it changes hands (§6.16).</summary>
     public double Siege(int province) => _siege.GetValueOrDefault(province);
 
@@ -152,9 +168,9 @@ public sealed class WarTable
 
     // ---- changing ---------------------------------------------------------------------------
 
-    internal War Add(int attacker, int defender, Demand demand, int day, IReadOnlyList<int> a, IReadOnlyList<int> b, IReadOnlyList<CallToArms> calls)
+    internal War Add(int attacker, int defender, Demand demand, int day, IReadOnlyList<int> a, IReadOnlyList<int> b, IReadOnlyList<CallToArms> calls, bool operation = false)
     {
-        var w = new War(_nextId++, attacker, defender, demand, day, a, b, null, calls);
+        var w = new War(_nextId++, attacker, defender, demand, day, a, b, null, calls) { Operation = operation };
         _wars.Add(w);
         _fronts[w.Id] = [];
         _taken[w.Id] = [];
@@ -185,6 +201,15 @@ public sealed class WarTable
 
     internal void Forget(int war, int province) => _taken[war].Remove(province);
 
+    internal WarMotion AddMotion(int country, int target, Demand demand, bool operation, int crisis, Politics.Route route, int day, int due, Motive motive)
+    {
+        var m = new WarMotion(_nextMotion++, country, target, demand, operation, crisis, route, day, due, motive);
+        _motions.Add(m);
+        return m;
+    }
+
+    internal void RemoveMotion(WarMotion m) => _motions.RemoveAll(x => x.Id == m.Id);
+
     internal void SetSiege(int province, double progress) => _siege[province] = progress;
 
     internal void ClearSiege(int province) => _siege.Remove(province);
@@ -205,9 +230,15 @@ public sealed class WarTable
     {
         h.Add(_nextId);
         foreach (var (p, v) in _siege) { h.Add(p); h.Add(v); }
+        h.Add(_nextMotion);
+        foreach (var m in _motions)
+        {
+            h.Add(m.Id); h.Add(m.Country); h.Add(m.Target); h.Add(m.Operation ? 1 : 0); h.Add(m.Crisis); h.Add(m.Due);
+            h.Add((int)m.Demand.Kind); h.Add(m.Demand.Policy); h.Add(m.Demand.Level); h.Add(m.Demand.Third); h.Add(m.Demand.Claim);
+        }
         foreach (var w in _wars)
         {
-            h.Add(w.Id); h.Add(w.Attacker); h.Add(w.Defender); h.Add(w.Start);
+            h.Add(w.Id); h.Add(w.Attacker); h.Add(w.Defender); h.Add(w.Start); h.Add(w.Operation ? 1 : 0);
             h.Add((int)w.Demand.Kind); h.Add(w.Demand.Policy); h.Add(w.Demand.Level); h.Add(w.Demand.Third); h.Add(w.Demand.Claim);
             foreach (int x in w.SideA) h.Add(x);
             h.Add(-1);

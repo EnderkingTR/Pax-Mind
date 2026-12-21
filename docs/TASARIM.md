@@ -613,7 +613,7 @@ TARTISMALI_BOLGELER.md'deki toprak talepleri katmanı ilk kez veriye girdi. 13 t
 
 Krizin son basamağının devamı. Kullanıcı dört konuda da önerilen seçeneği seçti. Veri `tools/diplomacy/crisis_2027.toml` dosyasında (`[war]`, `[war.capitals]`). Çekirdekte `Conflict/Wars.cs` (kurallar), `Conflict/WarTable.cs` (`WorldState.Wars`) ve `Systems/War.cs` var. AI kodu `Ai/WarMind.cs` dosyasında.
 
-**Başlangıç: yalnızca krizden.**
+**Başlangıç: krizden ya da doğrudan.** 2026-12-21'den beri savaş ülkenin anayasal yolundan geçer ve krizsiz de başlatılabilir; askerî operasyon da var (§6.16.2).
 - Ültimatom süresi dolunca tehdit eden üç şeyden birini seçer: sınırlı çatışma, savaş ya da geri adım.
 - Savaş için iki tarafın, müttefikleriyle birlikte, kara sınırı olmalı. Örneğin Türkiye ile Kıbrıs arasında yalnızca çatışma olabilir.
 - Krizde güvence verenler kendiliğinden savaşa girer.
@@ -731,6 +731,62 @@ Kullanıcı Suriye ve Filistin'le İsrail'e karşı savaştı ve "sonuçta pek d
 **Sonraki iki oturum:**
 - Barış masası: maddeler (iller, tazminat, anlaşmadan çekilme, yaptırım kaldırma, tanıma, ateşkes), kabul ihtimali gerekçesiyle. Bugünkü barışlar çok erken geliyor; bu oturumda ele alınacak.
 - Arabuluculuk: ilişkisi ve çıkarı olan üçüncü ülkeler barış önerir; oyuncu da arabulucu olabilir.
+
+### 6.16.2 Savaş yetkisi ve askerî operasyon (ilk sürümü uygulandı, 2026-12-21; sayılar ve anayasa özetleri taslak)
+
+Kullanıcının isteği: savaş ilanı her ülkenin kendi yolundan geçsin, meclis gerekiyorsa meclisten. ABD'nin İran'a yaptıkları gibi "savaş değil operasyon" açığı da olsun; kazanan yaptırım ya da taviz alabilsin ama toprak alamasın. Kullanıcı dört kararı verdi: operasyonu kazanan talebini ve tazminat alır; operasyonun süre sınırı yoktur; kriz olmadan doğrudan savaş açılabilir ama bedeli ağırdır; meclis reddederse lider zayıflar.
+
+**Kim karar verir.** Her ülkenin `institutions_2027.toml` kaydında `war` alanı var. Çekirdekte bu `Institutions.War` (`WarPowers`) olarak tutulur. Alanın üç parçası var:
+- `declare`: savaş ilanının yolu. Üç seçenek var: `law` (meclis oylar), `consultation` (meclis görüşür, engelleyemez) ve `decree` (hükümet karar verir). Yazılmadıysa meclisin rolünden türer: tam yetkili meclis oylar, danışma meclisi görüşür, meclis yoksa karar hükümetindir.
+- `operation`: operasyonun yolu. Yazılmadıysa hükümet kararıdır. Açık budur.
+- `majority`: gereken sandalye payı. Varsayılan %50; Mısır ve Irak'ta üçte iki.
+
+Anayasa özetleri basitleştirilmiştir ve gözden geçirilecek:
+- Türkiye'de operasyon için de TBMM tezkeresi gerekir.
+- Yunanistan, İsrail, İran, Lübnan, Ürdün ve Körfez monarşilerinde savaş ilanı hükümetin ya da devlet başkanınındır.
+
+**Önerge** (`Conflict/WarMotions.cs`, `WarTable.Motions`):
+- Hükümet kararıyla savaş o gün başlar.
+- Meclis yolunda önerge `motion_days` (7 gün) bekler, sonra oylanır.
+- Hükümet bloğunun `motion_loyalty` (0,9) kadarı lidere uyar. Bloğun kendi isteksizliği bu payı düşürür, ama en az yarısı uyar.
+- Diğer bloklar tutumlarına göre oy verir:
+  - savaşa başlangıçtaki isteksizlik −0,3, operasyona −0,15;
+  - otoriter ve gelenekçi bloklar daha istekli;
+  - halkın hedefe bakışı kötüyse evet;
+  - kendi toprak talebimiz için evet;
+  - hedef bize karşı kriz açmışsa evet.
+- Danışma meclisi görüşür ve savaş başlar.
+- Reddedilirse liderin kararlılık itibarı −0,15 düşer, lidere onay −0,03 düşer, ordunun sadakati −0,04 düşer. Bir kriz varsa sürer.
+- Önerge varken ikincisi verilemez. Oylama gününe kadar durum değişmişse önerge düşer; örneğin ültimatomun süresi dolmuş olabilir.
+
+**Krizsiz savaş** (`ProposeWar`):
+- Kriz açmadan, talep edilebilecek her şey için savaş ya da operasyon önerilebilir.
+- Dünyanın tepkisi `direct_react` (1,5) kat serttir.
+- İki taraf arasında başka bir kriz varsa kapanır; o krizde güvence verenler savaşa girer.
+
+**Askerî operasyon** (`War.Operation`):
+- Güvenlik ortakları çağrılmaz. Krizde güvence verenler yine girer.
+- Bütçe yükü ve büyüme kaybı savaşın yarısıdır (`operation_cost`).
+- Dünyanın tepkisi savaşın 0,6 katıdır.
+- Barışta il devredilmez (`CheckTerms`: "an operation takes no land"). Kazanan talebini ve tazminatı alabilir, işgal edilen iller geri verilir.
+- Birlikler, kuşatma ve yorgunluk savaştaki gibidir.
+
+**AI** (`CrisisMind`):
+- Ültimatom dolunca savaşı yalnızca meclisinden geçecekse ister.
+- Meclisten geçmeyecekse ve operasyon hükümetin elindeyse operasyon yapar.
+- AI krizsiz savaş açmaz.
+
+**Arayüz:**
+- Diplomasi görünümünde her talebin yanında "savaş" ve "operasyon" bağlantıları var. Soluk notta kimin karar vereceği ve tahmini evet oyu yazar.
+- Krizde ültimatom dolunca iki seçenek çıkar.
+- Savaşlar görünümü meclisteki önergeyi ve operasyonun kurallarını gösterir.
+- Terimler: `military_operation`, `war_motion`.
+
+**İlk ölçümler:**
+- Komşuya karşı sebepsiz bir savaşta (talep: yaptırım kaldırma) çoğu Avrupa meclisi reddeder: Romanya, Bulgaristan, Hırvatistan ve Karadağ'da evet oyu %25-45.
+- Türkiye, Irak ve Mısır'ın meclisleri çoğunlukla geçirir.
+- Kendi toprak talebi ya da kötü görülen bir hedef için (Sırbistan–Kosova, Kıbrıs–Kuzey Kıbrıs) oy %100'e yakın.
+- AI'lı on yıl belirlenimci; tick ortalaması 1,2 ms.
 
 ### 6.17 Ordu ve insan gücü (ilk sürümü uygulandı, 2026-12-20; sayılar taslak)
 
@@ -1350,6 +1406,7 @@ Metinler `game/assets/text/guide_tr.json` dosyasında. Kod yalnızca bir adımı
   - Büyük güçler savaş başlatmıyor; gücünün bir kısmıyla destek veriyor, cephesi yok.
   - Kayıplar sayı olarak gösterilmiyor; yalnızca yorgunluk var.
   - Savaş sırasında seçim ertelenmiyor.
+  - Savaş yetkisi (§6.16.2): 32 ülkenin anayasa özetleri taslak ve gözden geçirilmeli. Operasyon meclisi her zaman atlıyor; ABD'deki 60 günlük sınır gibi bir süre yok (kullanıcının kararı). Meclis oylaması yalnızca blok düzeyinde; hükümet bloğundan kopma basit bir payla hesaplanıyor. AI krizsiz savaş açmıyor.
   - İşgal edilen ilde direniş ve işgal yönetimi yok.
 - [ ] Kriz pazarlığı (§6.15): sayıların hepsi taslak. Büyük güçler kriz başlatmıyor, yalnızca güvence veriyor. Karşı teklif ve kısmi uzlaşma yok: hedef ya boyun eğiyor ya direniyor. Talep edilebilecek politikalar az. Tanınan toprak talebinin şimdilik bir sonucu yok; savaş ve barış konferansında kullanılacak. Sınırlı çatışma savaş sistemi gelince onun parçası olacak. AB üyesine baskının AB'den bir tepkisi yok. Krizler haritada gösterilmiyor.
 - [ ] Sesleniş ve propaganda (§7.3, §8.1): tutumlar, ton değerleri, kanal denetim ağırlıkları ve operasyon olasılıkları taslak. Muhalefetin kendi seslenişleri yok. Seslenişin etkisi yalnızca onay; güven ve aktivizm etkilenmiyor. Operasyonlar ilişkiye yalnızca ifşa olunca yansıyor; üçüncü ülkelerin tepkisi yok. AI yalnızca sunduğu kanunlar için söz verdiğinden tutulmayan söz pek görülmüyor.
@@ -1475,3 +1532,4 @@ Metinler `game/assets/text/guide_tr.json` dosyasında. Kod yalnızca bir adımı
 - **2026-12-21:** Gündem ve karar pencereleri (§12.5) eklendi. Oyuncudan yanıt bekleyen her şey üst çubuktaki Gündem'de toplanıyor. Yeni madde oyunu duraklatıp yanıt düğmeli bir pencere açıyor; büyük olaylar için bir kerelik bilgi pencereleri var. Sırada ilk oyun rehberi var.
 - **2026-12-21:** İlk oyun rehberi (§12.6) eklendi: dokuz adım, çoğu oyuncu söyleneni yapınca geçiyor. Metinler veri dosyasında; rehber bir kez kendiliğinden açılıyor, «Rehber» düğmesiyle yeniden açılıyor.
 - **2026-12-21:** Kullanıcı savaşın sonuçsuz kaldığını söyledi ve AoH tarzı birlikler, barış masası ve arabuluculuk istedi. Bina sisteminden önce savaşa karar verildi, üç oturumda. İlk oturum (§6.16.1): tümenler ilde durur, komşu illere yürür, karşılaşınca her gün çarpışır, boş düşman ilini kuşatıp alır; yıpranan geri çekilir, yolu kesik olan dağılır. Genelkurmay tutuma göre sınırı tutar ve hedefe saldırır; oyuncu haritada sol tıkla seçip sağ tıkla gönderir. Eski haftalık cephe ilerlemesi yalnızca ordusuz dünyada kaldı. `DeployUnit` komutu yerini `MoveUnit`'e bıraktı.
+- **2026-12-21:** Savaş yetkisi ve askerî operasyon eklendi (§6.16.2). Savaş ülkenin anayasal yolundan geçer: `institutions_2027.toml` her ülkede savaşı ve operasyonu kimin başlattığını ve gereken çoğunluğu tutar. Meclis yolunda bir haftalık oylama yapılır; reddedilirse lider itibar, onay ve ordu sadakati kaybeder. Kriz olmadan da savaş açılabilir; dünyanın tepkisi daha serttir. Askerî operasyon savaş ilanı değildir: çoğu ülkede hükümetin elindedir (Türkiye'de tezkere gerekir), ortak çağrılmaz, maliyeti ve tepkisi hafiftir, kazanan talebini ve tazminat alır ama il alamaz. Kullanıcı operasyona süre sınırı konmamasını seçti. Hükümet bloğu tam disiplinle oy verdiğinde hiçbir önerge düşmüyordu; bu yüzden sevilmeyen savaşta hükümet milletvekillerinin bir kısmı çizgiden ayrılıyor.

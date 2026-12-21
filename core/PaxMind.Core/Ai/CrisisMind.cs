@@ -139,11 +139,16 @@ public static class CrisisMind
         {
             if (c.Stage == Stage.Ultimatum)
             {
-                if (day < Crises.Deadline(world, c)) continue;
+                if (day < Crises.Deadline(world, c) || world.Wars.MotionOf(me) is not null) continue;
                 double clash = ClashValue(world, c, me, Crises.Odds(world, c, me)), back = BackDownValue(world, Stage.Ultimatum);
-                // a war (§6.16) only if it is clearly better than a skirmish or a climb-down
-                double war = Wars.CheckDeclare(world, c, me, day) is null ? WarMind.DeclareValue(world, c, me) : double.NegativeInfinity;
-                output.Add(war > Math.Max(clash, back) + StartMargin * threshold ? new DeclareWar(c.Id, Motive.Pressure)
+                // a war (§6.16) only if it is clearly better than a skirmish or a climb-down, and
+                // only if the chamber would let it through; if not, an operation where that is
+                // the executive's to start (§6.16.2)
+                bool can = Wars.CheckDeclare(world, c, me, day) is null;
+                bool war = can && WarMotions.WouldPass(world, me, c.Target, c.Demand, false);
+                bool op = can && !war && WarMotions.WouldPass(world, me, c.Target, c.Demand, true);
+                double value = war || op ? WarMind.DeclareValue(world, c, me) : double.NegativeInfinity;
+                output.Add(value > Math.Max(clash, back) + StartMargin * threshold ? new DeclareWar(c.Id, op, Motive.Pressure)
                     : clash > back ? new Strike(c.Id, Motive.Pressure) : new BackDown(c.Id, Motive.Pressure));
                 continue;
             }
