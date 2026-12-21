@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {
+      "key": "select",
+      "title": "1. Bir ülke seç",
+      "text": "Haritada yönetmek istediğin ülkenin bir iline tıkla. Tekerlekle yakınlaşır, sağ tıkla sürükleyerek ya da WASD ile kaydırırsın. Sağda ilin ve ülkesinin bilgileri açılır."
+    },
+    {
+      "key": "play",
+      "title": "2. Ülkeyi devral",
+      "text": "Sağ paneldeki «Bu ülkeyle oyna» düğmesine bas. O andan itibaren bu ülkeyi sen yönetirsin; diğerlerini yapay zekâ liderler yönetir, aynı kurallarla."
+    },
+    {
+      "key": "summary",
+      "title": "3. Üst çubuk",
+      "text": "Ülkenin durumu burada tek satırda: lidere onay, büyüme, enflasyon, bütçe açığı, ordu gücü, savaş ve kriz. Altı çizili her terimin üzerine gelince ne demek olduğu açıklanır.",
+      "next": true
+    },
+    {
+      "key": "time",
+      "title": "4. Zaman",
+      "text": "Oyun duraklatılmış başlar. Boşluk tuşu ya da ▶ zamanı başlatır, 1-5 hızı seçer. Sana bir şey sorulduğunda oyun kendiliğinden durur. Zamanı başlat."
+    },
+    {
+      "key": "menu",
+      "title": "5. Sol menü",
+      "text": "Ülkeni soldaki menüden yönetirsin: Devlet, Ekonomi, Toplum, Diplomasi, Ordu. Her biri yanında tek bir panel açar; içindeki sekmeler o konunun başlıklarıdır. Devlet'e tıkla."
+    },
+    {
+      "key": "policy",
+      "title": "6. Politika değiştir",
+      "text": "Ekonomi ya da Toplum'da bir alan seç ve bir politikanın seviyelerinden birine tıkla. Değişiklik ülkenin gerçek yolundan geçer: kanun meclise gider ve oylanır, kararname bir haftada çıkar. Meclis'te gidişatı izlersin.",
+      "next": true
+    },
+    {
+      "key": "foreign",
+      "title": "7. Diplomasi",
+      "text": "Başka bir ülkenin iline tıkla. Sağ panelin üstünde o hükümetin sana bakışı ve atabileceğin adımlar çıkar: destek, kınama, anlaşma, yardım, yaptırım. Soluk düğmeler şu an kurala takılanlardır; nedeni yanında yazar."
+    },
+    {
+      "key": "mapmode",
+      "title": "8. Harita modları",
+      "text": "Haritanın altından İlişkiler'e geç: her ülke sana bakışına göre kırmızıdan yeşile boyanır. Anlaşmalar, Savaş ve Onay modları da aynı yerde."
+    },
+    {
+      "key": "agenda",
+      "title": "9. Gündem",
+      "text": "Biri sana anlaşma önerdiğinde, talepte bulunduğunda ya da meclis imzanı beklediğinde oyun durur ve bir pencere açılır. Sonraya bıraktıkların üst çubuktaki Gündem'de bekler. Rehber burada biter; üst çubuktaki «Rehber» ile yeniden açabilirsin.",
+      "next": true
+    }
+  ]
+}

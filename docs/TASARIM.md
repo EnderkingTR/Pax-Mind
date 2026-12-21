@@ -1170,6 +1170,23 @@ Bir kez gösterilip okununca kaybolan bilgi pencereleri de var:
 
 Yanıtı süre içinde verilmeyen madde kurallara göre kendiliğinden kapanır: teklif düşer, çağrı reddedilmiş sayılır, kanun yürürlüğe girer.
 
+### 12.6 İlk Oyun Rehberi (ilk sürüm, 2026-12-21)
+
+İlk açılışta haritanın altında küçük bir kutu dokuz adımı sırayla anlatır:
+1. ülke seçmek;
+2. ülkeyi devralmak;
+3. üst çubuk;
+4. zaman;
+5. sol menü;
+6. politika değiştirmek;
+7. diplomasi;
+8. harita modları;
+9. gündem.
+
+Çoğu adım, oyuncu söyleneni yapınca kendiliğinden geçer; yalnızca okunacak adımlarda "Devam" düğmesi var. Rehber oyunu durdurmaz, oyuncu dilediği sırayla ilerleyebilir. Zaten yapılmış adımlar atlanır.
+
+Metinler `game/assets/text/guide_tr.json` dosyasında. Kod yalnızca bir adımın ne zaman bittiğini bilir. Rehberi bitirmek ya da kapatmak `user://settings.cfg` dosyasına yazılır, rehber bir daha kendiliğinden açılmaz. Üst çubuktaki «Rehber» düğmesi onu baştan açar.
+
 ## 13. Yol Haritası
 
 | Aşama | İçerik | Çıktı |
@@ -1204,7 +1221,7 @@ Yanıtı süre içinde verilmeyen madde kurallara göre kendiliğinden kapanır:
 - [ ] Ulusa sesleniş yapısının ayrıntıları (Bölüm 8)
 - [x] ~~Veri lisansları: BM nüfus verisi, World Values Survey~~: Çözüldü (§6.1.1). BM CC BY 3.0 IGO; WVS ticari kullanıma kapalı, kullanılmıyor.
 - [x] ~~Elit aktörlerin listesi ve yapısı~~: Kesinleşti (§6.6). Ülke ülke değerleri yazılacak.
-- [ ] Eğitim (tutorial) tasarımı: ilk oyunda yönlendirme ve terim başvuru sayfası (§12.1)
+- [ ] Eğitim (tutorial) tasarımı: ilk oyun rehberi eklendi (§12.6); terim başvuru sayfası henüz yok (§12.1)
 - [ ] Kamuoyu modelinin sayılarının (onay formülü, kayma hızları, blok çekimi) ve politika etkilerinin gerçek anketlerle ayarlanması (§6.7)
 - [x] ~~Oyuncu ülkesi seçimi~~: Haritadan tıkla ve onayla (§6.8).
 - [x] ~~Politikaların maliyeti~~: Ekonomiyle geldi (§6.9). Bol bütçeli ve dar koalisyonlu ülkeler hâlâ çoğu politikayı açıyor; vergi ve kesinti kararları gelince yeniden bakılmalı.
@@ -1399,3 +1416,4 @@ Yanıtı süre içinde verilmeyen madde kurallara göre kendiliğinden kapanır:
 - **2026-12-21:** Arayüzün üçüncü adımı (§12.3) yapıldı: AoH3 tarzı diplomasi. Başka bir ülkeye tıklayınca sağ panelin üstünde ilişki ve diplomasi adımlarının düğmeleri çıkıyor. Kurala takılan adım soluk görünür ve nedenini söyler; anlaşma teklifinde kabul ihtimali yazar. Kabul eşikleri sabite çevrildi (`LeaderBrain.AcceptTrust`, `PowerBrain.AcceptTrust`); davranış değişmedi, hash aynı. Sırada harita modları var.
 - **2026-12-21:** Arayüzün dördüncü adımı (§12.4) yapıldı: harita modları. Siyasi, ilişkiler, anlaşmalar, savaş ve onay modları var; diplomatik modlar oyuncunun ülkesinin gözünden çizilir. Aşama 2'deki arayüz düzenlemesinin dört adımı tamamlandı.
 - **2026-12-21:** Gündem ve karar pencereleri (§12.5) eklendi. Oyuncudan yanıt bekleyen her şey üst çubuktaki Gündem'de toplanıyor. Yeni madde oyunu duraklatıp yanıt düğmeli bir pencere açıyor; büyük olaylar için bir kerelik bilgi pencereleri var. Sırada ilk oyun rehberi var.
+- **2026-12-21:** İlk oyun rehberi (§12.6) eklendi: dokuz adım, çoğu oyuncu söyleneni yapınca geçiyor. Metinler veri dosyasında; rehber bir kez kendiliğinden açılıyor, «Rehber» düğmesiyle yeniden açılıyor.

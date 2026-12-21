@@ -135,6 +135,7 @@ public partial class Main : Node2D
         UpdatePanels();
         ShowSelection();
         ShowMapModes();
+        StartGuideOnce();
         HandleDebugArgs(camera);
     }
 
@@ -174,12 +175,14 @@ public partial class Main : Node2D
     ///   --tab=name         open a tab of the left panel: il, yonetim, halk, kamuoyu, ekonomi
     ///   --area=key         open a view of the policy panel: meclis, eylemler or a policy area (economy, media...)
     ///   --closed=a,b       close panels: info, policies, news
+    ///   --guide            show the first-game guide (screenshots hide it otherwise)
     ///   --map=mode         map mode: iliskiler, anlasmalar, savas, onay
     ///   --shot=path.png    save a screenshot after a few frames and quit
     /// </summary>
     private async void HandleDebugArgs(MapCamera camera)
     {
         string? shot = null, tip = null;
+        bool guide = false;
         int days = 0;
         foreach (string arg in OS.GetCmdlineUserArgs())
         {
@@ -252,6 +255,10 @@ public partial class Main : Node2D
                 foreach (string panel in arg["--closed=".Length..].Split(',')) _closed.Add(panel);
                 UpdatePanels();
             }
+            else if (arg == "--guide")
+            {
+                guide = true;
+            }
             else if (arg.StartsWith("--map="))
             {
                 SetMapMode(arg["--map=".Length..] switch
@@ -269,6 +276,12 @@ public partial class Main : Node2D
         ShowNews();
         UpdateAgenda();
         if (tip is not null) ShowTip(tip);
+        if (guide) ShowGuideStep(0);
+        else if (shot is not null)
+        {
+            _guideStep = -1; // screenshots without the guide, unless asked
+            _guidePanel.Visible = false;
+        }
         if (shot is null) return;
         for (int i = 0; i < 5; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         GetViewport().GetTexture().GetImage().SavePng(shot);
@@ -321,6 +334,7 @@ public partial class Main : Node2D
             row.AddChild(_speedButtons[s]);
         }
         row.AddChild(new VSeparator());
+        row.AddChild(BuildGuideButton());
         var full = ClockButton("Tam ekran", ToggleFullscreen);
         full.TooltipText = "Tam ekran / pencere (F11)";
         full.AddThemeColorOverride("font_color", Ink);
@@ -420,6 +434,7 @@ public partial class Main : Node2D
         _newsPanel.Resized += FitInfo;
         BuildMapModes(layer);
         BuildDialog(layer);
+        BuildGuide(layer);
         layer.AddChild(_tip);
     }
 
