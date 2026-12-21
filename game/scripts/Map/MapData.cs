@@ -28,6 +28,9 @@ public sealed class MapData
     public ImageTexture InfoLut { get; }
     public ImageTexture CountryColors { get; }
 
+    /// <summary>Fill colour of a province in the current map mode; null, or a null answer, means the owner's colour.</summary>
+    public Func<int, Color?>? Paint { get; set; }
+
     private readonly ushort[] _ids;
     private readonly Image _colorImage;
     private readonly Image _infoImage;
@@ -91,7 +94,7 @@ public sealed class MapData
     public int IdAt(int x, int y)
         => x < 0 || y < 0 || x >= Width || y >= Height ? 0 : _ids[y * Width + x];
 
-    /// <summary>Rewrites the lookup entries of every province (political map mode).</summary>
+    /// <summary>Rewrites the lookup entries of every province.</summary>
     public void RefreshAll(WorldState world)
     {
         for (int id = 1; id <= Definition.ProvinceCount; id++) WriteProvince(world, id);
@@ -113,7 +116,7 @@ public sealed class MapData
         var p = world.Provinces;
         int owner = p.Owner(id), occupier = p.Occupier(id);
         int x = id % 256, y = id / 256;
-        _colorImage.SetPixel(x, y, _countryColor[owner]);
+        _colorImage.SetPixel(x, y, Paint?.Invoke(id) ?? _countryColor[owner]);
         // bit 0: playable; bits 1-2: protest level (§6.11), drawn as red dots
         double protest = world.Society.Has(owner) && world.Politics.Has(owner) ? world.Society.ProvinceProtest(id) : 0;
         int level = protest >= 0.05 ? 3 : protest >= 0.035 ? 2 : protest >= 0.02 ? 1 : 0; // large, larger, mass: as the panel words it

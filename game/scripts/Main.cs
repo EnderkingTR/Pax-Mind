@@ -134,6 +134,7 @@ public partial class Main : Node2D
         UpdateClockUi();
         UpdatePanels();
         ShowSelection();
+        ShowMapModes();
         HandleDebugArgs(camera);
     }
 
@@ -146,6 +147,7 @@ public partial class Main : Node2D
             _data.RefreshAll(World);
         }
         _date.Text = FormatDate(World.Today);
+        RefreshMapMode();
         _pendingPolicies.Clear(); // commands apply at the start of a tick
         ShowSelection();
         ShowNews();
@@ -171,6 +173,7 @@ public partial class Main : Node2D
     ///   --tab=name         open a tab of the left panel: il, yonetim, halk, kamuoyu, ekonomi
     ///   --area=key         open a view of the policy panel: meclis, eylemler or a policy area (economy, media...)
     ///   --closed=a,b       close panels: info, policies, news
+    ///   --map=mode         map mode: iliskiler, anlasmalar, savas, onay
     ///   --shot=path.png    save a screenshot after a few frames and quit
     /// </summary>
     private async void HandleDebugArgs(MapCamera camera)
@@ -247,6 +250,13 @@ public partial class Main : Node2D
             {
                 foreach (string panel in arg["--closed=".Length..].Split(',')) _closed.Add(panel);
                 UpdatePanels();
+            }
+            else if (arg.StartsWith("--map="))
+            {
+                SetMapMode(arg["--map=".Length..] switch
+                {
+                    "iliskiler" => MapMode.Relations, "anlasmalar" => MapMode.Ties, "savas" => MapMode.War, "onay" => MapMode.Approval, _ => MapMode.Political,
+                });
             }
             else if (arg.StartsWith("--shot="))
             {
@@ -405,6 +415,7 @@ public partial class Main : Node2D
         _news.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         _newsPanel.AddChild(WithClose(_news, "news"));
         _newsPanel.Resized += FitInfo;
+        BuildMapModes(layer);
         layer.AddChild(_tip);
     }
 
@@ -586,6 +597,7 @@ public partial class Main : Node2D
                 _selected = ProvinceUnderMouse();
                 _material.SetShaderParameter("selected_id", _selected);
                 ShowSelection();
+                if (_player < 0) RefreshMapMode(); // before playing, the selected country is the point of view
                 break;
             case InputEventMouseMotion:
                 int id = ProvinceUnderMouse();
@@ -724,6 +736,7 @@ public partial class Main : Node2D
         _player = country;
         _sim.SetBrain(country, null);
         ShowSelection();
+        RefreshMapMode();
     }
 
     /// <summary>The latest decisions of all governments, newest first, in a dry wire style.</summary>

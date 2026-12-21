@@ -1135,6 +1135,18 @@ Anlaşma teklifinin yanında kabul ihtimali yazar (`LeaderBrain.AcceptChance`):
 
 AI liderler teklif verirken aynı tahmini kullanır (kural 7).
 
+### 12.4 Harita Modları (ilk sürüm, 2026-12-21)
+
+Haritanın altında beş mod var. Modlar yalnızca illerin dolgu rengini değiştirir. Sınırlar, işgal taraması ve protesto noktaları her modda görünür.
+
+- **Siyasi:** ülke renkleri.
+- **İlişkiler:** her hükümetin bize bakışı, kırmızıdan (düşmanca) yeşile (yakın).
+- **Anlaşmalar:** güvenlik ve ticaret anlaşması olanlar, yaptırımlar.
+- **Savaş:** bizim taraf, düşman ve başka savaşlardaki ülkeler.
+- **Onay:** il il lidere onay, %20 ile %70 arası.
+
+Diplomatik modlar oyuncunun ülkesinin gözünden çizilir; oyuncu ülke seçmeden önce seçili ülkenin gözünden. Sarı, bakılan ülkedir. Renkler soluk ve kâğıda uygundur (kural 1). Her ilin rengi arama dokusundan okunduğu için mod değiştirmek ucuzdur. Mod gün geçtikçe yeniden çizilir.
+
 ## 13. Yol Haritası
 
 | Aşama | İçerik | Çıktı |
@@ -1362,3 +1374,4 @@ AI liderler teklif verirken aynı tahmini kullanır (kural 7).
 
   Sırada AoH3 tarzı diplomasi menüsü ve harita modları var.
 - **2026-12-21:** Arayüzün üçüncü adımı (§12.3) yapıldı: AoH3 tarzı diplomasi. Başka bir ülkeye tıklayınca sağ panelin üstünde ilişki ve diplomasi adımlarının düğmeleri çıkıyor. Kurala takılan adım soluk görünür ve nedenini söyler; anlaşma teklifinde kabul ihtimali yazar. Kabul eşikleri sabite çevrildi (`LeaderBrain.AcceptTrust`, `PowerBrain.AcceptTrust`); davranış değişmedi, hash aynı. Sırada harita modları var.
+- **2026-12-21:** Arayüzün dördüncü adımı (§12.4) yapıldı: harita modları. Siyasi, ilişkiler, anlaşmalar, savaş ve onay modları var; diplomatik modlar oyuncunun ülkesinin gözünden çizilir. Aşama 2'deki arayüz düzenlemesinin dört adımı tamamlandı.

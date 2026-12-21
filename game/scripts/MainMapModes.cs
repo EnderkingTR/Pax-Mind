@@ -1,0 +1,136 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using PaxMind.Core.Diplomacy;
+
+namespace PaxMind;
+
+/// <summary>
+/// Map modes (TASARIM.md §12.4): the same map, filled by what the player wants to read. The
+/// diplomatic modes are seen from the player's country, or from the selected one before playing.
+/// Borders, occupation hatching and protest dots stay in every mode.
+/// </summary>
+public partial class Main
+{
+    private enum MapMode { Political, Relations, Ties, War, Approval }
+
+    private static readonly (MapMode Mode, string Title, string Hint)[] MapModes =
+    [
+        (MapMode.Political, "Siyasi", "Ülkeler kendi renkleriyle"),
+        (MapMode.Relations, "İlişkiler", "Her hükümetin bize bakışı, düşmancadan yakına"),
+        (MapMode.Ties, "Anlaşmalar", "Güvenlik ve ticaret anlaşmaları, yaptırımlar"),
+        (MapMode.War, "Savaş", "Savaştaki taraflar ve cepheler"),
+        (MapMode.Approval, "Onay", "İl il lidere onay"),
+    ];
+
+    // muted, paper-friendly colours (rule 1: no neon)
+    private static readonly Color Hostile = new("#b4533e"), Neutral = new("#e4dccb"), Friendly = new("#5f8b5b");
+    private static readonly Color Self = new("#c9a74a"), Ally = new("#4f6f93"), Partner = new("#9db3c4"), Grey = new("#d3cdc0");
+    private static readonly Color Enemy = new("#a8432f"), AtWarElsewhere = new("#d9a77b");
+
+    private MapMode _mapMode = MapMode.Political;
+    private readonly Dictionary<MapMode, Button> _modeButtons = [];
+    private RichTextLabel _legend = null!;
+
+    /// <summary>The country the diplomatic modes are seen from: the player's, or the selected one before playing.</summary>
+    private int MapFocus => _player >= 0 ? _player : _selected == 0 ? -1 : World.Provinces.Owner(_selected);
+
+    private void BuildMapModes(CanvasLayer layer)
+    {
+        var panel = new PanelContainer();
+        panel.AddThemeStyleboxOverride("panel", PanelStyle());
+        panel.AnchorLeft = panel.AnchorRight = 0.5f;
+        panel.AnchorTop = panel.AnchorBottom = 1;
+        panel.GrowHorizontal = Control.GrowDirection.Both;
+        panel.GrowVertical = Control.GrowDirection.Begin;
+        panel.OffsetBottom = -16;
+        layer.AddChild(panel);
+        var column = new VBoxContainer();
+        column.AddThemeConstantOverride("separation", 2);
+        panel.AddChild(column);
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 2);
+        row.Alignment = BoxContainer.AlignmentMode.Center;
+        column.AddChild(row);
+        var title = new Label { Text = "Harita:" };
+        title.AddThemeColorOverride("font_color", InkFaint);
+        row.AddChild(title);
+        foreach (var (mode, name, hint) in MapModes)
+        {
+            var b = new Button { Text = name, Flat = true, FocusMode = Control.FocusModeEnum.None, TooltipText = hint };
+            var m = mode;
+            b.Pressed += () => SetMapMode(m);
+            _modeButtons[mode] = b;
+            row.AddChild(b);
+        }
+        _legend = new RichTextLabel
+        {
+            BbcodeEnabled = true, FitContent = true, ScrollActive = false, AutowrapMode = TextServer.AutowrapMode.Off,
+            HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        _legend.AddThemeColorOverride("default_color", Ink);
+        column.AddChild(_legend);
+    }
+
+    private void SetMapMode(MapMode mode)
+    {
+        _mapMode = mode;
+        _data.Paint = mode == MapMode.Political ? null : PaintProvince;
+        _data.RefreshAll(World);
+        ShowMapModes();
+    }
+
+    /// <summary>Repaints a mode that follows the simulation; called as days pass and the selection changes.</summary>
+    private void RefreshMapMode()
+    {
+        if (_mapMode != MapMode.Political) _data.RefreshAll(World);
+        ShowMapModes();
+    }
+
+    private void ShowMapModes()
+    {
+        foreach (var (mode, b) in _modeButtons) StyleTab(b, mode == _mapMode);
+        string Key(Color c, string text) => $"[color=#{c.ToHtml(false)}]■[/color] {text}";
+        int f = MapFocus;
+        string from = f >= 0 ? $"  {Key(Self, Esc(CountryName(f)))}" : "";
+        _legend.Text = _mapMode switch
+        {
+            MapMode.Relations => f < 0 ? "Bir ülke seç." : $"{Key(Hostile, "düşmanca")}  {Key(Neutral, "mesafeli")}  {Key(Friendly, "yakın")}{from}",
+            MapMode.Ties => f < 0 ? "Bir ülke seç." : $"{Key(Ally, "güvenlik anlaşması")}  {Key(Partner, "ticaret anlaşması")}  {Key(Hostile, "yaptırım")}{from}",
+            MapMode.War => f < 0 ? $"{Key(AtWarElsewhere, "savaşta")}" : $"{Key(Ally, "bizim taraf")}  {Key(Enemy, "düşman")}  {Key(AtWarElsewhere, "başka savaşta")}{from}",
+            MapMode.Approval => $"{Key(Hostile, "%20")}  {Key(Neutral, "%45")}  {Key(Friendly, "%70")}  [color=#{InkFaint.ToHtml(false)}]lidere onay, il il[/color]",
+            _ => "",
+        };
+        _legend.Visible = _legend.Text != "";
+    }
+
+    /// <summary>−1 hostile, 0 neutral, +1 friendly.</summary>
+    private static Color Diverging(double v)
+        => v >= 0 ? Neutral.Lerp(Friendly, (float)Mathf.Clamp(v, 0, 1)) : Neutral.Lerp(Hostile, (float)Mathf.Clamp(-v, 0, 1));
+
+    private Color? PaintProvince(int id)
+    {
+        int owner = World.Provinces.Owner(id), f = MapFocus;
+        var dip = World.Diplomacy;
+        switch (_mapMode)
+        {
+            case MapMode.Approval:
+                return World.Society.Has(owner) && World.Politics.Has(owner)
+                    ? Diverging((World.Society.ProvinceApproval(id) - 0.45) / 0.25) : Grey;
+            case MapMode.War:
+                if (f >= 0 && owner == f) return Self;
+                if (f >= 0 && World.Wars.Of(f).FirstOrDefault(w => w.Involves(owner)) is { } war)
+                    return war.Opposed(f, owner) ? Enemy : Ally;
+                return World.Wars.AtWar(owner) ? AtWarElsewhere : Grey;
+        }
+        if (f < 0 || !dip.IsActor(f)) return Grey;
+        if (owner == f) return Self;
+        if (!dip.IsActor(owner)) return Grey;
+        if (_mapMode == MapMode.Relations) return Diverging(dip.Opinion(owner, f) / 0.6);
+        // ties
+        if (dip.Sanctions(f, owner) || dip.Sanctions(owner, f)) return Hostile;
+        if (dip.TreatyBetween(TreatyKind.Security, f, owner) is not null) return Ally;
+        if (dip.TreatyBetween(TreatyKind.Trade, f, owner) is not null) return Partner;
+        return Grey;
+    }
+}

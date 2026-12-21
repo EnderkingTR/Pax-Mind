@@ -74,7 +74,7 @@ Toplum verisi pipeline'ı çalışıyor (`tools/society/`, çıktı `game/assets
 - **C# derlemek:** `game` içinde `dotnet build PaxMind.csproj`
 - **Testler:** kökte `dotnet test core/PaxMind.Core.Tests`
 - **Arayüzsüz çalıştırıcı:** kökte `dotnet run --project core/PaxMind.Runner -c Release -- --days 3650 --chaos --verify` (`--report` her ülkenin onayını, güvenini, oy niyetini ve politikalarını yazar; `--chaos` yerine `--ai` AI liderleri koşturur; `--war SRB:KOS:Recognise:kosovo` ilk gün bir savaş başlatıp haftalık izler)
-- **Oyunu çalıştırıp ekran görüntüsü almak:** `game` içinde `<godot_console.exe> --path . -- --focus=x,y,zoom --select=id --chaos --days=N --tip=terim --player=TUR --policy=TUR:anahtar --tab=ekonomi (`politika`) --area=meclis (`--tab=dis`, `--area=diplomasi`, `--area=seslenis`, `--area=kriz`, `--demand=SRB:KOS:Recognise:kosovo`, `--area=savas`, `--war=SRB:KOS:Recognise:kosovo`, `--area=ordu`) --closed=news --shot=yol.png` (küçük ekran denemesi için `--path .` ardından `--resolution 1280x720`)
+- **Oyunu çalıştırıp ekran görüntüsü almak:** `game` içinde `<godot_console.exe> --path . -- --focus=x,y,zoom --select=id --chaos --days=N --tip=terim --player=TUR --policy=TUR:anahtar --tab=ekonomi (`politika`) --area=meclis (`--tab=dis`, `--area=diplomasi`, `--area=seslenis`, `--area=kriz`, `--demand=SRB:KOS:Recognise:kosovo`, `--area=savas`, `--war=SRB:KOS:Recognise:kosovo`, `--area=ordu`) --closed=news --map=iliskiler (`anlasmalar`, `savas`, `onay`) --shot=yol.png` (küçük ekran denemesi için `--path .` ardından `--resolution 1280x720`)
 
 ## Ortam
 
