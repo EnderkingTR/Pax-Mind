@@ -17,13 +17,9 @@ public partial class Main
         "no army" => "ordu yok",
         "no manpower" => "insan gücü yok",
         "last unit" => "son birlik",
-        "not in reserve" => "önce yedeğe al",
+        "in battle" => "çarpışmada",
+        "not at home" => "önce yurda getir",
         "no such unit" => "birlik yok",
-        "already in reserve" => "zaten yedekte",
-        "already there" => "zaten orada",
-        "not in that war" => "o savaşta değiliz",
-        "not an enemy" => "düşman değil",
-        "no front" => "cephe yok",
         "bad amount" => "geçersiz miktar",
         "industry too weak" => "sanayi yetersiz",
         "not a seller" => "satmıyor",
@@ -58,44 +54,30 @@ public partial class Main
         sb.Append(a.Manual(country)
             ? $"[u]elle[/u] · {ArmyLink("ar:auto:0", "genelkurmaya bırak", null)}"
             : $"[u]genelkurmay[/u] · {ArmyLink("ar:auto:1", "elle yönet", null)}");
-        sb.Append($"\n[color=#{faint}]Genelkurmay birlikleri cephelere uzunluklarına ve tutuma göre dağıtır. Bir birliği elle göndermek komutayı elle yönetime alır.[/color]\n\n");
+        sb.Append($"\n[color=#{faint}]Genelkurmay birlikleri cephelere uzunluklarına ve tutuma göre dağıtır: bir kısmı sınırı tutar, bir kısmı tutumun hedeflediği ile saldırır. Haritada kendi birliğine sol tıklayıp seç, sağ tıkla bir ile gönder; bu komutayı elle yönetime alır.[/color]\n\n");
 
-        // units, by where they are
+        // units, by where they stand
         var units = a.Of(country);
-        var fronts = new List<(int War, int Enemy)>();
-        foreach (var w in Wr.Of(country))
-            foreach (var f in Wr.FrontsOf(w.Id, country))
-                fronts.Add((w.Id, f.Enemy(country)));
-        void Line(Unit u)
+        sb.Append($"{T("units_here", "Birlikler")}: {units.Count} tümen");
+        int battle = units.Count(u => u.InBattle), moving = units.Count(u => u.Moving);
+        if (battle > 0) sb.Append($", {battle} çarpışmada");
+        if (moving > 0) sb.Append($", {moving} yolda");
+        sb.Append('\n');
+        foreach (var g in units.GroupBy(u => u.Location).OrderByDescending(g => g.Any(u => u.InBattle)).ThenBy(g => Def.Province(g.Key).Name, StringComparer.Ordinal))
         {
-            var k = def.Kind(u.Kind);
-            sb.Append($"  {Esc(Armies.Name(World, u))}: {Thousands(u.Men)}/{Thousands(u.Full)} asker");
-            sb.Append($" · {T("equipment", "donanım")} %{Percent(u.Equipment)} · {T("training", "eğitim")} %{Percent(u.Training)} · {T("morale", "moral")} %{Percent(u.Morale)}");
-            if (u.OnTheWay(World.Day)) sb.Append($" [color=#{faint}]({u.Arrive - World.Day} gün yolda)[/color]");
-            sb.Append("\n    ");
-            var links = new List<string>();
-            foreach (var (war, enemy) in fronts)
-                if (u.War != war || u.Enemy != enemy)
-                    links.Add(ArmyLink($"ar:deploy:{u.Id}:{war}:{Tag(enemy)}", $"→ {Esc(CountryName(enemy))} cephesi", Armies.CheckDeploy(World, country, u, war, enemy)));
-            if (!u.InReserve) links.Add(ArmyLink($"ar:deploy:{u.Id}:0:", "yedeğe al", null));
-            else links.Add(ArmyLink($"ar:disband:{u.Id}", "dağıt", Armies.CheckDisband(World, country, u)));
-            sb.Append(string.Join(" · ", links)).Append('\n');
+            int holder = World.Provinces.Controller(g.Key);
+            sb.Append($"{Esc(Def.Province(g.Key).Name)}{(holder != country ? $" ({Esc(CountryName(holder))})" : "")}");
+            if (g.Any(u => u.InBattle)) sb.Append(" [color=#b3261e]çarpışma[/color]");
+            else if (Wr.Siege(g.Key) > 0 && holder != country) sb.Append($" kuşatma %{Percent(Wr.Siege(g.Key))}");
+            sb.Append('\n');
+            foreach (var u in g)
+            {
+                sb.Append($"  [url=un:sel:{u.Id}]{Esc(Armies.Name(World, u))}[/url]: {Thousands(u.Men)}/{Thousands(u.Full)} asker");
+                sb.Append($" · {T("equipment", "donanım")} %{Percent(u.Equipment)} · {T("training", "eğitim")} %{Percent(u.Training)} · {T("morale", "moral")} %{Percent(u.Morale)}");
+                if (u.Moving) sb.Append($" [color=#{faint}](→ {Esc(Def.Province(u.Goal).Name)})[/color]");
+                sb.Append(" · ").Append(ArmyLink($"ar:disband:{u.Id}", "dağıt", Armies.CheckDisband(World, country, u))).Append('\n');
+            }
         }
-        foreach (var (war, enemy) in fronts)
-        {
-            var here = units.Where(u => u.War == war && u.Enemy == enemy).ToList();
-            sb.Append($"{T("front", "Cephe")}: {Esc(CountryName(enemy))} — {here.Count(u => u.AtFront(World.Day))} birlik cephede, {here.Count(u => u.OnTheWay(World.Day))} yolda\n");
-            foreach (var u in here) Line(u);
-        }
-        var stray = units.Where(u => !u.InReserve && !fronts.Contains((u.War, u.Enemy))).ToList();
-        if (stray.Count > 0)
-        {
-            sb.Append($"[color=#{faint}]Cephesi kalmayan birlikler[/color]\n");
-            foreach (var u in stray) Line(u);
-        }
-        var reserve = units.Where(u => u.InReserve).ToList();
-        sb.Append($"{T("reserve", "Yedek")}: {reserve.Count} birlik\n");
-        foreach (var u in reserve) Line(u);
 
         // raising
         sb.Append($"\n{T("raise_unit", "Birlik kur")}:\n");
@@ -147,7 +129,6 @@ public partial class Main
             "auto" => new SetArmyCommand(p[2] == "1"),
             "raise" => new RaiseUnit((UnitKind)Int(2)),
             "disband" => new DisbandUnit(Int(2)),
-            "deploy" => new DeployUnit(Int(2), Int(3), p[4]),
             "order" => new OrderArms((UnitKind)Int(2), 1, p[3]),
             _ => null,
         };
@@ -171,6 +152,7 @@ public partial class Main
         {
             EventKind.UnitRaised => $"{s[1]}. {Esc(Kind(s[0]))} Tümeni'ni kurdu",
             EventKind.UnitDisbanded => $"{s[1]}. {Esc(Kind(s[0]))} Tümeni'ni dağıttı",
+            EventKind.UnitDestroyed => $"{s[1]}. {Esc(Kind(s[0]))} Tümeni {Esc(Def.Province(int.Parse(s[2], CultureInfo.InvariantCulture)).Name)} yakınında kuşatıldı ve dağıldı",
             EventKind.ArmsOrdered => $"{From(s[0])} {s[2]} takım {Esc(Kind(s[1]).ToLowerInvariant())} donanımı sipariş etti",
             EventKind.ArmsDelivered => $"{From(s[0])} {s[2]} takım {Esc(Kind(s[1]).ToLowerInvariant())} donanımı teslim aldı",
             _ => $"{From(s[0])} silah satışı durdu",

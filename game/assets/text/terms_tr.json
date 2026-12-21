@@ -359,15 +359,15 @@
     },
     "front": {
       "title": "Cephe",
-      "text": "Bizim tuttuğumuz illerle bir düşman ülkenin tuttuğu illerin komşu olduğu hat. Kuvvetler cephelere uzunluklarına ve tutumlarına göre bölünür. Cephe haftada bir ilerler ya da geriler; ilerleme %100 olunca il el değiştirir. Kalabalık illerde kent savaşı ilerlemeyi yavaşlatır."
+      "text": "Bizim tarafın tuttuğu illerle bir düşman ülkenin tuttuğu illerin komşu olduğu hat. İller birliklerle alınır: düşman ilinde düşman birliği varsa çarpışma olur, yoksa il kuşatılır ve bir süre sonra el değiştirir. Kalabalık illerde kuşatma iki kat uzun sürer."
     },
     "posture": {
       "title": "Tutum",
-      "text": "Bir cephede nasıl savaşıldığı. Savunma: ilerlemez ama en iyi tutar, en az kayıp verir. Baskı: biraz ilerler, iyi tutar. Taarruz: kuvveti bu cepheye toplar, en hızlı ilerler ama en çok kayıp verir ve savunmayı zayıflatır."
+      "text": "Genelkurmayın bir cephede nasıl savaştığı. Savunma: bütün birlikler sınırı tutar, savunan birlikler daha iyi dayanır. Baskı: birliklerin yarısı hedef ile saldırır, yarısı sınırı tutar. Taarruz: hepsi saldırır. Elle yönetilen birlikler tutuma bakmaz, ama savunma tutumunun dayanma payı yine işler."
     },
     "war_target": {
       "title": "Hedef",
-      "text": "Cephenin ilerleyeceği yön. Kendiliğinden bırakılırsa önce kendi tarafımızın işgal edilmiş toprağı, sonra talep ettiğimiz iller, sonra düşmanın başkentine giden yol seçilir."
+      "text": "Saldıran birliklerin gideceği düşman ili. Kendiliğinden bırakılırsa önce kendi tarafımızın işgal edilmiş toprağı, sonra talep ettiğimiz iller, sonra düşmanın başkentine giden yol seçilir."
     },
     "war_exhaustion": {
       "title": "Savaş yorgunluğu",
@@ -383,7 +383,7 @@
     },
     "supply": {
       "title": "İkmal",
-      "text": "Cephedeki illerimizin başkente, tarafımızın tuttuğu topraklar üzerinden bağlı olanlarının payı. Bağlantısı kesilen kuvvet yarı gücüyle savaşır."
+      "text": "Birliğin bulunduğu il, tarafımızın tuttuğu topraklar üzerinden başkente bağlıysa ya da böyle bir ile komşuysa ikmal alır. İkmali kesilen birlik yarı gücüyle savaşır, her hafta moral kaybeder ve tamamlanamaz."
     },
     "peace": {
       "title": "Barış",
@@ -391,7 +391,7 @@
     },
     "call_to_arms": {
       "title": "Savaşa çağrı",
-      "text": "Savaşan bir güvenlik ortağı bizi yanına çağırır. Katılırsak gücümüzün bir kısmıyla, sınırımız varsa kendi cephelerimizle savaşırız. Reddetmek ortağın güvenini düşürür; savaştan sonradan çekilmek ise herkesin."
+      "text": "Savaşan bir güvenlik ortağı bizi yanına çağırır. Katılırsak birliklerimiz ortağın topraklarından geçerek cepheye gider. Reddetmek ortağın güvenini düşürür; savaştan sonradan çekilmek ise herkesin."
     },
     "manpower": {
       "title": "İnsan gücü",
@@ -403,7 +403,7 @@
     },
     "army_command": {
       "title": "Komuta",
-      "text": "Genelkurmay birlikleri her gün cephelere, uzunluklarına ve tutuma göre dağıtır ve yıpranan birlikleri geri çeker; ordunun bir kısmı yedekte kalır. Elle yönetimde birlikler yalnızca senin gönderdiğin yere gider."
+      "text": "Genelkurmay birlikleri her gün cephelere, uzunluklarına ve tutuma göre dağıtır: bir kısmı sınır illerini tutar, bir kısmı hedef ile saldırır. Yıpranan birlikleri başkente çeker; ordunun bir kısmı geride kalır. Elle yönetimde birlikler yalnızca senin gönderdiğin yere gider."
     },
     "equipment": {
       "title": "Donanım",
@@ -415,11 +415,11 @@
     },
     "morale": {
       "title": "Moral",
-      "text": "Birliğin savaşma isteği. Cephede, tutumun yıpratıcılığına göre düşer; ikmali kesilen birlikte daha hızlı. Yedekte toparlanır. Ordu lidere ne kadar sadıksa moral o kadar yüksek olabilir."
+      "text": "Birliğin savaşma isteği. Çarpışmada, karşı tarafın baskısına göre her gün düşer; ikmali kesilen birlikte haftalık da düşer. Çarpışma dışında kendi topraklarımızda toparlanır. Moral ya da asker çok azalırsa birlik geri çekilir; çekilecek yolu yoksa dağılır. Ordu lidere ne kadar sadıksa moral o kadar yüksek olabilir."
     },
     "reserve": {
       "title": "Yedek",
-      "text": "Cepheye gönderilmemiş birlikler. Savaşmazlar; moral toplar, eğitim görürler. Darbe ve iç güvenlikte sayılırlar."
+      "text": "Genelkurmayın bir cepheye vermediği birlikler. Savaş sırasında başkentte bekler, moral toplar, eğitim görürler. Darbe ve iç güvenlikte sayılırlar."
     },
     "raise_unit": {
       "title": "Birlik kur",
@@ -432,6 +432,14 @@
     "arms_industry": {
       "title": "Savunma sanayii",
       "text": "Ülkenin kendi donanımını yapma gücü, 0-3. Seviye hangi türleri yapabileceğini (piyade her yerde; mekanize ve topçu 1; zırhlı ve hava savunma 2) ve yılda ne kadar üretebileceğini belirler."
+    },
+    "units_here": {
+      "title": "Birlikler",
+      "text": "Tümenler haritada bir ilde durur ve komşu illere yol boyunca yürür; yol uzunluğu illerin arasındaki mesafeden gelir, düşman topraklarına girmek iki kat sürer. Kendi topraklarımıza, savaştaki dost ve düşmanların ve güvenlik ortaklarımızın topraklarına girebiliriz. Düşmanın tuttuğu bir ilden il alınmadan ileri geçilmez."
+    },
+    "siege": {
+      "title": "Kuşatma",
+      "text": "Düşmanın tuttuğu ve düşman birliği bulunmayan bir ilde duran birlikler ili kuşatır. Kuşatma birliklerin gücüne ve ilin yerel savunmasına göre ilerler; %100 olunca il el değiştirir. Kalabalık illerde iki kat uzun sürer. Oraya düşman birliği gelirse çarpışma başlar ve kuşatma sıfırlanır."
     }
   }
 }

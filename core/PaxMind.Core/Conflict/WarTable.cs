@@ -83,6 +83,7 @@ public sealed class WarTable
     private readonly Dictionary<int, SortedDictionary<int, HeldBefore>> _taken = [];
     private readonly double[] _exhaustion;
     private readonly List<(int Payer, int Payee, double Share, int Until)> _reparations = [];
+    private readonly SortedDictionary<int, double> _siege = [];
     private int _nextId = 1;
 
     internal WarTable(int countries)
@@ -136,6 +137,12 @@ public sealed class WarTable
         return false;
     }
 
+    /// <summary>How far the units besieging a province have got, 0..1; at 1 it changes hands (§6.16).</summary>
+    public double Siege(int province) => _siege.GetValueOrDefault(province);
+
+    /// <summary>Provinces under siege now, with their progress.</summary>
+    public IReadOnlyDictionary<int, double> Sieges => _siege;
+
     /// <summary>War exhaustion, 0 and up: losses, occupation and time at war weigh on the people (§6.16).</summary>
     public double Exhaustion(int country) => _exhaustion[country];
 
@@ -178,6 +185,16 @@ public sealed class WarTable
 
     internal void Forget(int war, int province) => _taken[war].Remove(province);
 
+    internal void SetSiege(int province, double progress) => _siege[province] = progress;
+
+    internal void ClearSiege(int province) => _siege.Remove(province);
+
+    internal void ClearSieges(IEnumerable<int> keep)
+    {
+        var set = new HashSet<int>(keep);
+        foreach (int p in _siege.Keys.Where(p => !set.Contains(p)).ToList()) _siege.Remove(p);
+    }
+
     internal void Exhaust(int country, double delta) => _exhaustion[country] = Math.Max(0, _exhaustion[country] + delta);
 
     internal void AddReparation(int payer, int payee, double share, int until) => _reparations.Add((payer, payee, share, until));
@@ -187,6 +204,7 @@ public sealed class WarTable
     internal void HashInto(ref StateHasher h)
     {
         h.Add(_nextId);
+        foreach (var (p, v) in _siege) { h.Add(p); h.Add(v); }
         foreach (var w in _wars)
         {
             h.Add(w.Id); h.Add(w.Attacker); h.Add(w.Defender); h.Add(w.Start);

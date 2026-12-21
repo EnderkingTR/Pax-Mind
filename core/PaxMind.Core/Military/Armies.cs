@@ -89,79 +89,29 @@ public static class Armies
     }
 
     /// <summary>
-    /// What the country's units at one front bring this week, in the war's units of force: the
-    /// starting army all on one front gives the country's whole weight. Border guards and militia
-    /// hold a front even with no unit on it.
+    /// What a group of units brings to a battle (§6.16): each unit by its size, quality and kind,
+    /// attacking or holding, with the urban factor of its kind in a crowded province; support
+    /// units count only up to a share of the line units. Cover is the share of outside help the
+    /// group's air defence stops.
     /// </summary>
-    public static FrontForce ForceAt(WorldState world, int country, int war, int enemy, double scale)
+    public static FrontForce ForceOf(MilitaryDefinition def, IEnumerable<Unit> units, Func<Unit, double> factor)
     {
-        var a = world.Army!;
-        var def = a.Definition;
         var s = def.Army;
-        double start = a.StartPower(country);
-        if (start <= 0) return FrontForce.None;
         double lineA = 0, lineD = 0, lineU = 0, supA = 0, supD = 0, supU = 0, cover = 0, linePower = 0;
-        foreach (var u in a.Of(country))
+        foreach (var u in units)
         {
-            if (u.War != war || u.Enemy != enemy || !u.AtFront(world.Day)) continue;
             var k = def.Kind(u.Kind);
-            double q = Size(def, u) * Quality(s, u);
+            double q = Size(def, u) * Quality(s, u) * factor(u);
             if (k.Support) { supA += q * k.Attack; supD += q * k.Defence; supU += q * k.Attack * k.Urban; }
             else { lineA += q * k.Attack; lineD += q * k.Defence; lineU += q * k.Attack * k.Urban; linePower += q; }
             cover += q * k.AirCover;
         }
         double cap = s.SupportCap;
-        double w = world.Diplomacy.Definition.Strength(country) * scale / start;
-        double militia = world.Diplomacy.Definition.Strength(country) * scale * s.Militia;
         return new FrontForce(
-            w * (lineA + Math.Min(supA, cap * lineA)),
-            w * (lineD + Math.Min(supD, cap * lineD)) + militia,
-            w * (lineU + Math.Min(supU, cap * lineU)),
+            lineA + Math.Min(supA, cap * lineA),
+            lineD + Math.Min(supD, cap * lineD),
+            lineU + Math.Min(supU, cap * lineU),
             linePower > 0 ? Math.Min(s.MaxCover, cover / linePower) : 0);
-    }
-
-    // ---- where units are -------------------------------------------------------------------------
-
-    /// <summary>Middle of the country's side of its front with <paramref name="enemy"/>; the capital if there is none.</summary>
-    public static (double X, double Y) FrontPoint(WorldState world, int country, int enemy)
-    {
-        var map = world.Map;
-        var prov = world.Provinces;
-        double x = 0, y = 0;
-        int n = 0;
-        foreach (var p in map.Provinces)
-        {
-            if (prov.Controller(p.Id) != country) continue;
-            foreach (int q in p.Neighbors)
-                if (prov.Controller(q) == enemy) { x += p.CenterX; y += p.CenterY; n++; break; }
-        }
-        if (n > 0) return (x / n, y / n);
-        return Home(world, country);
-    }
-
-    public static (double X, double Y) Home(WorldState world, int country)
-    {
-        int cap = world.Crises.Definition.Capital(country);
-        if (cap > 0) { var c = world.Map.Province(cap); return (c.CenterX, c.CenterY); }
-        return (0, 0);
-    }
-
-    /// <summary>Days a unit needs to reach the front against <paramref name="enemy"/> from where it is now.</summary>
-    public static int TravelDays(WorldState world, Unit u, int enemy)
-    {
-        var s = Settings(world)!;
-        var from = u.War == 0 ? Home(world, u.Country) : FrontPoint(world, u.Country, u.Enemy);
-        var to = FrontPoint(world, u.Country, enemy);
-        double km = Math.Sqrt((from.X - to.X) * (from.X - to.X) + (from.Y - to.Y) * (from.Y - to.Y)) * s.KmPerPixel;
-        return Math.Max(s.MinDays, (int)Math.Ceiling(km / s.SpeedKm));
-    }
-
-    /// <summary>True when the country and <paramref name="enemy"/> face each other on a front of that war.</summary>
-    public static bool HasFront(WorldState world, int war, int country, int enemy)
-    {
-        foreach (var f in world.Wars.Fronts(war))
-            if ((f.A == country && f.B == enemy) || (f.B == country && f.A == enemy)) return true;
-        return false;
     }
 
     // ---- checks ----------------------------------------------------------------------------------
@@ -177,18 +127,8 @@ public static class Armies
     public static string? CheckDisband(WorldState world, int country, Unit u)
     {
         if (world.Army!.Of(country).Count <= 1) return "last unit";
-        if (!u.InReserve) return "not in reserve";
-        return null;
-    }
-
-    public static string? CheckDeploy(WorldState world, int country, Unit? u, int war, int enemy)
-    {
-        if (u is null) return "no such unit";
-        if (war == 0) return u.War == 0 ? "already in reserve" : null;
-        if (world.Wars.Find(war) is not { } w || !w.Involves(country)) return "not in that war";
-        if (!w.Opposed(country, enemy)) return "not an enemy";
-        if (!HasFront(world, war, country, enemy)) return "no front";
-        if (u.War == war && u.Enemy == enemy) return "already there";
+        if (u.InBattle) return "in battle";
+        if (world.Provinces.Controller(u.Location) != country) return "not at home";
         return null;
     }
 
@@ -228,7 +168,8 @@ public static class Armies
         var k = def.Kind(kind);
         double kit = Math.Min(1, a.Stock(country, kind));
         a.AddStock(country, kind, -kit);
-        var u = new Unit(a.NewUnitId(), country, kind, a.NextNumber(country, kind), day, k.Men, kit, s.TrainingNew, s.Morale);
+        var u = new Unit(a.NewUnitId(), country, kind, a.NextNumber(country, kind), day, k.Men, kit, s.TrainingNew, s.Morale,
+            Moves.StartPosts(world, country, 1)[0]);
         a.Add(u);
         if (world.Politics.Has(country) && world.Politics.HasElite(country, EliteKind.Army))
             world.Modifiers.Add(country, Modifier.OnElite($"army:raise:{u.Id}", $"Yeni birlik: {Name(world, u)}", (int)EliteKind.Army, s.RaiseLoyalty, day, 365, 0));
@@ -243,15 +184,6 @@ public static class Armies
         a.Remove(u);
         if (world.Politics.Has(u.Country) && world.Politics.HasElite(u.Country, EliteKind.Army))
             world.Modifiers.Add(u.Country, Modifier.OnElite($"army:disband:{u.Id}", $"Birlik dağıtıldı: {Name(world, u)}", (int)EliteKind.Army, s.DisbandLoyalty, day, 365, 0));
-    }
-
-    internal static void Send(WorldState world, Unit u, int war, int enemy, int day)
-    {
-        if (war == 0) { u.War = 0; u.Enemy = -1; u.Arrive = day; return; }
-        int days = TravelDays(world, u, enemy);
-        u.War = war;
-        u.Enemy = enemy;
-        u.Arrive = day + days;
     }
 
     internal static ArmsOrder Order(WorldState world, int country, UnitKind kind, int sets, int seller, int day)
@@ -291,8 +223,9 @@ public static class Armies
     }
 
     /// <summary>
-    /// The country's army this week: training, morale, men and kit refilled, and in auto command
-    /// the general staff sends units where the fronts need them.
+    /// The country's army this week: training, morale, men and kit refilled. Units out of a
+    /// battle regain morale on their own side's land; cut off from the capital they lose it.
+    /// Refilling reaches only units out of battle and in reach of supply.
     /// </summary>
     internal static void Week(WorldState world, int country, int day, bool month)
     {
@@ -302,19 +235,15 @@ public static class Armies
         double cap = TrainingCap(world, country);
         double moraleCap = MoraleCap(world, country);
         double available = Available(world, country);
-        var supply = new Dictionary<int, double>();
+        var supplied = Supplied(world, country);
         foreach (var u in a.Of(country))
         {
-            bool front = u.AtFront(day);
-            if (month && u.Training < cap) u.Training = Math.Min(cap, u.Training + s.TrainingMonth * (front ? 0.5 : 1));
-            if (front && world.Wars.Find(u.War) is { } w)
-            {
-                if (!supply.TryGetValue(w.Id, out double sup)) supply[w.Id] = sup = Wars.Supply(world, w, country);
-                var posture = Wars.Settings(world)!.Postures[(int)world.Wars.Order(w.Id, country, u.Enemy).Posture];
-                u.Morale -= s.MoraleFront * posture.Wear + s.MoraleSupply * (1 - sup);
-            }
-            else if (u.War == 0) u.Morale += s.MoraleWeek;
+            bool fed = supplied[u.Location];
+            if (month && u.Training < cap) u.Training = Math.Min(cap, u.Training + s.TrainingMonth * (u.InBattle ? 0.5 : 1));
+            if (!fed) u.Morale -= s.MoraleSupply;
+            else if (!u.InBattle && Moves.Friendly(world, country, world.Provinces.Controller(u.Location))) u.Morale += s.MoraleWeek;
             u.Morale = Math.Clamp(u.Morale, 0, moraleCap);
+            if (u.InBattle || !fed) continue;
             // refill: men from manpower, kit from the store
             var k = def.Kind(u.Kind);
             double missing = u.Full - u.Men;
@@ -333,78 +262,45 @@ public static class Armies
                 if (take > 0) { u.Equipment += take; a.AddStock(country, u.Kind, -take); }
             }
         }
-        if (!a.Manual(country)) Deploy(world, country, day);
     }
-
-    /// <summary>Too few men or too little heart left to stay at the front: the staff pulls it back.</summary>
-    public static bool Worn(ArmySettings s, Unit u) => u.Men < s.Broken * u.Full || u.Morale < s.Broken;
-
-    /// <summary>Fit to be sent: enough men and morale regained in reserve.</summary>
-    public static bool Ready(ArmySettings s, Unit u) => u.Men >= s.Broken * u.Full && u.Morale >= 2 * s.Broken;
 
     /// <summary>
-    /// Auto command: units at fronts that no longer exist, or worn out, come back to reserve; the
-    /// reserve goes to the fronts that most lack strength, by their length and posture. A share
-    /// of the army stays in reserve.
+    /// Provinces where the country's units are in supply: joined to its capital over land its
+    /// side holds, or next to such land. A country with no capital on the map is supplied everywhere.
     /// </summary>
-    internal static void Deploy(WorldState world, int country, int day)
+    public static bool[] Supplied(WorldState world, int country)
     {
-        var a = world.Army!;
-        var def = a.Definition;
-        var s = def.Army;
-        var ws = Wars.Settings(world);
-        var units = a.Of(country);
-        // the fronts this country holds, with how much of the army each should get
-        var fronts = new List<(int War, int Enemy, double Weight)>();
-        if (ws is not null)
-            foreach (var w in world.Wars.Of(country))
-                foreach (var f in world.Wars.Fronts(w.Id))
-                {
-                    if (!f.Has(country)) continue;
-                    int enemy = f.Enemy(country);
-                    double weight = f.Contacts * ws.Postures[(int)world.Wars.Order(w.Id, country, enemy).Posture].Weight;
-                    fronts.Add((w.Id, enemy, weight));
-                }
-        foreach (var u in units)
+        var map = world.Map;
+        var prov = world.Provinces;
+        var reached = new bool[map.ProvinceCount + 1];
+        int cap = world.Crises.Definition.Capital(country);
+        if (cap <= 0) { Array.Fill(reached, true); return reached; }
+        if (Moves.Friendly(world, country, prov.Controller(cap)))
         {
-            if (u.War == 0) continue;
-            bool exists = fronts.Exists(f => f.War == u.War && f.Enemy == u.Enemy);
-            if (!exists || Worn(s, u)) Send(world, u, 0, -1, day);
+            var queue = new Queue<int>();
+            queue.Enqueue(cap);
+            reached[cap] = true;
+            while (queue.Count > 0)
+                foreach (int q in map.Province(queue.Dequeue()).Neighbors)
+                    if (!reached[q] && Moves.Friendly(world, country, prov.Controller(q))) { reached[q] = true; queue.Enqueue(q); }
         }
-        if (fronts.Count == 0) return;
-        double total = 0, weights = 0;
-        foreach (var u in units) total += UnitPower(def, u);
-        foreach (var f in fronts) weights += f.Weight;
-        if (total <= 0 || weights <= 0) return;
-        double keep = s.ReserveShare * total;
-        var have = new double[fronts.Count];
-        double reserve = 0;
-        foreach (var u in units)
-        {
-            double p = UnitPower(def, u);
-            if (u.War == 0) { reserve += p; continue; }
-            int i = fronts.FindIndex(f => f.War == u.War && f.Enemy == u.Enemy);
-            if (i >= 0) have[i] += p;
-        }
-        var ready = units.Where(u => u.War == 0 && Ready(s, u))
-            .OrderByDescending(u => UnitPower(def, u)).ThenBy(u => u.Id).ToList();
-        foreach (var u in ready)
-        {
-            if (reserve <= keep) break;
-            double p = UnitPower(def, u);
-            int best = -1;
-            double bestGap = 0.5 * p;
-            for (int i = 0; i < fronts.Count; i++)
-            {
-                double gap = (total - keep) * fronts[i].Weight / weights - have[i];
-                if (gap > bestGap) { best = i; bestGap = gap; }
-            }
-            if (best < 0) break;
-            Send(world, u, fronts[best].War, fronts[best].Enemy, day);
-            have[best] += p;
-            reserve -= p;
-        }
+        var fed = (bool[])reached.Clone();
+        foreach (var p in map.Provinces)
+            if (reached[p.Id])
+                foreach (int q in p.Neighbors) fed[q] = true;
+        return fed;
     }
+
+    /// <summary>
+    /// Too few men or too little heart left to fight on: the unit falls back. Morale counts
+    /// against what the army's loyalty lets it reach, so a disloyal army is not always worn.
+    /// </summary>
+    public static bool Worn(ArmySettings s, Unit u, double moraleCap)
+        => u.Men < s.Broken * u.Full || u.Morale < Math.Min(s.Broken, 0.5 * moraleCap);
+
+    /// <summary>Fit to be sent: enough men, and morale back to twice the breaking point or near its cap.</summary>
+    public static bool Ready(ArmySettings s, Unit u, double moraleCap)
+        => u.Men >= s.Broken * u.Full && u.Morale >= Math.Min(2 * s.Broken, 0.8 * moraleCap);
 
     /// <summary>
     /// Kit orders, each day: the home industry works through its orders in turn at its yearly
@@ -446,31 +342,6 @@ public static class Armies
         a.AddStock(o.Buyer, o.Kind, o.Sets);
         string from = o.AtHome ? "" : world.Map.Countries[o.Seller].Tag;
         post(new WorldEvent(day, o.Buyer, EventKind.ArmsDelivered, $"{from}:{a.Definition.Kind(o.Kind).Key}:{o.Sets}", Motive.None));
-    }
-
-    // ---- losses (the war's weekly step, after the parallel phase) ---------------------------------
-
-    /// <summary>
-    /// The country's units at one front lose men and kit this week, by the posture's wear and the
-    /// pressure of the enemy; the dead leave the people. Returns the men lost.
-    /// </summary>
-    internal static double Losses(WorldState world, int country, int war, int enemy, double wear, double own, double hostile)
-    {
-        var a = world.Army!;
-        var s = a.Definition.Army;
-        double pressure = Math.Min(2, 2 * hostile / Math.Max(1e-9, hostile + own));
-        double rate = s.Casualties * wear * pressure;
-        double lost = 0;
-        foreach (var u in a.Of(country))
-        {
-            if (u.War != war || u.Enemy != enemy || !u.AtFront(world.Day)) continue;
-            double l = u.Men * rate;
-            u.Men -= l;
-            u.Equipment *= 1 - rate;
-            lost += l;
-        }
-        if (lost > 0) world.Society.Bury(country, lost * s.Killed);
-        return lost;
     }
 
     // ---- economy ---------------------------------------------------------------------------------

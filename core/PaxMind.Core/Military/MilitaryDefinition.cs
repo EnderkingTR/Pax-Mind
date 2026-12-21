@@ -29,7 +29,14 @@ public sealed record ArmySettings
     public double QMorale { get; init; }
     public double SupportCap { get; init; }
     public double MaxCover { get; init; }
-    public double Militia { get; init; }
+    /// <summary>Local defence of a province with no units in it, in units' strength; twice in a crowded one.</summary>
+    public double Garrison { get; init; }
+    /// <summary>Days a siege takes when the besiegers far outweigh the garrison.</summary>
+    public int SiegeDays { get; init; }
+    /// <summary>A march into land the enemy holds takes this many times longer.</summary>
+    public double EnemySlowdown { get; init; }
+    /// <summary>Outside help (great powers, allies without units) adds at most this share to a side's force in a battle.</summary>
+    public double HelpCap { get; init; }
     public double Casualties { get; init; }
     public double Killed { get; init; }
     public double CasualtyExhaustion { get; init; }
@@ -107,7 +114,7 @@ public sealed class MilitaryDefinition
         var kinds = file.Kinds.Select((k, i) => new KindDef((UnitKind)i, k.Key, k.NameTr, k.Men, k.Attack, k.Defence, k.Urban,
             k.Support, k.AirCover, k.Price, k.Tech)).ToArray();
         var a = file.Army;
-        if (a.Manpower.Count == 0 || a.Manpower.Count != a.TrainingCap.Count || a.Industry.Count != 4 || a.KmPerPixel <= 0 || a.SpeedKm <= 0)
+        if (a.Manpower.Count == 0 || a.Manpower.Count != a.TrainingCap.Count || a.Industry.Count != 4 || a.KmPerPixel <= 0 || a.SpeedKm <= 0 || a.SiegeDays <= 0 || a.EnemySlowdown < 1)
             throw new InvalidDataException("military: army settings are incomplete");
         UnitKind KindOf(string key, string tag)
         {

@@ -116,6 +116,7 @@ public partial class Main : Node2D
             Material = _material,
         };
         AddChild(_map);
+        BuildUnitLayer();
 
         var mapSize = new Vector2(_data.Width, _data.Height);
         var viewport = GetViewportRect().Size;
@@ -150,6 +151,7 @@ public partial class Main : Node2D
         _date.Text = FormatDate(World.Today);
         RefreshMapMode();
         _pendingPolicies.Clear(); // commands apply at the start of a tick
+        RefreshUnits();
         UpdateAgenda();
         ShowSelection();
         ShowNews();
@@ -177,12 +179,14 @@ public partial class Main : Node2D
     ///   --closed=a,b       close panels: info, policies, news
     ///   --guide            show the first-game guide (screenshots hide it otherwise)
     ///   --map=mode         map mode: iliskiler, anlasmalar, savas, onay
+    ///   --units=all|id     select the player's units (all, or those in a province)
+    ///   --nodialog         close the decision window that the start opened
     ///   --shot=path.png    save a screenshot after a few frames and quit
     /// </summary>
     private async void HandleDebugArgs(MapCamera camera)
     {
-        string? shot = null, tip = null;
-        bool guide = false;
+        string? shot = null, tip = null, units = null;
+        bool guide = false, noDialog = false;
         int days = 0;
         foreach (string arg in OS.GetCmdlineUserArgs())
         {
@@ -266,6 +270,14 @@ public partial class Main : Node2D
                     "iliskiler" => MapMode.Relations, "anlasmalar" => MapMode.Ties, "savas" => MapMode.War, "onay" => MapMode.Approval, _ => MapMode.Political,
                 });
             }
+            else if (arg.StartsWith("--units="))
+            {
+                units = arg["--units=".Length..];
+            }
+            else if (arg == "--nodialog")
+            {
+                noDialog = true;
+            }
             else if (arg.StartsWith("--shot="))
             {
                 shot = arg["--shot=".Length..];
@@ -275,6 +287,9 @@ public partial class Main : Node2D
         ShowSelection();
         ShowNews();
         UpdateAgenda();
+        if (noDialog && _dialog.Visible) CloseDialog();
+        if (units is not null && _player >= 0 && World.Army is { } army)
+            SelectUnits(army.Of(_player).Where(u => units == "all" || u.Location.ToString(CultureInfo.InvariantCulture) == units).Select(u => u.Id));
         if (tip is not null) ShowTip(tip);
         if (guide) ShowGuideStep(0);
         else if (shot is not null)
@@ -607,6 +622,16 @@ public partial class Main : Node2D
             case InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape } when _dialog.Visible:
                 CloseDialog();
                 break;
+            case InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape } when _selUnits.Count > 0:
+                _selUnits.Clear();
+                RefreshUnits();
+                ShowSelection();
+                break;
+            case InputEventMouseButton { ButtonIndex: MouseButton.Right }:
+                InputUnits(e);
+                break;
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } lb when ClickUnits(lb.ShiftPressed):
+                break;
             case InputEventKey { Pressed: true, Echo: false, Keycode: Key.F11 }:
                 ToggleFullscreen();
                 break;
@@ -618,6 +643,7 @@ public partial class Main : Node2D
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true }:
                 _selected = ProvinceUnderMouse();
                 _material.SetShaderParameter("selected_id", _selected);
+                RefreshUnits();
                 ShowSelection();
                 if (_player < 0) RefreshMapMode(); // before playing, the selected country is the point of view
                 break;
@@ -649,6 +675,13 @@ public partial class Main : Node2D
 
     private void ShowSelection()
     {
+        if (ShowUnitSelection())
+        {
+            CallDeferred(MethodName.FitInfo);
+            ShowPolicies();
+            ShowSummary();
+            return;
+        }
         if (_selected == 0)
         {
             _header.Text = "Pax Mind — prototip";
@@ -758,6 +791,7 @@ public partial class Main : Node2D
         _player = country;
         _sim.SetBrain(country, null);
         _agendaEvents = World.Events.Total; // notes from now on
+        RefreshUnits();
         ShowSelection();
         RefreshMapMode();
         UpdateAgenda();
@@ -988,7 +1022,7 @@ public partial class Main : Node2D
             TakeAction(meta);
             return;
         }
-        if (ForeignClick(meta) || SpeechClick(meta) || OperationClick(meta) || CrisisClick(meta) || WarClick(meta) || ArmyClick(meta)) return;
+        if (UnitClick(meta) || ForeignClick(meta) || SpeechClick(meta) || OperationClick(meta) || CrisisClick(meta) || WarClick(meta) || ArmyClick(meta)) return;
         if (meta.StartsWith("area:"))
         {
             _area = meta["area:".Length..];
@@ -1072,6 +1106,7 @@ public partial class Main : Node2D
                 }
             }
         }
+        DescribeUnitsIn(sb, id);
         int occupier = state.Occupier(id);
         if (occupier != MapDefinition.None)
         {

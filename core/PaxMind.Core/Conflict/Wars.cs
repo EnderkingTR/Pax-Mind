@@ -43,7 +43,10 @@ public static class Wars
     public static string? CheckPosture(WorldState world, War w, int country, int enemy, int target)
     {
         if (!w.Opposed(country, enemy)) return "not at war with them";
-        if (!world.Wars.FrontsOf(w.Id, country).Any(f => f.Enemy(country) == enemy)) return "no front with them";
+        bool front = world.Army is not null
+            ? Military.Moves.Border(world, w, country, enemy, -1).Count > 0
+            : world.Wars.FrontsOf(w.Id, country).Any(f => f.Enemy(country) == enemy);
+        if (!front) return "no front with them";
         if (target > 0 && (target > world.Map.ProvinceCount || world.Provinces.Controller(target) != enemy)) return "they do not hold that province";
         return null;
     }
@@ -256,59 +259,17 @@ public static class Wars
     }
 
     /// <summary>
-    /// The forces each country and each side's helpers bring to each front this week. With
-    /// armies (§6.17) a country fights with the units it has at that front; without, it splits
-    /// its forces over its fronts by their length and its postures. Members without a front (far
-    /// away, or great powers) add a share of their strength along their side's line, less what
-    /// the enemy's air defence there stops.
+    /// The forces each country and each side's helpers bring to each front this week, in a world
+    /// with no army layer: each country splits its forces over its fronts by their length and its
+    /// postures; members without a front (far away, or great powers) add a share of their
+    /// strength along their side's line. With armies (§6.17) the units fight in battles instead.
     /// </summary>
     public static Dictionary<(int Front, int Country), Military.FrontForce> FrontForces(WorldState world, War w, IReadOnlyList<Front> fronts)
     {
-        if (world.Army is not null) return UnitForces(world, w, fronts);
         var plain = PlainForces(world, w, fronts);
         var result = new Dictionary<(int, int), Military.FrontForce>(plain.Count);
         foreach (var (key, f) in plain) result[key] = new Military.FrontForce(f, f, f, 0);
         return result;
-    }
-
-    private static Dictionary<(int Front, int Country), Military.FrontForce> UnitForces(WorldState world, War w, IReadOnlyList<Front> fronts)
-    {
-        var s = S(world);
-        var wars = world.Wars;
-        var inFront = new SortedSet<int>();
-        int total = 0;
-        foreach (var f in fronts) { inFront.Add(f.A); inFront.Add(f.B); total += f.Contacts; }
-        double Help(IEnumerable<int> members)
-        {
-            double h = 0;
-            foreach (int m in members)
-                if (!inFront.Contains(m)) h += Crises.Help(world, m) * (1 - s.Weakness * Math.Min(1, wars.Exhaustion(m)));
-            return h;
-        }
-        double helpA = Help(w.SideA), helpB = Help(w.SideB);
-        var factor = new SortedDictionary<int, double>();
-        foreach (int x in inFront)
-            factor[x] = SupplyFactor(world, w, x) * (1 - s.Weakness * Math.Min(1, wars.Exhaustion(x)));
-        var result = new Dictionary<(int, int), Military.FrontForce>();
-        for (int i = 0; i < fronts.Count; i++)
-        {
-            var f = fronts[i];
-            double share = total > 0 ? f.Contacts / (double)total : 0;
-            var a = Military.Armies.Has(world, f.A) ? Military.Armies.ForceAt(world, f.A, w.Id, f.B, s.Strength) : Plain(world, f.A, s);
-            var b = Military.Armies.Has(world, f.B) ? Military.Armies.ForceAt(world, f.B, w.Id, f.A, s.Strength) : Plain(world, f.B, s);
-            double ha = helpA * share * (1 - b.Cover), hb = helpB * share * (1 - a.Cover);
-            double fa = factor[f.A], fb = factor[f.B];
-            result[(i, f.A)] = new Military.FrontForce(a.Attack * fa + ha, a.Defence * fa + ha, a.UrbanAttack * fa + ha, a.Cover);
-            result[(i, f.B)] = new Military.FrontForce(b.Attack * fb + hb, b.Defence * fb + hb, b.UrbanAttack * fb + hb, b.Cover);
-        }
-        return result;
-    }
-
-    /// <summary>A country with no army data (none today on the map) fights with its whole weight.</summary>
-    private static Military.FrontForce Plain(WorldState world, int x, WarSettings s)
-    {
-        double f = world.Diplomacy.Definition.Strength(x) * s.Strength;
-        return new Military.FrontForce(f, f, f, 0);
     }
 
     private static Dictionary<(int Front, int Country), double> PlainForces(WorldState world, War w, IReadOnlyList<Front> fronts)
@@ -375,6 +336,12 @@ public static class Wars
         var wars = world.Wars;
         var fronts = BuildFronts(world, w);
         wars.SetFronts(w.Id, fronts);
+        if (world.Army is not null)
+        {
+            // units fight their battles each day (Battles); the week only tires the people
+            Tire(world, w, day, new Dictionary<int, double>());
+            return;
+        }
         var forces = FrontForces(world, w, fronts);
         var weight = new SortedDictionary<int, double>();
         foreach (var f in fronts)
@@ -404,33 +371,20 @@ public static class Wars
             if (progA >= 1 && f.ContestA > 0) { Take(world, w, f.ContestA, f.A, day); progA = 0; moved = true; }
             else if (progB >= 1 && f.ContestB > 0) { Take(world, w, f.ContestB, f.B, day); progB = 0; moved = true; }
             next.Add(f with { ProgressA = Math.Min(1, progA), ProgressB = Math.Min(1, progB) });
-            if (world.Army is { } army)
-            {
-                // units bleed, and the people count the losses (§6.17)
-                double mix = 0.5 * (pa.Wear + pb.Wear);
-                double ownA = 0.5 * (fa.Attack + fa.Defence), ownB = 0.5 * (fb.Attack + fb.Defence);
-                var ms = army.Definition.Army;
-                if (army.Has(f.A))
-                {
-                    double lost = Military.Armies.Losses(world, f.A, w.Id, f.B, mix, ownA, ownB);
-                    wear[f.A] = wear.GetValueOrDefault(f.A) + ms.CasualtyExhaustion * lost / Math.Max(1, army.Men(f.A) + lost);
-                }
-                if (army.Has(f.B))
-                {
-                    double lost = Military.Armies.Losses(world, f.B, w.Id, f.A, mix, ownB, ownA);
-                    wear[f.B] = wear.GetValueOrDefault(f.B) + ms.CasualtyExhaustion * lost / Math.Max(1, army.Men(f.B) + lost);
-                }
-            }
-            else
-            {
-                double hard = s.ExhaustionFight * Math.Max(pa.Wear, pb.Wear);
-                wear[f.A] = wear.GetValueOrDefault(f.A) + hard * f.Contacts / weight[f.A];
-                wear[f.B] = wear.GetValueOrDefault(f.B) + hard * f.Contacts / weight[f.B];
-            }
+            double hard = s.ExhaustionFight * Math.Max(pa.Wear, pb.Wear);
+            wear[f.A] = wear.GetValueOrDefault(f.A) + hard * f.Contacts / weight[f.A];
+            wear[f.B] = wear.GetValueOrDefault(f.B) + hard * f.Contacts / weight[f.B];
         }
         wars.SetFronts(w.Id, next);
         if (moved) wars.SetFronts(w.Id, BuildFronts(world, w));
+        Tire(world, w, day, wear);
+    }
 
+    /// <summary>Every member tires by the time at war, its fighting, its occupied land and its capital.</summary>
+    private static void Tire(WorldState world, War w, int day, IReadOnlyDictionary<int, double> wear)
+    {
+        var s = S(world);
+        var wars = world.Wars;
         foreach (int m in w.SideA.Concat(w.SideB))
         {
             double e = s.ExhaustionWeek * (w.IsMain(m) ? 1 : 0.5) + wear.GetValueOrDefault(m)

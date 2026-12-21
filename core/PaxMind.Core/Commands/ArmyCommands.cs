@@ -28,23 +28,19 @@ public sealed record DisbandUnit(int Unit, Motive Motive = Motive.None) : Comman
 }
 
 /// <summary>
-/// The issuer sends a unit to its front with <paramref name="Enemy"/> in a war, or back to the
-/// reserve (War 0). Moving a unit by hand takes the army out of auto command.
+/// The issuer sends a unit to a province, by the quickest way (§6.16); to where it stands, the
+/// unit stops. Moving a unit by hand takes the army out of auto command.
 /// </summary>
-public sealed record DeployUnit(int Unit, int War, string Enemy = "", Motive Motive = Motive.None) : Command
+public sealed record MoveUnit(int Unit, int Province) : Command
 {
     internal override CommandResult Apply(WorldState world, in CommandContext ctx)
     {
         if (world.Army is not { } a) return CommandResult.Rejected("no army");
-        int enemy = -1;
-        if (War != 0)
-        {
-            if (!world.Map.TryGetCountry(Enemy, out var e)) return CommandResult.Rejected("no such country");
-            enemy = e.Index;
-        }
         var u = a.Find(ctx.Issuer, Unit);
-        if (Armies.CheckDeploy(world, ctx.Issuer, u, War, enemy) is { } why) return CommandResult.Rejected(why);
-        Armies.Send(world, u!, War, enemy, ctx.Day);
+        if (Moves.CheckMove(world, u, Province) is { } why) return CommandResult.Rejected(why);
+        if (!Moves.Send(world, u!, Province, ctx.Day)) return CommandResult.Rejected("no way there");
+        u!.War = 0;
+        u.Enemy = -1;
         a.SetManual(ctx.Issuer, true);
         return CommandResult.Ok;
     }

@@ -162,7 +162,7 @@ if (report)
     if (w.Army is { } army)
     {
         Console.WriteLine("armies (units, men against the start, power against the start, kit, training, morale, arms orders):");
-        foreach (var k in new[] { EventKind.UnitRaised, EventKind.UnitDisbanded, EventKind.ArmsOrdered, EventKind.ArmsDelivered, EventKind.ArmsSaleHalted })
+        foreach (var k in new[] { EventKind.ProvinceTaken, EventKind.UnitDestroyed, EventKind.UnitRaised, EventKind.UnitDisbanded, EventKind.ArmsOrdered, EventKind.ArmsDelivered, EventKind.ArmsSaleHalted })
             Console.Write($"  {k} {w.Events.TotalOf(k)}");
         Console.WriteLine();
         foreach (var c in map.Countries.Where(c => army.Has(c.Index)))
@@ -232,17 +232,26 @@ static (ulong Hash, Simulation Sim) Run(MapDefinition map, SocietyDefinition soc
             foreach (var x in w.Wars.All)
                 Console.WriteLine($"  {w.Today:yyyy-MM-dd} {T(x.Attacker)}>{T(x.Defender)} A[{string.Join(",", x.SideA.Select(T))}] B[{string.Join(",", x.SideB.Select(T))}] "
                     + $"score {PaxMind.Core.Conflict.Wars.Score(w, x, x.Attacker):+0.00;-0.00} taken {w.Wars.Taken(x.Id).Count} ex {w.Wars.Exhaustion(x.Attacker):0.00}/{w.Wars.Exhaustion(x.Defender):0.00} "
-                    + string.Join(" ", w.Wars.Fronts(x.Id).Select(f => $"{T(f.A)}-{T(f.B)}x{f.Contacts} {w.Wars.Order(x.Id, f.A, f.B).Posture.ToString()[0]}{w.Wars.Order(x.Id, f.B, f.A).Posture.ToString()[0]} {f.ProgressA:0.00}/{f.ProgressB:0.00}"))
+                    + string.Join(" ", w.Wars.Fronts(x.Id).Select(f => $"{T(f.A)}-{T(f.B)}x{f.Contacts} {w.Wars.Order(x.Id, f.A, f.B).Posture.ToString()[0]}{w.Wars.Order(x.Id, f.B, f.A).Posture.ToString()[0]}"))
+                    + $" sieges {w.Wars.Sieges.Count}"
                     + (x.Offer is { } o ? $" offer {T(o.From)} {PaxMind.Core.Conflict.Wars.TermsKey(w, o.Terms)}" : ""));
             if (w.Army is { } army)
                 foreach (var x in w.Wars.All)
                     foreach (int m in x.SideA.Concat(x.SideB).Where(army.Has))
                     {
                         var us = army.Of(m);
-                        Console.WriteLine($"     army {T(m)}: {us.Count(u => u.AtFront(w.Day))} at front, {us.Count(u => u.OnTheWay(w.Day))} moving, {us.Count(u => u.InReserve)} reserve; "
+                        Console.WriteLine($"     army {T(m)}: {us.Count(u => u.InBattle)} in battle, {us.Count(u => u.Moving)} moving, {us.Count(u => u.War != 0)} on fronts, {us.Count(u => w.Provinces.Controller(u.Location) != m)} abroad; "
                             + $"men {army.Men(m):0}/{army.StartMen(m):0}, power {PaxMind.Core.Military.Armies.Power(army, m) / Math.Max(1e-9, army.StartPower(m)):0.00}, "
                             + $"morale {(us.Count > 0 ? us.Average(u => u.Morale) : 0):0.00}, kit {(us.Count > 0 ? us.Average(u => u.Equipment) : 0):0.00}");
                     }
+            if (w.Army is { } army2 && w.Wars.All.Count > 0)
+            {
+                var here = Enumerable.Range(0, map.CountryCount).SelectMany(c => army2.Of(c))
+                    .Where(u => u.InBattle || w.Wars.Sieges.ContainsKey(u.Location)).GroupBy(u => u.Location).OrderBy(g => g.Key);
+                foreach (var g in here)
+                    Console.WriteLine($"     at {map.Province(g.Key).Name} ({T(w.Provinces.Controller(g.Key))}){(w.Wars.Sieges.TryGetValue(g.Key, out var sg) ? $" siege {sg:0.00}" : " battle")}: "
+                        + string.Join(", ", g.GroupBy(u => u.Country).Select(x => $"{T(x.Key)} {x.Count()} (morale {x.Average(u => u.Morale):0.00})")));
+            }
             foreach (var e in w.Events.All.Where(e => e.Day >= w.Day - 7 && e.Kind is >= EventKind.WarDeclared))
                 Console.WriteLine($"     {e.Kind} {T(e.Country)} {e.Subject}");
         }

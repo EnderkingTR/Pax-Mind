@@ -283,7 +283,7 @@ public partial class Main
             int enemy = w.Enemy(w.SideOf(me));
             string how = w.IsMain(me) ? "" : $" ({CountryName(w.SideOf(me))} yanında)";
             _notes.Add(new AgendaItem(key, $"Savaş: {CountryName(enemy)}{how}",
-                "Cepheler sınır boyunca açıldı. Ordu sekmesinde birlikleri, Savaşlar sekmesinde tutumu ve barışı yönetirsin. Genelkurmay birlikleri kendiliğinden dağıtır.",
+                "Tümenler haritada kutu olarak görünür. Genelkurmay onları kendiliğinden sınıra ve hedefe yollar; Savaşlar sekmesinde tutumu ve hedefi seçersin. Kendin yönetmek istersen haritada kendi kutuna sol tıkla, sonra gitmesini istediğin ile sağ tıkla.",
                 [new("Savaşa bak", Open("savas"), Nav: true), new("Anlaşıldı", () => { })], Note: true));
         }
         if (_agendaEvents < 0) _agendaEvents = World.Events.Total; // only what happens after the player took over

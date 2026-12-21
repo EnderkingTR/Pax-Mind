@@ -57,7 +57,7 @@ public static class ArmyMind
                 if (best is not { } kind) break;
                 // a full new unit must not overshoot: a small army grows only when it needs a whole unit more
                 var k0 = def.Kind(kind);
-                double step = (k0.Attack + k0.Defence) / 2 * Armies.Quality(def.Army, new Unit(0, me, kind, 0, 0, k0.Men, 1, Armies.TrainingCap(world, me), Armies.MoraleCap(world, me))) / start;
+                double step = (k0.Attack + k0.Defence) / 2 * Armies.Quality(def.Army, new Unit(0, me, kind, 0, 0, k0.Men, 1, Armies.TrainingCap(world, me), Armies.MoraleCap(world, me), 0)) / start;
                 if (planned + step > target + 0.15 && planned > target - step / 2) break;
                 planned += step;
                 raise.Add(kind);
@@ -67,7 +67,7 @@ public static class ArmyMind
         }
         else if (!atWar && ratio > target + 0.2 && world.Economy.Has(me) && world.Economy.Of(me).Deficit > 4)
         {
-            var weakest = a.Of(me).Where(u => u.InReserve).OrderBy(u => Armies.UnitPower(def, u)).ThenBy(u => u.Id).FirstOrDefault();
+            var weakest = a.Of(me).Where(u => u.War == 0 && !u.InBattle).OrderBy(u => Armies.UnitPower(def, u)).ThenBy(u => u.Id).FirstOrDefault();
             // only if the army is still above what the leader wants without it
             if (weakest is not null && ratio - Armies.UnitPower(def, weakest) / start >= target + 0.05)
                 output.Add(new DisbandUnit(weakest.Id, Motive.Budget));

@@ -1,8 +1,10 @@
 namespace PaxMind.Core.Military;
 
 /// <summary>
-/// One division (§6.17). <see cref="War"/> is 0 for a unit in reserve; otherwise it is sent to
-/// the front against <see cref="Enemy"/> in that war and fights there from <see cref="Arrive"/>.
+/// One division (§6.17, §6.16). It stands in a province (<see cref="Location"/>) and marches
+/// along <see cref="Path"/>, one neighbouring province at a time, reaching the next on
+/// <see cref="NextHop"/>. <see cref="War"/> and <see cref="Enemy"/> are the front the general
+/// staff gave it (0 and -1 for none); a unit moved by hand keeps them only as a note.
 /// </summary>
 public sealed class Unit
 {
@@ -20,9 +22,17 @@ public sealed class Unit
     public double Morale { get; internal set; }
     public int War { get; internal set; }
     public int Enemy { get; internal set; } = -1;
-    public int Arrive { get; internal set; }
+    /// <summary>The province the unit stands in.</summary>
+    public int Location { get; internal set; }
+    /// <summary>Provinces still to march through, the last one its goal; empty when it stands.</summary>
+    public IReadOnlyList<int> Path => _path;
+    /// <summary>Day the unit reaches the first province of its path.</summary>
+    public int NextHop { get; internal set; }
+    /// <summary>True when the unit fought today.</summary>
+    public bool InBattle { get; internal set; }
+    private readonly List<int> _path = [];
 
-    internal Unit(int id, int country, UnitKind kind, int number, int raised, double men, double equipment, double training, double morale)
+    internal Unit(int id, int country, UnitKind kind, int number, int raised, double men, double equipment, double training, double morale, int location)
     {
         Id = id;
         Country = country;
@@ -34,11 +44,27 @@ public sealed class Unit
         Equipment = equipment;
         Training = training;
         Morale = morale;
+        Location = location;
     }
 
-    public bool InReserve => War == 0;
-    public bool AtFront(int day) => War != 0 && day >= Arrive;
-    public bool OnTheWay(int day) => War != 0 && day < Arrive;
+    public bool Moving => _path.Count > 0;
+
+    /// <summary>Where the unit is going: the end of its path, or where it stands.</summary>
+    public int Goal => _path.Count > 0 ? _path[^1] : Location;
+
+    internal void SetPath(IEnumerable<int> path, int nextHop)
+    {
+        _path.Clear();
+        _path.AddRange(path);
+        NextHop = nextHop;
+    }
+
+    internal int Step()
+    {
+        Location = _path[0];
+        _path.RemoveAt(0);
+        return Location;
+    }
 }
 
 /// <summary>
@@ -92,8 +118,12 @@ public sealed class ArmyTable
             // units start with the morale the army's loyalty allows, so nothing drifts in the first months
             double morale = world.Politics.Has(c) && world.Politics.HasElite(c, Politics.EliteKind.Army)
                 ? s.MoraleCap + (1 - s.MoraleCap) * world.Politics.EliteLoyalty(c, Politics.EliteKind.Army) : s.Morale;
-            foreach (var u in army.Units)
-                Add(new Unit(_nextUnit++, c, u.Kind, NextNumber(c, u.Kind), 0, u.Men, army.Equipment, army.Training, morale));
+            var posts = Moves.StartPosts(world, c, army.Units.Count);
+            for (int i = 0; i < army.Units.Count; i++)
+            {
+                var u = army.Units[i];
+                Add(new Unit(_nextUnit++, c, u.Kind, NextNumber(c, u.Kind), 0, u.Men, army.Equipment, army.Training, morale, posts[i]));
+            }
             for (int k = 0; k < MilitaryDefinition.KindCount; k++) _stock[c * MilitaryDefinition.KindCount + k] = army.Spare[k];
             _startMen[c] = Men(c);
             _startPower[c] = Armies.Power(this, c);
@@ -173,7 +203,9 @@ public sealed class ArmyTable
             foreach (var u in _units[c])
             {
                 h.Add(u.Id); h.Add((int)u.Kind); h.Add(u.Men); h.Add(u.Equipment); h.Add(u.Training); h.Add(u.Morale);
-                h.Add(u.War); h.Add(u.Enemy); h.Add(u.Arrive);
+                h.Add(u.War); h.Add(u.Enemy); h.Add(u.Location); h.Add(u.NextHop); h.Add(u.InBattle ? 1 : 0);
+                h.Add(u.Path.Count);
+                foreach (int p in u.Path) h.Add(p);
             }
             foreach (var o in _orders[c])
             {

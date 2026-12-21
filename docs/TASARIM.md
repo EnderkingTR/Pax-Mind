@@ -621,7 +621,7 @@ Krizin son basamağının devamı. Kullanıcı dört konuda da önerilen seçene
 - Sonradan savaştan çekilen müttefik, güvenceden dönmüş gibi herkesin güvenini kaybeder. Ana taraflar savaştan çekilemez; savaş yalnızca barışla biter.
 - Savaşan ülke kriz başlatamaz.
 
-**Cephe sistemi** (ordu birimi yok):
+**Cephe sistemi** (ordu birimi yok). 2026-12-21'den beri ordu katmanı olan dünyada bunun yerine §6.16.1'deki birlikler savaşır; bu kurallar yalnızca ordusuz kurulan dünyada (bazı testler) işler:
 - İki tarafın tuttuğu illerin komşu olduğu her ülke çifti arasında bir cephe oluşur. Cephenin uzunluğu, sınırdaki il çifti sayısıdır.
 - Her ülke cephe başına bir tutum seçer: savunma, baskı ya da taarruz.
 - Tutumun dört değeri var: taarruz gücü, savunma gücü, cepheye ayrılan kuvvet payı ve yıpranma.
@@ -675,6 +675,63 @@ Elle başlatılan denemelerde:
 - Türkiye–Yunanistan: Kıbrıs Yunanistan'ın, Kuzey Kıbrıs ve Suriye Türkiye'nin yanında girdi; Yunanistan bir ay sonra Ege talebini tanıdı.
 - Moldova–Transdinyester: Rusya Transdinyester'in yanında girdi; Moldova üç ay sonra vazgeçti.
 
+### 6.16.1 Birlikler haritada (ilk sürümü uygulandı, 2026-12-21; sayılar taslak)
+
+Kullanıcı Suriye ve Filistin'le İsrail'e karşı savaştı ve "sonuçta pek değişen bir şey olmadı" dedi. AoH tarzında birlikleri haritada görmek ve emir vermek istedi. Ölçüm (SYR–İSR, 365 gün) nedenleri gösterdi:
+- cephe ilerlemesi haftada 0,15 × (taarruz payı − karşı taraf payı); iki taraf da birbirini aşamayınca ilerleme sıfırda kaldı, bir yılda tek il el değiştirmedi;
+- sınırı olmayan müttefikin (Türkiye) ordusu cepheye hiç ulaşmadı;
+- güç her ülkenin kendi 2027 ordusuna göre ölçeklendiği için büyük ve küçük ordu birbirine benzedi;
+- savaşın durumu yalnızca yorgunluk farkıyla değişti, AI beyaz barışa gitti.
+
+Üç oturumluk plan kararlaştırıldı: (1) haritada birlikler ve emirler, (2) maddeli barış masası, (3) üçüncü ülkelerin arabuluculuğu. Bu bölüm birincisi. Bina sistemi bunlardan sonra.
+
+Çekirdekte `Military/Moves.cs` (yürüyüş, yol bulma, genelkurmay), `Conflict/Battles.cs` (günlük çarpışma ve kuşatma) var. Sayılar `military_2027.toml` `[army]` içinde.
+
+**Birlik bir ilde durur.**
+- Başlangıçta tümenler başkente ve en kalabalık illere dağıtılır.
+- Komşu ile ile yürür. Bir adım, iki ilin merkezleri arasındaki mesafe / günde 150 km, en az bir gün. Düşmanın tuttuğu ile girmek iki kat sürer.
+- Girilebilen topraklar: kendi toprağı, savaştaki dostların ve düşmanların toprağı, güvenlik ortaklarının toprağı (AB üyeleri için AB). Tarafsız ülkeye girilmez.
+- Düşmanın tuttuğu bir ilden, il alınmadan ileri, dost olmayan bir ile geçilmez. Çarpışmadaki birlik yalnızca geri, dost ile çekilebilir.
+- Savaş bitince başka ülkenin toprağında kalan birlik kendiliğinden eve döner.
+- Sınırı olmayan müttefik ortağının toprağından geçerek cepheye gider. Büyük güçlerin (haritada ordusu yok) desteği çarpışmalara çarpan olarak girer.
+
+**Çarpışma** (her gün, paralel aşamanın sonunda):
+- Bir ilde, ilin sahibi ile savaştaki ülkelerin birlikleri ve sahibin tarafının birlikleri varsa çarpışma olur.
+- Her tarafın gücü: tümen türü × büyüklük × kalite (donanım, eğitim, moral). Destek birlikleri hat birliklerinin en çok yarısı kadar sayılır. Kalabalık ilde saldıranın kent çarpanı işler.
+- Savunan, ilin yerel savunmasını (0,3 birlik gücü, kalabalık ilde iki katı), kendi toprağında ×1,15'i ve tutumunun savunma çarpanını (savunma ×1,25) alır.
+- İkmali kesilen birlik yarı gücüyle savaşır. Yorgunluk gücü düşürür. Büyük güç desteği en çok %50 ekler, karşı tarafın hava savunması bunu keser. Küçük bir şans payı var.
+- İki taraf her gün karşı tarafın baskısıyla (2 × karşı güç / toplam, en çok 2) asker, donanım ve moral kaybeder: asker %0,3 × baskı, moral 0,03 × baskı.
+- Askeri ya da morali tükenen birlik dost bir ile, dost topraklardan geri çekilir. Yolu kesikse dağılır; askerleri kayıp sayılır.
+- Kayıplar savaş yorgunluğuna ve (dörtte biri) nüfusa yazılır.
+
+**Kuşatma:** Düşmanın tuttuğu ve içinde düşman birliği olmayan ilde duran birlikler ili kuşatır.
+- Günlük ilerleme: güç / (güç + yerel savunma) / 10 gün; kalabalık ilde yarı hızla.
+- %100 olunca il el değiştirir. Oraya düşman birliği gelirse çarpışma başlar, kuşatma sıfırlanır.
+
+**İkmal:** birliğin ili, tarafın tuttuğu topraklar üzerinden başkente bağlıysa ya da böyle bir ile komşuysa ikmal alır. Kesik birlik haftada moral kaybeder ve tamamlanamaz.
+
+**Genelkurmay** (otomatik komuta, oyuncu ve AI için aynı):
+- Her gün, ülkenin her düşmanına karşı sınır illerini (tarafın tuttuğu, düşmana komşu iller) ve saldırı hedefini bulur. Hedef: emredilen il, yoksa önce tarafın işgal edilmiş toprağı, sonra talep edilen iller, sonra düşman başkentine en yakın il.
+- Birlikleri cephelere sınır uzunluğu ve tutumun ağırlığına göre dağıtır; ordunun %15'i başkentte kalır.
+- Cephedeki birliklerin bir kısmı hedefe saldırır (savunma: hiç, baskı: yarısı, taarruz: hepsi), kalanı hedefe en yakın sınır illerini tutar.
+- Yıpranan birlikleri başkente çeker; moral toplayınca yeniden gönderir. Moral tavanı ordunun sadakatine bağlı olduğu için "yıpranmış" ve "hazır" eşikleri bu tavana göre ölçülür; sadakatsiz ordunun birlikleri de savaşabilir.
+- Oyuncu bir birliğe emir verince ordu elle yönetime geçer; genelkurmaya geri bırakılabilir.
+
+**Arayüz:**
+- Haritada her ülkenin her ildeki tümenleri bir kutu: içinde tümen sayısı. Renk oyuncunun gözünden: sarı biz, mavi müttefik, kırmızı düşman (savaş harita moduyla aynı). Çarpışmada kırmızı çerçeve, kuşatmada altta ilerleme çubuğu.
+- Oyuncunun, savaştaki ülkelerin ve seçili ülkenin birlikleri gösterilir.
+- Kendi kutuna sol tık: o ildeki tümenleri seçer (Shift ile ekler). Sağ tık (sürüklemeden): seçilenleri o ile gönderir. Yolu çizgiyle görünür. Esc seçimi bırakır.
+- Sağ panel seçili tümenleri, konumlarını, yollarını ve durumlarını gösterir; "dur", "yalnız bunu seç", "dağıt".
+- İl panelinde o ildeki birlikler ve kuşatma yazar. Ordu görünümü birlikleri konumlarına göre listeler.
+
+**İlk ölçümler:**
+- SYR–İSR elle başlatılan savaş: Dera'da ve Golan'da çarpışma; Türkiye Suriye üzerinden Golan'a geldi; İsrail'in morali Şubat'ta çöktü ve Golan kuşatıldı. Taraflar iki ay sonra beyaz barış yaptı.
+- AI'lı on yıl: 4 savaş, 4 il el değiştirdi, 1 il barışla devredildi, 6 tümen kuşatılıp dağıldı. Belirlenimci; tick ortalaması 1,3-1,4 ms.
+
+**Sonraki iki oturum:**
+- Barış masası: maddeler (iller, tazminat, anlaşmadan çekilme, yaptırım kaldırma, tanıma, ateşkes), kabul ihtimali gerekçesiyle. Bugünkü barışlar çok erken geliyor; bu oturumda ele alınacak.
+- Arabuluculuk: ilişkisi ve çıkarı olan üçüncü ülkeler barış önerir; oyuncu da arabulucu olabilir.
+
 ### 6.17 Ordu ve insan gücü (ilk sürümü uygulandı, 2026-12-20; sayılar taslak)
 
 Kullanıcı askerî tarafta büyük bir derinlik istedi (2026-12-19). Bu ilk adım insan gücünü ve birlikleri getiriyor. Fabrikalar ve bina inşası sonra gelecek.
@@ -702,14 +759,14 @@ Veri `tools/military/` klasöründe: `download.py` Dünya Bankası'ndan asker sa
 - Topçu ve hava savunma destek birliğidir: hat birliklerinin en çok yarısı kadar sayılırlar.
 - Hava savunma, düşmanın dış yardımını (büyük güçlerin hava gücü) o cephede kısmen keser.
 
-**Savaşta yalnızca cephedeki birlikler savaşır.**
+**Savaşta yalnızca cephedeki birlikler savaşır.** (2026-12-21: yerini §6.16.1'e bıraktı; birlikler artık ilde durur ve çarpışmada savaşır.)
 - Cephe gücü, oraya varmış birliklerin toplamıdır: tür × büyüklük × kalite (donanım, eğitim, moral).
 - Ölçek korunur: 2027 ordusunun tamamı tek cephede olsa, ülkenin eski askerî ağırlığını verir. Böylece savaş ve kriz dengesi korunur.
 - Birliği olmayan cepheyi yalnızca sınır muhafızları ve milisler tutar, ülke gücünün %5'i kadar.
 - Krizlerde ülkenin askerî ağırlığı ordunun gücüyle büyür ya da küçülür.
 - Ordunun lidere sadakati ve zorunlu askerlik artık doğrudan çarpan değil. Moral ve insan gücü üzerinden etki eder.
 
-**Sevk ve komuta:**
+**Sevk ve komuta** (2026-12-21: §6.16.1'deki yürüyüş ve genelkurmay bunun yerini aldı):
 - Birlik bir cepheye atanır ve oraya karayoluyla, günde 150 km hesabıyla varır. Yolda savaşmaz. Yedekteki birlik savaşmaz.
 - Varsayılan komuta genelkurmaydadır. Genelkurmay birlikleri cephelere, uzunluklarına ve tutuma göre dağıtır; tutumun "ağırlığı" artık bu dağılımda kullanılır.
 - Ordunun %15'i yedekte kalır.
@@ -1417,3 +1474,4 @@ Metinler `game/assets/text/guide_tr.json` dosyasında. Kod yalnızca bir adımı
 - **2026-12-21:** Arayüzün dördüncü adımı (§12.4) yapıldı: harita modları. Siyasi, ilişkiler, anlaşmalar, savaş ve onay modları var; diplomatik modlar oyuncunun ülkesinin gözünden çizilir. Aşama 2'deki arayüz düzenlemesinin dört adımı tamamlandı.
 - **2026-12-21:** Gündem ve karar pencereleri (§12.5) eklendi. Oyuncudan yanıt bekleyen her şey üst çubuktaki Gündem'de toplanıyor. Yeni madde oyunu duraklatıp yanıt düğmeli bir pencere açıyor; büyük olaylar için bir kerelik bilgi pencereleri var. Sırada ilk oyun rehberi var.
 - **2026-12-21:** İlk oyun rehberi (§12.6) eklendi: dokuz adım, çoğu oyuncu söyleneni yapınca geçiyor. Metinler veri dosyasında; rehber bir kez kendiliğinden açılıyor, «Rehber» düğmesiyle yeniden açılıyor.
+- **2026-12-21:** Kullanıcı savaşın sonuçsuz kaldığını söyledi ve AoH tarzı birlikler, barış masası ve arabuluculuk istedi. Bina sisteminden önce savaşa karar verildi, üç oturumda. İlk oturum (§6.16.1): tümenler ilde durur, komşu illere yürür, karşılaşınca her gün çarpışır, boş düşman ilini kuşatıp alır; yıpranan geri çekilir, yolu kesik olan dağılır. Genelkurmay tutuma göre sınırı tutar ve hedefe saldırır; oyuncu haritada sol tıkla seçip sağ tıkla gönderir. Eski haftalık cephe ilerlemesi yalnızca ordusuz dünyada kaldı. `DeployUnit` komutu yerini `MoveUnit`'e bıraktı.

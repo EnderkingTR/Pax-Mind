@@ -102,34 +102,53 @@ public class ArmyTests
         Assert.True(Armies.CostOf(w, tur) < 0); // fewer soldiers than the budget pays for
     }
 
+    private static bool AtHome(WorldState w, Unit u) => w.Provinces.Controller(u.Location) == u.Country;
+
+    private static bool Touches(WorldState w, int province, int enemy)
+        => w.Provinces.Controller(province) == enemy || w.Map.Province(province).Neighbors.Any(q => w.Provinces.Controller(q) == enemy);
+
     [Fact]
-    public void The_general_staff_sends_units_to_the_front_and_they_need_time_to_get_there()
+    public void Units_start_in_their_own_land_and_the_capital_holds_some()
+    {
+        var w = TestMap.NewWorld();
+        var a = w.Army!;
+        foreach (var c in w.Map.Countries.Where(c => c.Playable))
+        {
+            Assert.All(a.Of(c.Index), u => Assert.True(AtHome(w, u), $"{c.Tag}: unit outside its land"));
+            Assert.All(a.Of(c.Index), u => Assert.False(u.Moving));
+            int cap = w.Crises.Definition.Capital(c.Index);
+            if (cap > 0 && w.Provinces.Controller(cap) == c.Index) Assert.Contains(a.Of(c.Index), u => u.Location == cap);
+        }
+    }
+
+    [Fact]
+    public void The_general_staff_marches_units_to_the_border_and_brings_them_home_after_the_peace()
     {
         var sim = NewSim();
         var w = sim.World;
         var a = w.Army!;
-        int srb = C("SRB");
-        Assert.All(a.Of(srb), u => Assert.True(u.InReserve));
+        int srb = C("SRB"), kos = C("KOS");
         sim.Commands.Submit(srb, new DebugStartWar("KOS", DemandKind.Recognise, "kosovo"));
         Run(sim, 2);
         var war = Assert.Single(w.Wars.All);
         var sent = a.Of(srb).Where(u => u.War == war.Id).ToList();
         Assert.NotEmpty(sent);
-        Assert.Contains(a.Of(srb), u => u.InReserve); // a share stays in reserve
-        Assert.All(sent, u => Assert.True(u.Arrive > war.Start));
-        Run(sim, 10);
-        Assert.Contains(sent, u => u.AtFront(w.Day));
+        Assert.Contains(a.Of(srb), u => u.War == 0); // a share stays back
+        Assert.Contains(sent, u => u.Moving);
+        Run(sim, 20);
+        Assert.Contains(sent, u => Touches(w, u.Location, kos)); // on the border or across it
         // a white peace: everyone goes home
         sim.Commands.Submit(srb, new ProposePeace(war.Id, "", false, [], 0));
         Run(sim, 1);
-        sim.Commands.Submit(C("KOS"), new AnswerPeace(war.Id, true));
-        Run(sim, 8);
+        sim.Commands.Submit(kos, new AnswerPeace(war.Id, true));
+        Run(sim, 40);
         Assert.Empty(w.Wars.All);
-        Assert.All(a.Of(srb), u => Assert.True(u.InReserve));
+        Assert.All(a.Of(srb), u => Assert.True(AtHome(w, u)));
+        Assert.All(a.Of(srb), u => Assert.Equal(0, u.War));
     }
 
     [Fact]
-    public void Only_units_at_the_front_fight_and_they_bleed()
+    public void Units_fight_where_they_meet_bleed_and_take_what_they_besiege()
     {
         var sim = NewSim();
         var w = sim.World;
@@ -138,38 +157,49 @@ public class ArmyTests
         sim.Commands.Submit(srb, new DebugStartWar("KOS", DemandKind.Recognise, "kosovo"));
         Run(sim, 1);
         var war = Assert.Single(w.Wars.All);
-        // Kosovo calls its unit back by hand (the staff had sent it): only its border guards hold the line
-        foreach (var u in a.Of(kos).Where(u => !u.InReserve))
-            sim.Commands.Submit(kos, new DeployUnit(u.Id, 0));
         sim.Commands.Submit(srb, new SetPosture(war.Id, "KOS", Posture.Attack));
         double young = Young(w, srb);
-        Run(sim, 7 * 8);
-        Assert.All(a.Of(kos), u => Assert.True(u.InReserve));
-        Assert.True(a.Manual(kos));
+        bool fought = false;
+        for (int d = 0; d < 7 * 10 && w.Wars.Find(war.Id) is not null; d++)
+        {
+            sim.Tick();
+            fought |= a.Of(srb).Any(u => u.InBattle) || w.Wars.Sieges.Count > 0;
+        }
+        Assert.True(fought);
         Assert.NotEmpty(w.Wars.Taken(war.Id));
+        Assert.Contains(w.Events.All, e => e.Kind == EventKind.ProvinceTaken && e.Country == srb);
         Assert.True(Young(w, srb) < young); // soldiers died
-        Assert.True(a.Of(srb).Where(u => u.War == war.Id).All(u => u.Equipment < 1));
     }
 
     [Fact]
-    public void A_unit_sent_by_hand_takes_the_army_out_of_auto_command()
+    public void A_unit_moved_by_hand_takes_the_army_out_of_auto_command_and_stops_at_enemy_land()
     {
         var sim = NewSim();
         var w = sim.World;
         var a = w.Army!;
-        int srb = C("SRB");
+        int srb = C("SRB"), kos = C("KOS");
         sim.Commands.Submit(srb, new DebugStartWar("KOS", DemandKind.Recognise, "kosovo"));
         Run(sim, 1);
-        var war = Assert.Single(w.Wars.All);
-        var u = a.Of(srb).First(x => x.InReserve);
-        sim.Commands.Submit(srb, new DeployUnit(u.Id, war.Id, "KOS"));
+        Assert.Single(w.Wars.All);
+        // the capital of Kosovo, more than one step into its land
+        int target = w.Crises.Definition.Capital(kos);
+        var u = a.Of(srb).OrderBy(x => x.Id).First();
+        Assert.Null(Moves.CheckMove(w, u, target));
+        sim.Commands.Submit(srb, new MoveUnit(u.Id, target));
         Run(sim, 1);
         Assert.True(a.Manual(srb));
-        Assert.Equal(war.Id, u.War);
-        Assert.True(u.OnTheWay(w.Day) || u.AtFront(w.Day));
-        // not an enemy, no front
-        Assert.Equal("not an enemy", Armies.CheckDeploy(w, srb, u, war.Id, srb));
-        sim.Commands.Submit(srb, new DeployUnit(u.Id, 0));
+        Assert.Equal(target, u.Goal);
+        // a neutral country's land is closed
+        int romania = w.Map.Provinces.First(p => p.Playable && w.Provinces.Controller(p.Id) == C("ROU")).Id;
+        Assert.Equal("may not enter", Moves.CheckMove(w, u, romania));
+        // it never stands two provinces deep in land the enemy holds
+        for (int d = 0; d < 60; d++)
+        {
+            sim.Tick();
+            if (w.Provinces.Controller(u.Location) == kos)
+                Assert.True(w.Map.Province(u.Location).Neighbors.Any(q => w.Provinces.Controller(q) != kos));
+        }
+        sim.Commands.Submit(srb, new MoveUnit(u.Id, u.Location));
         sim.Commands.Submit(srb, new SetArmyCommand(false));
         Run(sim, 1);
         Assert.False(a.Manual(srb));

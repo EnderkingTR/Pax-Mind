@@ -3,7 +3,7 @@ using PaxMind.Core.Conflict;
 namespace PaxMind.Core.Systems;
 
 /// <summary>
-/// Daily upkeep of wars (§6.16). A war's week of fighting, a peace offer or a call that lapsed:
+/// Daily upkeep of wars (§6.16). The day's battles and sieges; a war's week of fighting, a peace offer or a call that lapsed:
 /// these touch both sides, so the attacker's phase defers them to the end of the phase, where
 /// they run in country order. In peace, a country's own exhaustion fades.
 /// </summary>
@@ -19,6 +19,12 @@ public sealed class WarSystem : ISystem
         var wars = world.Wars;
         int day = ctx.Day;
         if (country == 0 && day % 30 == 0) world.Defer(country, wd => wd.Wars.PruneReparations(day));
+        if (country == 0 && world.Army is not null)
+        {
+            // the day's battles and sieges, everywhere at once (§6.16)
+            var battleRng = ctx.Random(0, 0xBA771E5UL);
+            world.Defer(country, wd => Battles.Day(wd, day, battleRng));
+        }
         if (!wars.AtWar(country))
         {
             if (wars.Exhaustion(country) > 0 && (day + country) % 7 == 0) wars.Exhaust(country, -s.ExhaustionDecay);

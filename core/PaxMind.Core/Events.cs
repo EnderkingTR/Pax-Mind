@@ -94,6 +94,8 @@ public enum EventKind
     UnitRaised,
     /// <summary>Country disbanded a unit. Subject: "kind:number".</summary>
     UnitDisbanded,
+    /// <summary>One of Country's units was cut off and destroyed. Subject: "kind:number:province".</summary>
+    UnitDestroyed,
     /// <summary>Country ordered kit. Subject: "SELLER:kind:sets", seller empty for its own industry.</summary>
     ArmsOrdered,
     /// <summary>Kit arrived. Subject: "SELLER:kind:sets".</summary>

@@ -86,7 +86,7 @@ training_new = 0.2      # a newly raised unit
 training_month = 0.08   # gained each month, half of it at the front
 morale_cap = 0.4        # morale cap = morale_cap + (1 - morale_cap) * army loyalty
 morale_week = 0.05      # regained each week in reserve
-morale_front = 0.02     # lost each week at the front, times the posture's wear
+morale_front = 0.03     # lost each day in battle, times the pressure of the enemy (see casualties)
 morale_supply = 0.05    # lost each week cut off from the capital
 
 # Fighting: what a unit brings is men/full x kind x quality, where
@@ -95,21 +95,28 @@ q_equipment = 0.3
 q_training = 0.5
 q_morale = 0.4
 support_cap = 0.5
-max_cover = 0.6         # air defence stops at most this share of outside help on a front
-militia = 0.05          # a front with no units is held by border guards and militia: this share of the country's strength
+max_cover = 0.6         # air defence stops at most this share of outside help in a battle
+help_cap = 0.5          # outside help (great powers, allies with no units there) adds at most this share to a side in a battle
 
-# Losses, each week at the front: men lost = men x casualties x posture wear x pressure,
-# pressure = 2 x enemy force / (enemy + own), at most 2. Kit is lost in step with men.
-casualties = 0.006
+# Battles (§6.16): when units of two sides at war stand in one province they fight each day.
+# Men lost each day = men x casualties x pressure, pressure = 2 x enemy force / (enemy + own),
+# at most 2. Kit is lost in step with men. A unit falls back when worn (see broken).
+casualties = 0.003
+# Sieges: units in a province the enemy holds, with no enemy units there, take it in
+# siege_days x (force + garrison) / force days, twice as long in a crowded province.
+garrison = 0.3          # local defence of a province, in units' strength (a full infantry division is about 0.6)
+siege_days = 10
 killed = 0.25           # share of losses who die (they leave the population); the rest come back
 casualty_exhaustion = 4.0  # war exhaustion per share of the army lost
 reinforce = 0.1         # share of a unit's full strength refilled each week, from manpower and the store
-broken = 0.25           # auto command pulls a unit back below this share of its men or this morale,
-                        # and sends it again at twice this morale
+broken = 0.25           # a unit falls back below this share of its men or this morale,
+                        # and auto command sends it again at twice this morale
 
-# Moving: units go by road and rail; a front is reached in distance / speed days.
+# Moving: units go by road from province to neighbouring province, distance / speed days,
+# at least min_days a step, enemy_slowdown times longer into land the enemy holds.
 speed_km = 150
-min_days = 2
+min_days = 1
+enemy_slowdown = 2.0
 reserve_share = 0.15    # auto command keeps this share of the army's strength in reserve at war
 
 # Economy, all against the start of 2027 (the starting army is in the budget already).

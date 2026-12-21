@@ -7,6 +7,7 @@ using PaxMind.Core;
 using PaxMind.Core.Ai;
 using PaxMind.Core.Commands;
 using PaxMind.Core.Conflict;
+using PaxMind.Core.Military;
 
 namespace PaxMind;
 
@@ -78,24 +79,35 @@ public partial class Main
             sb.Append($" · yorgunluk: biz %{Percent(Math.Min(1.5, Wr.Exhaustion(side)))}, onlar %{Percent(Math.Min(1.5, Wr.Exhaustion(enemy)))}");
             sb.Append($" · işgalde: bizden %{Percent(Wars.OccupiedShare(World, side))}, onlardan %{Percent(Wars.OccupiedShare(World, enemy))}\n");
             sb.Append($"  {T("war_odds", "tahmini güç payımız")}\u00A0%{Percent(WarMind.Odds(World, w, side, country))}");
-            sb.Append($" · {T("supply", "ikmal")}\u00A0%{Percent(Wars.Supply(World, w, country))}\n");
-
-            var fronts = Wr.FrontsOf(w.Id, country).ToList();
-            if (fronts.Count == 0) sb.Append($"  [color=#{faint}]Cephemiz yok: gücümüzün bir kısmıyla tarafımıza destek veriyoruz.[/color]\n");
-            foreach (var f in fronts)
+            var units = World.Army?.Of(country) ?? [];
+            if (units.Count > 0)
             {
-                int foe = f.Enemy(country);
+                var fed = Armies.Supplied(World, country);
+                sb.Append($" · {T("supply", "ikmalde")}\u00A0%{Percent(units.Count(u => fed[u.Location]) / (double)units.Count)}");
+            }
+            sb.Append('\n');
+
+            int fronts = 0;
+            foreach (int foe in w.Members(enemy))
+            {
+                if (World.Army is not null && !Armies.Has(World, foe)) continue;
+                int aim = Moves.Aim(World, w, country, foe);
+                var border = Moves.Border(World, w, country, foe, aim);
+                if (border.Count == 0) continue;
+                fronts++;
                 var (posture, target) = Wr.Order(w.Id, country, foe);
-                sb.Append($"  {T("front", "Cephe")}: {Esc(CountryName(foe))} ({f.Contacts} sınır)\n    {T("posture", "tutum")}: ");
+                sb.Append($"  {T("front", "Cephe")}: {Esc(CountryName(foe))} ({border.Count} sınır ili)\n    {T("posture", "tutum")}: ");
                 sb.Append(string.Join(" · ", Enumerable.Range(0, 3).Select(i => i == (int)posture
                     ? $"[u]{PostureNames[i]}[/u]"
                     : WarLink($"wr:posture:{w.Id}:{Tag(foe)}:{i}:{target}", PostureNames[i], null))));
-                int contest = f.ContestOf(country);
-                sb.Append($"\n    ilerleme: {Esc(ProvinceName(contest))} %{Percent(f.ProgressOf(country))}");
+                var mine = units.Where(u => u.War == w.Id && u.Enemy == foe).ToList();
+                sb.Append($"\n    genelkurmay: {mine.Count} tümen bu cephede, {mine.Count(u => u.InBattle)} çarpışmada · saldırı hedefi {Esc(ProvinceName(aim))}");
+                if (aim > 0 && Wr.Siege(aim) > 0) sb.Append($" (kuşatma %{Percent(Wr.Siege(aim))})");
                 var (theirs, _) = Wr.Order(w.Id, foe, country);
-                sb.Append($" · onların tutumu {PostureNames[(int)theirs]}, hedefi {Esc(ProvinceName(f.ContestOf(foe)))} %{Percent(f.ProgressOf(foe))}\n");
+                sb.Append($" · onların tutumu {PostureNames[(int)theirs]}\n");
                 // the enemy-held provinces along this front, claimed ones first
-                var line = Def.Provinces.Where(p => World.Provinces.Controller(p.Id) == foe && p.Neighbors.Any(q => World.Provinces.Controller(q) == country))
+                int mySide = w.SideOf(country);
+                var line = Def.Provinces.Where(p => World.Provinces.Controller(p.Id) == foe && p.Neighbors.Any(q => w.SideOf(World.Provinces.Controller(q)) == mySide))
                     .OrderBy(p => Wars.ClaimOn(World, side, p.Id) is null).ThenBy(p => p.Name, StringComparer.Ordinal).Take(6).ToList();
                 sb.Append($"    {T("war_target", "hedef")}: ");
                 sb.Append(target <= 0 ? "[u]kendiliğinden[/u]" : WarLink($"wr:posture:{w.Id}:{Tag(foe)}:{(int)posture}:0", "kendiliğinden", null));
@@ -103,6 +115,7 @@ public partial class Main
                     sb.Append(" · ").Append(p.Id == target ? $"[u]{Esc(p.Name)}[/u]" : WarLink($"wr:posture:{w.Id}:{Tag(foe)}:{(int)posture}:{p.Id}", Esc(p.Name), null));
                 sb.Append('\n');
             }
+            if (fronts == 0) sb.Append($"  [color=#{faint}]Düşmanla sınırımız yok; büyük güçler savaşa dışarıdan destek verir.[/color]\n");
 
             if (w.IsMain(country))
             {
