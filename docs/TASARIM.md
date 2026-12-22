@@ -1589,7 +1589,7 @@ Savaş varken iki ekran da geniş; savaş yokken Savaşlar dar kalır.
 
 - **Savaşlar:** iki taraf bayrakları ve müttefikleriyle karşı karşıya, ortada savaşın durumu. Altında tahmini güç, kaybedilen toprak ve yorgunluk ortadan iki yana uzanan çubuklarla karşılaştırılır. Her cephe iki sütun: solda tümenlerimiz, onların tutumu ve bizim tutumumuz (seçili tutumun ne yaptığı yazılır); sağda hedef iller, oradaki düşman tümenleri ve kuşatmanın yüzdesiyle. Bayrak ikonu talep ettiğimiz ili gösterir.
 - **Barış masası:** teklif, maddeleri numaralı bir metin olarak yazılır. Altındaki çizgide yeşil bölüm karşı tarafın kabul edeceği aralık, üçgen teklifin bize değeridir. İstediklerimiz solda, verdiklerimiz sağda, işaretlenen satırlar.
-- **Arabuluculuk** aynı madde listesini kullanır; ekranın kendisi eski dar düzende.
+- **Arabuluculuk** aynı madde listesini kullanır (§12.18).
 - **Kod:** `Ui/SheetViewWar.cs` (`DuelBlock`, `WorthBlock`, `ArticlesBlock`).
 
 ### 12.17 Krizler (yeni düzen, 2026-12-22)
@@ -1601,6 +1601,10 @@ Kriz varken ekran geniş; yokken itibarımız ve toprak talepleri dar bir listed
 - Solda adımlarımız, her birinin yanında sonucu; sağda güvence istenebilecek ülkeler, bize ve karşı tarafa bakışlarıyla.
 - Toprak talepleri ikiye ayrılır: bizimkiler ve bizden istenenler.
 - **Kod:** `LadderBlock` (`Ui/SheetViewWar.cs`), `MainCrisis.cs` `DescribeCrisis`.
+
+### 12.18 Arabuluculuk (yeni düzen, 2026-12-22)
+
+Bizim olmadığımız her savaş için: iki taraf karşı karşıya (§12.16), önereceğimiz şartlar metin olarak, altında her taraf için bir değer çizgisi. Yeşil bölüm o tarafın razı olacağını tahmin ettiğimiz aralık; iki üçgen de yeşildeyse barış beklenir. Maddeler iki sütunda: kim ne verir. Süren bir arabuluculukta şartlar ve kimin yanıt verdiği görünür. **Kod:** `MainMediation.cs`; `WorthBlock.Least`. Bununla bütün ekranlar yeni düzene geçti.
 
 ## 13. Yol Haritası
 
@@ -1684,7 +1688,7 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - [ ] Bayraklar: eldeki çizimler sade, 8 ülkeninki eksik; serbest lisanslı doğru bir bayrak setiyle değiştirilmeli (§12.7)
 - [ ] Oyunla gelen yazı tiplerinin OFL lisans metinleri `game/assets/fonts/` içine konmalı (§12.7)
 - [ ] Türkçe il adları taslak (§12.9): Arapça, Farsça ve Balkan adları gözden geçirilmeli; çekirdeğin yazdığı metinlerde ("Cephede ilerleme: …") hâlâ kaynak adı var
-- [ ] Yapaylığın kalan adımları (§12.9): ekranları tek tek tasarlamak (Diplomasi §12.10, Ordu §12.11, Devlet §12.12, Ekonomi §12.13, Toplum §12.14 ve sağ panel §12.15, Savaşlar ve Barış masası §12.16, Krizler §12.17 bitti; Arabuluculuk eski dar düzende), gerçek malzeme
+- [ ] Yapaylığın kalan adımları (§12.9): ekranları tek tek tasarlamak (Diplomasi §12.10, Ordu §12.11, Devlet §12.12, Ekonomi §12.13, Toplum §12.14 ve sağ panel §12.15, Savaşlar ve Barış masası §12.16, Krizler §12.17 ve Arabuluculuk §12.18 bitti: bütün ekranlar), gerçek malzeme
 - [ ] Oyunun kalıcı adı
 - [ ] Liderin kişiliği ve hafızası (§6.12): ilk yıllardan sonra AI liderler pek karar değiştirmiyor; dersler ve kinler daha çok olayla anlam kazanacak (dış ilişkiler, yeni eylemler). Kişilik aralıkları ve yanılgı payı (±%60) taslak.
 - [ ] Karar süreci (§6.13): koalisyon hükümetleri yok; iktidar tek blok. İsrail, Balkanlar ve Irak için yetersiz.
@@ -1885,3 +1889,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-22:** Kırmızı protesto noktaları kalktı; protesto olan ilde, kalabalığa göre bir ile üç pankart durur (§6.11).
 - **2026-12-22:** Savaşlar ve Barış masası yeniden düzenlendi (§12.16): taraflar karşı karşıya, teklif metin olarak ve kabul çizgisiyle.
 - **2026-12-22:** Krizler yeniden düzenlendi (§12.17): iki taraf karşı karşıya, tırmanma merdiveni geri adımın bedelleriyle.
+- **2026-12-22:** Arabuluculuk yeniden düzenlendi (§12.18); ekranların yeniden düzenlenmesi bitti. Sırada gerçek malzeme (görseller, ikonlar).

@@ -163,7 +163,7 @@ public partial class SheetView
         });
     }
 
-    /// <summary>What an offer is worth to us on one line, and how far along it the other side would still sign.</summary>
+    /// <summary>What an offer is worth on one line, and the green part of it where it would be signed.</summary>
     private (Control, Action<Block>) Worth()
     {
         var look = Look.Now;
@@ -177,6 +177,9 @@ public partial class SheetView
         Explain(value, () => now?.ValueTip);
         var limit = Chrome.Label("", 15, look.InkFaint, font: look.Ui);
         Explain(limit, () => now?.LimitTip);
+        // a minus sign may come from another font and make its line taller: two of these side by side stay level
+        words.CustomMinimumSize = new Vector2(0, 26);
+        value.SizeFlagsVertical = limit.SizeFlagsVertical = SizeFlags.ShrinkEnd;
         words.AddChild(value);
         words.AddChild(limit);
         column.AddChild(words);
@@ -189,7 +192,8 @@ public partial class SheetView
             var bar = new Rect2(0, y, w, 8);
             line.DrawRect(bar.Grow(1), new Color(0, 0, 0, 0.45f));
             line.DrawRect(bar, look.Ink.Lerp(look.Paper, 0.78f));
-            line.DrawRect(new Rect2(0, y, X(now.Limit), 8), new Color(look.Good, 0.5f));
+            float from = now.Least ? X(now.Limit) : 0, to = now.Least ? w : X(now.Limit);
+            line.DrawRect(new Rect2(from, y, to - from, 8), new Color(look.Good, 0.5f));
             line.DrawRect(new Rect2(w / 2, y - 2, 1, 12), new Color(look.Ink, 0.6f)); // worth nothing to either
             line.DrawRect(new Rect2(X(now.Limit) - 1, y - 5, 2, 18), look.Ink);
             float x = Mathf.Clamp(X(now.Value), 7, w - 7);

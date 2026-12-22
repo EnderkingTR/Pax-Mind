@@ -136,12 +136,13 @@ public partial class SheetView : VBoxContainer
     /// <summary>The tallest view of at most <paramref name="room"/> that does not cut a block in two; the room itself if that would waste much of it.</summary>
     public float Snap(float room)
     {
+        const string heading = nameof(HeadBlock);
         float best = 0;
         foreach (var r in _rows)
         {
-            if (r.Shape == nameof(HeadBlock)) continue; // a heading alone at the bottom says nothing
+            if (r.Shape == heading) continue; // a heading alone at the bottom says nothing
             var inside = r.Shape == "split" ? r.Node.GetChildren().OfType<SheetView>().Last() : r.Node is GridContainer ? r.Node : null;
-            var parts = inside is null ? [r.Node.Size.Y] : inside.GetChildren().OfType<Control>().Select(c => c.Position.Y + c.Size.Y);
+            var parts = inside is null ? [r.Node.Size.Y] : (inside is SheetView v ? v._rows.Where(x => x.Shape != heading).Select(x => x.Node) : inside.GetChildren().OfType<Control>()).Select(c => c.Position.Y + c.Size.Y);
             foreach (float part in parts)
                 if (r.Node.Position.Y + part <= room) best = Mathf.Max(best, r.Node.Position.Y + part);
         }

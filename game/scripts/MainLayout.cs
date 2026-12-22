@@ -77,7 +77,7 @@ public partial class Main
     };
 
     /// <summary>Menus whose views all have two columns (§12.12–§12.14).</summary>
-    private bool TwoColumns(string view) => GroupOf(view) is "devlet" or "ekonomi" or "toplum" || view == "kriz" && _player >= 0 && Cr.Involving(_player).Any() || view is "savas" or "baris" && _player >= 0 && Wr.Of(_player).Any();
+    private bool TwoColumns(string view) => GroupOf(view) is "devlet" or "ekonomi" or "toplum" || view == "arabulucu" && _player >= 0 && Wr.All.Any(w => !w.Involves(_player)) || view == "kriz" && _player >= 0 && Cr.Involving(_player).Any() || view is "savas" or "baris" && _player >= 0 && Wr.Of(_player).Any();
 
     private string GroupOf(string view)
         => MenuGroups.FirstOrDefault(g => g.Views.Contains(view)).Key ?? (_politics.Areas.Any(a => a.Key == view) ? "toplum" : "");

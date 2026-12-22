@@ -105,8 +105,8 @@ public sealed record Rung(string Name, string Note, string Price);
 /// <summary>The ladder of a crisis; the rungs up to <paramref name="At"/> are climbed.</summary>
 public sealed record LadderBlock(IReadOnlyList<Rung> Rungs, int At, string Tip) : Block;
 
-/// <summary>What an offer is worth to us and the most the other side is thought to grant, −1 to 1.</summary>
-public sealed record WorthBlock(double Value, string ValueText, string ValueTip, double Limit, string LimitText, string LimitTip, string Guess, int Mood) : Block;
+/// <summary>What an offer is worth to a side, −1 to 1, and where it is signed: up to <paramref name="Limit"/>, or from it on if <paramref name="Least"/>.</summary>
+public sealed record WorthBlock(double Value, string ValueText, string ValueTip, double Limit, string LimitText, string LimitTip, string Guess, int Mood, bool Least = false) : Block;
 
 /// <summary>An article that can be put on the table.</summary>
 public sealed record ArticleRow(string Group, string Text, string Value, int Mood, string Meta, bool On);

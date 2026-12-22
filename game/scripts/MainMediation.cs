@@ -29,13 +29,24 @@ public partial class Main
         {
             string a = CountryName(w.Attacker), d = CountryName(w.Defender);
             double score = Wars.Score(World, w, w.Attacker);
-            string ahead = Math.Abs(score) < 0.1 ? "Denge var." : $"{(score > 0 ? a : d)} önde ({Points(Math.Abs(score))}).";
-            sb.Head($"{a} — {d}", Tip("mediation"), $"{World.Day - w.Start} gündür");
-            sb.Append($"Neden: {Esc(DemandText(w.Demand))}\n{Esc(ahead)}\n");
+            Belligerent Side(int x)
+            {
+                var with = w.Members(x).Where(m => m != x).Select(CountryName).ToList();
+                return new(MarkFor(x), CountryName(x), with.Count > 0 ? $"yanında: {string.Join(", ", with)}" : "yalnız");
+            }
+            DuelRow Both(string label, Func<int, double> of, string tip)
+                => new(label, of(w.Attacker), $"%{Percent(Math.Min(1.5, of(w.Attacker)))}", of(w.Defender), $"%{Percent(Math.Min(1.5, of(w.Defender)))}", tip);
+            sb.Head($"{a} — {d}", Tip("mediation"), $"{(w.Operation ? "operasyon" : "savaş")}, {World.Day - w.Start} gündür");
+            sb.Add(new DuelBlock(Side(w.Attacker), Side(w.Defender), Points(Math.Abs(score)), 0, Math.Abs(score) < 0.1 ? "denge var" : $"{(score > 0 ? a : d)} önde", Tip("war_score"),
+                [Both("Kaybettiği toprak", x => Wars.OccupiedShare(World, x), Tip("occupation")), Both("Yorgunluk", x => Wr.Exhaustion(x), Tip("war_exhaustion"))]));
+            sb.Append($"Neden: {Esc(DemandText(w.Demand))}\n");
+            LetterBlock Paper(PeaceTerms t, string sign) => new(t.IsWhite ? "Taraflar savaştan önceki duruma döner."
+                : string.Join("\n", t.Articles.Select((x, i) => $"{i + 1}. {Cap(ArticleText(w, x, country))}.")), sign);
             if (w.Mediation is { } m)
             {
                 string Said(int side) => $"{Esc(CountryName(side))} {(m.AnswerOf(w, side) == true ? "kabul etti" : "henüz yanıt vermedi")}";
-                sb.Append($"{T("mediation", "Arabulucu")}: {(m.By == country ? "biz" : Esc(CountryName(m.By)))}, {Esc(TermsText(w, m.Terms, country))}\n{Said(w.Attacker)} · {Said(w.Defender)}\n");
+                sb.Add(Paper(m.Terms, $"Arabulucu: {(m.By == country ? "biz" : CountryName(m.By))}"));
+                sb.Append($"{Said(w.Attacker)} · {Said(w.Defender)}\n");
                 continue;
             }
             if (Mediations.Check(World, w, country, World.Day) is { } why)
@@ -44,21 +55,28 @@ public partial class Main
                 continue;
             }
             var draft = Draft(w);
-            var guesses = new[] { w.Attacker, w.Defender }.Select(side =>
+            WorthBlock Worth(int side)
             {
-                double spare = Peace.ValueFor(World, w, draft, side) - WarMind.Reservation(World, w, side, country, country);
-                string guess = spare >= 0.05 ? "kabul etmesini bekliyoruz" : spare >= -0.05 ? "kararsız kalır" : $"reddeder, {Points(-spare)} daha ister";
-                return new Effect($"{CountryName(side)}: {guess}", Points(Peace.ValueFor(World, w, draft, side)), Level(spare, -0.05, 0.05));
-            }).ToList();
+                double value = Peace.ValueFor(World, w, draft, side), least = WarMind.Reservation(World, w, side, country, country), spare = value - least;
+                string guess = spare >= 0.05 ? "Kabul etmesini bekliyoruz." : spare >= -0.05 ? "Kararsız kalır." : $"Reddeder, {(int)Math.Round(-spare * 100)} puan daha ister.";
+                return new(value, $"{CountryName(side)} için değeri {Points(value)}", Tip("peace_value"), least, $"en az {Points(least)}", Tip("peace_floor"), guess, Level(spare, -0.05, 0.05), Least: true);
+            }
             var buttons = new List<Btn>
             {
                 WarBtn($"wr:msend:{w.Id}", "Taraflara sun", Peace.Check(World, w, w.Attacker, draft), main: true),
                 WarMind.MediationTerms(World, w, country) is null ? new Btn("Bakanlığın önerisi", null, "ortak zemin yok") : WarBtn($"wr:tadvise:{w.Id}", "Bakanlığın önerisi", null),
             };
             if (!draft.IsWhite) buttons.Add(WarBtn($"wr:tclear:{w.Id}", "Masayı boşalt", null));
-            sb.Add(new Card("Önereceğimiz şartlar") { Icon = "peace", Tip = Tip("peace_value"), Body = Esc(Cap(TermsText(w, draft, country))), Effects = guesses, Buttons = buttons });
-            DescribeArticles(sb, w, draft, w.Attacker, $"{a} verir");
-            DescribeArticles(sb, w, draft, w.Defender, $"{d} verir");
+            sb.Add(Paper(draft, "Önereceğimiz şartlar"));
+            Sheet left = new(), right = new();
+            left.Add(Worth(w.Attacker));
+            right.Add(Worth(w.Defender));
+            sb.Add(new SplitBlock(left, right, HalfText, HalfText));
+            sb.Buttons(buttons);
+            Sheet from = new(), to = new();
+            DescribeArticles(from, w, draft, w.Attacker, $"{a} verir");
+            DescribeArticles(to, w, draft, w.Defender, $"{d} verir");
+            sb.Add(new SplitBlock(from, to, HalfText, HalfText));
         }
     }
 

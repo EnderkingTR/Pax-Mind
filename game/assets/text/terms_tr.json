@@ -401,6 +401,10 @@
       "title": "Barışın değeri",
       "text": "Aldığımız maddelerin puanı eksi verdiklerimizin puanı. Savaşın durumuyla aynı ölçektedir. Artıysa barıştan kazançlı çıkarız; 40 ve üstü tam zafer sayılır, onay ve ordu etkisi buna göre artar."
     },
+    "peace_floor": {
+      "title": "Razı olacağı en az değer",
+      "text": "Bu tarafın barış için isteyeceğini tahmin ettiğimiz en düşük puan. Savaşın durumuna, güç dengesine ve yorgunluğa bağlıdır; güvendiği bir arabulucunun önünde daha aza razı olur. Eksiyse barış için bir şey vermeye hazırdır. Tahminimiz yanılabilir."
+    },
     "peace_limit": {
       "title": "Kabul edecekleri üst sınır",
       "text": "Karşı tarafın vermeye razı olacağını tahmin ettiğimiz en yüksek puan. Savaşın durumuna, güç dengesine ve yorgunluklarına bağlıdır. Eksiyse barış için bizden bir şey beklerler. Savaşın başında tahminimiz yanılabilir, zamanla isabeti artar."
