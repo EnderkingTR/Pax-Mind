@@ -64,13 +64,7 @@ public sealed record ProposePeace(int War, string[] Articles, Motive Motive = Mo
     internal override CommandResult Apply(WorldState world, in CommandContext ctx)
     {
         if (world.Wars.Find(War) is not { } w) return CommandResult.Rejected("no such war");
-        var articles = new List<PeaceArticle>();
-        foreach (var key in Articles ?? [])
-        {
-            if (Peace.Parse(world, key) is not { } a) return CommandResult.Rejected("no such article");
-            articles.Add(a);
-        }
-        var t = new PeaceTerms(articles);
+        if (Peace.Read(world, Articles) is not { } t) return CommandResult.Rejected("no such article");
         if (Peace.Check(world, w, ctx.Issuer, t) is { } why) return CommandResult.Rejected(why);
         if (w.Offer is { } o && o.From != ctx.Issuer)
         {
@@ -93,6 +87,38 @@ public sealed record AnswerPeace(int War, bool Accept, Motive Motive = Motive.No
         if (Accept && Peace.Check(world, w, o.From, o.Terms) is { } why) return CommandResult.Rejected(why);
         if (Accept) Wars.MakePeace(world, w, o.Terms, ctx.Day, Motive);
         else Wars.Refuse(world, w, ctx.Issuer, ctx.Day, Motive);
+        return CommandResult.Ok;
+    }
+}
+
+/// <summary>A country outside a war puts terms to both main sides (§6.16.5), as articles (<see cref="Peace.Key"/>).</summary>
+public sealed record Mediate(int War, string[] Articles, Motive Motive = Motive.None) : Command
+{
+    public static Mediate From(WorldState world, War w, PeaceTerms t, Motive motive = Motive.None)
+        => new(w.Id, [.. t.Articles.Select(a => Peace.Key(world, w, a))], motive);
+
+    internal override CommandResult Apply(WorldState world, in CommandContext ctx)
+    {
+        if (world.Wars.Find(War) is not { } w) return CommandResult.Rejected("no such war");
+        if (Mediations.Check(world, w, ctx.Issuer, ctx.Day) is { } why) return CommandResult.Rejected(why);
+        if (Peace.Read(world, Articles) is not { } t) return CommandResult.Rejected("no such article");
+        if (Peace.Check(world, w, w.Attacker, t) is { } why2) return CommandResult.Rejected(why2);
+        Mediations.Propose(world, w, ctx.Issuer, t, ctx.Day, Motive);
+        return CommandResult.Ok;
+    }
+}
+
+/// <summary>A main side answers a mediator's terms; the war ends when both have said yes.</summary>
+public sealed record AnswerMediation(int War, bool Accept, Motive Motive = Motive.None) : Command
+{
+    internal override CommandResult Apply(WorldState world, in CommandContext ctx)
+    {
+        if (world.Wars.Find(War) is not { } w || w.Mediation is not { } m) return CommandResult.Rejected("no mediation");
+        if (!w.IsMain(ctx.Issuer)) return CommandResult.Rejected("not yours to answer");
+        if (m.AnswerOf(w, ctx.Issuer) is not null) return CommandResult.Rejected("answered already");
+        // the map may have moved since
+        if (Accept && Peace.Check(world, w, w.Attacker, m.Terms) is { } why) return CommandResult.Rejected(why);
+        Mediations.Answer(world, w, ctx.Issuer, Accept, ctx.Day, Motive);
         return CommandResult.Ok;
     }
 }

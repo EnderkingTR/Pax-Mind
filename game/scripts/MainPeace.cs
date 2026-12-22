@@ -34,6 +34,7 @@ public partial class Main
         var s = Wars.Settings(World)!;
         return a.Kind switch
         {
+            ArticleKind.Goal when !w.Involves(me) => a.Giver == w.Defender ? $"{giver} talebi kabul eder ({DemandText(w.Demand)})" : $"{giver} talebinden vazgeçer ({DemandText(w.Demand)})",
             ArticleKind.Goal => a.Giver == w.Defender
                 ? $"{(ours ? "talepleri" : "talebimiz")} kabul edilir ({DemandText(w.Demand)})"
                 : ours ? $"talebimizden vazgeçeriz ({DemandText(w.Demand)})" : $"{giver} talebinden vazgeçer ({DemandText(w.Demand)})",
@@ -84,6 +85,9 @@ public partial class Main
         else if (w.Offer is { } mine)
             sb.Append($"  [color=#{faint}]teklifimiz masada, {left} gün içinde yanıt verirler: {Esc(TermsText(w, mine.Terms, country))}[/color]\n");
 
+        DescribeMediator(sb, w, country);
+        sb.Append('\n');
+
         var draft = Draft(w);
         sb.Append($"  {T("peace", "Masadaki teklif")}: {Esc(TermsText(w, draft, country))}\n");
         double value = Peace.ValueFor(World, w, draft, country), most = -WarMind.Reservation(World, w, enemy, country);
@@ -114,7 +118,7 @@ public partial class Main
         Line("savaşın konusu", options.Where(a => a.Kind == ArticleKind.Goal).Select(a => Item(a, a.Giver == w.Defender ? DemandText(w.Demand) : "talepten vazgeçilmesi")));
         var land = options.Where(a => a.Kind == ArticleKind.Cede).ToList();
         if (land.Count > 0) Line("il", land.Select(a => Item(a, ProvinceName(a.Value))));
-        else if (giver != _player)
+        else if (giver != _player && w.Involves(_player))
             sb.Append($"  il\n    [color=#{faint}]{(w.Operation ? "operasyonda toprak alınmaz" : "istemek için talep ettiğimiz bir ili (başkent hariç) elimizde tutmalıyız")}[/color]\n");
         double step = Wars.Settings(World)!.ReparationStep;
         sb.Append("  yıllık tazminat, GSYH payı\n    ").Append(string.Join(" · ", options.Where(a => a.Kind == ArticleKind.Pay).Select(a => Item(a, $"%{Dec(a.Value * step)}")))).Append('\n');
@@ -127,11 +131,16 @@ public partial class Main
     {
         var p = meta.Split(':', 4);
         if (p.Length < 3 || p[1] is not ("t" or "tclear" or "tadvise" or "tcopy")) return false;
-        if (Wr.Find(int.Parse(p[2], CultureInfo.InvariantCulture)) is not { } w || !w.IsMain(_player)) return true;
+        if (Wr.Find(int.Parse(p[2], CultureInfo.InvariantCulture)) is not { } w) return true;
         if (p[1] == "tclear") _drafts.Remove(w.Id);
         else if (p[1] == "tcopy") { if (w.Offer is { } o) SetDraft(w, o.Terms); }
         else if (p[1] == "tadvise")
         {
+            if (!w.Involves(_player))
+            {
+                SetDraft(w, WarMind.MediationTerms(World, w, _player) ?? PeaceTerms.White);
+                return true;
+            }
             // what the other side is thought to grant, whether or not fighting on looks better
             double most = -WarMind.Reservation(World, w, w.Enemy(_player), _player);
             SetDraft(w, Peace.Within(World, w, _player, most - 0.05) ?? PeaceTerms.White);

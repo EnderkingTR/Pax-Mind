@@ -69,6 +69,14 @@ public sealed class FuzzPlayer(float chance = 0.5f, bool moveUnits = true) : ICo
         if (roll < 62)
         {
             foreach (var (w, _) in world.Wars.CallsTo(me)) { output.Add(new AnswerCall(w.Id, rng.Chance(0.5f))); return; }
+            foreach (var w in world.Wars.All)
+            {
+                if (w.IsMain(me) && w.Mediation is not null) { output.Add(new AnswerMediation(w.Id, rng.Chance(0.7f))); return; }
+                if (w.Involves(me) || rng.Chance(0.5f)) continue;
+                var options = Peace.Options(world, w, w.Attacker).Concat(Peace.Options(world, w, w.Defender)).ToList();
+                output.Add(Mediate.From(world, w, new([options[rng.Next(options.Count)]])));
+                return;
+            }
         }
         if (roll < 72)
         {

@@ -1,4 +1,5 @@
 using PaxMind.Core.Commands;
+using PaxMind.Core.Conflict;
 using PaxMind.Core.Diplomacy;
 using PaxMind.Core.Information;
 using PaxMind.Core.Systems;
@@ -61,6 +62,9 @@ public sealed class PowerBrain : ICountryBrain
         // a side of a war calls it in (§6.16)
         foreach (var (war, call) in world.Wars.CallsTo(me).ToList())
             commands.Add(new AnswerCall(war.Id, WarMind.PowerJoins(world, me, war, call.Side), Motive.Standing));
+
+        // a war it wants ended: it puts terms to both sides (§6.16.5)
+        if (Wars.Settings(world) is not null && WarMind.Mediate(world, me) is { } mediate) commands.Add(mediate);
 
         // the countries it cares about, the most important first
         var cared = power.Interests.Where(kv => def.IsActor(kv.Key)).OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key).ToList();

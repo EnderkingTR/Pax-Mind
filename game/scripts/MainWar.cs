@@ -145,6 +145,7 @@ public partial class Main
             sb.Append($"{(w.Operation ? T("military_operation", "Askerî operasyon") : T("war", "Savaş"))}: {Esc(CountryName(w.Attacker))} — {Esc(CountryName(w.Defender))}, {World.Day - w.Start} gündür");
             if (!w.IsMain(country)) sb.Append($" ({Esc(CountryName(side))} yanında)");
             sb.Append($" · işgalde %{Percent(Wars.OccupiedShare(World, country))}\n");
+            if (_player >= 0 && !w.Involves(_player)) sb.Append($"  [color=#{InkFaint.ToHtml(false)}]aracı olmak için: Diplomasi menüsü, Arabuluculuk[/color]\n");
         }
         sb.Append($"{T("war_exhaustion", "Savaş yorgunluğu")}\u00A0%{Percent(Math.Min(1.5, Wr.Exhaustion(country)))}\n");
     }
@@ -229,6 +230,8 @@ public partial class Main
             "posture" => new SetPosture(Int(2), p[3], (Posture)Int(4), Int(5)),
             "tsend" when Wr.Find(Int(2)) is { } w => ProposePeace.From(World, w, Draft(w)),
             "answer" => new AnswerPeace(Int(2), p[3] == "1"),
+            "msend" when Wr.Find(Int(2)) is { } w => Mediate.From(World, w, Draft(w)),
+            "manswer" => new AnswerMediation(Int(2), p[3] == "1"),
             "call" => new AnswerCall(Int(2), p[3] == "1"),
             "leave" => new LeaveWar(Int(2)),
             _ => null,
@@ -279,6 +282,9 @@ public partial class Main
             EventKind.ProvinceTaken => $"{Province(s[0])} ilini {Name(rest)} kuvvetlerinden aldı",
             EventKind.ProvinceCeded => $"barışla {Province(s[0])} ilini {Name(rest)} hükümetinden devraldı",
             EventKind.PeaceOffered => $"{Name(s[0])} hükümetine barış önerdi: {Terms(rest)}",
+            EventKind.MediationOffered => $"{Name(s[0])} ile {Name(rest.Split(':')[0])} arasında aracı oldu: {Terms(rest[(rest.IndexOf(':') + 1)..])}",
+            EventKind.MediationRefused => $"arabulucu {Name(s[0])} hükümetinin şartlarını reddetti",
+            EventKind.MediationSucceeded => $"{Name(s[0])} ile {Name(rest)} arasında barış sağladı",
             EventKind.PeaceRefused => $"{Name(s[0])} hükümetinin barış önerisini reddetti",
             _ => $"{Name(s[0])} ile barış imzalandı: {Terms(rest)}",
         };

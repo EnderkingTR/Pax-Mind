@@ -745,7 +745,7 @@ Savaş laboratuvarıyla (`--warlab`, 30 savaş, AI iki tarafta, 365 gün) yapıl
 
 **Sonraki iki oturum:**
 - Barış masası: yapıldı (§6.16.4).
-- Arabuluculuk: ilişkisi ve çıkarı olan üçüncü ülkeler barış önerir; oyuncu da arabulucu olabilir.
+- Arabuluculuk: yapıldı (§6.16.5).
 
 ### 6.16.2 Savaş yetkisi ve askerî operasyon (ilk sürümü uygulandı, 2026-12-21; sayılar ve anayasa özetleri taslak)
 
@@ -919,7 +919,26 @@ Hazır barış paketlerinin yerini tek tek seçilen maddeler aldı. Kurallar `Co
 
 **Ölçüm** (karadan ve denizden 30'ar AI savaşı): 60 savaşın hepsi bir yıl içinde bitti (önce denizden komşuların 30 savaşından 18'i bitmiyordu), 58'inde kazanan var. Süre ortanca 75 ve 73 gün; güçsüz taraf 42-50 günde razı oluyor, dengeli savaşlar 100-160 gün sürüyor.
 
-**Bilinen eksikler:** Müttefikler masada yer almıyor ve kendileri için bir şey isteyemiyor. Üçüncü ülkelerin arabuluculuğu yok. Bu ölçümlerde hiçbir AI savaşı il devriyle bitmedi; devir testlerde ve oyuncunun masasında çalışıyor. Çoğu savaşta talep edilen il yok, bu yüzden beklenen bir sonuç olabilir, ama izlenmeli.
+**Bilinen eksikler:** Müttefikler masada yer almıyor ve kendileri için bir şey isteyemiyor. Üçüncü ülkelerin arabuluculuğu §6.16.5'te eklendi. Bu ölçümlerde hiçbir AI savaşı il devriyle bitmedi; devir testlerde ve oyuncunun masasında çalışıyor. Çoğu savaşta talep edilen il yok, bu yüzden beklenen bir sonuç olabilir, ama izlenmeli.
+
+### 6.16.5 Arabuluculuk (ilk sürümü uygulandı, 2026-12-22; sayılar taslak)
+
+Savaşın dışındaki bir ülke iki tarafa birden barış şartı sunar. Kurallar `Conflict/Mediations.cs`, AI `Ai/WarMind.cs`, ekran `game/scripts/MainMediation.cs` dosyasında; sayılar `crisis_2027.toml` `[war]`, `mediate_*`. Oyuncu, AI liderler ve büyük güçler aynı kurallara uyar.
+
+**Kurallar:**
+- Savaşın 60. gününden sonra denenir. İki tarafın da arabulucuya bakışı en az −0,3, güveni en az %30 olmalı. Arabulucu taraflardan biriyle savaşta olamaz.
+- Aynı anda bir arabulucu olur. Aynı ülke aynı savaşta üç ayda bir deneyebilir.
+- Şartlar barış masasının maddeleridir (§6.16.4). İki taraf da kabul ederse barış imzalanır; biri reddederse ya da 30 gün geçerse öneri düşer.
+- **Neden işe yarar:** güvenilen bir arabulucunun önünde lider yüzünü kaybetmeden geri adım atar. Savaşın başındaki direnç güven oranında azalır, arabulucunun gücü de bir miktar indirir.
+- Barış olursa iki taraf da arabulucuya daha olumlu bakar ve güvenir, arabulucunun lideri evinde +2 onay kazanır. Reddeden tarafa arabulucunun bakışı biraz bozulur.
+
+**AI kime aracılık eder (ilişki ve çıkar):** taraflara verdiği önem, komşuluk, kendi ağırlığı ve kaybeden dostunu kurtarma isteği toplanır. Kazananı çok daha seven ülke savaşın sürmesini yeğler. Şartları iki tarafın razı olacağını sandığı aralıktan seçer, sevdiği tarafa biraz yakın.
+
+**Arayüz:** Diplomasi menüsünde, başkalarının savaşı varken "Arabuluculuk" sekmesi: maddeler ve her tarafın beklenen yanıtı. Savaşan oyuncuya öneri gündem penceresiyle ve Barış masası sekmesinde gelir; karşı tarafın yanıt verip vermediği görünür.
+
+**Ölçüm** (karadan ve denizden 30'ar AI savaşı, oyundaki diğer savaşlarla birlikte): 54 öneriden 49'u barış getirdi. Denenen 60 savaşın 25'ine arabulucu girdi; Körfez'de ABD, Çin ve Rusya, Balkanlar'da ABD, AB ve komşular, Doğu Akdeniz'de Mısır. Savaş süresi ortanca 83 (kara) ve 73 gün (deniz). Eşik ilk denemede düşüktü: neredeyse her savaşa 31. günde biri giriyordu.
+
+**Bilinen eksikler:** Önerilerin %90'ı kabul görüyor, çünkü arabulucu iki tarafı oldukça iyi okuyor; oyuncu denemelerinde kolay gelirse yanılma payı artırılmalı. Arabulucu baskı uygulayamıyor (yaptırım tehdidi, yardım vaadi).
 
 ## 7. Bilgi Savaşı ve Dış Müdahale (ilk sürümü uygulandı, 2026-12-19; sayılar taslak)
 
@@ -1646,3 +1665,4 @@ Metinler `game/assets/text/guide_tr.json` dosyasında. Kod yalnızca bir adımı
   Talep gönderme isteği barış masası oturumuna kaldı. Adalara çıkartma için deniz geçişleri öneriliyor ve kullanıcının kararını bekliyor.
 - **2026-12-22:** Deniz geçişleri ve çıkarma eklendi (§6.16.3): boğazlar ve yakın adalar için elle yazılmış 21 geçiş. Tarama eski bir hata da buldu: iki savaş aynı ili üst üste alınca, ikinci barış ili savaşı çoktan bitmiş eski işgalciye geri veriyordu. Artık son barış ili asıl sahibine verir.
 - **2026-12-22:** Barış masası eklendi (§6.16.4): şartlar madde madde ve iki yönlü, ek talepler, karşı teklif, barıştan sonra üç yıl savaş yasağı. AI savaştan elde edebileceğinden fazlasını beklemiyor; yeni başlayan savaşta bir süre direniyor.
+- **2026-12-22:** Arabuluculuk eklendi (§6.16.5); üç oturumluk savaş planı bitti. Sırada bina sistemi ve savaş sanayii var.

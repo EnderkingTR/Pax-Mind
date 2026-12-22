@@ -235,6 +235,18 @@ public static class Peace
         };
     }
 
+    /// <summary>A whole peace from its keys, or null if one makes no sense.</summary>
+    public static PeaceTerms? Read(WorldState world, IReadOnlyList<string>? keys)
+    {
+        var list = new List<PeaceArticle>();
+        foreach (var key in keys ?? [])
+        {
+            if (Parse(world, key) is not { } a) return null;
+            list.Add(a);
+        }
+        return new(list);
+    }
+
     /// <summary>"white" or "WINNER:goal:provinces:reparations:demands", for news; "-" where no one comes out ahead.</summary>
     public static string TermsKey(WorldState world, War w, PeaceTerms t)
     {

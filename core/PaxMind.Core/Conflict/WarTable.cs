@@ -39,6 +39,9 @@ public sealed record War(int Id, int Attacker, int Defender, Demand Demand, int 
     /// <summary>A military operation, not a declared war (§6.16.2): no partners are called and no land changes owner in the peace.</summary>
     public bool Operation { get; init; }
 
+    /// <summary>What a third country has put to both sides, if anything (§6.16.5).</summary>
+    public Mediation? Mediation { get; init; }
+
     /// <summary>The main country of the side <paramref name="country"/> fights on, or -1.</summary>
     public int SideOf(int country) => SideA.Contains(country) ? Attacker : SideB.Contains(country) ? Defender : -1;
 
@@ -81,6 +84,7 @@ public sealed class WarTable
     private readonly SortedDictionary<int, double> _siege = [];
     private readonly List<WarMotion> _motions = [];
     private readonly SortedDictionary<(int, int), int> _truce = [];
+    private readonly SortedDictionary<(int War, int By), int> _mediated = [];
     private int _nextMotion = 1;
     private int _nextId = 1;
     private int _nextTaken; // orders the takings of all wars
@@ -157,6 +161,11 @@ public sealed class WarTable
     /// <summary>The day until which a peace keeps the two from going to war with each other, or 0.</summary>
     public int TruceUntil(int a, int b) => _truce.GetValueOrDefault((Math.Min(a, b), Math.Max(a, b)));
 
+    /// <summary>The day the country last put terms to the sides of this war, or null.</summary>
+    public int? LastMediation(int war, int by) => _mediated.TryGetValue((war, by), out int day) ? day : null;
+
+    internal void MarkMediation(int war, int by, int day) => _mediated[(war, by)] = day;
+
     internal void SetTruce(int a, int b, int until) => _truce[(Math.Min(a, b), Math.Max(a, b))] = until;
 
     // ---- changing ---------------------------------------------------------------------------
@@ -177,6 +186,7 @@ public sealed class WarTable
         _wars.RemoveAll(x => x.Id == w.Id);
         _fronts.Remove(w.Id);
         _taken.Remove(w.Id);
+        foreach (var k in _mediated.Keys.Where(k => k.War == w.Id).ToList()) _mediated.Remove(k);
         foreach (var k in _orders.Keys.Where(k => k.War == w.Id).ToList()) _orders.Remove(k);
     }
 
@@ -242,11 +252,21 @@ public sealed class WarTable
 
     internal void PruneReparations(int day) => _reparations.RemoveAll(r => day > r.Until);
 
+    private static void HashTerms(ref StateHasher h, PeaceTerms t)
+    {
+        foreach (var a in t.Articles)
+        {
+            h.Add(a.Giver); h.Add((int)a.Kind); h.Add(a.Value);
+            if (a.Demand is { } d) { h.Add((int)d.Kind); h.Add(d.Policy); h.Add(d.Level); h.Add(d.Third); h.Add(d.Claim); }
+        }
+    }
+
     internal void HashInto(ref StateHasher h)
     {
         h.Add(_nextId);
         foreach (var (p, v) in _siege) { h.Add(p); h.Add(v); }
         h.Add(_nextMotion);
+        foreach (var ((war, by), on) in _mediated) { h.Add(war); h.Add(by); h.Add(on); }
         foreach (var ((a, b), until) in _truce) { h.Add(a); h.Add(b); h.Add(until); }
         foreach (var m in _motions)
         {
@@ -263,11 +283,12 @@ public sealed class WarTable
             if (w.Offer is { } o)
             {
                 h.Add(o.From); h.Add(o.Day);
-                foreach (var a in o.Terms.Articles)
-                {
-                    h.Add(a.Giver); h.Add((int)a.Kind); h.Add(a.Value);
-                    if (a.Demand is { } d) { h.Add((int)d.Kind); h.Add(d.Policy); h.Add(d.Level); h.Add(d.Third); h.Add(d.Claim); }
-                }
+                HashTerms(ref h, o.Terms);
+            }
+            if (w.Mediation is { } m)
+            {
+                h.Add(m.By); h.Add(m.Day); h.Add(m.Attacker == true ? 1 : 0); h.Add(m.Defender == true ? 1 : 0);
+                HashTerms(ref h, m.Terms);
             }
             foreach (var c in w.Calls) { h.Add(c.Country); h.Add(c.Side); h.Add(c.Day); }
             foreach (var f in Fronts(w.Id))

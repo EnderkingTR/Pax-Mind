@@ -627,6 +627,7 @@ public static class Wars
         var next = side == w.Attacker
             ? w with { SideA = [.. w.SideA, country], Calls = calls }
             : w with { SideB = [.. w.SideB, country], Calls = calls };
+        if (next.Mediation?.By == country) next = next with { Mediation = null }; // no longer a third party
         world.Wars.Replace(next);
         var plan = new ForeignPlan();
         string src = $"war:{w.Id}:joined:{country}";

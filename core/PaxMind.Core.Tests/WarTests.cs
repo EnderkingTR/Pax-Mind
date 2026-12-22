@@ -448,4 +448,77 @@ public class WarTests
         Assert.True(Peace.ValueFor(w, war, give, srb) <= -0.3);
         Assert.Null(Peace.Within(w, war, srb, -50));
     }
+
+    [Fact]
+    public void A_mediator_brings_peace_only_if_both_sides_say_yes()
+    {
+        var (sim, war) = KosovoWar();
+        var w = sim.World;
+        int srb = C("SRB"), kos = C("KOS");
+        Assert.Equal("the war is too young", Mediations.Check(w, war, C("GRC"), w.Day));
+        Run(sim, Wars.Settings(w)!.MediateStart);
+        war = w.Wars.Find(war.Id)!;
+        Assert.Equal("a side cannot mediate", Mediations.Check(w, war, srb, w.Day));
+        var able = w.Diplomacy.Definition.Actors.Where(c => Mediations.Check(w, war, c, w.Day) is null).ToList();
+        Assert.True(able.Count >= 2);
+        int first = able[0], next = able[1];
+
+        sim.Commands.Submit(first, new Mediate(war.Id, []));
+        Run(sim, 1);
+        Assert.Equal(first, w.Wars.Find(war.Id)!.Mediation!.By);
+        Assert.Equal("someone is mediating already", Mediations.Check(w, w.Wars.Find(war.Id)!, next, w.Day));
+        sim.Commands.Submit(srb, new AnswerMediation(war.Id, true));
+        Run(sim, 1);
+        Assert.Single(w.Wars.All); // one yes is not enough
+        sim.Commands.Submit(kos, new AnswerMediation(war.Id, false));
+        Run(sim, 1);
+        Assert.Null(Assert.Single(w.Wars.All).Mediation);
+        Assert.Equal("mediated too recently", Mediations.Check(w, w.Wars.Find(war.Id)!, first, w.Day));
+
+        double trust = w.Diplomacy.Trust(srb, next), opinion = w.Diplomacy.Opinion(kos, next);
+        sim.Commands.Submit(next, new Mediate(war.Id, ["KOS:pay:1"]));
+        Run(sim, 1);
+        sim.Commands.Submit(srb, new AnswerMediation(war.Id, true));
+        sim.Commands.Submit(kos, new AnswerMediation(war.Id, true));
+        Run(sim, 1);
+        Assert.Empty(w.Wars.All);
+        Assert.True(Wars.CostOf(w, kos) > 0);
+        Assert.True(w.Diplomacy.Trust(srb, next) > trust && w.Diplomacy.Opinion(kos, next) > opinion);
+        Assert.Contains(w.Events.All, e => e.Kind == EventKind.MediationSucceeded && e.Country == next);
+    }
+
+    [Fact]
+    public void A_trusted_mediator_makes_both_sides_settle_for_less_and_finds_terms_they_take()
+    {
+        var (sim, war) = KosovoWar();
+        var w = sim.World;
+        Run(sim, Wars.Settings(w)!.MediateStart + 15);
+        war = w.Wars.Find(war.Id)!;
+        int found = 0;
+        foreach (int by in w.Diplomacy.Definition.Actors.Where(c => Mediations.Check(w, war, c, w.Day) is null))
+        {
+            foreach (int side in new[] { war.Attacker, war.Defender })
+                Assert.True(Ai.WarMind.Reservation(w, war, side, by, by) < Ai.WarMind.Reservation(w, war, side, by));
+            if (Ai.WarMind.MediationTerms(w, war, by) is not { } t) continue;
+            found++;
+            Assert.Null(Peace.Check(w, war, war.Attacker, t));
+            foreach (int side in new[] { war.Attacker, war.Defender })
+                Assert.True(Peace.ValueFor(w, war, t, side) >= Ai.WarMind.Reservation(w, war, side, by, by) - 1e-9);
+        }
+        Assert.True(found > 0);
+    }
+
+    [Fact]
+    public void Mediation_left_unanswered_lapses()
+    {
+        var (sim, war) = KosovoWar();
+        var w = sim.World;
+        Run(sim, Wars.Settings(w)!.MediateStart);
+        int by = w.Diplomacy.Definition.Actors.First(c => Mediations.Check(w, w.Wars.Find(war.Id)!, c, w.Day) is null);
+        sim.Commands.Submit(by, new Mediate(war.Id, []));
+        Run(sim, 1);
+        Assert.NotNull(w.Wars.Find(war.Id)!.Mediation);
+        Run(sim, Wars.Settings(w)!.OfferDays + 1);
+        Assert.Null(w.Wars.Find(war.Id)!.Mediation);
+    }
 }

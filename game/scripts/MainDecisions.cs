@@ -251,6 +251,15 @@ public partial class Main
                         [Peace.Check(World, w, o.From, o.Terms) is { } no ? new("Kabul et", null, WarReject(no)) : new("Kabul et", Run($"wr:answer:{w.Id}:1")),
                          new("Reddet", Run($"wr:answer:{w.Id}:0")), new("Karşı teklif hazırla", () => { SetDraft(w, o.Terms); Open("baris")(); }, Nav: true)]));
                 }
+            foreach (var w in World.Wars.Of(me))
+                if (w.IsMain(me) && w.Mediation is { } m && m.AnswerOf(w, me) is null)
+                {
+                    int left = ws.OfferDays - (World.Day - m.Day), enemy = w.Enemy(me);
+                    list.Add(new AgendaItem($"mediation:{w.Id}:{m.By}:{m.Day}", $"{CountryName(m.By)} arabuluculuk öneriyor",
+                        $"{CountryName(enemy)} ile savaş için şartlar: {Esc(TermsText(w, m.Terms, me))}.\n{T("peace_value", "Bize değeri")} {Points(Peace.ValueFor(World, w, m.Terms, me))}. {CountryName(enemy)} {(m.AnswerOf(w, enemy) == true ? "kabul etti" : "henüz yanıt vermedi")}.\n[color=#{faint}]İki taraf da kabul ederse barış olur. {left} gün içinde yanıt verilmezse öneri düşer.[/color]",
+                        [Peace.Check(World, w, me, m.Terms) is { } no ? new("Kabul et", null, WarReject(no)) : new("Kabul et", Run($"wr:manswer:{w.Id}:1")),
+                         new("Reddet", Run($"wr:manswer:{w.Id}:0")), new("Barış masasına bak", Open("baris"), Nav: true)]));
+                }
             foreach (var (w, call) in World.Wars.CallsTo(me))
             {
                 int left = ws.CallDays - (World.Day - call.Day);
@@ -308,6 +317,9 @@ public partial class Main
                 EventKind.TreatyBroken when aboutUs => $"{CountryName(e.Country)} anlaşmadan çekildi",
                 EventKind.SanctionImposed when aboutUs => $"{CountryName(e.Country)} yaptırım uyguladı",
                 EventKind.OperationExposed when e.Country == me || aboutUs => "Gizli operasyon ifşa oldu",
+                EventKind.MediationRefused when s[0] == tag => $"{CountryName(e.Country)} arabuluculuğumuzu reddetti",
+                EventKind.MediationRefused when aboutUs => $"{CountryName(e.Country)} arabulucunun şartlarını reddetti",
+                EventKind.MediationSucceeded when e.Country == me => "Arabuluculuğumuz barış getirdi",
                 EventKind.PeaceSigned when e.Country == me || aboutUs => "Barış imzalandı",
                 _ => null,
             };

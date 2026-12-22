@@ -389,6 +389,10 @@
       "title": "Barış",
       "text": "Ana taraflar şartları madde madde pazarlık eder: savaşın konusu, işgal ve talep edilen iller (başkent hariç), beş yıl tazminat ve en çok üç ek talep. İki taraf da madde verebilir. Öbür taraf bir ay içinde kabul eder, reddeder ya da karşı teklif verir. Hiç madde yoksa beyaz barıştır. İlin halkı ve ekonomisi yeni sahibine geçer, savaşın aldığı diğer iller eski hâline döner. Barıştan sonra iki taraf üç yıl birbirine savaş açamaz."
     },
+    "mediation": {
+      "title": "Arabuluculuk",
+      "text": "Savaşın dışındaki bir ülke iki tarafa birden barış şartı sunar. Bir taraf reddederse öneri düşer. Taraflar güvendikleri ve güçlü bir arabulucunun önünde daha kolay geri adım atar. Barış olursa ikisi de arabulucuya daha olumlu bakar ve daha çok güvenir, arabulucunun halkı da lideri biraz destekler. Aynı savaşta yeniden denemek için üç ay beklemek gerekir."
+    },
     "peace_value": {
       "title": "Barışın değeri",
       "text": "Aldığımız maddelerin puanı eksi verdiklerimizin puanı. Savaşın durumuyla aynı ölçektedir. Artıysa barıştan kazançlı çıkarız; 40 ve üstü tam zafer sayılır, onay ve ordu etkisi buna göre artar."

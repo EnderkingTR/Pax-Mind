@@ -48,15 +48,17 @@ public static class WarMind
     /// The least a main side takes to stop fighting, in the units of <see cref="Wars.Score"/>:
     /// what it holds now, plus what it expects the fighting to bring, less what the war costs it
     /// at home. A bold leader expects more; a worn-out country takes almost anything. No one
-    /// holds out for more than the war could bring it.
+    /// holds out for more than the war could bring it. Before a mediator (<paramref name="mediator"/>,
+    /// or -1) it trusts, a leader need not hold out for its face and comes down further (§6.16.5).
     /// </summary>
-    public static double Reservation(WorldState world, War w, int side, int me)
+    public static double Reservation(WorldState world, War w, int side, int me, int mediator = -1)
     {
         var leader = world.Politics.LeaderOf(side);
         double risk = leader?.Traits.Risk ?? 0.5;
         double e = world.Wars.Exhaustion(side);
         double r = Wars.Score(world, w, side) + (Odds(world, w, side, me) - 0.5) * 0.8 * (0.5 + risk) - 0.6 * e - 0.05
-            + Stubborn * (0.5 + risk) * Math.Max(0, 1 - (world.Day - w.Start) / 7.0 / LearnWeeks);
+            + Stubborn * (0.5 + risk) * Math.Max(0, 1 - (world.Day - w.Start) / 7.0 / LearnWeeks) * (mediator < 0 ? 1 : 1 - world.Diplomacy.Trust(side, mediator));
+        if (mediator >= 0) r -= Mediations.Pull(world, side, mediator);
         if (e > 1.2) r -= 1; // the country cannot go on
         return r > 0.3 ? Math.Min(r, 0.95 * Peace.Potential(world, w, side)) : r;
     }
@@ -114,6 +116,14 @@ public static class WarMind
                 continue;
             }
             int side = me;
+            if (w.Mediation is { } med)
+            {
+                if (med.AnswerOf(w, me) == true) continue; // gave its word; waits for the other side
+                bool take = Peace.Check(world, w, me, med.Terms) is null
+                    && Peace.ValueFor(world, w, med.Terms, me) >= Reservation(world, w, me, me, med.By) - threshold;
+                output.Add(new AnswerMediation(w.Id, take, Motive.Pressure));
+                if (take) continue;
+            }
             if (w.Offer is { } o && o.From != me)
             {
                 bool yes = Peace.Check(world, w, o.From, o.Terms) is null
@@ -127,6 +137,59 @@ public static class WarMind
         }
         foreach (var (w, call) in wars.CallsTo(me).ToList())
             output.Add(new AnswerCall(w.Id, JoinValue(world, w, me, call.Side) > threshold, Motive.Standing));
+        if (Mediate(world, me) is { } mediate) output.Add(mediate);
+    }
+
+    /// <summary>
+    /// How much a country wants to see this war end by its own hand (§6.16.5): it cares for the two
+    /// sides, a neighbour's war is at its door, a friend is losing. One that likes the winner far
+    /// better would rather let the war run, and a country of little weight leaves it to others.
+    /// </summary>
+    public static double MediationWish(WorldState world, War w, int me)
+    {
+        var dip = world.Diplomacy;
+        double v = 0.5 * (dip.Definition.Interest(me, w.Attacker) + dip.Definition.Interest(me, w.Defender)) + 0.3 * dip.Definition.Strength(me);
+        if (Wars.Touch(world, [me], [w.Attacker]) || Wars.Touch(world, [me], [w.Defender])) v += 0.15;
+        double score = Wars.Score(world, w, w.Attacker);
+        int winning = score >= 0 ? w.Attacker : w.Defender;
+        v += 0.6 * Math.Abs(score) * (dip.Opinion(me, w.Enemy(winning)) - dip.Opinion(me, winning));
+        return v;
+    }
+
+    /// <summary>The least <see cref="MediationWish"/> at which a leader steps in.</summary>
+    public const double MediateAbove = 0.6;
+
+    /// <summary>The country's one offer to mediate this month, in the war it most wants ended, or null.</summary>
+    public static Mediate? Mediate(WorldState world, int me)
+    {
+        War? pick = null;
+        double most = MediateAbove;
+        foreach (var w in world.Wars.All)
+        {
+            if (Mediations.Check(world, w, me, world.Day) is not null) continue;
+            double wish = MediationWish(world, w, me);
+            if (wish > most) (pick, most) = (w, wish);
+        }
+        return pick is not null && MediationTerms(world, pick, me) is { } t ? Commands.Mediate.From(world, pick, t, Motive.Standing) : null;
+    }
+
+    /// <summary>
+    /// Terms both sides would take from this mediator, as it reads them: between the least each
+    /// settles for, nearer to the wish of the side it likes better. Null while there is no such ground.
+    /// </summary>
+    public static PeaceTerms? MediationTerms(WorldState world, War w, int me)
+    {
+        double low = Reservation(world, w, w.Attacker, me, me), high = -Reservation(world, w, w.Defender, me, me);
+        if (low > high) return null;
+        var dip = world.Diplomacy;
+        double lean = Math.Clamp(0.5 + 0.25 * (dip.Opinion(me, w.Attacker) - dip.Opinion(me, w.Defender)), 0.2, 0.8);
+        foreach (double at in new[] { low + lean * (high - low), high })
+        {
+            if (Peace.Within(world, w, w.Attacker, at) is not { } t || Peace.Check(world, w, w.Attacker, t) is not null) continue;
+            double v = Peace.ValueFor(world, w, t, w.Attacker);
+            if (v >= low && v <= high) return t;
+        }
+        return null;
     }
 
     /// <summary>

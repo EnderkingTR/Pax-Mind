@@ -98,6 +98,8 @@ public sealed class Audit
         foreach (var m in w.Wars.Motions)
             if (day > m.Due + 2) Report("motion-overdue", $"{m.Id}", day, $"{Tag(m.Country)} against {Tag(m.Target)}, due day {m.Due}");
         foreach (var war in w.Wars.All)
+            if (war.Mediation is { } md && (war.Involves(md.By) || day - md.Day > 40)) Report("mediation-stale", $"{war.Id}", day, $"{Tag(md.By)} between {Tag(war.Attacker)} and {Tag(war.Defender)} since day {md.Day}");
+        foreach (var war in w.Wars.All)
             if (day - war.Start > 3 * 365) Report("war-endless", $"{war.Id}", day, $"{Tag(war.Attacker)} vs {Tag(war.Defender)} since day {war.Start}");
 
         for (int c = 0; c < map.CountryCount; c++)

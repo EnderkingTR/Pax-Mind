@@ -130,7 +130,7 @@ static class Testing
             warsStarted += (int)(w.Events.TotalOf(EventKind.WarDeclared) + w.Events.TotalOf(EventKind.OperationStarted));
             all.AddRange(audit.Findings.Select(f => (f, $"--fuzz {tags} --seed {seed} --days {f.Day + 1}")));
             if (trace)
-                foreach (var e in w.Events.All.Where(e => e.Kind is >= EventKind.WarDeclared and <= EventKind.PeaceSigned || e.Kind == EventKind.UnitDestroyed))
+                foreach (var e in w.Events.All.Where(e => e.Kind is >= EventKind.WarDeclared and <= EventKind.MediationSucceeded || e.Kind == EventKind.UnitDestroyed))
                     Console.WriteLine($"  {map.StartDate.AddDays(e.Day):yyyy-MM-dd} {map.Countries[e.Country].Tag} {e.Kind} {e.Subject}");
         }
         // what the careless player was refused, and why: a common odd reason is worth a look
@@ -170,6 +170,7 @@ static class Testing
                 }
         }
         int started = 0; // with the wars the AI leaders start on their own
+        int offered = 0, mediated = 0;
         int wars = 0, taken = 0, ceded = 0, white = 0, won = 0;
         for (ulong seed = firstSeed; seed < firstSeed + (ulong)seeds; seed++)
         {
@@ -194,6 +195,9 @@ static class Testing
             var w = sim.World;
             wars++;
             started += (int)(w.Events.TotalOf(EventKind.WarDeclared) + w.Events.TotalOf(EventKind.OperationStarted));
+            offered += (int)w.Events.TotalOf(EventKind.MediationOffered);
+            mediated += (int)w.Events.TotalOf(EventKind.MediationSucceeded);
+            string by = string.Join(",", w.Events.All.Where(e => e.Kind == EventKind.MediationOffered && e.Subject.StartsWith(map.Countries[a].Tag + ":" + map.Countries[b].Tag)).Select(e => map.Countries[e.Country].Tag + "@" + e.Day));
             int t = w.Events.All.Count(e => e.Kind == EventKind.ProvinceTaken && (e.Country == a || e.Country == b));
             int c2 = w.Events.All.Count(e => e.Kind == EventKind.ProvinceCeded && (e.Country == a || e.Country == b));
             taken += t;
@@ -204,9 +208,10 @@ static class Testing
             if (peace is not null && peace.Subject.EndsWith(":white")) white++;
             else if (peace is not null) won++;
             Console.WriteLine($"seed {seed}: {map.Countries[a].Tag} > {map.Countries[b].Tag} ({PaxMind.Core.Conflict.Crises.DemandKey(w, demand)}): "
-                + $"provinces taken {t}, ceded {c2}, {(peace is null ? "still at war" : $"peace on day {peace.Day}: {peace.Subject}")}");
+                + $"provinces taken {t}, ceded {c2}, {(peace is null ? "still at war" : $"peace on day {peace.Day}: {peace.Subject}")}{(by == "" ? "" : $"; mediation {by}")}");
         }
         Console.WriteLine($"war lab: {wars} wars, {taken} provinces taken, {ceded} ceded; peace with a winner {won}, white {white}, unfinished {wars - won - white}");
+        Console.WriteLine($"mediation: {offered} offers, {mediated} led to peace");
         Console.WriteLine("balance:");
         foreach (var line in bal.Report(started)) Console.WriteLine("  " + line);
         return 0;

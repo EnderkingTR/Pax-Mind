@@ -96,6 +96,12 @@ public enum EventKind
     PeaceRefused,
     /// <summary>A war ended; Country is the attacker. Subject: "TAG:terms", the defender.</summary>
     PeaceSigned,
+    /// <summary>Country put terms to both sides of a war (§6.16.5). Subject: "ATTACKER:DEFENDER:terms".</summary>
+    MediationOffered,
+    /// <summary>Country, a side, turned a mediator's terms down. Subject: "MEDIATOR:ENEMY".</summary>
+    MediationRefused,
+    /// <summary>Country brought a war to a peace. Subject: "ATTACKER:DEFENDER".</summary>
+    MediationSucceeded,
     /// <summary>Country raised a unit. Subject: "kind:number".</summary>
     UnitRaised,
     /// <summary>Country disbanded a unit. Subject: "kind:number".</summary>

@@ -165,6 +165,15 @@ loser_approval = -0.08
 army_winner = 0.06
 army_loser = -0.1
 peace_resolve = 0.1         # kazanana kararlılık itibarı
+# arabuluculuk (§6.16.5)
+mediate_start = 60         # savaşın bu kadar günü dolmadan arabulucu olunmaz
+mediate_cooldown = 90      # aynı ülkenin aynı savaşta iki denemesi arasında
+mediate_opinion = -0.3     # iki tarafın da arabulucuya bakışı en az bu olmalı
+mediate_trust_min = 0.3    # ve güveni en az bu
+mediate_pull = 0.15        # tam güvenilen, orta güçte arabulucu önünde bir tarafın indiği puan (gücüyle 0,5-1,5 katı)
+mediate_thanks = 0.12      # barış olursa iki tarafın arabulucuya bakışı ve güveni
+mediate_approval = 0.02    # arabulucunun halkının onayı
+mediate_refused = -0.05    # arabulucunun, reddeden tarafa bakışı
 # savaş ilanı ve askerî operasyon (§6.16.2): ülkenin yolundan geçer (institutions_2027.toml, war)
 motion_days = 7             # meclisin bir savaş ya da operasyon önergesini oylama süresi
 motion_reluctance = 0.3     # bir blok savaşa bu kadar isteksiz başlar

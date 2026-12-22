@@ -172,7 +172,7 @@ if (report)
         Console.WriteLine($"  {map.StartDate.AddDays(e.Day):yyyy-MM-dd} {map.Countries[e.Country].Tag} {e.Kind} {e.Subject}");
     Console.WriteLine("wars:");
     foreach (var k in new[] { EventKind.WarDeclared, EventKind.OperationStarted, EventKind.WarMotionSubmitted, EventKind.WarMotionFailed, EventKind.WarJoined, EventKind.WarCallRefused, EventKind.WarLeft, EventKind.ProvinceTaken,
-                 EventKind.ProvinceCeded, EventKind.PeaceOffered, EventKind.PeaceRefused, EventKind.PeaceSigned })
+                 EventKind.ProvinceCeded, EventKind.PeaceOffered, EventKind.PeaceRefused, EventKind.PeaceSigned, EventKind.MediationOffered, EventKind.MediationRefused, EventKind.MediationSucceeded })
         Console.Write($"  {k} {w.Events.TotalOf(k)}");
     Console.WriteLine();
     Console.WriteLine("  exhaustion: " + string.Join(" ", map.Countries.Where(c => w.Wars.Exhaustion(c.Index) > 0.005).Select(c => $"{c.Tag} {w.Wars.Exhaustion(c.Index):0.00}")));
@@ -180,7 +180,7 @@ if (report)
         Console.WriteLine($"  open: {map.Countries[war.Attacker].Tag} > {map.Countries[war.Defender].Tag} since {map.StartDate.AddDays(war.Start):yyyy-MM-dd}"
             + $" A {string.Join(",", war.SideA.Select(x => map.Countries[x].Tag))} B {string.Join(",", war.SideB.Select(x => map.Countries[x].Tag))}"
             + $" fronts {w.Wars.Fronts(war.Id).Count} taken {w.Wars.Taken(war.Id).Count} score {PaxMind.Core.Conflict.Wars.Score(w, war, war.Attacker):0.00}");
-    foreach (var e in w.Events.All.Where(e => e.Kind is >= EventKind.WarDeclared and <= EventKind.PeaceSigned and not EventKind.ProvinceTaken).TakeLast(40))
+    foreach (var e in w.Events.All.Where(e => e.Kind is >= EventKind.WarDeclared and <= EventKind.MediationSucceeded and not EventKind.ProvinceTaken).TakeLast(40))
         Console.WriteLine($"  {map.StartDate.AddDays(e.Day):yyyy-MM-dd} {map.Countries[e.Country].Tag} {e.Kind} {e.Subject}");
     if (w.Army is { } army)
     {

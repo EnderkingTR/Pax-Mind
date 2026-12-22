@@ -814,6 +814,7 @@ public partial class Main : Node2D
             case "diplomasi": DescribeDiplomacy(sb, country); break;
             case "kriz": DescribeCrises(sb, country); break;
             case "savas": DescribeWars(sb, country); break;
+            case "arabulucu": DescribeMediation(sb, country); break;
             case "baris": DescribePeaceTable(sb, country); break;
             case "ordu": DescribeArmy(sb, country); break;
             default: DescribeArea(sb, country, _area); break;

@@ -95,6 +95,18 @@ public sealed record WarSettings
     public int OfferDays { get; init; }
     /// <summary>Days after a peace in which the two sides may not go to war again (§6.16.4).</summary>
     public int TruceDays { get; init; }
+    /// <summary>Mediation (§6.16.5): days of war before one may step in, and between two tries of the same country.</summary>
+    public int MediateStart { get; init; }
+    public int MediateCooldown { get; init; }
+    /// <summary>The least opinion and trust each side must have of a mediator.</summary>
+    public double MediateOpinion { get; init; }
+    public double MediateTrustMin { get; init; }
+    /// <summary>How far a side comes down for a mediator it trusts fully.</summary>
+    public double MediatePull { get; init; }
+    /// <summary>What a peace brings the mediator: both sides' opinion and trust, its people's approval; and its opinion of who refused.</summary>
+    public double MediateThanks { get; init; }
+    public double MediateApproval { get; init; }
+    public double MediateRefused { get; init; }
     /// <summary>Further demands each side may be asked for in a peace.</summary>
     public int PeaceExtra { get; init; }
     /// <summary>Worth of a peace that counts as a full victory; less counts in proportion.</summary>
@@ -259,7 +271,10 @@ public sealed class CrisisDefinition
             ExhaustionCapital = D("exhaustion_capital"), ExhaustionDecay = D("exhaustion_decay"),
             Weariness = D("weariness"), WearinessYoung = D("weariness_young"), WearinessRural = D("weariness_rural"), Weakness = D("weakness"),
             ArmyTaken = D("army_taken"), ArmyLost = D("army_lost"), React = D("react"),
-            OfferDays = I("offer_days"), TruceDays = I("truce_days"), PeaceExtra = I("peace_extra"), PeaceFull = D("peace_full"), CallDays = I("call_days"), ReparationStep = D("reparation_step"), ReparationYears = I("reparation_years"),
+            OfferDays = I("offer_days"), TruceDays = I("truce_days"), PeaceExtra = I("peace_extra"),
+            MediateStart = I("mediate_start"), MediateCooldown = I("mediate_cooldown"), MediateOpinion = D("mediate_opinion"), MediateTrustMin = D("mediate_trust_min"),
+            MediatePull = D("mediate_pull"), MediateThanks = D("mediate_thanks"), MediateApproval = D("mediate_approval"), MediateRefused = D("mediate_refused"),
+            PeaceFull = D("peace_full"), CallDays = I("call_days"), ReparationStep = D("reparation_step"), ReparationYears = I("reparation_years"),
             WinnerApproval = D("winner_approval"), LoserApproval = D("loser_approval"), ArmyWinner = D("army_winner"), ArmyLoser = D("army_loser"),
             PeaceResolve = D("peace_resolve"),
             MotionDays = I("motion_days"), MotionReluctance = D("motion_reluctance"), MotionOperation = D("motion_operation"),

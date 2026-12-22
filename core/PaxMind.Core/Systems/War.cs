@@ -43,6 +43,8 @@ public sealed class WarSystem : ISystem
             }
             if (w.Offer is { } o && day - o.Day >= s.OfferDays)
                 world.Defer(country, wd => { if (wd.Wars.Find(id) is { Offer: not null } still) wd.Wars.Replace(still with { Offer = null }); });
+            if (w.Mediation is { } m && day - m.Day >= s.OfferDays)
+                world.Defer(country, wd => { if (wd.Wars.Find(id) is { Mediation: not null } still) wd.Wars.Replace(still with { Mediation = null }); });
             foreach (var call in w.Calls)
                 if (day - call.Day >= s.CallDays)
                 {
