@@ -30,13 +30,13 @@ public partial class Main
         ("ekonomi", "Ekonomi", "Ekonominin durumu, vergi, sosyal yardım ve çalışma hayatı", ["durum", "economy", "taxes", "welfare", "labour"]),
         ("toplum", "Toplum", "Kamuoyu, eğitim, sağlık, din, medya, göç ve kimlik", ["kamuoyu", "education", "health", "religion", "media", "migration", "identity"]),
         ("diplomasi", "Diplomasi", "Ülkelerle ilişkiler ve krizler", ["diplomasi", "kriz"]),
-        ("ordu", "Ordu", "Ordu, birlikler, silah alımı ve savaşlar", ["ordu", "savas"]),
+        ("ordu", "Ordu", "Ordu, birlikler, silah alımı ve savaşlar", ["ordu", "savas", "baris"]),
     ];
 
     private static readonly Dictionary<string, string> ViewNames = new()
     {
         ["meclis"] = "Meclis", ["eylemler"] = "Eylemler", ["seslenis"] = "Sesleniş", ["durum"] = "Genel durum",
-        ["kamuoyu"] = "Kamuoyu", ["diplomasi"] = "İlişkiler", ["kriz"] = "Krizler", ["ordu"] = "Ordu", ["savas"] = "Savaşlar",
+        ["kamuoyu"] = "Kamuoyu", ["diplomasi"] = "İlişkiler", ["kriz"] = "Krizler", ["ordu"] = "Ordu", ["savas"] = "Savaşlar", ["baris"] = "Barış masası",
     };
 
     private string ViewName(string key)
@@ -59,6 +59,7 @@ public partial class Main
         "diplomasi" => World.Diplomacy.IsActor(c),
         "kriz" => World.Crises.Definition.MaxAsChallenger > 0,
         "savas" => PaxMind.Core.Conflict.Wars.Settings(World) is not null,
+        "baris" => World.Wars.Of(c).Any(w => w.IsMain(c)),
         "ordu" => World.Army is { } a && a.Has(c),
         _ => _politics.Areas.Any(a => a.Key == key),
     };
@@ -267,7 +268,7 @@ public partial class Main
         foreach (var area in _politics.Areas)
         {
             sb.Append($"[u]{Esc(area.NameTr)}[/u]\n");
-            DescribeArea(sb, country, area.Key);
+            DescribeArea(sb, country, area.Key, readOnly: true);
             sb.Append('\n');
         }
     }

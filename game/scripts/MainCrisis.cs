@@ -65,20 +65,7 @@ public partial class Main
             return;
         }
         DescribeMotion(sb, country);
-        var demands = new List<Demand>();
-        foreach (var c in Cr.ActiveClaims)
-        {
-            if (c.Claimant == country && c.Against == t) demands.Add(new Demand(DemandKind.Recognise, Claim: c.Index));
-            if (c.Against == country && c.Claimant == t) demands.Add(new Demand(DemandKind.Renounce, Claim: c.Index));
-        }
-        foreach (var dp in Cr.Definition.Policies)
-        {
-            int to = World.Politics.PolicyLevel(t, dp.Policy) + (dp.Up ? 1 : -1);
-            if (to >= 0 && to < _politics.Policies[dp.Policy].Levels.Count) demands.Add(new Demand(DemandKind.Policy, dp.Policy, to));
-        }
-        foreach (var tr in Dip.TreatiesOf(t))
-            if (tr.Kind == TreatyKind.Security && tr.Other(t) != country) demands.Add(new Demand(DemandKind.Treaty, Third: tr.Other(t)));
-        if (Dip.Sanctions(t, country)) demands.Add(new Demand(DemandKind.Sanction));
+        var demands = Crises.DemandsOn(World, country, t);
         sb.Append($"  {T("demand", "Talep")} [color=#{faint}](kriz başlatır; ya da doğrudan {T("war", "savaş")} veya {T("military_operation", "operasyon")})[/color]:\n");
         foreach (var d in demands)
         {

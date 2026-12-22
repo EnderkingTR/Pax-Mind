@@ -248,8 +248,8 @@ public partial class Main
                     int left = ws.OfferDays - (World.Day - o.Day);
                     list.Add(new AgendaItem($"peace:{w.Id}:{o.Day}", $"{CountryName(o.From)} barış öneriyor",
                         $"Şartlar: {Esc(TermsText(w, o.Terms, me))}.\n[color=#{faint}]{left} gün içinde yanıt verilmezse teklif düşer.[/color]",
-                        [Wars.CheckTerms(World, w, o.From, o.Terms) is { } no ? new("Kabul et", null, WarReject(no)) : new("Kabul et", Run($"wr:answer:{w.Id}:1")),
-                         new("Reddet", Run($"wr:answer:{w.Id}:0")), new("Savaşa bak", Open("savas"), Nav: true)]));
+                        [Peace.Check(World, w, o.From, o.Terms) is { } no ? new("Kabul et", null, WarReject(no)) : new("Kabul et", Run($"wr:answer:{w.Id}:1")),
+                         new("Reddet", Run($"wr:answer:{w.Id}:0")), new("Karşı teklif hazırla", () => { SetDraft(w, o.Terms); Open("baris")(); }, Nav: true)]));
                 }
             foreach (var (w, call) in World.Wars.CallsTo(me))
             {

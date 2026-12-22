@@ -15,6 +15,12 @@ public static class WarMind
     /// <summary>Weeks of war after which a leader sees the enemy's strength as it is.</summary>
     public const double LearnWeeks = 26;
 
+    /// <summary>
+    /// What a leader who has just gone to war holds out for beyond the war's own sums: coming
+    /// home with little so soon looks worse than fighting on. Fades over <see cref="LearnWeeks"/>.
+    /// </summary>
+    public const double Stubborn = 0.25;
+
     /// <summary>How far the leader still misreads the enemy: its first belief, fading as the war shows the truth.</summary>
     public static double Belief(WorldState world, War w, int me, int enemy)
     {
@@ -41,16 +47,18 @@ public static class WarMind
     /// <summary>
     /// The least a main side takes to stop fighting, in the units of <see cref="Wars.Score"/>:
     /// what it holds now, plus what it expects the fighting to bring, less what the war costs it
-    /// at home. A bold leader expects more; a worn-out country takes almost anything.
+    /// at home. A bold leader expects more; a worn-out country takes almost anything. No one
+    /// holds out for more than the war could bring it.
     /// </summary>
     public static double Reservation(WorldState world, War w, int side, int me)
     {
         var leader = world.Politics.LeaderOf(side);
         double risk = leader?.Traits.Risk ?? 0.5;
         double e = world.Wars.Exhaustion(side);
-        double r = Wars.Score(world, w, side) + (Odds(world, w, side, me) - 0.5) * 0.8 * (0.5 + risk) - 0.6 * e - 0.05;
+        double r = Wars.Score(world, w, side) + (Odds(world, w, side, me) - 0.5) * 0.8 * (0.5 + risk) - 0.6 * e - 0.05
+            + Stubborn * (0.5 + risk) * Math.Max(0, 1 - (world.Day - w.Start) / 7.0 / LearnWeeks);
         if (e > 1.2) r -= 1; // the country cannot go on
-        return r;
+        return r > 0.3 ? Math.Min(r, 0.95 * Peace.Potential(world, w, side)) : r;
     }
 
     /// <summary>What going to war over a crisis is worth to the challenger, against a clash or backing down.</summary>
@@ -71,6 +79,17 @@ public static class WarMind
         v += CrisisMind.ReputationWeight * def.ResolveFought;
         if (def.CoercionOpinion < 0) v += CrisisMind.StandingCost(world, c) * s.React / def.CoercionOpinion;
         return v;
+    }
+
+    /// <summary>
+    /// The best peace the other side would take, as <paramref name="me"/> (a main side) reads it,
+    /// or null while fighting on looks better.
+    /// </summary>
+    public static PeaceTerms? BestOffer(WorldState world, War w, int me)
+    {
+        double limit = -Reservation(world, w, w.Enemy(me), me) - 0.02; // a little to spare: the reading may be wrong
+        return Peace.Within(world, w, me, limit) is { } t && Peace.Check(world, w, me, t) is null
+            && Peace.ValueFor(world, w, t, me) >= Reservation(world, w, me, me) ? t : null;
     }
 
     /// <summary>The leader's moves in its wars this month: postures, peace, calls to arms.</summary>
@@ -94,25 +113,17 @@ public static class WarMind
                 if (e > 0.8) output.Add(new LeaveWar(w.Id, Motive.Power));
                 continue;
             }
-            int side = me, enemySide = w.Enemy(me);
+            int side = me;
             if (w.Offer is { } o && o.From != me)
             {
-                bool yes = Wars.ValueFor(world, w, o.Terms, me) >= Reservation(world, w, side, me) - threshold;
-                output.Add(new AnswerPeace(w.Id, yes, Motive.Pressure));
+                bool yes = Peace.Check(world, w, o.From, o.Terms) is null
+                    && Peace.ValueFor(world, w, o.Terms, me) >= Reservation(world, w, side, me) - threshold;
+                output.Add(!yes && world.Day - w.Start >= 30 && BestOffer(world, w, me) is { } counter
+                    ? ProposePeace.From(world, w, counter, Motive.Pressure) : new AnswerPeace(w.Id, yes, Motive.Pressure));
                 continue;
             }
             if (w.Offer is not null || world.Day - w.Start < 30) continue;
-            // the best peace the other side would take, as the leader reads the other side
-            double mine = Reservation(world, w, side, me), theirs = Reservation(world, w, enemySide, me);
-            PeaceTerms? best = null;
-            double bestValue = double.NegativeInfinity;
-            foreach (var t in Wars.Presets(world, w, me))
-            {
-                double v = Wars.ValueFor(world, w, t, me);
-                if (v < mine || Wars.ValueFor(world, w, t, enemySide) < theirs) continue;
-                if (v > bestValue) (best, bestValue) = (t, v);
-            }
-            if (best is not null) output.Add(ProposePeace.From(world, w.Id, best, Motive.Pressure));
+            if (BestOffer(world, w, me) is { } best) output.Add(ProposePeace.From(world, w, best, Motive.Pressure));
         }
         foreach (var (w, call) in wars.CallsTo(me).ToList())
             output.Add(new AnswerCall(w.Id, JoinValue(world, w, me, call.Side) > threshold, Motive.Standing));

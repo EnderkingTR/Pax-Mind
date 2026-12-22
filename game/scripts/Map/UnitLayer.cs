@@ -21,12 +21,16 @@ public partial class UnitLayer : Node2D
 
     public IReadOnlyList<UnitStack> Stacks { get; set; } = [];
     public IReadOnlyList<Vector2[]> Roads { get; set; } = [];
+    /// <summary>Sea crossings (§6.16.3), shore to shore; drawn dashed once the map is close enough to read them.</summary>
+    public IReadOnlyList<(Vector2 From, Vector2 To)> Crossings { get; set; } = [];
+    private const float CrossingZoom = 0.8f;
 
     private float _zoom = 1;
 
     private static readonly Color Edge = new("#2b2a26");
     private static readonly Color SelectedEdge = new("#f2e6c4");
     private static readonly Color BattleEdge = new("#b3261e");
+    private static readonly Color CrossingColor = new(0.17f, 0.2f, 0.25f, 0.6f);
     private static readonly Color RoadColor = new(0.95f, 0.9f, 0.75f, 0.85f);
 
     public override void _Process(double delta)
@@ -60,6 +64,13 @@ public partial class UnitLayer : Node2D
     public override void _Draw()
     {
         float px = 1 / _zoom;
+        if (_zoom >= CrossingZoom)
+            foreach (var (from, to) in Crossings)
+            {
+                DrawDashedLine(from, to, CrossingColor, 1.5f * px, 5 * px);
+                DrawCircle(from, 2 * px, CrossingColor);
+                DrawCircle(to, 2 * px, CrossingColor);
+            }
         foreach (var road in Roads)
         {
             if (road.Length < 2) continue;

@@ -1,0 +1,149 @@
+using PaxMind.Core.Ai;
+using PaxMind.Core.Commands;
+using PaxMind.Core.Conflict;
+using PaxMind.Core.Diplomacy;
+using PaxMind.Core.Military;
+using PaxMind.Core.Systems;
+
+namespace PaxMind.Core.Diagnostics;
+
+/// <summary>
+/// A careless player for headless testing (§10.6): every day, now and then, it presses a random
+/// button a player could press. It marches units anywhere, starts wars and operations over any
+/// demand, offers and takes peace, pushes crises, flips policies. The rules must hold whatever it
+/// does; the audit checks that they do. Not an AI, and never given to a country in the game.
+/// </summary>
+/// <param name="moveUnits">False: it leaves its army to the general staff (to measure the fighting, not the player).</param>
+public sealed class FuzzPlayer(float chance = 0.5f, bool moveUnits = true) : ICountryBrain
+{
+    public Schedule Schedule { get; } = Schedule.Daily;
+
+    public void Think(WorldState world, in BrainContext ctx, CommandBuffer output)
+    {
+        var rng = ctx.Random();
+        int me = ctx.Country;
+        if (!rng.Chance(chance)) return;
+        var map = world.Map;
+        int roll = rng.Next(100);
+        var units = world.Army?.Of(me) ?? [];
+
+        if (roll < 40 && !moveUnits) roll = 40 + rng.Next(60);
+        if (roll < 40 && units.Count > 0)
+        {
+            // a unit somewhere: often next door, sometimes far off
+            var u = units[rng.Next(units.Count)];
+            int to = u.Location;
+            for (int hops = 1 + rng.Next(4); hops > 0 && to > 0; hops--)
+            {
+                var n = map.Province(to).Links;
+                if (n.Length == 0) break;
+                to = n[rng.Next(n.Length)];
+            }
+            if (rng.Chance(0.15f)) to = 1 + rng.Next(map.ProvinceCount);
+            output.Add(new MoveUnit(u.Id, to));
+            return;
+        }
+        if (roll < 55 && world.Wars.Of(me).FirstOrDefault() is { } war)
+        {
+            int side = war.SideOf(me), enemy = war.Enemy(side);
+            switch (rng.Next(4))
+            {
+                case 0:
+                    output.Add(new SetPosture(war.Id, map.Countries[enemy].Tag, (Posture)rng.Next(3)));
+                    break;
+                case 1 when war.IsMain(me):
+                    var options = Peace.Options(world, war, enemy).Concat(Peace.Options(world, war, me)).ToList();
+                    var articles = new List<PeaceArticle>();
+                    for (int k = rng.Next(4); k > 0; k--) articles.Add(options[rng.Next(options.Count)]);
+                    output.Add(ProposePeace.From(world, war, new(articles)));
+                    break;
+                case 2 when war.Offer is { } o && o.From != me:
+                    output.Add(new AnswerPeace(war.Id, rng.Chance(0.6f)));
+                    break;
+                default:
+                    if (!war.IsMain(me)) output.Add(new LeaveWar(war.Id));
+                    break;
+            }
+            return;
+        }
+        if (roll < 62)
+        {
+            foreach (var (w, _) in world.Wars.CallsTo(me)) { output.Add(new AnswerCall(w.Id, rng.Chance(0.5f))); return; }
+        }
+        if (roll < 72)
+        {
+            // a war, an operation or a crisis over something we could demand of a neighbour
+            int t = Neighbour(world, me, rng);
+            if (t < 0) return;
+            var demands = Demands(world, me, t);
+            if (demands.Count == 0) return;
+            var d = demands[rng.Next(demands.Count)];
+            var m = MakeDemand.From(world, t, d);
+            output.Add(rng.Next(3) switch
+            {
+                0 => m,
+                1 => new ProposeWar(m.Target, m.Kind, m.Key, m.Level, Operation: false),
+                _ => new ProposeWar(m.Target, m.Kind, m.Key, m.Level, Operation: true),
+            });
+            return;
+        }
+        if (roll < 80)
+        {
+            foreach (var c in world.Crises.LedBy(me))
+            {
+                output.Add(rng.Next(3) switch
+                {
+                    0 => new Escalate(c.Id),
+                    1 => new DeclareWar(c.Id, rng.Chance(0.5f)),
+                    _ => new Strike(c.Id),
+                });
+                return;
+            }
+            foreach (var c in world.Crises.Against(me))
+            {
+                output.Add(rng.Chance(0.5f) ? new Mobilise(c.Id) : new Concede(c.Id));
+                return;
+            }
+        }
+        if (roll < 88 && world.Diplomacy.Definition.Actors.Count > 1)
+        {
+            var actors = world.Diplomacy.Definition.Actors;
+            int t = actors[rng.Next(actors.Count)];
+            if (t == me) return;
+            var kinds = Enum.GetValues<MoveKind>();
+            output.Add(new ForeignMove(kinds[rng.Next(kinds.Length)], map.Countries[t].Tag, rng.Next(3) * 0.5, -1));
+            return;
+        }
+        if (roll < 95 && world.Politics.Has(me))
+        {
+            var policies = world.Politics.Definition.Policies;
+            var p = policies[rng.Next(policies.Count)];
+            output.Add(new SetPolicy(p.Key, rng.Next(p.Levels.Count)));
+            return;
+        }
+        if (world.Army is not null && moveUnits)
+        {
+            if (rng.Chance(0.5f)) output.Add(new RaiseUnit((UnitKind)rng.Next(Enum.GetValues<UnitKind>().Length)));
+            else if (units.Count > 0) output.Add(new DisbandUnit(units[rng.Next(units.Count)].Id));
+        }
+    }
+
+    /// <summary>A country on the map next to ours by land or across a sea crossing, or -1.</summary>
+    private static int Neighbour(WorldState world, int me, Rng rng)
+    {
+        var near = new SortedSet<int>();
+        for (int p = 1; p <= world.Map.ProvinceCount; p++)
+        {
+            if (world.Provinces.Controller(p) != me) continue;
+            foreach (int q in world.Map.Province(p).Links)
+            {
+                int c = world.Provinces.Controller(q);
+                if (c >= 0 && c != me && world.Politics.Has(c)) near.Add(c);
+            }
+        }
+        return near.Count == 0 ? -1 : near.ElementAt(rng.Next(near.Count));
+    }
+
+    /// <summary>The demands a country could make of another.</summary>
+    public static List<Demand> Demands(WorldState world, int me, int t) => Crises.DemandsOn(world, me, t);
+}

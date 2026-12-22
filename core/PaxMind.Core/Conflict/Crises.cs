@@ -106,6 +106,27 @@ public static class Crises
     /// <summary>Day the ultimatum runs out.</summary>
     public static int Deadline(WorldState world, Crisis c) => c.StageDay + world.Crises.Definition.UltimatumDays;
 
+    /// <summary>The demands <paramref name="me"/> could make of <paramref name="t"/>: claims, policies one level on, treaties, sanctions.</summary>
+    public static List<Demand> DemandsOn(WorldState world, int me, int t)
+    {
+        var cr = world.Crises;
+        var list = new List<Demand>();
+        foreach (var c in cr.ActiveClaims)
+        {
+            if (c.Claimant == me && c.Against == t) list.Add(new Demand(DemandKind.Recognise, Claim: c.Index));
+            if (c.Against == me && c.Claimant == t) list.Add(new Demand(DemandKind.Renounce, Claim: c.Index));
+        }
+        foreach (var dp in cr.Definition.Policies)
+        {
+            int to = world.Politics.PolicyLevel(t, dp.Policy) + (dp.Up ? 1 : -1);
+            if (to >= 0 && to < world.Politics.Definition.Policies[dp.Policy].Levels.Count) list.Add(new Demand(DemandKind.Policy, dp.Policy, to));
+        }
+        foreach (var tr in world.Diplomacy.TreatiesOf(t))
+            if (tr.Kind == TreatyKind.Security && tr.Other(t) != me) list.Add(new Demand(DemandKind.Treaty, Third: tr.Other(t)));
+        if (world.Diplomacy.Sanctions(t, me)) list.Add(new Demand(DemandKind.Sanction));
+        return list;
+    }
+
     // ---- stakes and odds ---------------------------------------------------------------------
 
     /// <summary>How much giving in costs the target, 0..1.5: the weight of the demand.</summary>

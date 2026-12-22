@@ -28,6 +28,8 @@ public sealed class Unit
     public IReadOnlyList<int> Path => _path;
     /// <summary>Day the unit reaches the first province of its path.</summary>
     public int NextHop { get; internal set; }
+    /// <summary>Until this day the unit attacks from the beach at a share of its force: it landed from the sea (§6.16.3).</summary>
+    public int BeachUntil { get; internal set; }
     /// <summary>True when the unit fought today.</summary>
     public bool InBattle { get; internal set; }
     private readonly List<int> _path = [];
@@ -203,7 +205,7 @@ public sealed class ArmyTable
             foreach (var u in _units[c])
             {
                 h.Add(u.Id); h.Add((int)u.Kind); h.Add(u.Men); h.Add(u.Equipment); h.Add(u.Training); h.Add(u.Morale);
-                h.Add(u.War); h.Add(u.Enemy); h.Add(u.Location); h.Add(u.NextHop); h.Add(u.InBattle ? 1 : 0);
+                h.Add(u.War); h.Add(u.Enemy); h.Add(u.Location); h.Add(u.NextHop); h.Add(u.BeachUntil); h.Add(u.InBattle ? 1 : 0);
                 h.Add(u.Path.Count);
                 foreach (int p in u.Path) h.Add(p);
             }

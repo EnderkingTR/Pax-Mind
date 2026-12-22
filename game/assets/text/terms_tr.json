@@ -387,7 +387,15 @@
     },
     "peace": {
       "title": "Barış",
-      "text": "Ana taraflardan biri önerir, diğeri bir ay içinde kabul ya da reddeder. Kazanan taraf talebinin kabulünü (savunan için saldırganın talebinden vazgeçmesini), işgal ettiği ve talep ettiği illeri (başkent hariç) ve beş yıl tazminat isteyebilir. İlin halkı ve ekonomisi yeni sahibine geçer. Savaşın aldığı diğer her il eski hâline döner."
+      "text": "Ana taraflar şartları madde madde pazarlık eder: savaşın konusu, işgal ve talep edilen iller (başkent hariç), beş yıl tazminat ve en çok üç ek talep. İki taraf da madde verebilir. Öbür taraf bir ay içinde kabul eder, reddeder ya da karşı teklif verir. Hiç madde yoksa beyaz barıştır. İlin halkı ve ekonomisi yeni sahibine geçer, savaşın aldığı diğer iller eski hâline döner. Barıştan sonra iki taraf üç yıl birbirine savaş açamaz."
+    },
+    "peace_value": {
+      "title": "Barışın değeri",
+      "text": "Aldığımız maddelerin puanı eksi verdiklerimizin puanı. Savaşın durumuyla aynı ölçektedir. Artıysa barıştan kazançlı çıkarız; 40 ve üstü tam zafer sayılır, onay ve ordu etkisi buna göre artar."
+    },
+    "peace_limit": {
+      "title": "Kabul edecekleri üst sınır",
+      "text": "Karşı tarafın vermeye razı olacağını tahmin ettiğimiz en yüksek puan. Savaşın durumuna, güç dengesine ve yorgunluklarına bağlıdır. Eksiyse barış için bizden bir şey beklerler. Savaşın başında tahminimiz yanılabilir, zamanla isabeti artar."
     },
     "call_to_arms": {
       "title": "Savaşa çağrı",
@@ -435,7 +443,15 @@
     },
     "units_here": {
       "title": "Birlikler",
-      "text": "Tümenler haritada bir ilde durur ve komşu illere yol boyunca yürür; yol uzunluğu illerin arasındaki mesafeden gelir, düşman topraklarına girmek iki kat sürer. Kendi topraklarımıza, savaştaki dost ve düşmanların ve güvenlik ortaklarımızın topraklarına girebiliriz. Düşmanın tuttuğu bir ilden il alınmadan ileri geçilmez."
+      "text": "Tümenler haritada bir ilde durur ve komşu illere yol boyunca yürür; yol uzunluğu illerin arasındaki mesafeden gelir, düşman topraklarına girmek iki kat sürer. Kendi topraklarımıza, savaştaki dost ve düşmanların ve güvenlik ortaklarımızın topraklarına girebiliriz. Düşmanın tuttuğu bir ilden il alınmadan ileri geçilmez. Boğazlar ve yakın adalar deniz geçişiyle aşılır."
+    },
+    "sea_crossing": {
+      "title": "Deniz geçişi",
+      "text": "Boğazlardan ve yakın adalara birlik geçirilebilen yerler; haritada kesik çizgiyle görünür. Yükleme ve boşaltma yola üç gün ekler. Karşı kıyı düşmandaysa bu bir çıkarmadır ve yol iki kat sürer. İkmal, geçişin iki ucu bizim tarafımızdaysa ya da birlik bizim kıyımızın karşısındaysa sürer."
+    },
+    "landing": {
+      "title": "Çıkarma",
+      "text": "Denizden düşman iline çıkan birlik ilk on gün gücünün %60'ıyla saldırır ve daha çok kayıp verir. Kendi kıyımız düşerse birliğin ikmali kesilir."
     },
     "siege": {
       "title": "Kuşatma",

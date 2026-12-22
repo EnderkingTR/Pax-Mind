@@ -88,6 +88,7 @@ public partial class Main : Node2D
         var diplomacy = DiplomacyDefinition.Parse(FileAccess.GetFileAsString("res://assets/diplomacy/diplomacy.json"), _data.Definition, _society);
         var military = PaxMind.Core.Military.MilitaryDefinition.Parse(FileAccess.GetFileAsString("res://assets/military/military.json"), _data.Definition);
         _sim = new Simulation(new WorldState(_data.Definition, _society, politics, economy, diplomacy, seed: 1, military), seed: 1);
+        _sim.StartRecording(); // for the bug report (F9): the game can be played again headless
         // every country is run by an AI leader until the player takes one over (rule 7: same rules);
         // great powers have their own simple brain (§9.2)
         foreach (var c in _data.Definition.Countries)
@@ -182,11 +183,16 @@ public partial class Main : Node2D
     ///   --units=all|id     select the player's units (all, or those in a province)
     ///   --nodialog         close the decision window that the start opened
     ///   --shot=path.png    save a screenshot after a few frames and quit
+    ///   --bugreport=note   save a bug report (F9) with this note after the days ran
     ///   --click=prefix     click the first link in the main panel whose meta starts with prefix, before the days run
+    ///   --clickafter=prefix  the same, after the days ran
+    ///   --linkscan         after the days ran, open every view, check and click every link, print what is wrong, quit
     /// </summary>
     private async void HandleDebugArgs(MapCamera camera)
     {
-        string? click = null;
+        string? click = null, bugNote = null;
+        bool clickAfter = false;
+        bool linkScan = false;
         string? shot = null, tip = null, units = null;
         bool guide = false, noDialog = false;
         int days = 0;
@@ -299,8 +305,18 @@ public partial class Main : Node2D
             {
                 click = arg["--click=".Length..];
             }
+            else if (arg.StartsWith("--clickafter="))
+            {
+                click = arg["--clickafter=".Length..];
+                clickAfter = true;
+            }
+            else if (arg == "--linkscan") linkScan = true;
+            else if (arg.StartsWith("--bugreport="))
+            {
+                bugNote = arg["--bugreport=".Length..];
+            }
         }
-        if (click is not null)
+        void Click()
         {
             // click the first link in the main panel whose meta starts with this, as the player would
             ShowPolicies();
@@ -308,7 +324,9 @@ public partial class Main : Node2D
             GD.Print(m.Success ? $"click: {m.Groups[1].Value}" : $"click: no link starting with {click}");
             if (m.Success) TogglePolicy(m.Groups[1].Value);
         }
+        if (click is not null && !clickAfter) Click();
         _clock.Advance(days);
+        if (click is not null && clickAfter) Click();
         ShowSelection();
         ShowNews();
         UpdateAgenda();
@@ -321,6 +339,19 @@ public partial class Main : Node2D
         {
             _guideStep = -1; // screenshots without the guide, unless asked
             _guidePanel.Visible = false;
+        }
+        if (linkScan)
+        {
+            ScanLinks();
+            GetTree().Quit();
+            return;
+        }
+        if (bugNote is not null)
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            OpenBugReport();
+            _bugNote.Text = bugNote;
+            SaveBugReport();
         }
         if (shot is null) return;
         for (int i = 0; i < 5; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
@@ -475,6 +506,7 @@ public partial class Main : Node2D
         BuildMapModes(layer);
         BuildDialog(layer);
         BuildGuide(layer);
+        BuildBugReport(layer);
         layer.AddChild(_tip);
     }
 
@@ -657,6 +689,12 @@ public partial class Main : Node2D
                 break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } lb when ClickUnits(lb.ShiftPressed):
                 break;
+            case InputEventKey { Pressed: true, Echo: false, Keycode: Key.F9 }:
+                OpenBugReport();
+                break;
+            case InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape } when _bugPanel.Visible:
+                CloseBugReport();
+                break;
             case InputEventKey { Pressed: true, Echo: false, Keycode: Key.F11 }:
                 ToggleFullscreen();
                 break;
@@ -776,6 +814,7 @@ public partial class Main : Node2D
             case "diplomasi": DescribeDiplomacy(sb, country); break;
             case "kriz": DescribeCrises(sb, country); break;
             case "savas": DescribeWars(sb, country); break;
+            case "baris": DescribePeaceTable(sb, country); break;
             case "ordu": DescribeArmy(sb, country); break;
             default: DescribeArea(sb, country, _area); break;
         }
@@ -933,8 +972,11 @@ public partial class Main : Node2D
     private string ProposedBy(int country, string subject)
         => PolicyChanges.Parse(subject).Bloc is { } bloc ? $" ({Esc(BlocName(country, bloc))} önerisi)" : "";
 
-    /// <summary>The policies of one area: each with its levels; the player picks one to propose (§6.13).</summary>
-    private void DescribeArea(StringBuilder sb, int country, string area)
+    /// <summary>
+    /// The policies of one area: each with its levels; the player picks one to propose (§6.13).
+    /// Read only (no level links) where the panel takes no clicks, as in the right panel.
+    /// </summary>
+    private void DescribeArea(StringBuilder sb, int country, string area, bool readOnly = false)
     {
         var pol = World.Politics;
         var def = _politics.For(country)!;
@@ -945,7 +987,7 @@ public partial class Main : Node2D
             var bill = pol.PendingBill(country, p.Index);
             int wait = pol.PolicyChangedDay(country, p.Index) + PoliticsTable.PolicyCooldownDays - World.Day;
             bool queued = country == _player && _pendingPolicies.Contains(p.Key);
-            bool free = country == _player && bill is null && wait <= 0 && !queued;
+            bool free = !readOnly && country == _player && bill is null && wait <= 0 && !queued;
             string route = Legislatures.RouteOf(def, p) switch { Route.Law => "kanun", Route.Consultation => "danışma", _ => "kararname" };
             sb.Append($"[url=policy:{p.Key}]{Esc(p.NameTr)}[/url] [color=#{faint}]{T(route == "kanun" ? "law" : route == "danışma" ? "consultation" : "decree", route)}[/color]\n  ");
             sb.Append(string.Join(" · ", Enumerable.Range(0, p.Levels.Count).Select(i =>

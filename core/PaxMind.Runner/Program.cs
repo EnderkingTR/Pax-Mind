@@ -10,6 +10,14 @@
 //     --map DIR      folder with provinces.json and countries.json (default: game/assets/map)
 //     --report       print every country's public opinion at the end (approval, trust, blocs)
 //     --war T:X:K:k  start a war on day one, e.g. SRB:KOS:Recognise:kosovo, and trace it week by week
+//     --replay DIR   play a bug report (bugs/<time>/ or its record.json) again: hash check, refused commands, audit
+//     --after N      with --replay: let the AI play on N more days under the audit
+//     --fuzz WHO     AI game where WHO (TAG,TAG / all / a number drawn per seed) presses random buttons; audit every day
+//     --seeds N      with --fuzz: games to play, seeds from --seed on (default 1)
+//     --trace        with --fuzz: list each game's war events
+//     --warlab       war lab: per seed two random neighbours go to war, AI on both sides; measure (--seeds, --days 365)
+//     --pairs land|sea  with --warlab: only neighbours by land, or only those across a sea crossing
+//     --balance      with --fuzz: measure battles, sieges, wear and wars (TASARIM.md §6.16.1 targets)
 using System.Diagnostics;
 using System.Globalization;
 using PaxMind.Core;
@@ -24,13 +32,23 @@ int days = 3650, threads = Environment.ProcessorCount;
 ulong seed = 1;
 bool chaos = false, ai = false, verify = false, report = false;
 string? mapDir = null;
-string? warArg = null;
+string? warArg = null, replayDir = null, fuzz = null, pairs = null;
+int after = 0, seeds = 1;
+bool daysGiven = false, trace = false, balance = false, warlab = false;
 
 for (int i = 0; i < args.Length; i++)
 {
     switch (args[i])
     {
-        case "--days": days = int.Parse(args[++i], CultureInfo.InvariantCulture); break;
+        case "--days": days = int.Parse(args[++i], CultureInfo.InvariantCulture); daysGiven = true; break;
+        case "--replay": replayDir = args[++i]; break;
+        case "--after": after = int.Parse(args[++i], CultureInfo.InvariantCulture); break;
+        case "--fuzz": fuzz = args[++i]; break;
+        case "--trace": trace = true; break;
+        case "--balance": balance = true; break;
+        case "--warlab": warlab = true; break;
+        case "--pairs": pairs = args[++i]; break;
+        case "--seeds": seeds = int.Parse(args[++i], CultureInfo.InvariantCulture); break;
         case "--seed": seed = ulong.Parse(args[++i], CultureInfo.InvariantCulture); break;
         case "--threads": threads = int.Parse(args[++i], CultureInfo.InvariantCulture); break;
         case "--chaos": chaos = true; break;
@@ -56,6 +74,11 @@ var military = PaxMind.Core.Military.MilitaryDefinition.Load(Path.Combine(mapDir
 Console.WriteLine($"map: {map.ProvinceCount} provinces, {map.CountryCount} countries, start {map.StartDate:yyyy-MM-dd}; " +
                   $"society: {society.Countries.Count()} countries, {society.Countries.Sum(c => c.Population) / 1e6:F1} M people " +
                   $"(loaded in {load.ElapsedMilliseconds} ms)");
+
+var data = new GameData(map, society, politics, economy, diplomacy, military);
+if (replayDir is not null) return Testing.Replay(data, replayDir, after, threads);
+if (warlab) return Testing.WarLab(data, seeds, seed, daysGiven ? days : 365, threads, pairs);
+if (fuzz is not null) return Testing.Fuzz(data, fuzz, seeds, seed, daysGiven ? days : 730, threads, trace, balance);
 
 var (hash, sim) = Run(map, society, politics, economy, diplomacy, military, seed, days, threads, chaos, ai, warArg);
 var s = sim.Stats;
@@ -234,7 +257,7 @@ static (ulong Hash, Simulation Sim) Run(MapDefinition map, SocietyDefinition soc
                     + $"score {PaxMind.Core.Conflict.Wars.Score(w, x, x.Attacker):+0.00;-0.00} taken {w.Wars.Taken(x.Id).Count} ex {w.Wars.Exhaustion(x.Attacker):0.00}/{w.Wars.Exhaustion(x.Defender):0.00} "
                     + string.Join(" ", w.Wars.Fronts(x.Id).Select(f => $"{T(f.A)}-{T(f.B)}x{f.Contacts} {w.Wars.Order(x.Id, f.A, f.B).Posture.ToString()[0]}{w.Wars.Order(x.Id, f.B, f.A).Posture.ToString()[0]}"))
                     + $" sieges {w.Wars.Sieges.Count}"
-                    + (x.Offer is { } o ? $" offer {T(o.From)} {PaxMind.Core.Conflict.Wars.TermsKey(w, o.Terms)}" : ""));
+                    + (x.Offer is { } o ? $" offer {T(o.From)} {PaxMind.Core.Conflict.Peace.TermsKey(w, x, o.Terms)}" : ""));
             if (w.Army is { } army)
                 foreach (var x in w.Wars.All)
                     foreach (int m in x.SideA.Concat(x.SideB).Where(army.Has))

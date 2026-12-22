@@ -86,7 +86,10 @@ training_new = 0.2      # a newly raised unit
 training_month = 0.08   # gained each month, half of it at the front
 morale_cap = 0.4        # morale cap = morale_cap + (1 - morale_cap) * army loyalty
 morale_week = 0.05      # regained each week in reserve
-morale_front = 0.03     # lost each day in battle, times the pressure of the enemy (see casualties)
+morale_front = 0.03     # lost each day in battle, times the morale pressure:
+morale_steep = 2.0      #   morale pressure = min(2, 2^steep x enemy share^steep), enemy share = enemy / (own + enemy)
+                        #   force; 1 in an even battle, less for the stronger side, more for the weaker
+morale_abroad = 0.5     # share of morale_week regained out of battle on land the enemy held (besiegers)
 morale_supply = 0.05    # lost each week cut off from the capital
 
 # Fighting: what a unit brings is men/full x kind x quality, where
@@ -117,6 +120,12 @@ broken = 0.25           # a unit falls back below this share of its men or this 
 speed_km = 150
 min_days = 1
 enemy_slowdown = 2.0
+# Sea crossings (tools/mapgen/scenario_2027.toml, [[crossing]]): sea_days to load and unload on
+# top of the way. A unit that lands on enemy land attacks with landing_force of its strength for
+# landing_days, so it also loses more men.
+sea_days = 3
+landing_force = 0.6
+landing_days = 10
 reserve_share = 0.15    # auto command keeps this share of the army's strength in reserve at war
 
 # Economy, all against the start of 2027 (the starting army is in the budget already).

@@ -51,6 +51,7 @@ countries = [
 ]
 
 [map]
+max_crossing_km = 400   # bundan uzun deniz geçişi yazılamaz
 lon_min = 11.0
 lon_max = 65.0
 lat_min = 10.0
@@ -513,3 +514,93 @@ name_tr = "Avrupa Birliği"
 tag = "CHN"
 name = "China"
 name_tr = "Çin"
+
+# ---------------------------------------------------------------------------
+# Deniz geçişleri (TASARIM §6.16.3): boğazlar ve yakın adalar. Birlikler buradan karşıya
+# geçebilir, savaşta çıkarma yapabilir. İki uç da oynanabilir il olmalı ve karada komşu
+# olmamalı. En kısa su mesafesini ve haritadaki uç noktaları build.py hesaplar;
+# max_crossing_km üstündeki geçiş hata verir.
+# ---------------------------------------------------------------------------
+[[crossing]]
+between = ["GRC:Kriti", "GRC:Peloponnisos"]
+name = "Kithira Boğazı"
+
+[[crossing]]
+between = ["GRC:Kriti", "GRC:Notio Aigaio"]
+name = "Girit Denizi"
+
+[[crossing]]
+between = ["GRC:Attiki", "GRC:Notio Aigaio"]
+name = "Kiklad geçişi"
+
+[[crossing]]
+between = ["GRC:Attiki", "GRC:Voreio Aigaio"]
+name = "Orta Ege"
+
+[[crossing]]
+between = ["GRC:Voreio Aigaio", "GRC:Notio Aigaio"]
+name = "Doğu Ege"
+
+[[crossing]]
+between = ["GRC:Voreio Aigaio", "TUR:Balikesir"]
+name = "Midilli Boğazı"
+
+[[crossing]]
+between = ["GRC:Voreio Aigaio", "TUR:Izmir"]
+name = "Sakız Boğazı"
+
+[[crossing]]
+between = ["GRC:Notio Aigaio", "TUR:Aydin"]
+name = "Güneydoğu Ege"
+
+[[crossing]]
+between = ["GRC:Notio Aigaio", "TUR:Mugla"]
+name = "Rodos ve İstanköy"
+
+[[crossing]]
+between = ["GRC:Ionioi Nisoi", "GRC:Dytiki Ellada"]
+name = "İyon Denizi"
+
+[[crossing]]
+between = ["GRC:Ionioi Nisoi", "GRC:Ipeiros"]
+name = "Güney Korfu Boğazı"
+
+[[crossing]]
+between = ["GRC:Ionioi Nisoi", "ALB:Vlorë"]
+name = "Korfu Boğazı"
+
+[[crossing]]
+between = ["CYN:Northern Cyprus", "TUR:Mersin"]
+name = "Kıbrıs geçişi"
+
+[[crossing]]
+between = ["CYP:Paphos", "TUR:Mersin"]
+name = "Batı Kıbrıs geçişi"
+
+[[crossing]]
+between = ["BHR:Bahrain", "SAU:Ash Sharqiyah"]
+name = "Bahreyn Körfezi"
+
+[[crossing]]
+between = ["BHR:Bahrain", "QAT:Qatar"]
+name = "Katar geçişi"
+
+[[crossing]]
+between = ["IRN:Hormozgan", "OMN:Musandam"]
+name = "Hürmüz Boğazı"
+
+[[crossing]]
+between = ["IRN:Hormozgan", "ARE:Ras Al Khaymah"]
+name = "Hürmüz Boğazı, batı"
+
+[[crossing]]
+between = ["OMN:Musandam", "OMN:Al Batnah North"]
+name = "Umman Denizi kıyısı"
+
+[[crossing]]
+between = ["EGY:Janub Sina'", "SAU:Tabuk"]
+name = "Tiran Boğazı"
+
+[[crossing]]
+between = ["YEM:Suqutra", "YEM:Al Mahrah"]
+name = "Sokotra geçişi"

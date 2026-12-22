@@ -138,13 +138,57 @@ public class ArmyTests
         Run(sim, 20);
         Assert.Contains(sent, u => Touches(w, u.Location, kos)); // on the border or across it
         // a white peace: everyone goes home
-        sim.Commands.Submit(srb, new ProposePeace(war.Id, "", false, [], 0));
+        sim.Commands.Submit(srb, new ProposePeace(war.Id, []));
         Run(sim, 1);
         sim.Commands.Submit(kos, new AnswerPeace(war.Id, true));
         Run(sim, 40);
         Assert.Empty(w.Wars.All);
         Assert.All(a.Of(srb), u => Assert.True(AtHome(w, u)));
         Assert.All(a.Of(srb), u => Assert.Equal(0, u.War));
+    }
+
+    [Fact]
+    public void Units_deep_in_enemy_land_at_the_peace_find_their_way_home_through_it()
+    {
+        // found by the fuzzer (§10.6): after a peace, land that was the enemy's may not be entered,
+        // so a unit with only such land around it had no way home and stood there for good
+        var sim = NewSim();
+        var w = sim.World;
+        var a = w.Army!;
+        int srb = C("SRB"), kos = C("KOS");
+        sim.Commands.Submit(srb, new DebugStartWar("KOS", DemandKind.Recognise, "kosovo"));
+        Run(sim, 1);
+        var war = Assert.Single(w.Wars.All);
+        // the Kosovo province farthest from Serbia
+        var deep = w.Map.Provinces.Where(p => w.Provinces.Controller(p.Id) == kos && !Touches(w, p.Id, srb))
+            .OrderBy(p => p.Id).First().Id;
+        var group = a.Of(srb).OrderBy(u => u.Id).Take(4).ToList();
+        foreach (var u in group) sim.Commands.Submit(srb, new MoveUnit(u.Id, deep));
+        Run(sim, 1);
+        Assert.True(a.Manual(srb)); // the order was taken, though the road runs through enemy land
+        Assert.All(group, u => Assert.Equal(deep, u.Path[^1]));
+        Run(sim, 90);
+        Assert.Contains(group, u => a.Of(srb).Contains(u) && u.Location == deep);
+        sim.Commands.Submit(srb, new ProposePeace(war.Id, []));
+        Run(sim, 1);
+        sim.Commands.Submit(kos, new AnswerPeace(war.Id, true));
+        Run(sim, 40);
+        Assert.Empty(w.Wars.All);
+        Assert.True(a.Manual(srb)); // no general staff to help: they find the way themselves
+        Assert.All(a.Of(srb), u => Assert.True(AtHome(w, u), $"unit {u.Id} at {u.Location}"));
+    }
+
+    [Fact]
+    public void A_country_with_no_land_left_raises_no_units()
+    {
+        var sim = NewSim();
+        var w = sim.World;
+        int trn = C("TRN"), mda = C("MDA");
+        Assert.NotEqual("no land", Armies.CheckRaise(w, trn, UnitKind.Infantry));
+        foreach (var p in w.Map.Provinces.Where(p => w.Provinces.Controller(p.Id) == trn).ToList())
+            sim.Commands.Submit(mda, new DebugSetController(p.Id, mda));
+        Run(sim, 1);
+        Assert.Equal("no land", Armies.CheckRaise(w, trn, UnitKind.Infantry));
     }
 
     [Fact]

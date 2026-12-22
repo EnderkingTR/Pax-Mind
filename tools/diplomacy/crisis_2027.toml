@@ -154,6 +154,9 @@ army_lost = -0.015          # il kaybeden
 react = -0.3
 # barış
 offer_days = 30
+truce_days = 1095          # barıştan sonra iki ana taraf bu süre birbirine savaş açamaz
+peace_extra = 3            # barışta her taraftan istenebilecek ek talep sayısı
+peace_full = 0.4           # bu değerdeki barış tam zafer sayılır; azı oranında
 call_days = 30
 reparation_step = 0.5       # tazminat seviyesi başına yıllık, ödeyenin GSYH %'si
 reparation_years = 5

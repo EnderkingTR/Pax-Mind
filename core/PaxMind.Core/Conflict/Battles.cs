@@ -56,7 +56,7 @@ public static class Battles
             else sieged.Add(p);
         }
         foreach (var (p, holder, hostile, friendly) in fights)
-            Fight(world, p, holder, hostile, friendly, Fed, lost, rng);
+            Fight(world, p, holder, hostile, friendly, Fed, day, lost, rng);
         // the worn fall back, or are lost if cut off
         foreach (var (p, _, hostile, friendly) in fights)
             foreach (var u in hostile.Concat(friendly))
@@ -110,8 +110,11 @@ public static class Battles
         return Math.Min(s.HelpCap, help / own) * (1 - enemyCover);
     }
 
+    /// <summary>What is left of a unit's attack in the first days after a landing (§6.16.3).</summary>
+    private static double Beach(ArmySettings s, Unit u, int day) => day < u.BeachUntil ? s.LandingForce : 1;
+
     private static void Fight(WorldState world, int p, int holder, List<Unit> hostile, List<Unit> friendly,
-        Func<Unit, bool> fed, SortedDictionary<int, double> lost, Rng rng)
+        Func<Unit, bool> fed, int day, SortedDictionary<int, double> lost, Rng rng)
     {
         var def = world.Army!.Definition;
         var s = def.Army;
@@ -120,11 +123,11 @@ public static class Battles
         int attacker = Lead(world, hostile), defender = Lead(world, friendly);
         var w = WarOf(world, attacker, defender)!;
         double Factor(Unit u) => (fed(u) ? 1 : ws.OutOfSupply) * (1 - ws.Weakness * Math.Min(1, wars.Exhaustion(u.Country)));
-        var att = Armies.ForceOf(def, hostile, Factor);
+        var att = Armies.ForceOf(def, hostile, u => Factor(u) * Beach(s, u, day)); // a landing starts weak
         var dfn = Armies.ForceOf(def, friendly, Factor);
         bool urban = Wars.Ground(world, p) < 1;
         double push = urban ? att.UrbanAttack : att.Attack;
-        double hold = dfn.Defence + s.Garrison * (urban ? 2 : 1);
+        double hold = dfn.Defence; // the garrison counts only where no unit holds the province (a siege)
         if (w.SideOf(world.Provinces.Owner(p)) == w.SideOf(defender)) hold *= ws.OwnGround;
         hold *= ws.Postures[(int)wars.Order(w.Id, defender, attacker).Posture].Defence;
         push *= 1 + Help(world, w, w.SideOf(attacker), dfn.Cover);
@@ -133,11 +136,12 @@ public static class Battles
         hold *= 1 + ws.Noise * (2 * rng.NextFloat() - 1);
         double onAttacker = Math.Min(2, 2 * hold / Math.Max(1e-9, push + hold));
         double onDefender = Math.Min(2, 2 * push / Math.Max(1e-9, push + hold));
-        Bleed(s, hostile, onAttacker, lost);
-        Bleed(s, friendly, onDefender, lost);
+        // morale follows the odds more steeply than losses do: the weaker side breaks, the stronger holds
+        Bleed(s, hostile, onAttacker, Math.Min(2, Math.Pow(onAttacker, s.MoraleSteep)), lost);
+        Bleed(s, friendly, onDefender, Math.Min(2, Math.Pow(onDefender, s.MoraleSteep)), lost);
     }
 
-    private static void Bleed(ArmySettings s, List<Unit> units, double pressure, SortedDictionary<int, double> lost)
+    private static void Bleed(ArmySettings s, List<Unit> units, double pressure, double moralePressure, SortedDictionary<int, double> lost)
     {
         double rate = s.Casualties * pressure;
         foreach (var u in units)
@@ -146,7 +150,7 @@ public static class Battles
             double l = u.Men * rate;
             u.Men -= l;
             u.Equipment *= 1 - rate;
-            u.Morale = Math.Max(0, u.Morale - s.MoraleFront * pressure);
+            u.Morale = Math.Max(0, u.Morale - s.MoraleFront * moralePressure);
             lost[u.Country] = lost.GetValueOrDefault(u.Country) + l;
         }
     }
@@ -177,7 +181,7 @@ public static class Battles
             wars.ClearSiege(p);
             return false;
         }
-        double force = Armies.ForceOf(def, besiegers, u => (fed(u) ? 1 : ws.OutOfSupply) * (1 - ws.Weakness * Math.Min(1, wars.Exhaustion(u.Country)))).Attack;
+        double force = Armies.ForceOf(def, besiegers, u => Beach(s, u, day) * (fed(u) ? 1 : ws.OutOfSupply) * (1 - ws.Weakness * Math.Min(1, wars.Exhaustion(u.Country)))).Attack;
         bool urban = Wars.Ground(world, p) < 1;
         double garrison = s.Garrison * (urban ? 2 : 1);
         double progress = wars.Siege(p) + force / Math.Max(1e-9, force + garrison) / s.SiegeDays * Wars.Ground(world, p);

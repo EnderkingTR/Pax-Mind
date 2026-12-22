@@ -119,6 +119,7 @@ public static class Armies
     public static string? CheckRaise(WorldState world, int country, UnitKind kind)
     {
         if (!Has(world, country)) return "no army";
+        if (Moves.StartPosts(world, country, 1)[0] <= 0) return "no land";
         int men = world.Army!.Definition.Kind(kind).Men;
         if (Available(world, country) < men) return "no manpower";
         return null;
@@ -241,7 +242,8 @@ public static class Armies
             bool fed = supplied[u.Location];
             if (month && u.Training < cap) u.Training = Math.Min(cap, u.Training + s.TrainingMonth * (u.InBattle ? 0.5 : 1));
             if (!fed) u.Morale -= s.MoraleSupply;
-            else if (!u.InBattle && Moves.Friendly(world, country, world.Provinces.Controller(u.Location))) u.Morale += s.MoraleWeek;
+            else if (!u.InBattle)
+                u.Morale += s.MoraleWeek * (Moves.Friendly(world, country, world.Provinces.Controller(u.Location)) ? 1 : s.MoraleAbroad);
             u.Morale = Math.Clamp(u.Morale, 0, moraleCap);
             if (u.InBattle || !fed) continue;
             // refill: men from manpower, kit from the store
@@ -281,13 +283,13 @@ public static class Armies
             queue.Enqueue(cap);
             reached[cap] = true;
             while (queue.Count > 0)
-                foreach (int q in map.Province(queue.Dequeue()).Neighbors)
+                foreach (int q in map.Province(queue.Dequeue()).Links)
                     if (!reached[q] && Moves.Friendly(world, country, prov.Controller(q))) { reached[q] = true; queue.Enqueue(q); }
         }
         var fed = (bool[])reached.Clone();
         foreach (var p in map.Provinces)
             if (reached[p.Id])
-                foreach (int q in p.Neighbors) fed[q] = true;
+                foreach (int q in p.Links) fed[q] = true;
         return fed;
     }
 

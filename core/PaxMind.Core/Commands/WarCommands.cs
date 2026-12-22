@@ -52,26 +52,31 @@ public sealed record SetPosture(int War, string Enemy, Posture Posture, int Targ
 }
 
 /// <summary>
-/// A main side puts a peace to the other: <paramref name="Winner"/> is the tag of the side that
-/// gains ("" for a white peace); provinces by id. It replaces the issuer's earlier offer.
+/// A main side puts a peace to the other (§6.16.4), article by article (<see cref="Peace.Key"/>);
+/// none is a white peace. It replaces the issuer's earlier offer; if the other side's offer is
+/// on the table, it turns that down and answers with this one.
 /// </summary>
-public sealed record ProposePeace(int War, string Winner, bool Demand, int[] Cede, int Reparations, Motive Motive = Motive.None) : Command
+public sealed record ProposePeace(int War, string[] Articles, Motive Motive = Motive.None) : Command
 {
-    public static ProposePeace From(WorldState world, int war, PeaceTerms t, Motive motive = Motive.None)
-        => new(war, t.Winner < 0 ? "" : world.Map.Countries[t.Winner].Tag, t.Demand, [.. t.Cede], t.Reparations, motive);
+    public static ProposePeace From(WorldState world, War w, PeaceTerms t, Motive motive = Motive.None)
+        => new(w.Id, [.. t.Articles.Select(a => Peace.Key(world, w, a))], motive);
 
     internal override CommandResult Apply(WorldState world, in CommandContext ctx)
     {
         if (world.Wars.Find(War) is not { } w) return CommandResult.Rejected("no such war");
-        int winner = -1;
-        if (Winner != "")
+        var articles = new List<PeaceArticle>();
+        foreach (var key in Articles ?? [])
         {
-            if (!world.Map.TryGetCountry(Winner, out var c)) return CommandResult.Rejected("no such country");
-            winner = c.Index;
+            if (Peace.Parse(world, key) is not { } a) return CommandResult.Rejected("no such article");
+            articles.Add(a);
         }
-        var t = new PeaceTerms(winner, Demand, Cede ?? [], Reparations);
-        if (Wars.CheckTerms(world, w, ctx.Issuer, t) is { } why) return CommandResult.Rejected(why);
-        if (w.Offer is { } o && o.From != ctx.Issuer) return CommandResult.Rejected("answer their offer first");
+        var t = new PeaceTerms(articles);
+        if (Peace.Check(world, w, ctx.Issuer, t) is { } why) return CommandResult.Rejected(why);
+        if (w.Offer is { } o && o.From != ctx.Issuer)
+        {
+            Wars.Refuse(world, w, ctx.Issuer, ctx.Day, Motive);
+            w = world.Wars.Find(War)!;
+        }
         Wars.Offer(world, w, ctx.Issuer, t, ctx.Day, Motive);
         return CommandResult.Ok;
     }
@@ -85,7 +90,7 @@ public sealed record AnswerPeace(int War, bool Accept, Motive Motive = Motive.No
         if (world.Wars.Find(War) is not { } w || w.Offer is not { } o) return CommandResult.Rejected("no offer");
         if (!w.IsMain(ctx.Issuer) || o.From == ctx.Issuer) return CommandResult.Rejected("not yours to answer");
         // the map may have moved since: provinces no longer held cannot be handed over
-        if (Accept && Wars.CheckTerms(world, w, o.From, o.Terms) is { } why) return CommandResult.Rejected(why);
+        if (Accept && Peace.Check(world, w, o.From, o.Terms) is { } why) return CommandResult.Rejected(why);
         if (Accept) Wars.MakePeace(world, w, o.Terms, ctx.Day, Motive);
         else Wars.Refuse(world, w, ctx.Issuer, ctx.Day, Motive);
         return CommandResult.Ok;
@@ -133,7 +138,7 @@ public sealed record DebugStartWar(string Target, Conflict.DemandKind Kind, stri
         var c = world.Crises.LedBy(ctx.Issuer)[^1];
         if (Wars.Settings(world) is null) return CommandResult.Rejected("no war in the data");
         var (a, b) = Wars.SidesOf(c);
-        if (!Wars.Touch(world, a, b)) return CommandResult.Rejected("no land border between the sides");
+        if (!Wars.Touch(world, a, b)) return CommandResult.Rejected("no border or sea crossing between the sides");
         Wars.Declare(world, c, ctx.Day, Motive.None);
         return CommandResult.Ok;
     }

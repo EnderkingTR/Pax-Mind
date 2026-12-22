@@ -89,10 +89,41 @@ public sealed class Simulation
     }
 
     /// <summary>Puts a country under AI control, or takes it away (null) for the player.</summary>
-    public void SetBrain(int country, ICountryBrain? brain) => _brains[country] = brain;
+    public void SetBrain(int country, ICountryBrain? brain)
+    {
+        _brains[country] = brain;
+        Record?.Steps.Add(new Replay.RecordStep(World.Day, Replay.RecordKind.Brain, country, brain?.GetType().Name ?? ""));
+    }
+
+    /// <summary>The game so far, if <see cref="StartRecording"/> was called (§10.6).</summary>
+    public Replay.GameRecord? Record { get; private set; }
+
+    private bool _ticking;
+
+    /// <summary>
+    /// Keeps every brain change and every command submitted from outside a tick (the player, debug
+    /// options), so the game can be played again. Call it before setting any brain.
+    /// </summary>
+    public void StartRecording()
+    {
+        Record = new Replay.GameRecord { Seed = Seed };
+        Commands.Watch = (issuer, command) =>
+        {
+            if (_ticking) return; // the AI's own commands come back by themselves in a replay
+            var (type, json) = Replay.GameRecord.Encode(command);
+            lock (Record) Record.Steps.Add(new Replay.RecordStep(World.Day, Replay.RecordKind.Command, issuer, type, json));
+        };
+    }
 
     /// <summary>Simulates one day.</summary>
     public void Tick()
+    {
+        _ticking = true;
+        try { TickInner(); }
+        finally { _ticking = false; }
+    }
+
+    private void TickInner()
     {
         long t0 = Stopwatch.GetTimestamp();
         ApplyCommands();

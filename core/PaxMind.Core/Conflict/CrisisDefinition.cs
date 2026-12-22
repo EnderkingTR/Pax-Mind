@@ -93,6 +93,12 @@ public sealed record WarSettings
     public double ArmyLost { get; init; }
     public double React { get; init; }
     public int OfferDays { get; init; }
+    /// <summary>Days after a peace in which the two sides may not go to war again (§6.16.4).</summary>
+    public int TruceDays { get; init; }
+    /// <summary>Further demands each side may be asked for in a peace.</summary>
+    public int PeaceExtra { get; init; }
+    /// <summary>Worth of a peace that counts as a full victory; less counts in proportion.</summary>
+    public double PeaceFull { get; init; }
     public int CallDays { get; init; }
     public double ReparationStep { get; init; }
     public int ReparationYears { get; init; }
@@ -253,7 +259,7 @@ public sealed class CrisisDefinition
             ExhaustionCapital = D("exhaustion_capital"), ExhaustionDecay = D("exhaustion_decay"),
             Weariness = D("weariness"), WearinessYoung = D("weariness_young"), WearinessRural = D("weariness_rural"), Weakness = D("weakness"),
             ArmyTaken = D("army_taken"), ArmyLost = D("army_lost"), React = D("react"),
-            OfferDays = I("offer_days"), CallDays = I("call_days"), ReparationStep = D("reparation_step"), ReparationYears = I("reparation_years"),
+            OfferDays = I("offer_days"), TruceDays = I("truce_days"), PeaceExtra = I("peace_extra"), PeaceFull = D("peace_full"), CallDays = I("call_days"), ReparationStep = D("reparation_step"), ReparationYears = I("reparation_years"),
             WinnerApproval = D("winner_approval"), LoserApproval = D("loser_approval"), ArmyWinner = D("army_winner"), ArmyLoser = D("army_loser"),
             PeaceResolve = D("peace_resolve"),
             MotionDays = I("motion_days"), MotionReluctance = D("motion_reluctance"), MotionOperation = D("motion_operation"),

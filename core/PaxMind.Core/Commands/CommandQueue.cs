@@ -17,7 +17,11 @@ public sealed class CommandQueue
     {
         ArgumentNullException.ThrowIfNull(command);
         lock (_lock) _pending.Add(new Entry(issuer, _nextSequence++, command));
+        Watch?.Invoke(issuer, command);
     }
+
+    /// <summary>Told of every submission (the game record).</summary>
+    internal Action<int, Command>? Watch { get; set; }
 
     public int PendingCount
     {

@@ -47,7 +47,7 @@ public class WarTests
     }
 
     [Fact]
-    public void War_comes_only_after_the_ultimatum_and_across_a_land_border()
+    public void War_comes_only_after_the_ultimatum_and_across_a_border_or_a_sea_crossing()
     {
         var sim = NewSim();
         var w = sim.World;
@@ -82,11 +82,18 @@ public class WarTests
         // no crises while at war
         Assert.Equal("at war", Crises.CheckDemand(w, srb, C("BIH"), new Demand(DemandKind.Sanction), w.Day));
 
-        // Turkey and Cyprus share no land: no war, only a clash
+        // Turkey and Cyprus face each other across a sea crossing (§6.16.3): a war
         var sim2 = NewSim();
         sim2.Commands.Submit(C("TUR"), new DebugStartWar("CYP", DemandKind.Recognise, "east_med"));
         Run(sim2, 1);
-        Assert.Empty(sim2.World.Wars.All);
+        Assert.Single(sim2.World.Wars.All);
+
+        // Iran and Egypt share neither: no war, only a clash
+        var sim3 = NewSim();
+        sim3.Commands.Submit(C("IRN"), new DebugStartWar("EGY", DemandKind.Policy, "defence_spending", 0));
+        Run(sim3, 1);
+        Assert.Empty(sim3.World.Wars.All);
+        Assert.Equal("no border or sea crossing between the sides", Assert.Single(sim3.Journal).Result.Reason);
     }
 
     [Fact]
@@ -136,10 +143,10 @@ public class WarTests
         double moved = cede.Sum(p => w.Society.ProvincePopulation(p));
         // a province Serbia does not hold may not be asked for
         int pristina = w.Crises.Definition.Capital(kos);
-        sim.Commands.Submit(srb, new ProposePeace(war.Id, "SRB", true, [pristina], 0));
+        sim.Commands.Submit(srb, new ProposePeace(war.Id, ["KOS:goal", $"KOS:cede:{pristina}"]));
         Run(sim, 1);
         Assert.Null(w.Wars.Find(war.Id)!.Offer);
-        sim.Commands.Submit(srb, new ProposePeace(war.Id, "SRB", true, [.. cede], 1));
+        sim.Commands.Submit(srb, new ProposePeace(war.Id, ["KOS:goal", "KOS:pay:1", .. cede.Select(p => $"KOS:cede:{p}")]));
         Run(sim, 1);
         Assert.NotNull(w.Wars.Find(war.Id)!.Offer);
         sim.Commands.Submit(kos, new AnswerPeace(war.Id, true));
@@ -174,7 +181,7 @@ public class WarTests
         sim.Commands.Submit(isr, new SetPosture(war.Id, "SYR", Posture.Attack));
         Run(sim, 7 * 20);
         Assert.NotEmpty(w.Wars.Taken(war.Id));
-        sim.Commands.Submit(syr, new ProposePeace(war.Id, "", false, [], 0));
+        sim.Commands.Submit(syr, new ProposePeace(war.Id, []));
         Run(sim, 1);
         sim.Commands.Submit(isr, new AnswerPeace(war.Id, true));
         Run(sim, 1);
@@ -228,7 +235,7 @@ public class WarTests
         var w = sim.World;
         int srb = C("SRB"), kos = C("KOS");
         var s = Wars.Settings(w)!;
-        sim.Commands.Submit(kos, new ProposePeace(war.Id, "KOS", false, [], 2));
+        sim.Commands.Submit(kos, new ProposePeace(war.Id, ["SRB:pay:2"]));
         Run(sim, 1);
         sim.Commands.Submit(srb, new AnswerPeace(war.Id, true));
         Run(sim, 1);
@@ -281,8 +288,8 @@ public class WarTests
         Assert.True(w.Diplomacy.Opinion(C("ALB"), srb) < before);
         // the demand and reparations may be had, land may not
         int pristina = w.Map.Provinces.First(p => w.Provinces.Owner(p.Id) == kos).Id;
-        Assert.Equal("an operation takes no land", Wars.CheckTerms(w, war, kos, new PeaceTerms(srb, true, [pristina], 1)));
-        Assert.Null(Wars.CheckTerms(w, war, kos, new PeaceTerms(srb, true, [], 1)));
+        Assert.Equal("an operation takes no land", Peace.Check(w, war, kos, new([new(kos, ArticleKind.Goal), new(kos, ArticleKind.Cede, pristina)])));
+        Assert.Null(Peace.Check(w, war, kos, new([new(kos, ArticleKind.Goal), new(kos, ArticleKind.Pay, 1)])));
     }
 
     [Fact]
@@ -334,5 +341,111 @@ public class WarTests
         Assert.Contains(w.Events.All, e => e.Kind == EventKind.WarMotionFailed && e.Country == rou);
         Assert.True(w.Crises.Resolve(rou) < resolve);
         Assert.Contains(w.Modifiers.Of(rou), m => m.Source.StartsWith("war-motion:"));
+    }
+
+    [Fact]
+    public void When_two_wars_take_the_same_land_the_last_peace_gives_it_back_to_its_owner()
+    {
+        // found by the fuzzer (§10.6): the second peace brought back the first war's occupier
+        var sim = NewSim();
+        var w = sim.World;
+        int srb = C("SRB"), kos = C("KOS"), alb = C("ALB");
+        sim.Commands.Submit(srb, new DebugStartWar("KOS", DemandKind.Recognise, "kosovo"));
+        Run(sim, 1);
+        // Serbia took it from Kosovo, then Albania from Serbia
+        int p = w.Map.Provinces.First(x => w.Provinces.Owner(x.Id) == kos).Id;
+        var first = w.Wars.All.Single(x => x.Attacker == srb);
+        var second = w.Wars.Add(alb, srb, first.Demand, w.Day, [alb], [srb], []);
+        Wars.Take(w, first, p, srb, w.Day);
+        Wars.Take(w, second, p, alb, w.Day);
+        Wars.MakePeace(w, first, PeaceTerms.White, w.Day, Motive.None);
+        Assert.Equal(alb, w.Provinces.Controller(p)); // the second war goes on
+        Wars.MakePeace(w, second, PeaceTerms.White, w.Day, Motive.None);
+        Assert.Equal(kos, w.Provinces.Controller(p));
+    }
+
+    [Fact]
+    public void A_peace_can_go_both_ways_and_keeps_the_two_from_war_for_years()
+    {
+        var (sim, war) = KosovoWar();
+        var w = sim.World;
+        int srb = C("SRB"), kos = C("KOS");
+        var extra = Peace.Options(w, war, kos).First(a => a.Kind == ArticleKind.Demand && a.Demand!.Kind == DemandKind.Policy);
+        var terms = new PeaceTerms([new(kos, ArticleKind.Goal), extra, new(srb, ArticleKind.Pay, 2)]);
+        Assert.Null(Peace.Check(w, war, srb, terms));
+        foreach (var a in terms.Articles) Assert.Equal(a, Peace.Parse(w, Peace.Key(w, war, a)));
+        Assert.Equal(Peace.ValueFor(w, war, terms, srb), -Peace.ValueFor(w, war, terms, kos), 9);
+        sim.Commands.Submit(srb, ProposePeace.From(w, war, terms));
+        Run(sim, 1);
+        sim.Commands.Submit(kos, new AnswerPeace(war.Id, true));
+        Run(sim, 1);
+        Assert.Empty(w.Wars.All);
+        Assert.Equal(ClaimStatus.Recognised, w.Crises.Status(war.Demand.Claim));
+        Assert.Equal(extra.Demand!.Level, w.Politics.PolicyLevel(kos, extra.Demand.Policy));
+        Assert.True(Wars.CostOf(w, srb) > 0); // the winner of the claim pays for it
+        // no new war until the truce runs out, from either side
+        var d = Crises.DemandsOn(w, kos, srb).First(x => Crises.CheckDemandKind(w, kos, srb, x) is null);
+        Assert.Equal("the peace still binds us", WarMotions.Check(w, kos, srb, d, 0));
+        Run(sim, Wars.Settings(w)!.TruceDays);
+        Assert.NotEqual("the peace still binds us", WarMotions.Check(w, kos, srb, d, 0));
+    }
+
+    [Fact]
+    public void The_table_turns_down_articles_that_make_no_sense()
+    {
+        var (sim, war) = KosovoWar();
+        var w = sim.World;
+        int srb = C("SRB"), kos = C("KOS");
+        PeaceArticle goal = new(kos, ArticleKind.Goal), pay = new(kos, ArticleKind.Pay, 1);
+        Assert.NotNull(Peace.Check(w, war, srb, new([goal, new(srb, ArticleKind.Goal)])));
+        Assert.NotNull(Peace.Check(w, war, srb, new([pay, new(srb, ArticleKind.Pay, 1)])));
+        Assert.NotNull(Peace.Check(w, war, srb, new([new(kos, ArticleKind.Pay, 4)])));
+        Assert.NotNull(Peace.Check(w, war, srb, new([new(kos, ArticleKind.Demand, 0, war.Demand)]))); // the goal, twice
+        Assert.NotNull(Peace.Check(w, war, C("ALB"), new([goal])));
+        // Greece has many partners it could be asked to leave
+        sim.Commands.Submit(C("TUR"), new DebugStartWar("GRC", DemandKind.Policy, "defence_spending", w.Politics.PolicyLevel(C("GRC"), w.Politics.Definition.FindPolicy("defence_spending")!.Index) - 1));
+        Run(sim, 1);
+        var second = w.Wars.All.Single(x => x.Attacker == C("TUR"));
+        var many = Peace.Options(w, second, C("GRC")).Where(a => a.Kind == ArticleKind.Demand).ToList();
+        int max = Wars.Settings(w)!.PeaceExtra;
+        Assert.True(many.Count > max);
+        Assert.Null(Peace.Check(w, second, C("TUR"), new(many.Take(max).ToList())));
+        Assert.Equal("too many further demands", Peace.Check(w, second, C("TUR"), new(many.Take(max + 1).ToList())));
+        foreach (var bad in new[] { null, "", "XXX:goal", "KOS:cede:x", "KOS:do:Policy:nothing:1", "KOS:do:99:x:1" })
+            Assert.False(Peace.Parse(w, bad) is { } a && Peace.Check(w, war, srb, new([a])) is null);
+    }
+
+    [Fact]
+    public void An_offer_can_be_answered_with_another()
+    {
+        var (sim, war) = KosovoWar();
+        var w = sim.World;
+        int srb = C("SRB"), kos = C("KOS");
+        sim.Commands.Submit(srb, new ProposePeace(war.Id, ["KOS:goal"]));
+        Run(sim, 1);
+        sim.Commands.Submit(kos, new ProposePeace(war.Id, []));
+        Run(sim, 1);
+        var offer = w.Wars.Find(war.Id)!.Offer!;
+        Assert.Equal(kos, offer.From);
+        Assert.True(offer.Terms.IsWhite);
+        Assert.Contains(w.Events.All, e => e.Kind == EventKind.PeaceRefused && e.Country == kos);
+    }
+
+    [Fact]
+    public void The_best_terms_stay_within_what_the_other_side_grants()
+    {
+        var (sim, war) = KosovoWar();
+        var w = sim.World;
+        int srb = C("SRB");
+        foreach (double limit in new[] { 0, 0.1, 0.3, 0.7, 2 })
+        {
+            var t = Peace.Within(w, war, srb, limit)!;
+            Assert.Null(Peace.Check(w, war, srb, t));
+            Assert.InRange(Peace.ValueFor(w, war, t, srb), 0, limit);
+        }
+        var give = Peace.Within(w, war, srb, -0.3)!;
+        Assert.Null(Peace.Check(w, war, srb, give));
+        Assert.True(Peace.ValueFor(w, war, give, srb) <= -0.3);
+        Assert.Null(Peace.Within(w, war, srb, -50));
     }
 }

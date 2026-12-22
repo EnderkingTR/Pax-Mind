@@ -23,7 +23,10 @@ public partial class Main
 
     private void BuildUnitLayer()
     {
-        _unitLayer = new UnitLayer();
+        _unitLayer = new UnitLayer
+        {
+            Crossings = Def.Crossings.Select(c => (new Vector2(c.FromX + 0.5f, c.FromY + 0.5f), new Vector2(c.ToX + 0.5f, c.ToY + 0.5f))).ToList(),
+        };
         AddChild(_unitLayer);
     }
 
@@ -71,7 +74,18 @@ public partial class Main
                 if (a.Find(_player, id) is { Moving: true } u)
                 {
                     var road = new List<Vector2> { Center(u.Location) };
-                    foreach (int p in u.Path) road.Add(Center(p));
+                    int at = u.Location;
+                    foreach (int p in u.Path)
+                    {
+                        if (Def.Crossing(at, p) is { } sea) // by way of the two shores
+                        {
+                            Vector2 a1 = new(sea.FromX, sea.FromY), b1 = new(sea.ToX, sea.ToY);
+                            road.Add(sea.A == at ? a1 : b1);
+                            road.Add(sea.A == at ? b1 : a1);
+                        }
+                        road.Add(Center(p));
+                        at = p;
+                    }
                     roads.Add([.. road]);
                 }
         _unitLayer.Roads = roads;
@@ -184,6 +198,8 @@ public partial class Main
             if (u.InBattle) sb.Append(" · [color=#b3261e]çarpışmada[/color]");
             else if (Wr.Siege(u.Location) > 0 && holder != _player) sb.Append($" · kuşatma %{Percent(Wr.Siege(u.Location))}");
             sb.Append('\n');
+            if (u.BeachUntil > World.Day && holder != _player)
+                sb.Append($"  {T("landing", "çıkarma")}: {u.BeachUntil - World.Day} gün daha %{Percent(def.Army.LandingForce)} güçle saldırır\n");
             if (u.Moving)
             {
                 int days = Math.Max(0, u.NextHop - World.Day);
@@ -254,6 +270,8 @@ public partial class Main
             string state = here.Any(u => u.InBattle) ? " (çarpışmada)" : here.Any(u => u.Moving) ? " (yolda)" : "";
             lines.Add($"{Esc(CountryName(c))} {here.Count} tümen{state}");
         }
+        if (Def.Province(province).SeaNeighbors.Length > 0)
+            sb.Append($"{T("sea_crossing", "Deniz geçişi")}: {string.Join(", ", Def.Province(province).SeaNeighbors.Select(q => Esc(Def.Province(q).Name)))}\n");
         if (lines.Count > 0) sb.Append($"{T("units_here", "Birlikler")}: {string.Join(", ", lines)}\n");
         if (Wr.Siege(province) > 0) sb.Append($"{T("siege", "Kuşatma")}: %{Percent(Wr.Siege(province))}\n");
     }

@@ -39,6 +39,7 @@ public static class WarMotions
         if (country == target || !world.Politics.Has(country) || !world.Politics.Has(target)) return "only between countries on the map";
         if (world.Wars.Between(country, target) is not null) return "at war with them";
         if (world.Wars.AtWar(country)) return "at war";
+        if (world.Day < world.Wars.TruceUntil(country, target)) return "the peace still binds us";
         if (pending && world.Wars.MotionOf(country) is not null) return "a motion is already on its way";
         if (crisis > 0)
         {
@@ -46,7 +47,7 @@ public static class WarMotions
             if (Crises.CheckStrike(world, c, country, world.Day) is { } why) return why;
         }
         else if (Crises.CheckDemandKind(world, country, target, d) is { } why) return why;
-        if (!Wars.Touch(world, [country], [target])) return "no land border between the sides";
+        if (!Wars.Touch(world, [country], [target])) return "no border or sea crossing between the sides";
         return null;
     }
 

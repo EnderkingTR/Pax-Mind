@@ -22,20 +22,6 @@ public sealed record Front(int A, int B, int Contacts, int ContestA, int Contest
     public double ProgressOf(int country) => country == A ? ProgressA : ProgressB;
 }
 
-/// <summary>
-/// What a peace gives the side of <paramref name="Winner"/> (the attacker or the defender; -1 for
-/// a white peace): the demand of the crisis met (or, for the defender, given up), claimed
-/// provinces it holds, and reparations for some years.
-/// </summary>
-/// <param name="Cede">Province ids the loser hands over: held by the winner's side, claimed by the winner.</param>
-/// <param name="Reparations">0..3: the loser pays that many steps of its GDP each year.</param>
-public sealed record PeaceTerms(int Winner, bool Demand, IReadOnlyList<int> Cede, int Reparations)
-{
-    public static readonly PeaceTerms White = new(-1, false, [], 0);
-
-    public bool IsWhite => Winner < 0 || (!Demand && Cede.Count == 0 && Reparations == 0);
-}
-
 /// <summary>A peace one main side put to the other; it lapses after a month.</summary>
 public sealed record PeaceOffer(int From, PeaceTerms Terms, int Day);
 
@@ -70,7 +56,7 @@ public sealed record War(int Id, int Attacker, int Defender, Demand Demand, int 
 }
 
 /// <summary>What a province looked like before a war took it, to give it back at the peace.</summary>
-public readonly record struct HeldBefore(int Controller, int Occupier, float Share);
+public readonly record struct HeldBefore(int Controller, int Occupier, float Share, int Order = 0);
 
 /// <summary>
 /// Wars as they are in play (§6.16): fronts, orders, provinces taken, war exhaustion and
@@ -94,8 +80,10 @@ public sealed class WarTable
     private readonly List<(int Payer, int Payee, double Share, int Until)> _reparations = [];
     private readonly SortedDictionary<int, double> _siege = [];
     private readonly List<WarMotion> _motions = [];
+    private readonly SortedDictionary<(int, int), int> _truce = [];
     private int _nextMotion = 1;
     private int _nextId = 1;
+    private int _nextTaken; // orders the takings of all wars
 
     internal WarTable(int countries)
     {
@@ -166,6 +154,11 @@ public sealed class WarTable
     public IEnumerable<(int Payer, int Payee, double Share, int Until)> ReparationsOf(int country)
         => _reparations.Where(r => r.Payer == country || r.Payee == country);
 
+    /// <summary>The day until which a peace keeps the two from going to war with each other, or 0.</summary>
+    public int TruceUntil(int a, int b) => _truce.GetValueOrDefault((Math.Min(a, b), Math.Max(a, b)));
+
+    internal void SetTruce(int a, int b, int until) => _truce[(Math.Min(a, b), Math.Max(a, b))] = until;
+
     // ---- changing ---------------------------------------------------------------------------
 
     internal War Add(int attacker, int defender, Demand demand, int day, IReadOnlyList<int> a, IReadOnlyList<int> b, IReadOnlyList<CallToArms> calls, bool operation = false)
@@ -197,7 +190,30 @@ public sealed class WarTable
     }
 
     /// <summary>Remembers how a province was held before this war first took it.</summary>
-    internal void RecordTaken(int war, int province, HeldBefore before) => _taken[war].TryAdd(province, before);
+    internal void RecordTaken(int war, int province, HeldBefore before) => _taken[war].TryAdd(province, before with { Order = ++_nextTaken });
+
+    /// <summary>
+    /// A war that took the province lets go of it. If another war took it later, that war keeps
+    /// it and remembers what this one had found, so its peace does not bring back an occupier
+    /// whose war is over; false then. True if the province is to go back now.
+    /// </summary>
+    internal bool Release(int war, int province, HeldBefore held)
+    {
+        int later = -1;
+        foreach (var (id, t) in _taken)
+            if (id != war && t.TryGetValue(province, out var h) && h.Order > held.Order
+                && (later < 0 || h.Order < _taken[later][province].Order)) later = id;
+        Forget(war, province);
+        if (later < 0) return true;
+        _taken[later][province] = held with { Order = _taken[later][province].Order };
+        return false;
+    }
+
+    /// <summary>The province has a new owner: no war's peace gives it back any more.</summary>
+    internal void ForgetEverywhere(int province)
+    {
+        foreach (var t in _taken.Values) t.Remove(province);
+    }
 
     internal void Forget(int war, int province) => _taken[war].Remove(province);
 
@@ -231,6 +247,7 @@ public sealed class WarTable
         h.Add(_nextId);
         foreach (var (p, v) in _siege) { h.Add(p); h.Add(v); }
         h.Add(_nextMotion);
+        foreach (var ((a, b), until) in _truce) { h.Add(a); h.Add(b); h.Add(until); }
         foreach (var m in _motions)
         {
             h.Add(m.Id); h.Add(m.Country); h.Add(m.Target); h.Add(m.Operation ? 1 : 0); h.Add(m.Crisis); h.Add(m.Due);
@@ -245,15 +262,19 @@ public sealed class WarTable
             foreach (int x in w.SideB) h.Add(x);
             if (w.Offer is { } o)
             {
-                h.Add(o.From); h.Add(o.Day); h.Add(o.Terms.Winner); h.Add(o.Terms.Demand ? 1 : 0); h.Add(o.Terms.Reparations);
-                foreach (int p in o.Terms.Cede) h.Add(p);
+                h.Add(o.From); h.Add(o.Day);
+                foreach (var a in o.Terms.Articles)
+                {
+                    h.Add(a.Giver); h.Add((int)a.Kind); h.Add(a.Value);
+                    if (a.Demand is { } d) { h.Add((int)d.Kind); h.Add(d.Policy); h.Add(d.Level); h.Add(d.Third); h.Add(d.Claim); }
+                }
             }
             foreach (var c in w.Calls) { h.Add(c.Country); h.Add(c.Side); h.Add(c.Day); }
             foreach (var f in Fronts(w.Id))
             {
                 h.Add(f.A); h.Add(f.B); h.Add(f.Contacts); h.Add(f.ContestA); h.Add(f.ContestB); h.Add(f.ProgressA); h.Add(f.ProgressB);
             }
-            foreach (var (p, b) in Taken(w.Id)) { h.Add(p); h.Add(b.Controller); h.Add(b.Occupier); h.Add(b.Share); }
+            foreach (var (p, b) in Taken(w.Id)) { h.Add(p); h.Add(b.Controller); h.Add(b.Occupier); h.Add(b.Share); h.Add(b.Order); }
         }
         foreach (var ((war, c, e), (p, t)) in _orders) { h.Add(war); h.Add(c); h.Add(e); h.Add((int)p); h.Add(t); }
         for (int c = 0; c < _n; c++) h.Add(_exhaustion[c]);

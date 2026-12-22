@@ -648,7 +648,7 @@ Krizin son basamağının devamı. Kullanıcı dört konuda da önerilen seçene
 - Savaş ana taraflara yılda GSYH'nin %1,5'i, müttefiklere %0,5'i kadar bütçe yükü getirir.
 - Büyümeden yılda 2 puan götürür. İşgal edilen her nüfus payı için ek kayıp vardır.
 
-**Barış:** pazarlıkla, yalnızca talep edilen toprak el değiştirir.
+**Barış:** pazarlıkla, yalnızca talep edilen toprak el değiştirir. 2026-12-22'den beri şartlar madde madde seçilir (§6.16.4).
 - Ana taraflardan biri teklif verir; diğeri bir ay içinde kabul ya da reddeder.
 - Kazanan taraf şunları isteyebilir:
   - Krizdeki talebin kabulü. Savunan kazanırsa saldıran toprak talebinden vazgeçer.
@@ -691,16 +691,17 @@ Kullanıcı Suriye ve Filistin'le İsrail'e karşı savaştı ve "sonuçta pek d
 - Başlangıçta tümenler başkente ve en kalabalık illere dağıtılır.
 - Komşu ile ile yürür. Bir adım, iki ilin merkezleri arasındaki mesafe / günde 150 km, en az bir gün. Düşmanın tuttuğu ile girmek iki kat sürer.
 - Girilebilen topraklar: kendi toprağı, savaştaki dostların ve düşmanların toprağı, güvenlik ortaklarının toprağı (AB üyeleri için AB). Tarafsız ülkeye girilmez.
-- Düşmanın tuttuğu bir ilden, il alınmadan ileri, dost olmayan bir ile geçilmez. Çarpışmadaki birlik yalnızca geri, dost ile çekilebilir.
-- Savaş bitince başka ülkenin toprağında kalan birlik kendiliğinden eve döner.
+- Yol düşman illerinden geçebilir, ama birlik düşmanın tuttuğu ilden o il alınmadan ileri gidemez. Yani derindeki bir hedefe giden birlik yoldaki illeri sırayla alır. Çarpışmadaki birlik yalnızca geri, dost ile çekilebilir.
+- Savaş bitince başka ülkenin toprağında kalan birlik kendiliğinden eve döner. Bunu yaparken düşman olmayan her topraktan geçebilir. Yol yoksa en yakın kendi iline gemiyle taşınmış sayılır. Ülkenin hiç ili kalmamışsa birlik dağılır. Hiç ili kalmayan ülke yeni birlik kuramaz.
 - Sınırı olmayan müttefik ortağının toprağından geçerek cepheye gider. Büyük güçlerin (haritada ordusu yok) desteği çarpışmalara çarpan olarak girer.
 
 **Çarpışma** (her gün, paralel aşamanın sonunda):
 - Bir ilde, ilin sahibi ile savaştaki ülkelerin birlikleri ve sahibin tarafının birlikleri varsa çarpışma olur.
 - Her tarafın gücü: tümen türü × büyüklük × kalite (donanım, eğitim, moral). Destek birlikleri hat birliklerinin en çok yarısı kadar sayılır. Kalabalık ilde saldıranın kent çarpanı işler.
-- Savunan, ilin yerel savunmasını (0,3 birlik gücü, kalabalık ilde iki katı), kendi toprağında ×1,15'i ve tutumunun savunma çarpanını (savunma ×1,25) alır.
+- Savunan, kendi toprağında ×1,15'i ve tutumunun savunma çarpanını (savunma ×1,25) alır. İlin yerel savunması (0,3 birlik gücü, kalabalık ilde iki katı) yalnızca kuşatmada sayılır; birliklerin çarpıştığı yerde sayılmaz.
 - İkmali kesilen birlik yarı gücüyle savaşır. Yorgunluk gücü düşürür. Büyük güç desteği en çok %50 ekler, karşı tarafın hava savunması bunu keser. Küçük bir şans payı var.
-- İki taraf her gün karşı tarafın baskısıyla (2 × karşı güç / toplam, en çok 2) asker, donanım ve moral kaybeder: asker %0,3 × baskı, moral 0,03 × baskı.
+- İki taraf her gün karşı tarafın baskısıyla (2 × karşı güç / toplam, en çok 2) asker ve donanım kaybeder: asker %0,3 × baskı.
+- Moral kaybı güç oranına daha dik bağlıdır: günde 0,03 × baskı² (en çok 2). Eşit çarpışmada iki taraf da 0,03 kaybeder; güçlü taraf daha az, zayıf taraf daha çok. Böylece üstün saldıran, savunanı kendi morali tükenmeden kırabilir (`morale_steep`).
 - Askeri ya da morali tükenen birlik dost bir ile, dost topraklardan geri çekilir. Yolu kesikse dağılır; askerleri kayıp sayılır.
 - Kayıplar savaş yorgunluğuna ve (dörtte biri) nüfusa yazılır.
 
@@ -709,6 +710,8 @@ Kullanıcı Suriye ve Filistin'le İsrail'e karşı savaştı ve "sonuçta pek d
 - %100 olunca il el değiştirir. Oraya düşman birliği gelirse çarpışma başlar, kuşatma sıfırlanır.
 
 **İkmal:** birliğin ili, tarafın tuttuğu topraklar üzerinden başkente bağlıysa ya da böyle bir ile komşuysa ikmal alır. Kesik birlik haftada moral kaybeder ve tamamlanamaz.
+
+**Moral toparlanması:** çarpışmada olmayan ve ikmal alan birlik haftada 0,05 moral toplar. Düşman toprağında (örneğin kuşatmada) bunun yarısını toplar (`morale_abroad`). Eskiden yalnızca dost toprakta toplanıyordu ve kuşatan birliklerin morali hiç dönmüyordu.
 
 **Genelkurmay** (otomatik komuta, oyuncu ve AI için aynı):
 - Her gün, ülkenin her düşmanına karşı sınır illerini (tarafın tuttuğu, düşmana komşu iller) ve saldırı hedefini bulur. Hedef: emredilen il, yoksa önce tarafın işgal edilmiş toprağı, sonra talep edilen iller, sonra düşman başkentine en yakın il.
@@ -728,8 +731,20 @@ Kullanıcı Suriye ve Filistin'le İsrail'e karşı savaştı ve "sonuçta pek d
 - SYR–İSR elle başlatılan savaş: Dera'da ve Golan'da çarpışma; Türkiye Suriye üzerinden Golan'a geldi; İsrail'in morali Şubat'ta çöktü ve Golan kuşatıldı. Taraflar iki ay sonra beyaz barış yaptı.
 - AI'lı on yıl: 4 savaş, 4 il el değiştirdi, 1 il barışla devredildi, 6 tümen kuşatılıp dağıldı. Belirlenimci; tick ortalaması 1,3-1,4 ms.
 
+**Hata düzeltmeleri ve denge (2026-12-21):** Kullanıcı moralin çok hızlı düştüğünü, kabul ettiği barıştan sonra birliklerinin yabancı toprakta kıpırdayamadığını bildirdi. Test araçları (§10.6) bunları ve iki hatayı daha buldu:
+- Barışta yabancı toprakta kalan birlik eve yol bulamıyordu: yol yalnızca girebildiği topraklardan geçiyordu. Artık çekilirken düşman olmayan her topraktan geçiyor.
+- Derindeki bir düşman iline gönderilen birlik yola çıkamıyordu, çünkü yol düşman illerinden geçemiyordu.
+- Tüm illerini kaybeden ülke birlik kurmaya çalışınca çekirdek çöküyordu.
+- Sağ paneldeki politika sekmesinde kendi ülkesinin seviyeleri tıklanabilir görünüyordu, ama o panel tıklamaya kapalıydı.
+
+Savaş laboratuvarıyla (`--warlab`, 30 savaş, AI iki tarafta, 365 gün) yapılan ölçümler:
+- (Aşağıdaki değerler ortanca, ortalama değil.) İlk il 26. günde alındı (hedef: 2:1 üstün saldıran sınırdaki ili 2-4 haftada alsın).
+- 1,5-3 kat asker üstünlüğüyle saldıran çarpışmaların %71'ini, 3 kattan fazlasıyla %77'sini kazandı. Eşit güçle saldıran %19'unu kazandı.
+- Birlik çarpışmada 8 günde yıprandı. Kuşatmalar 10 gün sürdü. Kuşatan birliklerin morali %81.
+- Savaşlar 61 gün sürdü.
+
 **Sonraki iki oturum:**
-- Barış masası: maddeler (iller, tazminat, anlaşmadan çekilme, yaptırım kaldırma, tanıma, ateşkes), kabul ihtimali gerekçesiyle. Bugünkü barışlar çok erken geliyor; bu oturumda ele alınacak.
+- Barış masası: yapıldı (§6.16.4).
 - Arabuluculuk: ilişkisi ve çıkarı olan üçüncü ülkeler barış önerir; oyuncu da arabulucu olabilir.
 
 ### 6.16.2 Savaş yetkisi ve askerî operasyon (ilk sürümü uygulandı, 2026-12-21; sayılar ve anayasa özetleri taslak)
@@ -860,6 +875,51 @@ Veri `tools/military/` klasöründe: `download.py` Dünya Bankası'ndan asker sa
 - Mısır, İran ve Irak barışta küçülüp donanımını tamamladı.
 - İsrail iki savaştan sonra ordusunu büyüttü.
 - Savaş sayısı değişmedi: 2.
+
+### 6.16.3 Deniz geçişleri ve çıkarma (ilk sürümü uygulandı, 2026-12-22; sayılar taslak)
+
+Kullanıcı adalara çıkarma yapamadığını bildirdi ("yol yok diyor"). Deniz geçişi önerisini onayladı.
+
+**Veri:** 21 geçiş `tools/mapgen/scenario_2027.toml` `[[crossing]]` içinde elle yazılı: Ege, Girit, Korfu, Kıbrıs, Bahreyn, Hürmüz, Tiran, Sokotra. `build.py` en kısa su mesafesini ve iki kıyı noktasını haritadan hesaplar. 400 km üstü, karada zaten komşu olan ya da oynanamayan iller hata verir. Artık oynanabilir her il her ilden ulaşılabilir (testle denetleniyor).
+
+**Kurallar:**
+- Geçiş, komşuluk gibi çalışır. Yükleme ve boşaltma yola 3 gün ekler. Düşman kıyısına gitmek her zamanki gibi iki kat sürer.
+- Denizden düşman iline çıkan birlik 10 gün boyunca gücünün %60'ıyla saldırır ve kuşatır. Karşı tarafın baskısı arttığı için daha çok asker ve moral kaybeder.
+- İkmal geçişten de akar. Kendi kıyısı düşen birliğin ikmali kesilir.
+- Savaş için kara sınırı ya da deniz geçişi gerekir. Türkiye–Kıbrıs ve İran–BAE savaşı artık mümkün.
+- Genelkurmay önce karadan saldırır; çıkarmayı yalnızca karadan saldıracak yer yoksa ya da oyuncu hedef gösterirse yapar.
+
+**Arayüz:** Harita yakınlaşınca geçişler ince kesik çizgiyle görünür. İl panelinde "Deniz geçişi" satırı, seçili tümende çıkarmanın kalan günü yazar.
+
+**Ölçüm** (`--warlab --pairs land|sea`, 30'ar savaş): kara savaşları değişmedi (61 il, ilk il ortanca 27. gün). Yalnızca denizden komşu ülkelerin savaşlarında 40 il alındı, ilk il ortanca 42. günde.
+
+**Bilinen eksikler:** Donanma yok: geçişi kapatmak, abluka ya da gemi kaybı yok. Tek ilini kaybeden küçük ülkenin (Bahreyn) savaşı bitmiyordu; §6.16.4 ile çözüldü.
+
+### 6.16.4 Barış masası (ilk sürümü uygulandı, 2026-12-22; sayılar taslak)
+
+Hazır barış paketlerinin yerini tek tek seçilen maddeler aldı. Kurallar `Conflict/Peace.cs`, ekran `game/scripts/MainPeace.cs` dosyasında.
+
+**Maddeler** (iki taraf da verebilir; hiç madde yoksa beyaz barış):
+- **Savaşın konusu:** savunan talebi kabul eder ya da saldıran talebinden vazgeçer.
+- **İl:** kural değişmedi. Karşı tarafın elinde tuttuğu ve talep ettiği iller; başkent hariç, operasyonda yok.
+- **Tazminat:** beş yıl, yılda GSYH'nin %0,5, %1 ya da %1,5'i. Yalnızca bir taraf öder.
+- **Ek talep:** krizde istenebilen her şey (politika, güvenlik anlaşmasından çekilme, yaptırımın kalkması, başka bir toprak talebi). Taraf başına en çok üç.
+
+**Kurallar:**
+- Her maddenin bir değeri var; ölçek savaşın durumuyla aynı. Net değer kazananı belirler. 40 puan ve üstü tam zafer sayılır, onay, ordu ve itibar etkisi buna göre ölçeklenir. Farkı 3 puanın altındaki barışın kazananı yoktur.
+- Masadaki teklife karşı teklifle yanıt verilebilir. AI da uygun bir şart görürse reddetmek yerine karşı teklif verir.
+- Barıştan sonra iki ana taraf üç yıl birbirine savaş açamaz (`truce_days`). Önceden barışın ertesi günü doğrudan savaş açılabiliyordu.
+
+**AI:**
+- Karşı tarafın vermeye razı olacağını tahmin ettiği sınıra kadar madde ister: önce savaşın konusu, sonra il, tazminat ve ek talepler. Kaybediyorsa sınırı karşılayan en az maddeyi verir.
+- Kimse savaştan elde edebileceğinden fazlasını beklemez. Eskiden kazanan taraf, alabileceği en iyi barışı bile yetersiz bulup savaşı bitirmiyordu (Bahreyn).
+- Savaşa yeni giren lider eli boş dönmek istemez: başta 25 puana kadar fazladan direnir (gözü karalığa göre), bu altı ayda söner. Bu olmadan her savaş ilk fırsatta, 40-60 günde bitiyordu.
+
+**Arayüz:** Ordu menüsünde "Barış masası" sekmesi. Üstte masadaki teklif, bize değeri, karşı tarafın kabul edeceği tahminî sınır ve gönder satırı; altta tıklanıp konan ve kaldırılan maddeler. "Bakanlığın önerisi" masayı doldurur. Gelen teklif penceresindeki "Karşı teklif hazırla" şartları masaya alır.
+
+**Ölçüm** (karadan ve denizden 30'ar AI savaşı): 60 savaşın hepsi bir yıl içinde bitti (önce denizden komşuların 30 savaşından 18'i bitmiyordu), 58'inde kazanan var. Süre ortanca 75 ve 73 gün; güçsüz taraf 42-50 günde razı oluyor, dengeli savaşlar 100-160 gün sürüyor.
+
+**Bilinen eksikler:** Müttefikler masada yer almıyor ve kendileri için bir şey isteyemiyor. Üçüncü ülkelerin arabuluculuğu yok. Bu ölçümlerde hiçbir AI savaşı il devriyle bitmedi; devir testlerde ve oyuncunun masasında çalışıyor. Çoğu savaşta talep edilen il yok, bu yüzden beklenen bir sonuç olabilir, ama izlenmeli.
 
 ## 7. Bilgi Savaşı ve Dış Müdahale (ilk sürümü uygulandı, 2026-12-19; sayılar taslak)
 
@@ -1191,6 +1251,44 @@ Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kü
 - Kayıt ve yükleme.
 - Simülasyonu ayrı bir iş parçacığında çalıştırmak. Şu an Godot'nun ana iş parçacığında çalışıyor; tick'ler yeterince kısa.
 
+### 10.6 Test Araçları (2026-12-21)
+
+Kullanıcı savaşta birkaç hata buldu ve "bunları tek tek bulmak çok uzun sürer, nasıl test edebiliriz?" diye sordu. Karar: hataları oyuncunun bulmasını beklemek yerine, onları kendiliğinden arayan araçlar kurmak. Hepsi determinizme dayanıyor (§10.5): aynı tohum ve aynı komutlar aynı oyunu verir.
+
+**Oyun kaydı ve hata raporu (F9):**
+- Simülasyon dışarıdan giren her şeyi kaydeder: tohum, beyin değişiklikleri, oyuncunun komutları ve günleri (`Replay/GameRecord.cs`). AI komutları kaydedilmez, oynatmada yeniden üretilir.
+- Oyunda F9 oyunu durdurur ve "ne ters gitti?" diye sorar. Not, ekran görüntüsü, son olaylar ve kayıt deponun kökündeki `bugs/<tarih>/` klasörüne yazılır (`bugs/` git'e girmez).
+- `--replay bugs/<klasör>` kaydı arayüzsüz yeniden oynatır. Durum özeti kaydedilenle aynıysa hata tam olarak yeniden üretilmiş demektir. Reddedilen oyuncu komutlarını nedenleriyle listeler; `--after N` sonrasındaki N günü de oynatır.
+
+**Kural denetçisi** (`Diagnostics/Audit.cs`): her gün oyunun bozulmaması gereken kurallarını denetler ve her bulguyu ilk görüldüğü günle bir kez yazar. Denetlenenler:
+- birlik yanlış yerde ya da değerleri aralık dışında;
+- birlik girmemesi gereken toprakta 14 günden uzun duruyor ya da eve yolu yok;
+- birlik yolda takıldı;
+- barışta çarpışma;
+- kuşatansız kuşatma;
+- savaş olmadan işgal;
+- süresi geçmiş meclis önergesi;
+- üç yıldan uzun savaş;
+- onayda ya da ekonomide NaN.
+
+**Rastgele oyuncu** (`Diagnostics/FuzzPlayer.cs`): her gün rastgele düğmelere basar. Birlik yürütür, savaş ve operasyon önerir, talep eder, krizi tırmandırır, barış önerir, politika değiştirir, birlik kurar ve dağıtır. `--fuzz 4 --seeds 12` her tohumda dört ülkeye rastgele oyuncu koyar, gerisini AI'a bırakır, denetçiyi çalıştırır. Çöküşleri yakalar ve her bulgu için yeniden üretme satırı verir. Reddedilen komutları nedenleriyle sayar; tuhaf bir ret nedeni sık görülüyorsa bakmaya değer.
+
+**Denge ölçümü:**
+- `Diagnostics/Balance.cs` çarpışmaları ölçer: süreleri, güç oranına göre kim kazandı, birlik kaç günde yıprandı. Ayrıca kuşatmaları, kuşatanların moralini, savaş süresini ve ilk ilin kaç günde alındığını ölçer.
+- `--fuzz ... --balance` rastgele oyuncunun birliklerini genelkurmaya bırakarak ölçer.
+- `--warlab --seeds 30` her tohumda iki komşu ülkeyi ilk gün savaşa sokar; iki taraf da AI'dır.
+- Hedefler §6.16.1'de.
+
+**Arayüz bağlantı taraması** (`--linkscan`, Godot):
+- Ana panelin her görünümünü ve sağ panelin her sekmesini açar.
+- İç içe bağlantıları, açıklaması olmayan terimleri ve tıklama almayan panelde duran düğmeleri bulur.
+- Ana paneldeki her düğmeye tıklar; hiçbir şeyi değiştirmeyen düğmeleri yazar.
+- Tıklamalar gerçek komut gönderdiği için atılacak bir oyunda çalışır.
+
+**Kalıcı testler:**
+- Bulunan her hata bir xUnit testine dönüşür: derin düşman toprağından eve dönüş, toprağı kalmayan ülkenin birlik kuramaması, her komut türünün JSON'dan sağ çıkması, kaydedilen oyunun aynı duruma varması.
+- Bir değişiklikten sonra testler, `--ai --verify` ve bir fuzz taraması koşturulur.
+
 ## 11. Kaynak ve Sistem Sadeliği (taslak)
 
 En fazla 3–4 ana kaynak. Örnek aday listesi, kesin değil:
@@ -1399,7 +1497,8 @@ Metinler `game/assets/text/guide_tr.json` dosyasında. Kod yalnızca bir adımı
 - [ ] Savaş (§6.16):
   - Sayıların hepsi taslak.
   - AI hedef seçmiyor, cepheler kendiliğinden yön buluyor.
-  - Deniz yok: kara sınırı olmayan ülkeler yalnızca sınırlı çatışma yapabilir. Çıkarma ve deniz ablukası da yok.
+  - Deniz yok: kara sınırı ya da deniz geçişi olmayan ülkeler yalnızca sınırlı çatışma yapabilir. Boğazlar ve yakın adalar deniz geçişiyle aşılıyor (§6.16.3), ama donanma ve abluka yok.
+  - Denge hedefleri (§6.16.1) yalnızca ilk ilin alınma süresi için yazıldı. Çarpışma süresi, yıpranma ve savaş süresi için hedefler kullanıcıyla konuşulmalı. Savaşların çoğu 60. gün civarında bitiyor; bunun nedeni barış masası oturumunda incelenecek.
   - Hedefin kriz sırasındaki direnme hesabı yalnızca sınırlı çatışmayı düşünüyor, savaş ihtimalini düşünmüyor.
   - Barışta yalnızca beş hazır teklif var; oyuncu şartları tek tek seçemiyor.
   - Devredilen ilin halkı yeni ülkenin görüşlerini alıyor.
@@ -1533,3 +1632,17 @@ Metinler `game/assets/text/guide_tr.json` dosyasında. Kod yalnızca bir adımı
 - **2026-12-21:** İlk oyun rehberi (§12.6) eklendi: dokuz adım, çoğu oyuncu söyleneni yapınca geçiyor. Metinler veri dosyasında; rehber bir kez kendiliğinden açılıyor, «Rehber» düğmesiyle yeniden açılıyor.
 - **2026-12-21:** Kullanıcı savaşın sonuçsuz kaldığını söyledi ve AoH tarzı birlikler, barış masası ve arabuluculuk istedi. Bina sisteminden önce savaşa karar verildi, üç oturumda. İlk oturum (§6.16.1): tümenler ilde durur, komşu illere yürür, karşılaşınca her gün çarpışır, boş düşman ilini kuşatıp alır; yıpranan geri çekilir, yolu kesik olan dağılır. Genelkurmay tutuma göre sınırı tutar ve hedefe saldırır; oyuncu haritada sol tıkla seçip sağ tıkla gönderir. Eski haftalık cephe ilerlemesi yalnızca ordusuz dünyada kaldı. `DeployUnit` komutu yerini `MoveUnit`'e bıraktı.
 - **2026-12-21:** Savaş yetkisi ve askerî operasyon eklendi (§6.16.2). Savaş ülkenin anayasal yolundan geçer: `institutions_2027.toml` her ülkede savaşı ve operasyonu kimin başlattığını ve gereken çoğunluğu tutar. Meclis yolunda bir haftalık oylama yapılır; reddedilirse lider itibar, onay ve ordu sadakati kaybeder. Kriz olmadan da savaş açılabilir; dünyanın tepkisi daha serttir. Askerî operasyon savaş ilanı değildir: çoğu ülkede hükümetin elindedir (Türkiye'de tezkere gerekir), ortak çağrılmaz, maliyeti ve tepkisi hafiftir, kazanan talebini ve tazminat alır ama il alamaz. Kullanıcı operasyona süre sınırı konmamasını seçti. Hükümet bloğu tam disiplinle oy verdiğinde hiçbir önerge düşmüyordu; bu yüzden sevilmeyen savaşta hükümet milletvekillerinin bir kısmı çizgiden ayrılıyor.
+- **2026-12-21:** Kullanıcının savaş hata raporu üzerine test araçları kuruldu (§10.6): F9 hata raporu ve oyun kaydı, `--replay`, günlük kural denetçisi, rastgele oyuncu (`--fuzz`), denge ölçümü (`--balance`, `--warlab`) ve arayüz bağlantı taraması (`--linkscan`). Bunlarla bulunan hatalar düzeltildi (§6.16.1):
+  - barışta yabancı toprakta kalan birlikler artık eve dönüyor;
+  - yol düşman illerinden geçebiliyor;
+  - toprağı kalmayan ülke birlik kuramıyor;
+  - sağ paneldeki politika sekmesi salt okunur.
+
+  Moral dengesi de değişti:
+  - moral kaybı güç oranına daha dik bağlı;
+  - kuşatanlar düşman toprağında da moral topluyor;
+  - ilin yerel savunması yalnızca kuşatmada sayılıyor.
+
+  Talep gönderme isteği barış masası oturumuna kaldı. Adalara çıkartma için deniz geçişleri öneriliyor ve kullanıcının kararını bekliyor.
+- **2026-12-22:** Deniz geçişleri ve çıkarma eklendi (§6.16.3): boğazlar ve yakın adalar için elle yazılmış 21 geçiş. Tarama eski bir hata da buldu: iki savaş aynı ili üst üste alınca, ikinci barış ili savaşı çoktan bitmiş eski işgalciye geri veriyordu. Artık son barış ili asıl sahibine verir.
+- **2026-12-22:** Barış masası eklendi (§6.16.4): şartlar madde madde ve iki yönlü, ek talepler, karşı teklif, barıştan sonra üç yıl savaş yasağı. AI savaştan elde edebileceğinden fazlasını beklemiyor; yeni başlayan savaşta bir süre direniyor.

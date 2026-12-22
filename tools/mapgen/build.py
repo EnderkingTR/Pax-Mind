@@ -437,7 +437,46 @@ def main() -> int:
             country_list.append({"tag": p["tag"], "name": p["name"], "name_tr": p["name_tr"],
                                  "kind": "power", "playable": False, "color": OFFMAP_COLOR})
 
-    # ---- 11. write outputs
+    # ---- 11. sea crossings (TASARIM §6.16.3): the shortest water gap between two shores
+    key_to_id = {f"{r.tag}:{r.name}": int(r.id) for r in allp.itertuples()}
+    is_playable = dict(zip(allp["id"], allp["playable"]))
+    edge = np.zeros(ids.shape, dtype=bool)
+    edge[:, 1:] |= ids[:, 1:] != ids[:, :-1]
+    edge[:, :-1] |= ids[:, 1:] != ids[:, :-1]
+    edge[1:, :] |= ids[1:, :] != ids[:-1, :]
+    edge[:-1, :] |= ids[1:, :] != ids[:-1, :]
+
+    def shore(pid: int) -> np.ndarray:
+        y, x = np.nonzero(edge & (ids == pid))
+        return np.stack([x, y], axis=1).astype(np.float64)
+
+    crossings_out = []
+    seen_crossings = set()
+    for c in sc.get("crossing", []):
+        a, b = c["between"]
+        for k in (a, b):
+            if k not in key_to_id or not is_playable[key_to_id[k]]:
+                raise BuildError(f"crossing {c['name']}: '{k}' is not a playable province")
+        ia, ib = sorted((key_to_id[a], key_to_id[b]))
+        if ia == ib or (ia, ib) in seen_crossings:
+            raise BuildError(f"crossing {c['name']}: {a} - {b} is written twice or joins a province to itself")
+        if ib in neighbours.get(ia, ()):
+            raise BuildError(f"crossing {c['name']}: {a} and {b} already touch by land")
+        seen_crossings.add((ia, ib))
+        sa, sb = shore(ia), shore(ib)
+        best = (math.inf, None, None)
+        for i in range(0, len(sa), 500):
+            d2 = ((sa[i:i + 500, None, :] - sb[None, :, :]) ** 2).sum(axis=2)
+            j = np.unravel_index(np.argmin(d2), d2.shape)
+            if d2[j] < best[0]:
+                best = (float(d2[j]), sa[i + j[0]], sb[j[1]])
+        km = math.sqrt(best[0]) * px / 1000
+        if km > m["max_crossing_km"]:
+            raise BuildError(f"crossing {c['name']}: {km:.0f} km of water, over max_crossing_km")
+        crossings_out.append({"a": ia, "b": ib, "name": c["name"], "km": round(km, 1),
+                              "from": [float(v) for v in best[1]], "to": [float(v) for v in best[2]]})
+
+    # ---- 12. write outputs
     OUT_GAME.mkdir(parents=True, exist_ok=True)
     OUT_DEBUG.mkdir(parents=True, exist_ok=True)
 
@@ -480,7 +519,7 @@ def main() -> int:
         "power_centers": power_centers,
     }
     (OUT_GAME / "provinces.json").write_text(
-        json.dumps({"meta": meta, "provinces": provinces_out}, ensure_ascii=False, indent=1), encoding="utf-8")
+        json.dumps({"meta": meta, "provinces": provinces_out, "crossings": crossings_out}, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT_GAME / "countries.json").write_text(
         json.dumps({"countries": country_list}, ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -508,6 +547,7 @@ def main() -> int:
     print("largest :", [(t, n, round(a)) for t, n, a in large.itertuples(index=False)])
     per = allp[allp["playable"]].groupby("tag").size().to_dict()
     print("per country:", per)
+    print("sea crossings:", [(c["name"], c["km"]) for c in crossings_out])
     return 0
 
 

@@ -23,6 +23,10 @@ public sealed record ArmySettings
     public double MoraleCap { get; init; }
     public double MoraleWeek { get; init; }
     public double MoraleFront { get; init; }
+    /// <summary>How steeply morale loss follows the odds: pressure = min(2, (2 x enemy share)^steep).</summary>
+    public double MoraleSteep { get; init; }
+    /// <summary>Share of the weekly morale regained out of battle on land not one's side's (a siege).</summary>
+    public double MoraleAbroad { get; init; }
     public double MoraleSupply { get; init; }
     public double QEquipment { get; init; }
     public double QTraining { get; init; }
@@ -35,6 +39,12 @@ public sealed record ArmySettings
     public int SiegeDays { get; init; }
     /// <summary>A march into land the enemy holds takes this many times longer.</summary>
     public double EnemySlowdown { get; init; }
+    /// <summary>Days to load and unload at a sea crossing, on top of the way (§6.16.3).</summary>
+    public int SeaDays { get; init; }
+    /// <summary>What is left of a unit's attack while it fights from the beach.</summary>
+    public double LandingForce { get; init; }
+    /// <summary>Days after a landing on enemy land that a unit fights from the beach.</summary>
+    public int LandingDays { get; init; }
     /// <summary>Outside help (great powers, allies without units) adds at most this share to a side's force in a battle.</summary>
     public double HelpCap { get; init; }
     public double Casualties { get; init; }
@@ -114,7 +124,8 @@ public sealed class MilitaryDefinition
         var kinds = file.Kinds.Select((k, i) => new KindDef((UnitKind)i, k.Key, k.NameTr, k.Men, k.Attack, k.Defence, k.Urban,
             k.Support, k.AirCover, k.Price, k.Tech)).ToArray();
         var a = file.Army;
-        if (a.Manpower.Count == 0 || a.Manpower.Count != a.TrainingCap.Count || a.Industry.Count != 4 || a.KmPerPixel <= 0 || a.SpeedKm <= 0 || a.SiegeDays <= 0 || a.EnemySlowdown < 1)
+        if (a.Manpower.Count == 0 || a.Manpower.Count != a.TrainingCap.Count || a.Industry.Count != 4 || a.KmPerPixel <= 0 || a.SpeedKm <= 0 || a.SiegeDays <= 0 || a.EnemySlowdown < 1
+            || a.SeaDays < 0 || a.LandingDays < 0 || a.LandingForce is <= 0 or > 1)
             throw new InvalidDataException("military: army settings are incomplete");
         UnitKind KindOf(string key, string tag)
         {

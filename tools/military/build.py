@@ -23,7 +23,7 @@ KINDS = ["infantry", "mechanized", "armour", "artillery", "air_defence"]
 UNIT_KEYS = {"name_tr", "men", "attack", "defence", "urban", "support", "air_cover", "price", "tech"}
 OVERRIDE_KEYS = {"personnel", "training", "equipment", "mix"}
 LISTS = {"manpower", "training_cap", "industry"}
-INTS = {"speed_km", "min_days", "delivery_days"}
+INTS = {"speed_km", "min_days", "delivery_days", "sea_days", "landing_days"}
 
 
 class BuildError(Exception):

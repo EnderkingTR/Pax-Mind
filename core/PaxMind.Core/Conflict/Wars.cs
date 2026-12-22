@@ -30,8 +30,9 @@ public static class Wars
     {
         if (Settings(world) is null) return "no war in the data";
         if (Crises.CheckStrike(world, c, country, day) is { } why) return why;
+        if (day < world.Wars.TruceUntil(c.Challenger, c.Target)) return "the peace still binds us";
         var (a, b) = SidesOf(c);
-        if (!Touch(world, a, b)) return "no land border between the sides";
+        if (!Touch(world, a, b)) return "no border or sea crossing between the sides";
         return null;
     }
 
@@ -48,20 +49,6 @@ public static class Wars
             : world.Wars.FrontsOf(w.Id, country).Any(f => f.Enemy(country) == enemy);
         if (!front) return "no front with them";
         if (target > 0 && (target > world.Map.ProvinceCount || world.Provinces.Controller(target) != enemy)) return "they do not hold that province";
-        return null;
-    }
-
-    public static string? CheckTerms(WorldState world, War w, int from, PeaceTerms t)
-    {
-        if (!w.IsMain(from)) return "only the main sides make peace";
-        if (t.Winner >= 0 && !w.IsMain(t.Winner)) return "the winner must be a main side";
-        if (t.Reparations is < 0 or > 3) return "reparations are 0 to 3";
-        if (t.Winner < 0) return t.Demand || t.Cede.Count > 0 || t.Reparations > 0 ? "a white peace gives nothing" : null;
-        if (w.Operation && t.Cede.Count > 0) return "an operation takes no land";
-        if (t.Cede.Distinct().Count() != t.Cede.Count) return "a province twice";
-        var ok = Cedable(world, w, t.Winner);
-        foreach (int p in t.Cede)
-            if (!ok.Contains(p)) return $"province {p} may not be handed over";
         return null;
     }
 
@@ -110,7 +97,7 @@ public static class Wars
 
     private static int[] Sides(WorldState world, War w) => Sides(world, w.SideA, w.SideB);
 
-    /// <summary>True if land held by one side touches land held by the other.</summary>
+    /// <summary>True if land held by one side touches land held by the other, or faces it across a sea crossing (§6.16.3).</summary>
     public static bool Touch(WorldState world, IEnumerable<int> a, IEnumerable<int> b)
     {
         var side = Sides(world, a, b);
@@ -119,7 +106,7 @@ public static class Wars
         {
             int x = prov.Controller(p.Id);
             if (x < 0 || side[x] != 1) continue;
-            foreach (int q in p.Neighbors)
+            foreach (int q in p.Links)
             {
                 int y = prov.Controller(q);
                 if (y >= 0 && side[y] == 2) return true;
@@ -138,7 +125,7 @@ public static class Wars
         {
             int x = prov.Controller(p.Id);
             if (x < 0 || side[x] != 1) continue;
-            foreach (int q in p.Neighbors)
+            foreach (int q in p.Links)
             {
                 int y = prov.Controller(q);
                 if (y >= 0 && side[y] == 2) contacts[(x, y)] = contacts.GetValueOrDefault((x, y)) + 1;
@@ -175,7 +162,7 @@ public static class Wars
         {
             if (prov.Controller(p.Id) != enemy) continue;
             bool touches = false;
-            foreach (int q in p.Neighbors)
+            foreach (int q in p.Links)
                 if (prov.Controller(q) == me) { touches = true; break; }
             if (!touches) continue;
             int owner = prov.Owner(p.Id);
@@ -232,7 +219,7 @@ public static class Wars
             queue.Enqueue(cap);
             reached[cap] = true;
             while (queue.Count > 0)
-                foreach (int q in map.Province(queue.Dequeue()).Neighbors)
+                foreach (int q in map.Province(queue.Dequeue()).Links)
                     if (!reached[q] && Ours(q)) { reached[q] = true; queue.Enqueue(q); }
         }
         int line = 0, fed = 0;
@@ -240,7 +227,7 @@ public static class Wars
         {
             if (prov.Controller(p.Id) != x) continue;
             bool front = false;
-            foreach (int q in p.Neighbors)
+            foreach (int q in p.Links)
             {
                 int c = prov.Controller(q);
                 if (c >= 0 && side[c] != 0 && side[c] != mine) { front = true; break; }
@@ -482,46 +469,6 @@ public static class Wars
         return Math.Clamp(s, -1, 1);
     }
 
-    /// <summary>What a peace is worth to its winner, in the units of <see cref="Score"/>: the demand, each province by its people, reparations.</summary>
-    public static double TermsValue(WorldState world, War w, PeaceTerms t)
-    {
-        if (t.Winner < 0) return 0;
-        int loser = w.Enemy(t.Winner);
-        double v = 0;
-        if (t.Demand)
-            v += t.Winner == w.Attacker || w.Demand.Kind is DemandKind.Recognise or DemandKind.Renounce
-                ? 0.4 * Crises.Stake(world, w.Demand) : 0.05;
-        double pop = 0;
-        foreach (var p in world.Map.Provinces)
-            if (world.Provinces.Owner(p.Id) == loser) pop += world.Society.ProvincePopulation(p.Id);
-        foreach (int p in t.Cede) v += 0.1 + 3 * world.Society.ProvincePopulation(p) / Math.Max(1, pop);
-        return v + 0.08 * t.Reparations;
-    }
-
-    /// <summary>What a peace is worth to <paramref name="country"/>'s side: the winner gains what the loser gives.</summary>
-    public static double ValueFor(WorldState world, War w, PeaceTerms t, int country)
-    {
-        if (t.Winner < 0) return 0;
-        double v = TermsValue(world, w, t);
-        return w.SideOf(country) == t.Winner ? v : -v;
-    }
-
-    /// <summary>The peaces a main side may put on the table: white, its own win in steps, or its own loss in steps.</summary>
-    public static List<PeaceTerms> Presets(WorldState world, War w, int me)
-    {
-        int enemy = w.Enemy(me);
-        var cede = w.Operation ? [] : Cedable(world, w, me);
-        var list = new List<PeaceTerms> { PeaceTerms.White, new(me, true, [], 0) };
-        if (cede.Count > 0) list.Add(new(me, true, cede, 0));
-        list.Add(new(me, true, cede, 1));
-        list.Add(new(me, true, cede, 2));
-        list.Add(new(enemy, true, [], 0));
-        list.Add(new(enemy, true, [], 1));
-        var theirs = w.Operation ? [] : Cedable(world, w, enemy);
-        if (theirs.Count > 0) list.Add(new(enemy, true, theirs, 1));
-        return list;
-    }
-
     // ---- what happens --------------------------------------------------------------------------
 
     /// <summary>
@@ -582,62 +529,80 @@ public static class Wars
     internal static void Offer(WorldState world, War w, int from, PeaceTerms t, int day, Motive motive)
     {
         world.Wars.Replace(w with { Offer = new PeaceOffer(from, t, day) });
-        world.Events.Add(new WorldEvent(day, from, EventKind.PeaceOffered, $"{Tag(world, w.Enemy(from))}:{TermsKey(world, t)}", motive));
+        world.Events.Add(new WorldEvent(day, from, EventKind.PeaceOffered, $"{Tag(world, w.Enemy(from))}:{Peace.TermsKey(world, w, t)}", motive));
     }
 
     internal static void Refuse(WorldState world, War w, int country, int day, Motive motive)
     {
         if (w.Offer is not { } o) return;
         world.Wars.Replace(w with { Offer = null });
-        world.Events.Add(new WorldEvent(day, country, EventKind.PeaceRefused, $"{Tag(world, o.From)}:{TermsKey(world, o.Terms)}", motive));
+        world.Events.Add(new WorldEvent(day, country, EventKind.PeaceRefused, $"{Tag(world, o.From)}:{Peace.TermsKey(world, w, o.Terms)}", motive));
     }
 
-    /// <summary>"white" or "WINNER:demand:provinces:reparations", for news.</summary>
-    public static string TermsKey(WorldState world, PeaceTerms t)
-        => t.Winner < 0 ? "white" : $"{Tag(world, t.Winner)}:{(t.Demand ? 1 : 0)}:{t.Cede.Count}:{t.Reparations}";
-
     /// <summary>
-    /// The war ends on these terms: the demand is met or dropped, claimed provinces change owner
-    /// with their people, reparations start, everything else the war took goes back. The winner's
-    /// leader and army gain, the loser's lose; what is left of the weariness fades in a year.
+    /// The war ends on these terms (§6.16.4): each article is carried out, everything else the war
+    /// took goes back. The leader and army of the side that comes out ahead gain and the other's
+    /// lose, by how far ahead; what is left of the weariness fades in a year. The two sides may
+    /// not go to war with each other again for some years.
     /// </summary>
     internal static void MakePeace(WorldState world, War w, PeaceTerms t, int day, Motive motive)
     {
         var s = S(world);
         var wars = world.Wars;
         var cr = world.Crises;
-        var ceded = new HashSet<int>(t.Cede);
-        if (t.Winner >= 0 && !t.IsWhite)
+        // read before the articles change the world
+        double net = Peace.ValueFor(world, w, t, w.Attacker);
+        int winner = Peace.Winner(world, w, t);
+        string key = Peace.TermsKey(world, w, t);
+        var ceded = new HashSet<int>();
+        void Meet(int giver, Demand d) => Crises.Fulfil(world, new Crisis(0, w.Enemy(giver), giver, d, Stage.Ultimatum, w.Start, w.Start, false, []), day);
+        foreach (var a in t.Articles.OrderBy(a => a.Kind)) // a stable sort: goal, land, money, further demands
         {
-            int winner = t.Winner, loser = w.Enemy(winner);
-            if (t.Demand)
+            int taker = w.Enemy(a.Giver);
+            switch (a.Kind)
             {
-                if (winner == w.Attacker)
-                    Crises.Fulfil(world, new Crisis(0, w.Attacker, w.Defender, w.Demand, Stage.Ultimatum, w.Start, w.Start, false, []), day);
-                else if (w.Demand.Kind == DemandKind.Recognise) cr.SetStatus(w.Demand.Claim, ClaimStatus.Renounced);
-                else if (w.Demand.Kind == DemandKind.Renounce) cr.SetStatus(w.Demand.Claim, ClaimStatus.Recognised);
+                case ArticleKind.Goal:
+                    if (a.Giver == w.Defender) Meet(a.Giver, w.Demand);
+                    else if (w.Demand.Kind == DemandKind.Recognise) cr.SetStatus(w.Demand.Claim, ClaimStatus.Renounced);
+                    else if (w.Demand.Kind == DemandKind.Renounce) cr.SetStatus(w.Demand.Claim, ClaimStatus.Recognised);
+                    break;
+                case ArticleKind.Cede:
+                    Cede(world, a.Value, a.Giver, taker, day);
+                    ceded.Add(a.Value);
+                    break;
+                case ArticleKind.Pay:
+                    wars.AddReparation(a.Giver, taker, a.Value * s.ReparationStep, day + 365 * s.ReparationYears);
+                    break;
+                default:
+                    Meet(a.Giver, a.Demand!);
+                    break;
             }
-            foreach (int p in t.Cede) Cede(world, p, loser, winner, day);
-            if (t.Reparations > 0) wars.AddReparation(loser, winner, t.Reparations * s.ReparationStep, day + 365 * s.ReparationYears);
+        }
+        if (winner >= 0)
+        {
+            int loser = w.Enemy(winner);
+            double size = Math.Min(1, Math.Abs(net) / s.PeaceFull);
             var plan = new ForeignPlan();
             string src = $"peace:{w.Id}";
             foreach (var (x, win) in new[] { (winner, true), (loser, false) })
             {
                 if (world.Society.Has(x))
                     plan.People.Add((x, new Modifier(src, win ? $"{Name(world, w.Enemy(x))} ile savaş: zafer" : $"{Name(world, w.Enemy(x))} ile savaş: yenilgi",
-                        Stat.Approval, win ? s.WinnerApproval : s.LoserApproval, Modifier.NoLean, -1, CellSelector.All, day, win ? 365 : 730, win ? 0 : 0.2)));
-                Foreign.Elites(world, plan, x, src, win ? "Savaşta zafer" : "Savaşta yenilgi", win ? s.ArmyWinner : s.ArmyLoser, day, 730, win ? 0 : 0.3, EliteKind.Army);
-                cr.ChangeResolve(x, win ? s.PeaceResolve : -s.PeaceResolve);
+                        Stat.Approval, size * (win ? s.WinnerApproval : s.LoserApproval), Modifier.NoLean, -1, CellSelector.All, day, win ? 365 : 730, win ? 0 : 0.2)));
+                Foreign.Elites(world, plan, x, src, win ? "Savaşta zafer" : "Savaşta yenilgi", size * (win ? s.ArmyWinner : s.ArmyLoser), day, 730, win ? 0 : 0.3, EliteKind.Army);
+                cr.ChangeResolve(x, size * (win ? s.PeaceResolve : -s.PeaceResolve));
             }
             Foreign.Apply(world, plan);
         }
         foreach (var (p, held) in wars.Taken(w.Id).ToList())
-            if (!ceded.Contains(p)) world.Provinces.Restore(p, held.Controller, held.Occupier, held.Share);
+            if (!ceded.Contains(p) && wars.Release(w.Id, p, held)) world.Provinces.Restore(p, held.Controller, held.Occupier, held.Share);
+        foreach (int p in ceded) wars.ForgetEverywhere(p);
         wars.Remove(w);
         cr.MarkPair(w.Attacker, w.Defender, day);
+        wars.SetTruce(w.Attacker, w.Defender, day + s.TruceDays);
         foreach (int m in w.SideA.Concat(w.SideB))
             if (!wars.AtWar(m)) Weary(world, m, day, fading: true);
-        world.Events.Add(new WorldEvent(day, w.Attacker, EventKind.PeaceSigned, $"{Tag(world, w.Defender)}:{TermsKey(world, t)}", motive));
+        world.Events.Add(new WorldEvent(day, w.Attacker, EventKind.PeaceSigned, $"{Tag(world, w.Defender)}:{key}", motive));
     }
 
     /// <summary>
@@ -701,11 +666,8 @@ public static class Wars
             : w with { SideB = w.SideB.Where(x => x != country).ToArray() };
         wars.Replace(next);
         foreach (var (p, held) in wars.Taken(w.Id).ToList())
-            if (world.Provinces.Controller(p) == country)
-            {
+            if (world.Provinces.Controller(p) == country && wars.Release(w.Id, p, held))
                 world.Provinces.Restore(p, held.Controller, held.Occupier, held.Share);
-                wars.Forget(w.Id, p);
-            }
         wars.ClearOrders(w.Id, country);
         wars.SetFronts(w.Id, BuildFronts(world, next));
         var plan = new ForeignPlan();

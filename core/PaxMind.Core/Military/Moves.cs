@@ -5,7 +5,8 @@ namespace PaxMind.Core.Military;
 /// <summary>
 /// Where units stand and how they march (§6.16, §6.17). A unit stands in one province and moves
 /// to a neighbouring one at a time, by road: the distance between the provinces' centres at the
-/// army's speed, slower into land the enemy holds. It may enter its own land, the land of those
+/// army's speed, slower into land the enemy holds. Sea crossings (§6.16.3) link shores the same
+/// way, with days to load and unload, and a landing on enemy land fights weakly at first. It may enter its own land, the land of those
 /// fighting beside it or against it, and its security partners'. It cannot march on out of a
 /// province the enemy still holds: the province must be taken first. In a battle it can only
 /// fall back. The same for the player and the AI (rule 7).
@@ -45,6 +46,22 @@ public static class Moves
         return ok;
     }
 
+    /// <summary>True if the province is land the unit may not be on.</summary>
+    private static bool Withdrawing(WorldState world, bool[] entry, int province)
+    {
+        int c = world.Provinces.Controller(province);
+        return c >= 0 && !entry[c];
+    }
+
+    /// <summary>The land a withdrawing unit may cross: its own entry and every country not at war with it.</summary>
+    private static bool[] Passage(WorldState world, int country, bool[] entry)
+    {
+        var ok = (bool[])entry.Clone();
+        for (int c = 0; c < ok.Length; c++)
+            if (!ok[c] && !Hostile(world, country, c)) ok[c] = true;
+        return ok;
+    }
+
     private static bool Open(WorldState world, bool[] entry, int province)
     {
         if (!world.Map.Province(province).Playable) return false;
@@ -60,6 +77,7 @@ public static class Moves
         var b = world.Map.Province(to);
         double km = Math.Sqrt((a.CenterX - b.CenterX) * (a.CenterX - b.CenterX) + (a.CenterY - b.CenterY) * (a.CenterY - b.CenterY)) * s.KmPerPixel;
         double days = Math.Max(s.MinDays, km / s.SpeedKm);
+        if (world.Map.Crossing(from, to) is not null) days += s.SeaDays;
         if (Hostile(world, country, world.Provinces.Controller(to))) days *= s.EnemySlowdown;
         return Math.Max(1, (int)Math.Ceiling(days));
     }
@@ -73,6 +91,9 @@ public static class Moves
     {
         var map = world.Map;
         var entry = Entry(world, country);
+        // a unit left on land it may no longer be on (the war that let it in is over) may cross
+        // any land but an enemy's on its way out
+        if (Withdrawing(world, entry, from)) entry = Passage(world, country, entry);
         int n = map.ProvinceCount + 1;
         var dist = new int[n];
         var prev = new int[n];
@@ -90,9 +111,9 @@ public static class Moves
                 path.Reverse();
                 return path;
             }
-            // nothing goes on past a province the enemy holds
-            if (p != from && Hostile(world, country, world.Provinces.Controller(p))) continue;
-            foreach (int q in map.Province(p).Neighbors)
+            // a road may run on through enemy land (the march takes each province before going on,
+            // and enemy land is slower); only a retreat keeps to its own side's land
+            foreach (int q in map.Province(p).Links)
             {
                 if (!Open(world, entry, q)) continue;
                 if (friendlyOnly && !Friendly(world, country, world.Provinces.Controller(q))) continue;
@@ -109,7 +130,8 @@ public static class Moves
         if (u is null) return "no such unit";
         if (province <= 0 || province > world.Map.ProvinceCount) return "no such province";
         if (province == u.Location) return null;
-        if (!Open(world, Entry(world, u.Country), province)) return "may not enter";
+        var entry = Entry(world, u.Country);
+        if (!Open(world, entry, province)) return "may not enter";
         if (FindPath(world, u.Country, u.Location, p => p == province) is null) return "no way there";
         return null;
     }
@@ -153,31 +175,62 @@ public static class Moves
     {
         var a = world.Army!;
         bool[]? entry = null;
+        List<Unit>? homeless = null;
         foreach (var u in a.Of(country))
         {
             entry ??= Entry(world, country);
+            bool withdrawing = Withdrawing(world, entry, u.Location) || !world.Map.Province(u.Location).Playable;
             if (!u.Moving)
             {
-                if (!entry[world.Provinces.Controller(u.Location)] || !world.Map.Province(u.Location).Playable)
+                if (withdrawing)
                 {
                     var home = FindPath(world, country, u.Location, p => world.Provinces.Controller(p) == country);
                     if (home is not null) Follow(world, u, home, day);
+                    else if (Nearest(world, country, u.Location) is var to and > 0) u.Location = to; // an island, or hemmed in: shipped home
+                    else (homeless ??= []).Add(u); // the country holds no land at all
                 }
                 continue;
             }
             if (day < u.NextHop) continue;
             int next = u.Path[0];
             int there = world.Provinces.Controller(next);
-            if (!Open(world, entry, next)) { u.SetPath([], day); continue; }
+            if (!Open(world, withdrawing ? Passage(world, country, entry) : entry, next)) { u.SetPath([], day); continue; }
             bool ahead = !Friendly(world, country, there);
             if (ahead && (u.InBattle || Hostile(world, country, world.Provinces.Controller(u.Location))))
             {
                 u.NextHop = day + 1; // take this province first
                 continue;
             }
+            bool landing = Hostile(world, country, there) && world.Map.Crossing(u.Location, next) is not null;
             u.Step();
+            u.BeachUntil = landing ? day + a.Definition.Army.LandingDays : 0;
             if (u.Moving) u.NextHop = day + HopDays(world, country, u.Location, u.Path[0]);
         }
+        // a unit with nowhere to go home to, on land it may not be on, breaks up
+        if (homeless is not null)
+            world.Defer(country, wd =>
+            {
+                foreach (var u in homeless)
+                {
+                    wd.Army!.Remove(u);
+                    wd.Events.Add(new WorldEvent(day, u.Country, EventKind.UnitDestroyed, $"{wd.Army.Definition.Kind(u.Kind).Key}:{u.Number}:{u.Location}", Motive.None));
+                }
+            });
+    }
+
+    /// <summary>The country's own province nearest to <paramref name="from"/>, or 0 if it holds none.</summary>
+    internal static int Nearest(WorldState world, int country, int from)
+    {
+        var a = world.Map.Province(from);
+        int best = 0;
+        double bestD = double.MaxValue;
+        foreach (var p in world.Map.Provinces)
+        {
+            if (!p.Playable || world.Provinces.Controller(p.Id) != country) continue;
+            double d = (p.CenterX - a.CenterX) * (p.CenterX - a.CenterX) + (p.CenterY - a.CenterY) * (p.CenterY - a.CenterY);
+            if (d < bestD) { bestD = d; best = p.Id; }
+        }
+        return best;
     }
 
     // ---- where units start -----------------------------------------------------------------
@@ -217,7 +270,7 @@ public static class Moves
         foreach (var p in world.Map.Provinces)
         {
             if (!p.Playable || w.SideOf(prov.Controller(p.Id)) != side) continue;
-            foreach (int q in p.Neighbors)
+            foreach (int q in p.Links)
                 if (prov.Controller(q) == enemy) { list.Add(p.Id); break; }
         }
         if (aim > 0)
@@ -239,7 +292,8 @@ public static class Moves
     /// <summary>
     /// The enemy province the country's attack goes for: its ordered target if the enemy still
     /// holds it, else one next to its side's land: its side's own land first, then what it
-    /// claims, then on the way to the enemy's capital. -1 if there is none.
+    /// claims, then on the way to the enemy's capital; by land if it can, else across the sea.
+    /// -1 if there is none.
     /// </summary>
     public static int Aim(WorldState world, War w, int me, int enemy)
     {
@@ -254,12 +308,16 @@ public static class Moves
         foreach (var p in map.Provinces)
         {
             if (!p.Playable || prov.Controller(p.Id) != enemy) continue;
-            bool touches = false;
+            bool touches = false, bySea = false;
             foreach (int q in p.Neighbors)
                 if (w.SideOf(prov.Controller(q)) == side) { touches = true; break; }
+            if (!touches)
+                foreach (int q in p.SeaNeighbors)
+                    if (w.SideOf(prov.Controller(q)) == side) { touches = bySea = true; break; }
             if (!touches) continue;
             int owner = prov.Owner(p.Id);
             int rank = w.SideOf(owner) == side ? 0 : Wars.ClaimOn(world, side, p.Id) is not null ? 1 : 2;
+            if (bySea) rank += 3; // a landing only where there is nothing to attack by land
             double dist = cap > 0 ? Dist2(p.CenterX, p.CenterY, map.Province(cap).CenterX, map.Province(cap).CenterY) : 0;
             var key = (rank, dist, p.Id);
             if (key.CompareTo(bestKey) < 0) (best, bestKey) = (p.Id, key);

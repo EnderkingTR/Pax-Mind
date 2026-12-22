@@ -1,0 +1,231 @@
+using System.Globalization;
+using PaxMind.Core;
+using PaxMind.Core.Ai;
+using PaxMind.Core.Diagnostics;
+using PaxMind.Core.Diplomacy;
+using PaxMind.Core.Economy;
+using PaxMind.Core.Map;
+using PaxMind.Core.People;
+using PaxMind.Core.Politics;
+using PaxMind.Core.Replay;
+
+/// <summary>The game's data, loaded once.</summary>
+sealed record GameData(MapDefinition Map, SocietyDefinition Society, PoliticsDefinition Politics, EconomyDefinition Economy,
+    DiplomacyDefinition Diplomacy, PaxMind.Core.Military.MilitaryDefinition Military)
+{
+    public WorldState NewWorld(ulong seed) => new(Map, Society, Politics, Economy, Diplomacy, seed, Military);
+}
+
+/// <summary>Bug hunting in the headless runner (TASARIM.md §10.6): replays of bug reports, and fuzzing with the audit.</summary>
+static class Testing
+{
+    /// <summary>
+    /// Plays a bug report again (record.json in <paramref name="dir"/>), checks the state hash on
+    /// the day it was saved, lists the player's refused commands and what the audit finds, then
+    /// lets the game run on for <paramref name="after"/> days under the AI.
+    /// </summary>
+    public static int Replay(GameData data, string dir, int after, int threads)
+    {
+        string file = Directory.Exists(dir) ? Path.Combine(dir, "record.json") : dir;
+        var record = GameRecord.FromJson(File.ReadAllText(file));
+        var map = data.Map;
+        Console.WriteLine($"replay {file}: seed {record.Seed}, player {record.Player}, {record.EndDay} days, {record.Steps.Count} steps");
+        if (record.Note != "") Console.WriteLine($"note: {record.Note}");
+        var sim = new Simulation(data.NewWorld(record.Seed), record.Seed,
+            new SimulationOptions { Parallel = threads > 1, MaxThreads = threads, KeepJournal = true });
+        var audit = new Audit();
+        ulong hash = Replayer.Run(sim, record, s => audit.Day(s.World));
+        bool same = hash.ToString("X16") == record.EndHash;
+        Console.WriteLine($"hash on day {record.EndDay}: {hash:X16}, saved {record.EndHash} -> {(same ? "SAME" : "DIFFERENT (the replay is not exact; findings may not match the game)")}");
+
+        int player = record.Player == "" ? -1 : map.CountryIndex(record.Player);
+        var refused = sim.Journal.Where(r => r.Issuer == player && !r.Result.Accepted).ToList();
+        Console.WriteLine($"player's commands: {sim.Journal.Count(r => r.Issuer == player)}, refused {refused.Count}");
+        foreach (var r in refused.TakeLast(30))
+            Console.WriteLine($"  day {r.Day,4} {r.Command.GetType().Name}: {r.Result.Reason}  {GameRecord.Encode(r.Command).Json.ReplaceLineEndings(" ")}");
+
+        if (after > 0)
+        {
+            Console.WriteLine($"running on {after} days");
+            for (int d = 0; d < after; d++)
+            {
+                sim.Tick();
+                audit.Day(sim.World);
+            }
+        }
+        Print(audit.Findings.Select(f => (f, "")), map);
+        return audit.Findings.Count == 0 ? 0 : 1;
+    }
+
+    /// <summary>
+    /// Plays <paramref name="seeds"/> games of <paramref name="days"/> days with AI leaders, where
+    /// the given countries (or a few drawn per seed) are run by the careless <see cref="FuzzPlayer"/>,
+    /// and reports every rule the audit finds broken, with the seed to reproduce it.
+    /// </summary>
+    public static int Fuzz(GameData data, string who, int seeds, ulong firstSeed, int days, int threads, bool trace = false, bool balance = false)
+    {
+        var bal = new Balance();
+        int warsStarted = 0;
+        var map = data.Map;
+        var all = new List<(Finding F, string Where)>();
+        var refused = new Dictionary<string, int>();
+        int sent = 0;
+        var playable = map.Countries.Where(c => c.Playable).Select(c => c.Index).ToList();
+        for (ulong seed = firstSeed; seed < firstSeed + (ulong)seeds; seed++)
+        {
+            var sim = new Simulation(data.NewWorld(seed), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads, KeepJournal = true });
+            foreach (var c in map.Countries)
+            {
+                if (c.Playable) sim.SetBrain(c.Index, new LeaderBrain());
+                if (c.Kind == CountryKind.Power) sim.SetBrain(c.Index, new PowerBrain());
+            }
+            List<int> fuzzed;
+            if (who == "all") fuzzed = playable;
+            else if (int.TryParse(who, NumberStyles.Integer, CultureInfo.InvariantCulture, out int k))
+            {
+                var rng = Rng.For(seed, 0, 0, 0xF022);
+                fuzzed = playable.OrderBy(_ => rng.NextU64()).Take(k).Order().ToList();
+            }
+            else fuzzed = who.Split(',').Select(map.CountryIndex).ToList();
+            foreach (int c in fuzzed) sim.SetBrain(c, new FuzzPlayer(moveUnits: !balance));
+            bal.NewGame();
+            var audit = new Audit();
+            string tags = string.Join(",", fuzzed.Select(c => map.Countries[c].Tag));
+            void Tally()
+            {
+                foreach (var r in sim.Journal)
+                {
+                    if (!fuzzed.Contains(r.Issuer)) continue;
+                    sent++;
+                    if (r.Result.Accepted) continue;
+                    string key = $"{r.Command.GetType().Name}: {r.Result.Reason}";
+                    refused[key] = refused.GetValueOrDefault(key) + 1;
+                }
+            }
+            try
+            {
+                for (int d = 0; d < days; d++)
+                {
+                    sim.Tick();
+                    audit.Day(sim.World);
+                    if (balance) bal.Day(sim.World);
+                }
+            }
+            catch (Exception e)
+            {
+                var inner = e is AggregateException a ? a.Flatten().InnerExceptions[0] : e;
+                string at = inner.StackTrace?.Split('\n').FirstOrDefault()?.Trim() ?? "";
+                var bad = sim.World.Army is { } ar
+                    ? string.Join(", ", map.Countries.SelectMany(c => ar.Of(c.Index))
+                        .Where(u => u.Location <= 0 || u.Location > map.ProvinceCount || sim.World.Provinces.Controller(u.Location) < 0)
+                        .Select(u => $"{map.Countries[u.Country].Tag} unit {u.Id} at {u.Location} (raised day {u.Raised}, path {string.Join(",", u.Path)})"))
+                    : "";
+                audit.Findings.Add(new Finding("crash", sim.World.Day, $"{inner.GetType().Name}: {inner.Message} {at}{(bad == "" ? "" : $"; units in bad places: {bad}")}"));
+            }
+            var w = sim.World;
+            Console.WriteLine($"seed {seed}: fuzz {tags}; wars {w.Events.TotalOf(EventKind.WarDeclared)}+{w.Events.TotalOf(EventKind.OperationStarted)} ops, "
+                + $"provinces taken {w.Events.TotalOf(EventKind.ProvinceTaken)}, peace {w.Events.TotalOf(EventKind.PeaceSigned)}, "
+                + $"units destroyed {w.Events.TotalOf(EventKind.UnitDestroyed)}; findings {audit.Findings.Count}");
+            Tally();
+            warsStarted += (int)(w.Events.TotalOf(EventKind.WarDeclared) + w.Events.TotalOf(EventKind.OperationStarted));
+            all.AddRange(audit.Findings.Select(f => (f, $"--fuzz {tags} --seed {seed} --days {f.Day + 1}")));
+            if (trace)
+                foreach (var e in w.Events.All.Where(e => e.Kind is >= EventKind.WarDeclared and <= EventKind.PeaceSigned || e.Kind == EventKind.UnitDestroyed))
+                    Console.WriteLine($"  {map.StartDate.AddDays(e.Day):yyyy-MM-dd} {map.Countries[e.Country].Tag} {e.Kind} {e.Subject}");
+        }
+        // what the careless player was refused, and why: a common odd reason is worth a look
+        Console.WriteLine($"random player: {sent} commands, refused {refused.Values.Sum()}; most common reasons:");
+        foreach (var (k, n) in refused.OrderByDescending(x => x.Value).ThenBy(x => x.Key, StringComparer.Ordinal).Take(25))
+            Console.WriteLine($"  {n,6}  {k}");
+        if (balance)
+        {
+            Console.WriteLine("balance:");
+            foreach (var line in bal.Report(warsStarted)) Console.WriteLine("  " + line);
+        }
+        Print(all, map);
+        return all.Count == 0 ? 0 : 1;
+    }
+
+    /// <summary>
+    /// The war lab: in each game two neighbours with armies go to war on the first day, both run by
+    /// AI leaders, and the fighting is measured (battles, wear, sieges, provinces, length).
+    /// </summary>
+    public static int WarLab(GameData data, int seeds, ulong firstSeed, int days, int threads, string? kind = null)
+    {
+        var map = data.Map;
+        var bal = new Balance();
+        var pairs = new List<(int A, int B, string Key)>();
+        {
+            var w0 = data.NewWorld(1);
+            foreach (var a in map.Countries.Where(c => c.Playable && PaxMind.Core.Military.Armies.Has(w0, c.Index)))
+                foreach (var b in map.Countries.Where(c => c.Index > a.Index && c.Playable && PaxMind.Core.Military.Armies.Has(w0, c.Index)))
+                {
+                    if (!PaxMind.Core.Conflict.Wars.Touch(w0, [a.Index], [b.Index])) continue;
+                    // land: they share a border; sea: they only face each other across a crossing
+                    bool land = map.Provinces.Any(p => p.StartController == a.Index && p.Neighbors.Any(q => map.Province(q).StartController == b.Index));
+                    if (kind is not null && land != (kind == "land")) continue;
+                    var d = FuzzPlayer.Demands(w0, a.Index, b.Index).FirstOrDefault(x => x.Kind == PaxMind.Core.Conflict.DemandKind.Policy);
+                    if (d is not null || FuzzPlayer.Demands(w0, a.Index, b.Index).Count > 0)
+                        pairs.Add((a.Index, b.Index, ""));
+                }
+        }
+        int started = 0; // with the wars the AI leaders start on their own
+        int wars = 0, taken = 0, ceded = 0, white = 0, won = 0;
+        for (ulong seed = firstSeed; seed < firstSeed + (ulong)seeds; seed++)
+        {
+            var sim = new Simulation(data.NewWorld(seed), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads });
+            foreach (var c in map.Countries)
+            {
+                if (c.Playable) sim.SetBrain(c.Index, new LeaderBrain());
+                if (c.Kind == CountryKind.Power) sim.SetBrain(c.Index, new PowerBrain());
+            }
+            bal.NewGame();
+            var rng = Rng.For(seed, 0, 0, 0x1AB);
+            var (a, b, _) = pairs[rng.Next(pairs.Count)];
+            if (rng.Chance(0.5f)) (a, b) = (b, a);
+            var demand = FuzzPlayer.Demands(sim.World, a, b).First();
+            var m = PaxMind.Core.Commands.MakeDemand.From(sim.World, b, demand);
+            sim.Commands.Submit(a, new PaxMind.Core.Commands.DebugStartWar(m.Target, m.Kind, m.Key, m.Level));
+            for (int d = 0; d < days; d++)
+            {
+                sim.Tick();
+                bal.Day(sim.World);
+            }
+            var w = sim.World;
+            wars++;
+            started += (int)(w.Events.TotalOf(EventKind.WarDeclared) + w.Events.TotalOf(EventKind.OperationStarted));
+            int t = w.Events.All.Count(e => e.Kind == EventKind.ProvinceTaken && (e.Country == a || e.Country == b));
+            int c2 = w.Events.All.Count(e => e.Kind == EventKind.ProvinceCeded && (e.Country == a || e.Country == b));
+            taken += t;
+            ceded += c2;
+            // this war's peace: signed by its attacker against its defender
+            string bt = map.Countries[b].Tag;
+            var peace = w.Events.All.FirstOrDefault(e => e.Kind == EventKind.PeaceSigned && e.Country == a && e.Subject.StartsWith(bt + ":"));
+            if (peace is not null && peace.Subject.EndsWith(":white")) white++;
+            else if (peace is not null) won++;
+            Console.WriteLine($"seed {seed}: {map.Countries[a].Tag} > {map.Countries[b].Tag} ({PaxMind.Core.Conflict.Crises.DemandKey(w, demand)}): "
+                + $"provinces taken {t}, ceded {c2}, {(peace is null ? "still at war" : $"peace on day {peace.Day}: {peace.Subject}")}");
+        }
+        Console.WriteLine($"war lab: {wars} wars, {taken} provinces taken, {ceded} ceded; peace with a winner {won}, white {white}, unfinished {wars - won - white}");
+        Console.WriteLine("balance:");
+        foreach (var line in bal.Report(started)) Console.WriteLine("  " + line);
+        return 0;
+    }
+
+    private static void Print(IEnumerable<(Finding F, string Where)> findings, MapDefinition map)
+    {
+        var list = findings.ToList();
+        if (list.Count == 0)
+        {
+            Console.WriteLine("audit: nothing found");
+            return;
+        }
+        Console.WriteLine($"audit: {list.Count} findings");
+        foreach (var g in list.GroupBy(x => x.F.Code).OrderByDescending(g => g.Count()))
+        {
+            Console.WriteLine($"  {g.Key}: {g.Count()}");
+            foreach (var (f, where) in g.Take(4))
+                Console.WriteLine($"    {map.StartDate.AddDays(f.Day):yyyy-MM-dd} (day {f.Day}) {f.Detail}{(where == "" ? "" : $"   [{where}]")}");
+        }
+    }
+}
