@@ -114,6 +114,55 @@ public partial class SheetView
         });
     }
 
+    /// <summary>The ladder of a crisis from left to right, each rung a little higher; the climbed ones are lit, the one stood on in red.</summary>
+    private (Control, Action<Block>) Ladder(LadderBlock shape)
+    {
+        var look = Look.Now;
+        LadderBlock? now = null;
+        var row = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        row.AddThemeConstantOverride("separation", 4);
+        var fills = new Action[shape.Rungs.Count];
+        for (int i = 0; i < fills.Length; i++)
+        {
+            int at = i;
+            var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 1, CustomMinimumSize = new Vector2(60, 0) };
+            column.AddThemeConstantOverride("separation", 0);
+            var step = new Control { CustomMinimumSize = new Vector2(0, 10 + 9 * (fills.Length - 1)), MouseFilter = MouseFilterEnum.Ignore };
+            step.Draw += () =>
+            {
+                if (now is null) return;
+                float top = 9 * (fills.Length - 1 - at), w = step.Size.X, foot = step.Size.Y;
+                step.DrawRect(new Rect2(0, top, w, foot - top), new Color(0, 0, 0, look.OnPaper ? 0.10f : 0.25f));
+                step.DrawRect(new Rect2(0, top, w, 6), at == now.At ? look.Bad : at < now.At ? look.Trim : new Color(look.Ink, 0.22f));
+            };
+            column.AddChild(step);
+            column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
+            var name = Chrome.Label("", 15, look.Ink, font: look.Ui);
+            Label note = Small(), price = Small();
+            foreach (var l in new[] { name, note, price })
+            {
+                l.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+                column.AddChild(l);
+            }
+            Explain(column, () => now?.Tip);
+            row.AddChild(column);
+            fills[i] = () =>
+            {
+                var r = now!.Rungs[at];
+                (name.Text, note.Text, price.Text) = (r.Name, r.Note, r.Price);
+                note.Visible = r.Note != "";
+                name.AddThemeColorOverride("font_color", at <= now.At ? look.Ink : look.InkFaint);
+                note.AddThemeColorOverride("font_color", at == now.At ? look.Ink : look.InkFaint);
+                step.QueueRedraw();
+            };
+        }
+        return (row, x =>
+        {
+            now = (LadderBlock)x;
+            foreach (var f in fills) f();
+        });
+    }
+
     /// <summary>What an offer is worth to us on one line, and how far along it the other side would still sign.</summary>
     private (Control, Action<Block>) Worth()
     {

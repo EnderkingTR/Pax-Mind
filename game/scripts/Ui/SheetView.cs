@@ -165,6 +165,7 @@ public partial class SheetView : VBoxContainer
         ChamberBlock h => $"chamber {string.Concat(h.Camps.Select(c => c.Government ? 'g' : 'o'))}",
         GroupsBlock g => $"groups {g.Items.Count} {string.Join(',', g.Heads)}",
         DuelBlock d => $"duel {d.Rows.Count}",
+        LadderBlock l => $"ladder {l.Rungs.Count}",
         WorthBlock => "worth",
         ArticlesBlock a => $"articles {string.Join('|', a.Items.Select(x => x.Group))}",
         SharesBlock h => $"shares {h.Items.Count}",
@@ -222,6 +223,7 @@ public partial class SheetView : VBoxContainer
             case ChamberBlock h: return Chamber(h);
             case GroupsBlock g: return Groups(g);
             case DuelBlock d: return Duel(d);
+            case LadderBlock l: return Ladder(l);
             case WorthBlock: return Worth();
             case ArticlesBlock a: return Articles(a);
             case SharesBlock h: return Shares(h);

@@ -99,6 +99,12 @@ public sealed record DuelRow(string Label, double Left, string LeftText, double 
 
 public sealed record DuelBlock(Belligerent Left, Belligerent Right, string Score, int Mood, string Word, string Tip, IReadOnlyList<DuelRow> Rows) : Block;
 
+/// <summary>A rung of the ladder of a crisis: what is known of it, and what stepping back from it costs.</summary>
+public sealed record Rung(string Name, string Note, string Price);
+
+/// <summary>The ladder of a crisis; the rungs up to <paramref name="At"/> are climbed.</summary>
+public sealed record LadderBlock(IReadOnlyList<Rung> Rungs, int At, string Tip) : Block;
+
 /// <summary>What an offer is worth to us and the most the other side is thought to grant, −1 to 1.</summary>
 public sealed record WorthBlock(double Value, string ValueText, string ValueTip, double Limit, string LimitText, string LimitTip, string Guess, int Mood) : Block;
 
@@ -238,6 +244,9 @@ public sealed class Sheet
                         Tip(d.Tip, d.Word);
                         sb.Append($"{d.Score} {d.Left.Name} {d.Left.Allies} {d.Right.Name} {d.Right.Allies}\n");
                         foreach (var x in d.Rows) { Tip(x.Tip, x.Label); sb.Append($"{x.LeftText} {x.RightText}\n"); }
+                        break;
+                    case LadderBlock l:
+                        for (int i = 0; i < l.Rungs.Count; i++) { Tip(l.Tip, l.Rungs[i].Name); sb.Append($"{l.Rungs[i].Note} {l.Rungs[i].Price} {(i <= l.At ? "+" : "")}\n"); }
                         break;
                     case WorthBlock w:
                         Tip(w.ValueTip, w.ValueText);

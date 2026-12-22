@@ -198,6 +198,7 @@ public partial class Main : Node2D
     ///   --shot=path.png    save a screenshot after a few frames and quit
     ///   --bugreport=note   save a bug report (F9) with this note after the days ran
     ///   --click=prefix     click the first link in the main panel whose meta starts with prefix, before the days run
+    ///   --climb            the player escalates its crisis as soon as it may, while the days run
     ///   --clickafter=prefix  the same, after the days ran
     ///   --mouse=x,y;x,y    real left clicks at these screen points, one after another, once the days ran
     ///   --linkscan         after the days ran, open every view, check and click every link, print what is wrong, quit
@@ -211,6 +212,7 @@ public partial class Main : Node2D
         string? shot = null, tip = null, units = null;
         bool guide = false, noDialog = false;
         int days = 0;
+        bool climb = false;
         foreach (string arg in OS.GetCmdlineUserArgs())
         {
             if (arg.StartsWith("--focus="))
@@ -259,6 +261,7 @@ public partial class Main : Node2D
                 var v = arg["--policy=".Length..].Split(':');
                 _sim.Commands.Submit(Def.CountryIndex(v[0]), new SetPolicy(v[1], true));
             }
+            else if (arg == "--climb") climb = true;
             else if (arg.StartsWith("--demand="))
             {
                 var v = arg["--demand=".Length..].Split(':');
@@ -341,6 +344,13 @@ public partial class Main : Node2D
             if (m.Success) TogglePolicy(m.Groups[1].Value);
         }
         if (click is not null && !clickAfter) Click();
+        if (climb)
+            for (; days > 0; days--)
+            {
+                foreach (var c in Cr.All.Where(c => PaxMind.Core.Conflict.Crises.CheckEscalate(World, c, c.Challenger, World.Day) is null).ToList())
+                    if (c.Challenger == _player) _sim.Commands.Submit(_player, new Escalate(c.Id));
+                _clock.Advance(1);
+            }
         _clock.Advance(days);
         if (click is not null && clickAfter) Click();
         ShowSelection();

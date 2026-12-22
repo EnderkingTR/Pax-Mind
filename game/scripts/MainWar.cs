@@ -153,11 +153,12 @@ public partial class Main
     }
 
     /// <summary>The war lines under a crisis whose ultimatum ran out: a war or an operation, each by its route.</summary>
-    private IEnumerable<Btn> DeclareButtons(Crisis c, int country)
+    private IEnumerable<StepRow> DeclareSteps(Crisis c, int country)
     {
         string? why = Wars.CheckDeclare(World, c, country, World.Day) ?? WarMotions.Check(World, country, c.Target, c.Demand, c.Id);
-        yield return WarBtn($"wr:declare:{c.Id}:0", $"Savaş ilan et{RouteWord(country, false)}", why, main: true);
-        yield return WarBtn($"wr:declare:{c.Id}:1", $"Askerî operasyon{RouteWord(country, true)}", why);
+        string Who(bool op) => RouteWord(country, op) is { Length: > 0 } r ? r.Trim(' ', '(', ')') : "hükümet kararı";
+        yield return new(WarBtn($"wr:declare:{c.Id}:0", "Savaş ilan et", why, main: true), Who(false));
+        yield return new(WarBtn($"wr:declare:{c.Id}:1", "Askerî operasyon", why), Who(true));
     }
 
     /// <summary>"(meclis oylar, %62 evet)", "(meclis görüşür)" or "" for a decree.</summary>
