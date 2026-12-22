@@ -15,6 +15,7 @@
 //     --fuzz WHO     AI game where WHO (TAG,TAG / all / a number drawn per seed) presses random buttons; audit every day
 //     --seeds N      with --fuzz: games to play, seeds from --seed on (default 1)
 //     --trace        with --fuzz: list each game's war events
+//     --savelab      play each game twice, once saved and opened again every 37 days; both must stay the same (--seeds, --days 365)
 //     --warlab       war lab: per seed two random neighbours go to war, AI on both sides; measure (--seeds, --days 365)
 //     --pairs land|sea  with --warlab: only neighbours by land, or only those across a sea crossing
 //     --balance      with --fuzz: measure battles, sieges, wear and wars (TASARIM.md §6.16.1 targets)
@@ -34,7 +35,7 @@ bool chaos = false, ai = false, verify = false, report = false;
 string? mapDir = null;
 string? warArg = null, replayDir = null, fuzz = null, pairs = null;
 int after = 0, seeds = 1;
-bool daysGiven = false, trace = false, balance = false, warlab = false;
+bool daysGiven = false, trace = false, balance = false, warlab = false, saveLab = false;
 
 for (int i = 0; i < args.Length; i++)
 {
@@ -47,6 +48,7 @@ for (int i = 0; i < args.Length; i++)
         case "--trace": trace = true; break;
         case "--balance": balance = true; break;
         case "--warlab": warlab = true; break;
+        case "--savelab": saveLab = true; break;
         case "--pairs": pairs = args[++i]; break;
         case "--seeds": seeds = int.Parse(args[++i], CultureInfo.InvariantCulture); break;
         case "--seed": seed = ulong.Parse(args[++i], CultureInfo.InvariantCulture); break;
@@ -79,6 +81,7 @@ Console.WriteLine($"map: {map.ProvinceCount} provinces, {map.CountryCount} count
 var data = new GameData(map, society, politics, economy, diplomacy, military, buildings);
 if (replayDir is not null) return Testing.Replay(data, replayDir, after, threads);
 if (warlab) return Testing.WarLab(data, seeds, seed, daysGiven ? days : 365, threads, pairs);
+if (saveLab) return Testing.SaveLab(data, seeds, seed, daysGiven ? days : 365, threads);
 if (fuzz is not null) return Testing.Fuzz(data, fuzz, seeds, seed, daysGiven ? days : 730, threads, trace, balance);
 
 var (hash, sim) = Run(map, society, politics, economy, diplomacy, military, buildings, seed, days, threads, chaos, ai, warArg);

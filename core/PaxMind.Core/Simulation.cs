@@ -96,6 +96,12 @@ public sealed class Simulation
         Record?.Steps.Add(new Replay.RecordStep(World.Day, Replay.RecordKind.Brain, country, brain?.GetType().Name ?? ""));
     }
 
+    /// <summary>The class of each country's brain, "" for none (saves).</summary>
+    internal IEnumerable<string> BrainNames() => _brains.Select(b => b?.GetType().Name ?? "");
+
+    /// <summary>Sets a brain from a save: nothing new happened, so it is not recorded.</summary>
+    internal void PutBrain(int country, ICountryBrain? brain) => _brains[country] = brain;
+
     /// <summary>The game so far, if <see cref="StartRecording"/> was called (§10.6).</summary>
     public Replay.GameRecord? Record { get; private set; }
 
@@ -105,9 +111,10 @@ public sealed class Simulation
     /// Keeps every brain change and every command submitted from outside a tick (the player, debug
     /// options), so the game can be played again. Call it before setting any brain.
     /// </summary>
-    public void StartRecording()
+    /// <param name="earlier">The record of a reopened game, to go on with.</param>
+    public void StartRecording(Replay.GameRecord? earlier = null)
     {
-        Record = new Replay.GameRecord { Seed = Seed };
+        Record = earlier ?? new Replay.GameRecord { Seed = Seed };
         Commands.Watch = (issuer, command) =>
         {
             if (_ticking) return; // the AI's own commands come back by themselves in a replay

@@ -33,6 +33,12 @@ public sealed class GameRecord
 
     public string ToJson() => JsonSerializer.Serialize(this, Options);
 
+    /// <summary>The same from outside while the game runs: nobody adds a step meanwhile.</summary>
+    internal string Json()
+    {
+        lock (this) return ToJson();
+    }
+
     public static GameRecord FromJson(string json) => JsonSerializer.Deserialize<GameRecord>(json, Options)
         ?? throw new InvalidDataException("empty game record");
 

@@ -53,7 +53,7 @@ public partial class Main
             else ShowTip(tip);
         };
         layer.AddChild(_paper);
-        GetViewport().SizeChanged += () => _paper.Fit();
+        GetViewport().SizeChanged += FitPaper;
         StylePaperButton();
         _clock.DayPassed += PaperDay;
         PrintIssue(false);

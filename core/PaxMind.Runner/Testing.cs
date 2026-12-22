@@ -147,6 +147,61 @@ static class Testing
     }
 
     /// <summary>
+    /// Plays each game twice with the same careless players: once straight through, once saved and
+    /// opened again every few weeks. The two must stay the same to the last bit (§10.7).
+    /// </summary>
+    public static int SaveLab(GameData data, int seeds, ulong firstSeed, int days, int threads)
+    {
+        int apart = 0;
+        double wrote = 0, opened = 0;
+        long bytes = 0;
+        int count = 0;
+        for (ulong seed = firstSeed; seed < firstSeed + (ulong)seeds; seed++)
+        {
+            Simulation New() => new(data.NewWorld(seed), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads });
+            var straight = New();
+            var saved = New();
+            foreach (var sim in new[] { straight, saved })
+            {
+                var rng = Rng.For(seed, 0, 0, 0xF022);
+                sim.StartRecording();
+                foreach (var c in data.Map.Countries)
+                {
+                    if (c.Playable) sim.SetBrain(c.Index, rng.NextU64() % 4 == 0 ? new FuzzPlayer() : new LeaderBrain());
+                    if (c.Kind == CountryKind.Power) sim.SetBrain(c.Index, new PowerBrain());
+                }
+            }
+            bool same = true;
+            for (int d = 0; d < days && same; d++)
+            {
+                if (d % 37 == 0)
+                {
+                    var file = new MemoryStream();
+                    var clock = System.Diagnostics.Stopwatch.StartNew();
+                    PaxMind.Core.Saves.SaveGame.Write(file, saved, new(0, 0, "", 0, "", "", "", false, ""));
+                    wrote += clock.Elapsed.TotalMilliseconds;
+                    bytes = Math.Max(bytes, file.Length);
+                    count++;
+                    file.Position = 0;
+                    var fresh = New();
+                    clock.Restart();
+                    PaxMind.Core.Saves.SaveGame.Read(file, fresh);
+                    opened += clock.Elapsed.TotalMilliseconds;
+                    saved = fresh;
+                }
+                straight.Tick();
+                saved.Tick();
+                same = straight.World.ComputeHash() == saved.World.ComputeHash();
+                if (!same) Console.WriteLine($"seed {seed}: apart on day {d}");
+            }
+            if (!same) apart++;
+            else Console.WriteLine($"seed {seed}: the same for {days} days");
+        }
+        Console.WriteLine($"{count} saves: write {wrote / count:0.0} ms, open {opened / count:0.0} ms (a new world not counted), largest {bytes / 1024} KB; games apart: {apart}");
+        return apart == 0 ? 0 : 1;
+    }
+
+    /// <summary>
     /// The war lab: in each game two neighbours with armies go to war on the first day, both run by
     /// AI leaders, and the fighting is measured (battles, wear, sieges, provinces, length).
     /// </summary>

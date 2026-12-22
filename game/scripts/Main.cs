@@ -81,6 +81,26 @@ public partial class Main : Node2D
     {
         Look.Choose(OS.GetCmdlineUserArgs());
         RenderingServer.SetDefaultClearColor(Look.Now.Light > 0 ? Look.Now.SeaDeep.Darkened(0.6f) : Look.Now.Sea); // past the edge of the map
+        var opened = _handover;
+        _handover = null;
+        if (opened is not null)
+        {
+            _data = opened.Data;
+            _data.Paint = null; // it was the old scene's
+            _defs = opened.Rest;
+            (_society, _politics, _sim) = (_defs.Society, _defs.Politics, opened.Sim);
+        }
+        else NewGame();
+        _clock = new GameClock(_sim);
+        AddChild(_clock);
+        _clock.DaysAdvanced += OnDaysAdvanced;
+        _clock.StateChanged += UpdateClockUi;
+        ShowGame(opened);
+    }
+
+    /// <summary>Reads the data and builds the world of a new game, every country run by its own leader.</summary>
+    private void NewGame()
+    {
         _data = MapData.Load("res://assets/map");
         _society = SocietyDefinition.Parse(FileAccess.GetFileAsString("res://assets/society/society.json"), _data.Definition);
         var politics = PoliticsDefinition.Parse(FileAccess.GetFileAsString("res://assets/politics/politics.json"), _data.Definition, _society);
@@ -89,7 +109,8 @@ public partial class Main : Node2D
         var diplomacy = DiplomacyDefinition.Parse(FileAccess.GetFileAsString("res://assets/diplomacy/diplomacy.json"), _data.Definition, _society);
         var military = PaxMind.Core.Military.MilitaryDefinition.Parse(FileAccess.GetFileAsString("res://assets/military/military.json"), _data.Definition);
         var buildings = PaxMind.Core.Buildings.BuildingDefinition.Parse(FileAccess.GetFileAsString("res://assets/buildings/buildings.json"), _data.Definition);
-        _sim = new Simulation(new WorldState(_data.Definition, _society, politics, economy, diplomacy, seed: 1, military, buildings), seed: 1);
+        _defs = new GameData(_society, politics, economy, diplomacy, military, buildings);
+        _sim = _defs.NewGame(_data.Definition, seed: 1);
         _sim.StartRecording(); // for the bug report (F9): the game can be played again headless
         // every country is run by an AI leader until the player takes one over (rule 7: same rules);
         // great powers have their own simple brain (§9.2)
@@ -98,11 +119,11 @@ public partial class Main : Node2D
             if (c.Playable) _sim.SetBrain(c.Index, new LeaderBrain());
             if (c.Kind == CountryKind.Power) _sim.SetBrain(c.Index, new PowerBrain());
         }
-        _clock = new GameClock(_sim);
-        AddChild(_clock);
-        _clock.DaysAdvanced += OnDaysAdvanced;
-        _clock.StateChanged += UpdateClockUi;
+    }
 
+    /// <summary>The map, the panels and the camera around the simulation.</summary>
+    private void ShowGame(Handover? opened)
+    {
         _data.RefreshAll(World);
         _material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/map.gdshader") };
         _material.SetShaderParameter("id_map", _data.IdTexture);
@@ -144,6 +165,12 @@ public partial class Main : Node2D
         UpdatePanels();
         ShowSelection();
         ShowMapModes();
+        if (opened is not null)
+        {
+            Resume(opened.Kept, opened.Name, camera);
+            Reopened();
+            return;
+        }
         StartGuideOnce();
         HandleDebugArgs(camera);
     }
@@ -164,6 +191,7 @@ public partial class Main : Node2D
         RefreshUnits();
         UpdateAgenda();
         ShowSelection();
+        AutoSaveMonthly();
     }
 
     private static string FormatDate(System.DateOnly d) => $"{d.Day} {Months[d.Month - 1]} {d.Year}";
@@ -197,6 +225,9 @@ public partial class Main : Node2D
     ///   --climb            the player escalates its crisis as soon as it may, while the days run
     ///   --clickafter=prefix  the same, after the days ran
     ///   --mouse=x,y;x,y    real left clicks at these screen points, one after another, once the days ran; a key name (H, Escape, Left) presses that key
+    ///   --savedir=path     keep saves in this folder instead of the player's own
+    ///   --autosave         let the game save by itself although other options are given, every month without the wait
+    ///   --reopen           after the days ran, save, open that save, and print the state hash before and after (then --shot)
     ///   --linkscan         after the days ran, open every view, check and click every link, print what is wrong, quit
     /// </summary>
     private async void HandleDebugArgs(MapCamera camera)
@@ -204,7 +235,7 @@ public partial class Main : Node2D
         string? click = null, bugNote = null, mouse = null;
         bool clickAfter = false;
         int scroll = 0; // how far down the main panel is, for a --shot of its lower part
-        bool linkScan = false;
+        bool linkScan = false, reopen = false;
         string? shot = null, tip = null, units = null, paper = null;
         bool guide = false, noDialog = false;
         int days = 0;
@@ -327,6 +358,7 @@ public partial class Main : Node2D
             else if (arg.StartsWith("--scroll=")) scroll = int.Parse(arg["--scroll=".Length..], CultureInfo.InvariantCulture);
             else if (arg.StartsWith("--mouse=")) mouse = arg["--mouse=".Length..];
             else if (arg == "--linkscan") linkScan = true;
+            else if (arg == "--reopen") reopen = true;
             else if (arg.StartsWith("--bugreport="))
             {
                 bugNote = arg["--bugreport=".Length..];
@@ -394,6 +426,7 @@ public partial class Main : Node2D
                 foreach (bool down in new[] { true, false })
                     GetViewport().PushInput(new InputEventMouseButton { Position = at, GlobalPosition = at, ButtonIndex = MouseButton.Left, Pressed = down }, true);
                 for (int i = 0; i < 3; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                if (!IsInstanceValid(this)) return; // the click opened a save: the new scene goes on
                 GD.Print($"mouse {point}: selected {_selected}, right panel {_infoPanel.Visible}, tab {_tab}, main panel {_policyPanel.Visible} {_area}, target {(_dipTarget < 0 ? "-" : Tag(_dipTarget))}");
             }
         if (bugNote is not null)
@@ -403,11 +436,33 @@ public partial class Main : Node2D
             _bugNote.Text = bugNote;
             SaveBugReport();
         }
+        if (reopen)
+        {
+            QuickSave();
+            GD.Print($"reopen: day {World.Day}, before {World.ComputeHash():X16}");
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            OpenSave(System.IO.Path.Combine(_saveFolder, "hizli.pax"));
+            return; // the new scene takes the picture
+        }
         if (shot is null) return;
         for (int i = 0; i < 3; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         if (scroll > 0) _policyScroll.ScrollVertical = scroll;
         for (int i = 0; i < 5; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         GetViewport().GetTexture().GetImage().SavePng(shot);
+        GetTree().Quit();
+    }
+
+    /// <summary>The second half of --reopen, in the scene of the opened game.</summary>
+    private async void Reopened()
+    {
+        string[] args = OS.GetCmdlineUserArgs();
+        if (!args.Any(a => a.StartsWith("--shot="))) return;
+        GD.Print($"reopen: day {World.Day}, after  {World.ComputeHash():X16}");
+        if (args.Contains("--saves")) OpenSaves();
+        if (args.Any(a => a.StartsWith("--paper="))) OpenPaper(atOnce: true);
+        for (int i = 0; i < 12; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        await ToSignal(GetTree().CreateTimer(3), SceneTreeTimer.SignalName.Timeout); // the names of the map take a moment
+        if (args.FirstOrDefault(a => a.StartsWith("--shot=")) is { } shot) GetViewport().GetTexture().GetImage().SavePng(shot["--shot=".Length..]);
         GetTree().Quit();
     }
 
@@ -483,6 +538,7 @@ public partial class Main : Node2D
         BuildDialog(layer);
         BuildGuide(layer);
         BuildBugReport(layer);
+        BuildSaves(layer);
         BuildPaper(layer);
         layer.AddChild(_tip);
     }
@@ -676,7 +732,7 @@ public partial class Main : Node2D
             TogglePaper();
             return;
         }
-        if (PaperOpen && e is InputEventKey { Keycode: not (Key.F9 or Key.F11) })
+        if (PaperOpen && e is InputEventKey { Keycode: not (Key.F5 or Key.F6 or Key.F9 or Key.F11) })
         {
             if (e is InputEventKey { Pressed: true, Keycode: var k })
             {
@@ -699,6 +755,15 @@ public partial class Main : Node2D
                 InputUnits(e);
                 break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } lb when ClickUnits(lb.Position, lb.ShiftPressed):
+                break;
+            case InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape } when _savePanel.Visible:
+                CloseSaves();
+                break;
+            case InputEventKey { Pressed: true, Echo: false, Keycode: Key.F5 }:
+                QuickSave();
+                break;
+            case InputEventKey { Pressed: true, Echo: false, Keycode: Key.F6 }:
+                ToggleSaves();
                 break;
             case InputEventKey { Pressed: true, Echo: false, Keycode: Key.F9 }:
                 OpenBugReport();

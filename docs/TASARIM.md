@@ -1317,7 +1317,6 @@ Kod: `core/PaxMind.Core/`. Godot'ya bağımlı değil. Godot projesi onu bir kü
 - Toplum modelinin devamı: kalan 27 ülkenin görüş değerleri (§6.2) ve siyasi blokları (§6.6).
 - Oyuncu ülkesi seçimi ve AI'ın politikaları kullanması.
 - **Paralel yük:** Haftalık kamuoyu sistemi eklenince 10 yıllık kaos koşusunda ortalama tick 0,28 ms oldu (sistemler 0,2 ms). Tek iş parçacığında süre bunun yarısı. Küçük işlerde paralel çalışmanın yükü kazancını aşıyor. Tüm dünya modunda tekrar ölçülmeli; gerekirse sistem aşaması yalnızca o gün işi olan ülkeleri dağıtmalı.
-- Kayıt ve yükleme.
 - Simülasyonu ayrı bir iş parçacığında çalıştırmak. Şu an Godot'nun ana iş parçacığında çalışıyor; tick'ler yeterince kısa.
 
 ### 10.6 Test Araçları (2026-12-21)
@@ -1357,6 +1356,19 @@ Kullanıcı savaşta birkaç hata buldu ve "bunları tek tek bulmak çok uzun s�
 **Kalıcı testler:**
 - Bulunan her hata bir xUnit testine dönüşür: derin düşman toprağından eve dönüş, toprağı kalmayan ülkenin birlik kuramaması, her komut türünün JSON'dan sağ çıkması, kaydedilen oyunun aynı duruma varması.
 - Bir değişiklikten sonra testler, `--ai --verify` ve bir fuzz taraması koşturulur.
+
+### 10.7 Kayıt ve Yükleme (2026-12-22)
+
+**Oyuncunun gördüğü.** Üst çubuktaki disket ya da F6 kayıt penceresini açar: ad yazıp kaydetmek, listeden açmak, silmek. F5 tek dosyaya hızlı kaydeder. Oyun kendisi de kaydeder: ay başında (gerçek zamanda en az 90 saniye arayla) ve pencere kapanırken, sırayla üç dosyaya. Kaydedilmemiş gün varken açmak ve silmek ikinci bir basış ister. Ülke seçilmeden önce üst çubukta «Son oyuna dön» düğmesi çıkar. Açılan oyun duraklatılmış başlar.
+
+**Dosya.** `user://saves/*.pax`: sıkıştırılmamış kısa bir başlık (ülke, tarih, lider, onay) ve sıkıştırılmış gövde. Liste yalnızca başlıkları okur. Kayıt oyunun baştan oynatılması değil, durumun kendisidir; yıllar sonrası da aynı sürede açılır (ölçüm: yazma 33–61 ms, açma 23–45 ms, en büyük dosya 368 KB).
+
+- **Çekirdek:** `Saves/StateGraph.cs` durum tablolarını alan alan yazar, `Saves/SaveGame.cs` dosyayı kurar. Yeni bir sistemin durumu `WorldState.Tables` içindeyse kendiliğinden kaydedilir. Kuyruktaki komutlar ve F9 için oyun kaydı da içindedir.
+- **Güvence:** Açılan durumun hash'i kaydedilirkenkiyle karşılaştırılır. Dosya önce ayrı bir simülasyona okunur; bozuksa süren oyun etkilenmez. Yazarken önce yan dosyaya yazılır, sonra eskisinin yerine geçer.
+- **Arayüz:** Gazetenin sayıları, okunan gündem, kamera ve hız da kaydedilir (`MainSaves.cs`). Sahne baştan kurulur; eski oyundan ekranda bir şey kalmaz.
+- **Test:** `--savelab` aynı oyunu iki kez oynar, birini 37 günde bir kaydedip açar; ikisi aynı kalmalıdır.
+
+**Sınırlar.** Çekirdekte durum alanları ya da veri dosyalarındaki anahtarlar değişince eski kayıtlar açılmaz, oyun bunu söyler. Sürümler arası geçiş, oyun yayımlanmadan önce düşünülecek. Kod arada değiştiyse açılmış bir oyundan alınan F9 raporu farklı oynayabilir.
 
 ## 11. Kaynak ve Sistem Sadeliği (taslak)
 
@@ -1919,3 +1931,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-22:** Çizgi ikonlar dolu, damga gibi biçimlerle yeniden çizildi (§12.8); ince çizgili ikonlar web sitesi havası veriyordu.
 - **2026-12-22:** Mecliste hükümet bloğu, muhalefetin tekliflerinde güç odaklarının öfkesini de sayıyor (§6.13). Başlangıçta muhalefetin istediği 63 değişiklikten geçebilenler 8'den 2'ye indi. Meclis kartı kimin evet, kimin hayır diyeceğini yazıyor.
 - **2026-12-22:** Haberler kutusu kalktı, yerine haftalık gazete geldi (§12.20). Kullanıcı üç taslaktan ciddi gazeteyi, büyük olaylarda dev manşetli özel baskıyı seçti.
+- **2026-12-22:** Kayıt ve yükleme eklendi (§10.7): kayıt penceresi (F6), hızlı kayıt (F5), otomatik kayıt. Durum olduğu gibi yazılır; baştan oynatma uzun oyunlarda yavaş ve kod değişince kırılgan olurdu. Arkadaşlarla denemeye giden yol: ana menü ve oyun sonu, sonra Godot'suz paket.

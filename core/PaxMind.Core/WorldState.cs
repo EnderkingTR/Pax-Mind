@@ -142,6 +142,22 @@ public sealed class WorldState
         }
     }
 
+    /// <summary>The tables of the state, in the order a save holds them (§10.7).</summary>
+    private object[] Tables() => [Provinces, Society, Politics, Economy, Modifiers, Events, Memory, Diplomacy, Information, Crises, Wars,
+        .. Army is null ? Array.Empty<object>() : [Army], .. Buildings is null ? Array.Empty<object>() : [Buildings]];
+
+    internal void Write(Saves.StateWriter w)
+    {
+        w.Write(Day, typeof(int));
+        foreach (var t in Tables()) w.Fill(t);
+    }
+
+    internal void Read(Saves.StateReader r)
+    {
+        Day = (int)r.Read(typeof(int))!;
+        foreach (var t in Tables()) r.Fill(t);
+    }
+
     /// <summary>Hash of the whole simulated state, for determinism checks (FNV-1a, 64 bit).</summary>
     public ulong ComputeHash()
     {

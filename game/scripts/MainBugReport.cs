@@ -106,14 +106,12 @@ public partial class Main
     /// <summary>A short line at the bottom of the screen that fades after a few seconds.</summary>
     private void ShowToast(string text)
     {
-        var label = new Label { Text = text };
-        label.AddThemeColorOverride("font_color", Ink);
-        label.AddThemeFontSizeOverride("font_size", 16);
-        var panel = new PanelContainer();
+        var label = PaxMind.Ui.Chrome.Label(text, 16, Ink);
+        var panel = new PanelContainer { Theme = _bugPanel.Theme };
         panel.AddThemeStyleboxOverride("panel", PaxMind.Ui.Chrome.Plate(12, 6));
         panel.AddChild(label);
         panel.AnchorLeft = panel.AnchorRight = 0.5f;
-        panel.AnchorTop = panel.AnchorBottom = 0.9f;
+        panel.AnchorTop = panel.AnchorBottom = 0.86f; // above the map modes
         panel.GrowHorizontal = panel.GrowVertical = Control.GrowDirection.Both;
         _bugPanel.GetParent().AddChild(panel);
         GetTree().CreateTimer(4).Timeout += panel.QueueFree;

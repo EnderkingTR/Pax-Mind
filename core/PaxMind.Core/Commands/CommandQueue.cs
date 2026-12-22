@@ -28,6 +28,22 @@ public sealed class CommandQueue
         get { lock (_lock) return _pending.Count; }
     }
 
+    /// <summary>What waits for the next tick, for a save.</summary>
+    internal (long Next, List<Entry> Entries) Waiting()
+    {
+        lock (_lock) return (_nextSequence, [.. _pending]);
+    }
+
+    internal void Restore(long next, List<Entry> entries)
+    {
+        lock (_lock)
+        {
+            _nextSequence = next;
+            _pending.Clear();
+            _pending.AddRange(entries);
+        }
+    }
+
     /// <summary>Takes every pending command, sorted into application order.</summary>
     internal List<Entry> Drain()
     {
