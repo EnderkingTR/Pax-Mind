@@ -1562,6 +1562,15 @@ Menünün beş görünümü de aynı genişlikte ve iki sütunlu.
 - Başka bir ülkenin ekonomisi sağ panelde eski özet hâliyle duruyor.
 - **Kod:** `MainEconomy.cs`, `MainBuildings.cs`, `Ui/SheetViewEconomy.cs` (`TrendsBlock`, `LedgerBlock`).
 
+### 12.14 Toplum Ekranı (ilk sürüm, 2026-12-22)
+
+- **Kamuoyu:** solda bütün kesimler alt alta (yaş, eğitim, yerleşim, kimlik): nüfus payı, onay çubuğu (çizgi ülke ortalaması) ve protesto. Tıklanan kesim sağda açılır: onayın gittiği yer ve nedenleri, oy niyeti, ne istediği, eğilimi ve haberi nereden aldığı. Sesleniş kitlesi ve politika seçmek için bakılacak yer burası.
+- **Eğitim, Sağlık, Din, Medya, Göç, Kimlik:** §12.12'deki politika anahtarları, iki sütun. Medya görünümünde kanalların devlet denetimi de yazar.
+- Kural değişmedi: rakamlar çekirdekteki hücrelerin ortalaması, nedenler `PublicOpinion.Reasons`. Ülkede kimsenin bulunmadığı kesim (ör. Kuveyt'te kırsal) gösterilmez.
+- Çubukların uzun adları kesilmek yerine alt satıra iner (her ekranda).
+- Başka ülkelerin kamuoyu sağ panelde eski özet hâliyle duruyor.
+- **Kod:** `MainPeople.cs`, `Ui/SheetViewPeople.cs` (`GroupsBlock`).
+
 ## 13. Yol Haritası
 
 | Aşama | İçerik | Çıktı |
@@ -1644,7 +1653,7 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - [ ] Bayraklar: eldeki çizimler sade, 8 ülkeninki eksik; serbest lisanslı doğru bir bayrak setiyle değiştirilmeli (§12.7)
 - [ ] Oyunla gelen yazı tiplerinin OFL lisans metinleri `game/assets/fonts/` içine konmalı (§12.7)
 - [ ] Türkçe il adları taslak (§12.9): Arapça, Farsça ve Balkan adları gözden geçirilmeli; çekirdeğin yazdığı metinlerde ("Cephede ilerleme: …") hâlâ kaynak adı var
-- [ ] Yapaylığın kalan adımları (§12.9): ekranları tek tek tasarlamak (Diplomasi §12.10, Ordu §12.11, Devlet §12.12 ve Ekonomi §12.13 bitti; Toplum ve sağ panel duruyor), gerçek malzeme
+- [ ] Yapaylığın kalan adımları (§12.9): ekranları tek tek tasarlamak (Diplomasi §12.10, Ordu §12.11, Devlet §12.12, Ekonomi §12.13 ve Toplum §12.14 bitti; sağ panel duruyor), gerçek malzeme
 - [ ] Oyunun kalıcı adı
 - [ ] Liderin kişiliği ve hafızası (§6.12): ilk yıllardan sonra AI liderler pek karar değiştirmiyor; dersler ve kinler daha çok olayla anlam kazanacak (dış ilişkiler, yeni eylemler). Kişilik aralıkları ve yanılgı payı (±%60) taslak.
 - [ ] Karar süreci (§6.13): koalisyon hükümetleri yok; iktidar tek blok. İsrail, Balkanlar ve Irak için yetersiz.
@@ -1840,3 +1849,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-22:** Devlet ekranı kendi düzeniyle kuruldu (§12.12): yarım daire meclis, oylama tahmini, elitlerin sadakatiyle ödün, metni hep görünen sesleniş. Politika seviyeleri her menüde tek anahtar gibi duruyor.
 - **2026-12-22:** Ekonomi ekranı kuruldu (§12.13): zaman içinde çizgiler, nedenleriyle bütçe, büyüme ve fiyat hesapları, bina tablosu.
 - **2026-12-22:** Haritadaki kırmızı protesto noktaları değiştirilecek (§14); yerine ne geleceği açık.
+- **2026-12-22:** Toplum ekranı kuruldu (§12.14): bütün kesimler yan yana, seçilen kesimin nedenleri, oyu ve istekleri.

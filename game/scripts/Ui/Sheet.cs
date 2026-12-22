@@ -70,6 +70,12 @@ public sealed record Entry(string Label, string Value, int Mood = 0, string? Tip
 /// <summary>An account and what it comes to.</summary>
 public sealed record LedgerBlock(IReadOnlyList<Entry> Items, Entry Total) : Block;
 
+/// <summary>A group of people in a list of them; <paramref name="Value"/> is drawn as a bar.</summary>
+public sealed record GroupRow(string Name, string Share, double Value, string ValueText, string Last, int Mood, string Meta, bool On);
+
+/// <summary>Groups one under another. Three headings, or empty ones; <paramref name="Mean"/> is marked on every bar.</summary>
+public sealed record GroupsBlock(IReadOnlyList<string> Heads, IReadOnlyList<GroupRow> Items, double Mean) : Block;
+
 /// <summary>A camp in the chamber.</summary>
 public sealed record Camp(string Name, int Seats, bool Government, string Note);
 
@@ -193,6 +199,9 @@ public sealed class Sheet
                         break;
                     case LedgerBlock l:
                         foreach (var x in l.Items.Append(l.Total)) { Tip(x.Tip, x.Label); sb.Append(x.Value).Append('\n'); }
+                        break;
+                    case GroupsBlock g:
+                        foreach (var x in g.Items) { Pick(x.Meta, x.Name, x.On); sb.Append($"{x.Share} {x.ValueText} {x.Last}\n"); }
                         break;
                     case ChamberBlock h:
                         foreach (var c in h.Camps) sb.Append($"{c.Name} {c.Seats} {c.Note}\n");

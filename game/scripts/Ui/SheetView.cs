@@ -163,6 +163,7 @@ public partial class SheetView : VBoxContainer
         ButtonsBlock s => $"buttons {s.Items.Count}",
         RosterBlock r => $"roster {r.Items.Count}",
         ChamberBlock h => $"chamber {string.Concat(h.Camps.Select(c => c.Government ? 'g' : 'o'))}",
+        GroupsBlock g => $"groups {g.Items.Count} {string.Join(',', g.Heads)}",
         TrendsBlock t => $"trends {t.Items.Count}",
         LedgerBlock l => $"ledger {l.Items.Count}",
         PolicyBlock p => $"policy {p.Levels.Count}",
@@ -213,6 +214,7 @@ public partial class SheetView : VBoxContainer
             }
             case RosterBlock s: return Roster(s.Items.Count);
             case ChamberBlock h: return Chamber(h);
+            case GroupsBlock g: return Groups(g);
             case TrendsBlock t: return Trends(t);
             case LedgerBlock l: return Ledger(l);
             case PolicyBlock p: return PolicyLine(p);
@@ -366,7 +368,7 @@ public partial class SheetView : VBoxContainer
             item.AddChild(row);
             var name = Chrome.Label("", 15, Look.Now.Ink);
             name.CustomMinimumSize = new Vector2(width * 0.52f, 0);
-            name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            name.AutowrapMode = TextServer.AutowrapMode.WordSmart; // a long name takes a second line, it is not cut
             row.AddChild(name);
             var track = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(40, 7), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
             track.Draw += () =>

@@ -798,7 +798,7 @@ public partial class Main : Node2D
             case "eylemler": DescribeActions(sb, country); break;
             case "seslenis": DescribeSpeech(sb, country); break;
             case "durum": DescribeOwnEconomy(sb, country); break;
-            case "kamuoyu": DescribeOpinion(sb, country); break;
+            case "kamuoyu": DescribeOwnPeople(sb, country); break;
             case "diplomasi": DescribeDiplomacy(sb, country); break;
             case "kriz": DescribeCrises(sb, country); break;
             case "savas": DescribeWars(sb, country); break;
@@ -1031,6 +1031,7 @@ public partial class Main : Node2D
             if (readOnly) sb.Add(new Card(p.NameTr) { Tip = $"policy:{p.Key}", Right = LevelName(p, level), Body = state == "" ? "" : $"[color=#{Look.Now.Trim.Lightened(0.2f).ToHtml(false)}]{state}[/color]" });
             else (wide && at++ >= (count + 1) / 2 ? right : left).Add(new PolicyBlock(p.NameTr, $"policy:{p.Key}", route, state, [.. levels]));
         }
+        if (wide && area == "media") DescribeInformationSpace(right, country); // what these policies decide
         if (wide) sb.Add(new SplitBlock(left, right, HalfText, HalfText));
     }
 
@@ -1147,7 +1148,7 @@ public partial class Main : Node2D
             TakeAction(meta);
             return;
         }
-        if (UnitClick(meta) || ForeignClick(meta) || SpeechClick(meta) || OperationClick(meta) || CrisisClick(meta) || WarClick(meta) || ArmyClick(meta) || BuildingClick(meta)) return;
+        if (UnitClick(meta) || ForeignClick(meta) || SpeechClick(meta) || OperationClick(meta) || CrisisClick(meta) || WarClick(meta) || ArmyClick(meta) || BuildingClick(meta) || PeopleClick(meta)) return;
         if (meta.StartsWith("area:"))
         {
             Open(meta["area:".Length..])();
