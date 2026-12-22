@@ -58,6 +58,7 @@ public partial class Main : Node2D
     // what the policy panel shows: "meclis", "eylemler" or a policy area's key
     private string _area = "";
     private int _protestWeek = -1;
+    private ProtestLayer _protests = null!;
     private SheetView _news = null!;
     private long _newsSeen = -1;
     private int _newsRoom;
@@ -124,6 +125,8 @@ public partial class Main : Node2D
         };
         AddChild(_map);
         BuildLabels();
+        AddChild(_protests = new ProtestLayer()); // under the units
+        _protests.Refresh(World, Center);
         BuildUnitLayer();
 
         var mapSize = new Vector2(_data.Width, _data.Height);
@@ -157,7 +160,7 @@ public partial class Main : Node2D
         if (World.Day / 7 != _protestWeek)
         {
             _protestWeek = World.Day / 7; // protests move weekly; the map marks them (§6.11)
-            _data.RefreshAll(World);
+            _protests.Refresh(World, Center);
         }
         _date.Text = FormatDate(World.Today);
         RefreshMapMode();
@@ -541,6 +544,10 @@ public partial class Main : Node2D
         if (_player < 0) RefreshMapMode(); // before playing, the selected country is the point of view
     }
 
+    /// <summary>What the placards on a province mean, for the line under the pointer.</summary>
+    private string ProtestNote(int province)
+        => ProtestLayer.ShareOf(World, province) is >= 0.02 and var share ? $" · protesto: yetişkinlerin %{Dec(share * 100)} kadarı sokakta" : "";
+
     /// <summary>Links in the right panel act like those in the main one.</summary>
     private void InfoClick(string meta)
     {
@@ -698,7 +705,7 @@ public partial class Main : Node2D
                 {
                     _hovered = id;
                     _material.SetShaderParameter("hover_id", id);
-                    _hover.Text = id == 0 ? "Deniz" : $"{ProvinceName(id)} — {CountryName(World.Provinces.Owner(id))}";
+                    _hover.Text = id == 0 ? "Deniz" : $"{ProvinceName(id)} — {CountryName(World.Provinces.Owner(id))}{ProtestNote(id)}";
                     ((Control)_hover.GetParent()).Visible = true;
                 }
                 break;

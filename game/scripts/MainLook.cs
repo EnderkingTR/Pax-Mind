@@ -78,7 +78,7 @@ public partial class Main
         _labels.Place(_borders);
         _labels.Covers = PanelRects;
         if (Look.Now.Relief <= 0) return;
-        _cities = new CityLayer { Avoid = () => _unitLayer.Stacks.Select(_unitLayer.BoxOf) };
+        _cities = new CityLayer { Avoid = () => _unitLayer.Stacks.Select(_unitLayer.BoxOf).Concat(_protests.Boxes) };
         AddChild(_cities);
         _cities.Setup(Def.Provinces.Where(p => p.Playable).Select(p => (ProvinceName(p.Id), Center(p.Id), (float)p.AreaKm2)));
     }

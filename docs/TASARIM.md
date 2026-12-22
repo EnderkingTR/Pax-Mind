@@ -446,7 +446,7 @@ Hepsi kaynağıyla kaydedilir, "neden?" sorusu elitler için de yanıtlanır.
 - Korku = 0,4 + 0,6 × (basın + yargı) / 2. Özgür olmayan ülkede insanlar evde kalır.
 - Çarpıtılmış seçim huzursuzluk ekler: iktidara eklenen her oy puanı için 0,5, 240 günde söner. İran'da büyük, Türkiye'de orta etki.
 - Protesto büyümeyi düşürür: sokaktaki her %1 için 0,1 puan.
-- Arayüz düzeyleri: sakin (<%0,5), küçük (<%2), büyük (<%5), kitlesel. Haritada %2'nin üstündeki iller kırmızı noktalı.
+- Arayüz düzeyleri: sakin (<%0,5), küçük (<%2), büyük (<%5), kitlesel. Haritada %2'nin üstündeki illerde pankart işareti durur (`Map/ProtestLayer.cs`): %2 bir, %3,5 iki, %5 üç pankart. Uzaktan bakınca yalnızca birbirine değmeyecek kadarı çizilir, en büyükler öncelikli. İmleç ilin üzerindeyken alttaki satır payı yazar.
 
 **Darbe:** Ordu ve güvenlik güçleri için aylık ihtimal = 0,08 × güç × ((0,5 − sadakat) / 0,3)² × (1 + 10 × protesto).
 - Sadakat %50'nin üstündeyse risk yok.
@@ -1421,7 +1421,7 @@ AI liderler teklif verirken aynı tahmini kullanır (kural 7).
 
 ### 12.4 Harita Modları (ilk sürüm, 2026-12-21)
 
-Haritanın altında altı mod var. Modlar yalnızca illerin dolgu rengini değiştirir. Sınırlar, işgal taraması ve protesto noktaları her modda görünür.
+Haritanın altında altı mod var. Modlar yalnızca illerin dolgu rengini değiştirir. Sınırlar, işgal taraması ve protesto pankartları her modda görünür.
 
 - **Siyasi:** ülke renkleri.
 - **İlişkiler:** her hükümetin bize bakışı, kırmızıdan (düşmanca) yeşile (yakın).
@@ -1616,7 +1616,7 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
   - Gazete kısa bir efektle, dönerek gelir ve gider; filmlerdeki dönerek yaklaşan gazete sahneleri gibi ("Kolonya Cumhuriyeti"ndeki örnek). Efekt hafif olmalı.
   - Görünüşü için iki yön: Call of War'daki gazete ya da gerçek bir gazete sayfası. Karar o oturumda.
 - [ ] **Birliklere ve binalara görseller** (AoH3'teki gibi). AI ile üretilmiş görsel olmaz; kaynak seçilmeli: elle çizim, lisanslı paket, kamu malı fotoğraf ya da sanatçı.
-- [ ] **Haritadaki kırmızı noktalar:** protesto olan iller şu an kırmızı noktalarla gösteriliyor (`map.gdshader`, `province info` alfa kanalı; §6.11). Kullanıcı bunun değişmesini istedi. Yerine ne geleceği seçilmeli; adaylar: ilin üzerinde küçük bir gösteri işareti, yalnızca Onay harita görünümünde boyama, ya da il sınırında ince bir ton. Gösterge düşük güveni değil protestoyu anlatıyor; yeni hâli bunu da açık etmeli.
+- [x] **Haritadaki kırmızı noktalar:** yerine pankart işareti geldi (§6.11, 2026-12-22).
 - [ ] **Bütün dünya:** haritayı ve verileri (toplum, siyaset, ekonomi, diplomasi, ordu, bina) dünyaya genişletmek (§13, Aşama 5). Önce kapsam ve sıra planlanmalı: açık veriden kendiliğinden gelenler ile elle yazılanlar ayrılmalı.
 - [ ] Oyun dönemi uzunluğu: 25 mi, 30 yıl mı? (Başlangıç tarihi kesinleşti: 1 Ocak 2027)
 - [ ] Prototip ülke listesinin onayı (§9.1)
@@ -1863,3 +1863,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-22:** Haritadaki kırmızı protesto noktaları değiştirilecek (§14); yerine ne geleceği açık.
 - **2026-12-22:** Toplum ekranı kuruldu (§12.14): bütün kesimler yan yana, seçilen kesimin nedenleri, oyu ve istekleri.
 - **2026-12-22:** Sağ panel yeniden düzenlendi (§12.15): kendi ülkemizde yalnızca soldaki ekranlarda olmayan sekmeler, kişilik ve görüşler iki uç arasında, il ülke ortalamasıyla karşılaştırılır.
+- **2026-12-22:** Kırmızı protesto noktaları kalktı; protesto olan ilde, kalabalığa göre bir ile üç pankart durur (§6.11).

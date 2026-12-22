@@ -9,7 +9,7 @@ namespace PaxMind;
 /// <summary>
 /// Map modes (TASARIM.md §12.4): the same map, filled by what the player wants to read. The
 /// diplomatic modes are seen from the player's country, or from the selected one before playing.
-/// Borders, occupation hatching and protest dots stay in every mode.
+/// Borders, occupation hatching and protest signs stay in every mode.
 /// </summary>
 public partial class Main
 {

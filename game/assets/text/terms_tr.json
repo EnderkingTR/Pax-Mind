@@ -167,7 +167,7 @@
     },
     "protest": {
       "title": "Protesto",
-      "text": "Sokağa çıkan yetişkinlerin payı. Lidere onayı düşük ve aktif kesimler protesto eder. Hileli seçim, bir hakkın geri alınması ya da bastırmanın öfkesi bunu artırır. Basın ve yargı özgür değilse insanlar korkudan evde kalır. Protestolar büyümeyi düşürür, güvenlik güçlerini ve iş dünyasını yorar. Haritada kırmızı noktalarla gösterilir."
+      "text": "Sokağa çıkan yetişkinlerin payı. Lidere onayı düşük ve aktif kesimler protesto eder. Hileli seçim, bir hakkın geri alınması ya da bastırmanın öfkesi bunu artırır. Basın ve yargı özgür değilse insanlar korkudan evde kalır. Protestolar büyümeyi düşürür, güvenlik güçlerini ve iş dünyasını yorar. Haritada pankartlarla gösterilir: kalabalık büyüdükçe pankart sayısı bir ile üç arasında artar."
     },
     "coup_risk": {
       "title": "Darbe riski",
