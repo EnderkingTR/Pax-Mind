@@ -184,6 +184,9 @@ public sealed record Look(string Key, string NameTr)
         return _fonts[name] = new FontFile { Data = FileAccess.GetFileAsBytes(path), Hinting = TextServer.Hinting.Light };
     }
 
+    /// <summary>A font that ships with the game, whatever the style: the newspaper is set in its own type.</summary>
+    public Font Named(string file) => File(file);
+
     /// <summary>Running text.</summary>
     public Font Body => FontFiles is { } f ? File(f.Body) : Make("body", BodyFont, BodyWeight, BodyStretch);
     public Font Bold => FontFiles is { } f ? File(f.Bold) : BodyFont.Length > 0 ? Make("bold", BodyFont, 700, BodyStretch) : Body;

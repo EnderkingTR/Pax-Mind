@@ -99,7 +99,22 @@ public partial class Main
             }
         }
         CheckText("summary", _summary.Source, true);
-        CheckText("news", _news.Source, false);
+        // every issue of the paper: set without running over, its terms known, its links leading somewhere
+        OpenPaper(atOnce: true);
+        for (int i = 0; i < _issues.Count; i++)
+        {
+            _issueShown = i;
+            ShowIssue();
+            string where = $"paper/{_issues[i].Date}{(_issues[i].Special ? " (special)" : "")}";
+            foreach (string fault in _paper.Faults) found.Add($"{where}: {fault}");
+            foreach (var (link, term) in _paper.Links)
+            {
+                links++;
+                if (term is not null && !term.StartsWith("policy:") && _terms.Get(term) is null) found.Add($"{where}: no glossary entry for {term}");
+                if (link is "place:0" || link.StartsWith("view:") && _player >= 0 && GroupOf(link["view:".Length..]) == "") found.Add($"{where}: headline leads nowhere: {link}");
+            }
+        }
+        ClosePaper();
         CheckText("legend", _legend.Text, false);
 
         // the main panel: each view of each menu group, and each button link in it

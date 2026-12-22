@@ -255,24 +255,27 @@ public partial class Main
         return new ProposeWar(m.Target, m.Kind, m.Key, m.Level, operation);
     }
 
+    /// <summary>The terms of a peace, from their key in the log.</summary>
+    private string TermsText(string key)
+    {
+        string Name(string tag) => ByTag(tag) is var c and >= 0 ? Esc(CountryName(c)) : Esc(tag);
+        if (key == "white") return "beyaz barış";
+        var t = key.Split(':');
+        if (t.Length < 4) return Esc(key);
+        var parts = new List<string> { t[0] == "-" ? "kazananı yok" : $"{Name(t[0])} lehine" };
+        if (t[1] == "1") parts.Add("talep");
+        if (t[2] != "0") parts.Add($"{t[2]} il");
+        if (t[3] != "0") parts.Add("tazminat");
+        if (t.Length > 4 && t[4] != "0") parts.Add($"{t[4]} ek talep");
+        return string.Join(", ", parts);
+    }
+
     private string WarEventText(WorldEvent e)
     {
         var s = e.Subject.Split(':', 2);
         string Name(string tag) => ByTag(tag) is var c and >= 0 ? Esc(CountryName(c)) : Esc(tag);
         string rest = s.Length > 1 ? s[1] : "";
         string Province(string id) => int.TryParse(id, NumberStyles.Integer, CultureInfo.InvariantCulture, out int p) && p > 0 ? Esc(ProvinceName(p)) : Esc(id);
-        string Terms(string key)
-        {
-            if (key == "white") return "beyaz barış";
-            var t = key.Split(':');
-            if (t.Length < 4) return Esc(key);
-            var parts = new List<string> { t[0] == "-" ? "kazananı yok" : $"{Name(t[0])} lehine" };
-            if (t[1] == "1") parts.Add("talep");
-            if (t[2] != "0") parts.Add($"{t[2]} il");
-            if (t[3] != "0") parts.Add("tazminat");
-            if (t.Length > 4 && t[4] != "0") parts.Add($"{t[4]} ek talep");
-            return string.Join(", ", parts);
-        }
         return e.Kind switch
         {
             EventKind.WarDeclared => $"{Name(s[0])} hükümetine savaş ilan etti",
@@ -284,12 +287,12 @@ public partial class Main
             EventKind.WarLeft => $"{Name(s[0])} yanında girdiği savaştan çekildi",
             EventKind.ProvinceTaken => $"{Province(s[0])} ilini {Name(rest)} kuvvetlerinden aldı",
             EventKind.ProvinceCeded => $"barışla {Province(s[0])} ilini {Name(rest)} hükümetinden devraldı",
-            EventKind.PeaceOffered => $"{Name(s[0])} hükümetine barış önerdi: {Terms(rest)}",
-            EventKind.MediationOffered => $"{Name(s[0])} ile {Name(rest.Split(':')[0])} arasında aracı oldu: {Terms(rest[(rest.IndexOf(':') + 1)..])}",
+            EventKind.PeaceOffered => $"{Name(s[0])} hükümetine barış önerdi: {TermsText(rest)}",
+            EventKind.MediationOffered => $"{Name(s[0])} ile {Name(rest.Split(':')[0])} arasında aracı oldu: {TermsText(rest[(rest.IndexOf(':') + 1)..])}",
             EventKind.MediationRefused => $"arabulucu {Name(s[0])} hükümetinin şartlarını reddetti",
             EventKind.MediationSucceeded => $"{Name(s[0])} ile {Name(rest)} arasında barış sağladı",
             EventKind.PeaceRefused => $"{Name(s[0])} hükümetinin barış önerisini reddetti",
-            _ => $"{Name(s[0])} ile barış imzalandı: {Terms(rest)}",
+            _ => $"{Name(s[0])} ile barış imzalandı: {TermsText(rest)}",
         };
     }
 }

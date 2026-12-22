@@ -26,6 +26,9 @@ public partial class GameClock : Node
     /// <summary>Raised after one or more days were simulated in a frame.</summary>
     public event Action? DaysAdvanced;
 
+    /// <summary>Raised after every single day, also when several are simulated in a frame.</summary>
+    public event Action? DayPassed;
+
     /// <summary>Raised when pause or speed changes.</summary>
     public event Action? StateChanged;
 
@@ -52,7 +55,11 @@ public partial class GameClock : Node
     /// <summary>Simulates days right away (used by debug options).</summary>
     public void Advance(int days)
     {
-        for (int i = 0; i < days; i++) Simulation.Tick();
+        for (int i = 0; i < days; i++)
+        {
+            Simulation.Tick();
+            DayPassed?.Invoke();
+        }
         if (days > 0) DaysAdvanced?.Invoke();
     }
 
@@ -64,6 +71,7 @@ public partial class GameClock : Node
         while (_pending >= 1 && ticks < MaxTicksPerFrame)
         {
             Simulation.Tick();
+            DayPassed?.Invoke();
             _pending -= 1;
             ticks++;
         }

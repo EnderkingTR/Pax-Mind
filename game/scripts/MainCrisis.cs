@@ -246,26 +246,29 @@ public partial class Main
         return true;
     }
 
+    /// <summary>What a demand's key in the log asks for.</summary>
+    private string Demanded(string key)
+    {
+        string Name(string tag) => ByTag(tag) is var c and >= 0 ? Esc(CountryName(c)) : Esc(tag);
+        var d = key.Split(':');
+        switch (d[0])
+        {
+            case "policy":
+                return _politics.FindPolicy(d[1]) is { } p ? Esc(p.LabelTr(int.Parse(d[2], CultureInfo.InvariantCulture))) : Esc(key);
+            case "treaty": return $"{Name(d[1])} ile güvenlik anlaşmasından çekilme";
+            case "sanction": return "yaptırımların kaldırılması";
+            default:
+                var claim = Cr.Definition.Claims.FirstOrDefault(c => c.Key == d[1]);
+                string n = claim is null ? d[1] : claim.NameTr;
+                return d[0] == "recognise" ? $"{Esc(n)} talebinin tanınması" : $"{Esc(n)} talebinden vazgeçilmesi";
+        }
+    }
+
     private string CrisisEventText(WorldEvent e)
     {
         var s = e.Subject.Split(':', 2);
         string Name(string tag) => ByTag(tag) is var c and >= 0 ? Esc(CountryName(c)) : Esc(tag);
         string Stage(string key) => Cr.Definition.Stages.FirstOrDefault(x => x.Key == key)?.NameTr ?? key;
-        string Demanded(string key)
-        {
-            var d = key.Split(':');
-            switch (d[0])
-            {
-                case "policy":
-                    return _politics.FindPolicy(d[1]) is { } p ? Esc(p.LabelTr(int.Parse(d[2], CultureInfo.InvariantCulture))) : Esc(key);
-                case "treaty": return $"{Name(d[1])} ile güvenlik anlaşmasından çekilme";
-                case "sanction": return "yaptırımların kaldırılması";
-                default:
-                    var claim = Cr.Definition.Claims.FirstOrDefault(c => c.Key == d[1]);
-                    string n = claim is null ? d[1] : claim.NameTr;
-                    return d[0] == "recognise" ? $"{Esc(n)} talebinin tanınması" : $"{Esc(n)} talebinden vazgeçilmesi";
-            }
-        }
         string rest = s.Length > 1 ? s[1] : "";
         return e.Kind switch
         {

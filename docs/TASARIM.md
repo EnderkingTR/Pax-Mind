@@ -531,7 +531,7 @@ Politikanın `law` alanı kanun mu kararname mi gerektiğini söyler. Kararname 
 
 **AI lider:** Ayda 8 politikalık, sırayla değişen bir gündeme bakar (kural 8: düşünme zamana yayılır) ve yalnızca bir seviye yukarı ya da aşağı değişiklikleri tartar. Geçmeyecek bir tasarıyı ve kurulun durduracağı bir kanunu sunmaz. Onay bekleyen kanunları, kendisi sunmuş olsaydı nasıl tartacaksa öyle tartar; sonucu eşiğin altındaysa veto eder.
 
-**Arayüz:** Paneller kapatılabilir; üstteki çubuktan (Bilgi, Politika, Haber) ya da B, P, H tuşlarıyla yeniden açılır. Boyut ve yer değiştirme sanat tasarımıyla gelecek. Politika paneli alanlara ayrıldı; her politika seviyeleriyle, maliyetiyle ve karar yoluyla (kanun, danışma, kararname) görünür; oyuncu bir seviyeye tıklayarak önerir. "Meclis" görünümü sandalyeleri, vetoyu, kurulu, mahkemeleri, gündemdeki tasarıları ve son oylamaları gösterir; oyuncu onay bekleyen kanunu buradan veto eder. Haberler tasarıları, oylamaları, vetoları ve iptalleri yazar.
+**Arayüz:** Paneller kapatılabilir; üstteki çubuktan ya da B ve P tuşlarıyla yeniden açılır; H gazeteyi açar (§12.20). Boyut ve yer değiştirme sanat tasarımıyla gelecek. Politika paneli alanlara ayrıldı; her politika seviyeleriyle, maliyetiyle ve karar yoluyla (kanun, danışma, kararname) görünür; oyuncu bir seviyeye tıklayarak önerir. "Meclis" görünümü sandalyeleri, vetoyu, kurulu, mahkemeleri, gündemdeki tasarıları ve son oylamaları gösterir; oyuncu onay bekleyen kanunu buradan veto eder. Gazete (§12.20) tasarıları, oylamaları, vetoları ve iptalleri yazar.
 
 **İlk on yılda:** AI liderler 10 yılda ~560 politika değişikliği yapıyor (önceki 6 politikalı sürümde birkaç düzine). Hükümetler çoğunluğunu koruduğu için muhalefet teklifleri az. Mahkemeler birkaç değişikliği iptal ediyor. Ortalama tick 1,2–1,5 ms (makine meşguldü; AI payı ~1 ms). Simülasyon deterministik.
 
@@ -1391,7 +1391,7 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 
 Ekranda her şeyin yeri sabit. Paneller üst üste binmez:
 
-- **Üst çubuk:** oyuncunun ülkesi bir bakışta: onay, büyüme, enflasyon, bütçe açığı, ordu gücü, savaş ve kriz sayısı. Her sayı tıklanınca ilgili paneli açar. Sağında gündem, haberler, tarih, hız, rehber ve tam ekran düğmeleri var. Ülke seçilmeden önce ilk yapılacak şeyi söyler.
+- **Üst çubuk:** oyuncunun ülkesi bir bakışta: onay, büyüme, enflasyon, bütçe açığı, ordu gücü, savaş ve kriz sayısı. Her sayı tıklanınca ilgili paneli açar. Sağında gündem, gazete, tarih, hız, rehber ve tam ekran düğmeleri var. Ülke seçilmeden önce ilk yapılacak şeyi söyler.
 - **Sol menü:** Devlet, Ekonomi, Toplum, Diplomasi ve Ordu. Her biri yanında tek bir ana panel açar. Panelin içindeki sekmeler o grubun görünümleridir; Ekonomi'de örneğin genel durum, ekonomi, vergi, sosyal yardım ve çalışma hayatı. Ana panel her zaman oyuncunun kendi ülkesini gösterir; oyuncu yalnızca onu değiştirir.
 - **Sağ panel:** haritada seçilen il ve ülkesi. Sekmeleri sağ kenardaki dar, ikonlu şeritte durur; açık sekmenin düğmesi paneli şeride katlar, haritaya tıklamak yeniden açar. Sekmeler: İl, Diplomasi (yalnızca başka ülkelerde), Yönetim, Halk, Kamuoyu, Ekonomi, Dış ve Politikalar. Kendi birliği seçiliyken birlikleri gösterir. Başka ülkelerin seçtiği politikalar buradan okunur. Ülke seçilmeden önce burada «Bu ülkeyle oyna» düğmesi görünür.
 - **Sağ alt:** son kararlar. **Sol alt:** farenin üstündeki il.
@@ -1615,6 +1615,18 @@ Birliklerin ve binaların görselleri kamu malı ya da CC0 fotoğraflardır (Wik
 - **Araç:** `tools/pictures/`: `pictures_2027.toml` (hangi dosya, hangi kadraj) ve `build.py`. Lisans, sayfasındaki etiketten denetlenir; kamu malı ya da CC0 değilse durur. Kaynak, yazar ve lisans `game/assets/pictures/sources.json` dosyasına yazılır.
 - **Kadraj:** Bayrak, yazı, arma ve tanınabilir yüz dışarıda kalır. Künyeye ABD ordusu fotoğrafları için "onay anlamına gelmez" notu girer.
 
+### 12.20 Gazete (2026-12-22)
+
+Haberler kutusunun yerini alır. Üst çubuktaki düğme ya da H açar; kendiliğinden hiç açılmaz. Dönerek yaklaşır, dönerek gider. Açıkken saat durur, kapanınca önceki hâline döner.
+
+- **Haftalık sayı:** ciddi bir gazetenin ilk sayfası. Haberler önemine göre dizilir; oyuncunun ülkesi ×1,8, komşuları ×1,2 ağırlık alır. Manşetin altında harita, sağda ülkenin rakamları ve geçen haftadan farkı, altta küçük haberler ve seslenişlerden alıntılar.
+- **Özel baskı:** büyük olayın ertesi günü çıkar: savaş ilanı, askerî operasyon, başkentin düşmesi, barış, darbe, devrim, oyuncunun ülkesinde iktidar değişimi. Dev başlık, fotoğraf ya da büyük harita, "Nasıl gelindi". Yalnızca düğme kızarır. Ölçüm: Sırbistan–Kosova savaşında 420 günde 3, Türkiye ile olağan 800 günde 0.
+- **Süren savaş haberdir:** cephede bir şey değişmese de daha ağır bir haber yoksa manşettir.
+- **Değişmeyen köşeler** haberin boş bıraktığı yeri doldurur: savaş ve krizler, meclisler, şantiyeler, seçim takvimi, gergin ilişkiler, toprak talepleri, komşuların liderleri, büyük güçlerin bakışı. İlk sayı yalnızca bunlardan oluşur.
+- **Kullanım:** başlık haberin yerine ya da ekranına götürür. Sol ve sağ ok eski sayıları açar; her sayı kendi haritasını ve rakamlarını saklar. Esc, H, × ya da dışına tıklamak kapatır.
+- **Sınır:** yalnızca görüntüdür; çekirdeğe, kayda ve hash'e dokunmaz. Sayılar kaydedilmez. "Dünya Postası" geçici ad.
+- **Kod:** `MainPaper.cs` (haber seçimi ve metin), `Ui/Paper.cs` (sayı), `Ui/PaperPage.cs` (dizgi), `Ui/PaperMap.cs` (harita), `Ui/Suffix.cs` (Türkçe ekler).
+
 ## 13. Yol Haritası
 
 | Aşama | İçerik | Çıktı |
@@ -1643,10 +1655,11 @@ Birliklerin ve binaların görselleri kamu malı ya da CC0 fotoğraflardır (Wik
 
 Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`.
 
-- [ ] **Haberler gazete olacak** (kullanıcının fikri, 2026-12-22; ayrı bir oturumda tasarlanacak):
+- [ ] **Basın özgürlüğü gazeteyi etkilesin mi?** Denetimli basında bazı haberler çıkmayabilir ya da yumuşatılabilir (fikir, 2026-12-22). Gazetenin kalıcı adı da açık.
+- [x] **Haberler gazete olacak** (kullanıcının fikri, 2026-12-22; yapıldı, §12.20):
   - Sağ alttaki Haberler kutusu kalkar. Üst çubuktaki düğmesi ve H kısayolu kalır; biri kullanılınca gazete açılır.
   - Gazete kısa bir efektle, dönerek gelir ve gider; filmlerdeki dönerek yaklaşan gazete sahneleri gibi ("Kolonya Cumhuriyeti"ndeki örnek). Efekt hafif olmalı.
-  - Görünüşü için iki yön: Call of War'daki gazete ya da gerçek bir gazete sayfası. Karar o oturumda.
+  - Karar: haftalık sayı gerçek bir gazete sayfası, büyük olayda dev manşetli özel baskı.
 - [x] **Birliklere ve binalara görseller** (AoH3'teki gibi). AI ile üretilmiş görsel olmaz; kaynak seçilmeli: elle çizim, lisanslı paket, kamu malı fotoğraf ya da sanatçı.
   - Araştırma (2026-12-22): bakılan hazır paketler uymadı. "Modern Military Vehicles…" (Unity, 19,99 $) AI ile üretildiğini kendisi yazıyor; "Military Units Icons" (14,99 $) İkinci Dünya Savaşı karışık ve mobil oyun havasında; "Strategy Buildings Icons" (9,99 $) fantastik.
   - Aday: Wikimedia Commons'taki kamu malı ve CC0 fotoğraflar, tek bir iki mürekkepli baskı işleminden geçirilerek. Kullanıcı bunu seçti (§12.19).
@@ -1905,3 +1918,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-22:** Birlik ve bina görselleri kamu malı fotoğraflardan, "dosya fotoğrafı" üslubunda yapıldı (§12.19). Hazır paketler elendi: biri AI ile üretilmiş, diğerleri döneme ya da konuya uymuyor. Küçük ikonların doldurulması ayrı iş.
 - **2026-12-22:** Çizgi ikonlar dolu, damga gibi biçimlerle yeniden çizildi (§12.8); ince çizgili ikonlar web sitesi havası veriyordu.
 - **2026-12-22:** Mecliste hükümet bloğu, muhalefetin tekliflerinde güç odaklarının öfkesini de sayıyor (§6.13). Başlangıçta muhalefetin istediği 63 değişiklikten geçebilenler 8'den 2'ye indi. Meclis kartı kimin evet, kimin hayır diyeceğini yazıyor.
+- **2026-12-22:** Haberler kutusu kalktı, yerine haftalık gazete geldi (§12.20). Kullanıcı üç taslaktan ciddi gazeteyi, büyük olaylarda dev manşetli özel baskıyı seçti.

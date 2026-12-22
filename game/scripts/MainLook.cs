@@ -86,7 +86,7 @@ public partial class Main
 
     /// <summary>The panels over the map, in screen points.</summary>
     private IEnumerable<Rect2> PanelRects()
-        => new Control[] { _topBar, _menuPanel, _policyPanel, _infoPanel, _infoStrip, _newsPanel, _modesPanel }.Where(p => p.Visible).Select(p => p.GetGlobalRect().Grow(4));
+        => new Control[] { _topBar, _menuPanel, _policyPanel, _infoPanel, _infoStrip, _modesPanel }.Where(p => p.Visible).Select(p => p.GetGlobalRect().Grow(4));
 
     /// <summary>A click near the edge opens a panel over the very place clicked: the map glides just far enough to show it.</summary>
     private void UncoverSelected()

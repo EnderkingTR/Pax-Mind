@@ -170,7 +170,7 @@ public partial class Main
             return b;
         }
         Add(BuildAgendaButton());
-        _panelButtons["news"] = Add(Chrome.IconButton("news", 24, () => SetPanel("news", _closed.Contains("news")), "Haberler: son kararlar (H)"));
+        _paperButton = Add(Chrome.IconButton("news", 24, TogglePaper));
 
         var clock = new PanelContainer { SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
         clock.AddThemeStyleboxOverride("panel", Chrome.WellBox(10, 4, Chrome.Line));

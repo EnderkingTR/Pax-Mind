@@ -45,7 +45,7 @@
     {
       "key": "agenda",
       "title": "9. Gündem",
-      "text": "Biri sana anlaşma önerdiğinde, talepte bulunduğunda ya da meclis imzanı beklediğinde oyun durur ve bir pencere açılır. Sonraya bıraktıkların üst çubukta, tarihin solundaki not panosunda (Gündem) bekler. Rehber burada biter; üst çubuktaki kitap simgesiyle yeniden açabilirsin.",
+      "text": "Biri sana anlaşma önerdiğinde, talepte bulunduğunda ya da meclis imzanı beklediğinde oyun durur ve bir pencere açılır. Sonraya bıraktıkların üst çubukta, tarihin solundaki not panosunda (Gündem) bekler. Yanındaki düğme ya da H gazeteyi açar: haftanın haberleri orada, büyük bir olayda düğme kızarır ve özel baskı çıkar. Rehber burada biter; üst çubuktaki kitap simgesiyle yeniden açabilirsin.",
       "next": true
     }
   ]

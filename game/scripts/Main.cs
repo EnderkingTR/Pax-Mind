@@ -50,7 +50,6 @@ public partial class Main : Node2D
     private SheetView _policies = null!;
     private PanelContainer _policyPanel = null!;
     private ScrollContainer _policyScroll = null!;
-    private PanelContainer _newsPanel = null!;
     private readonly HashSet<string> _pendingPolicies = [];
     // panels the player closed, and the toolbar buttons that open them again
     private readonly HashSet<string> _closed = ["policies"]; // the main panel opens from the menu
@@ -59,9 +58,6 @@ public partial class Main : Node2D
     private string _area = "";
     private int _protestWeek = -1;
     private ProtestLayer _protests = null!;
-    private SheetView _news = null!;
-    private long _newsSeen = -1;
-    private int _newsRoom;
     private int _player = -1; // the country the player runs; -1 until chosen
     private PanelContainer _tip = null!;
     private Label _tipText = null!;
@@ -168,7 +164,6 @@ public partial class Main : Node2D
         RefreshUnits();
         UpdateAgenda();
         ShowSelection();
-        ShowNews();
     }
 
     private static string FormatDate(System.DateOnly d) => $"{d.Day} {Months[d.Month - 1]} {d.Year}";
@@ -190,7 +185,8 @@ public partial class Main : Node2D
     ///   --war=TAG:TARGET:Kind:key     start a war at once over that demand (developer shortcut)
     ///   --tab=name         open a tab of the left panel: il, yonetim, halk, kamuoyu, ekonomi
     ///   --area=key         open a view of the policy panel: meclis, eylemler or a policy area (economy, media...)
-    ///   --closed=a,b       close panels: info, policies, news
+    ///   --closed=a,b       close panels: info, policies
+    ///   --paper=N          open the newspaper, N issues back (0 = the newest); --paper=ozel the newest special edition
     ///   --guide            show the first-game guide (screenshots hide it otherwise)
     ///   --map=mode         map mode: iliskiler, anlasmalar, savas, onay
     ///   --units=all|id     select the player's units (all, or those in a province)
@@ -200,7 +196,7 @@ public partial class Main : Node2D
     ///   --click=prefix     click the first link in the main panel whose meta starts with prefix, before the days run
     ///   --climb            the player escalates its crisis as soon as it may, while the days run
     ///   --clickafter=prefix  the same, after the days ran
-    ///   --mouse=x,y;x,y    real left clicks at these screen points, one after another, once the days ran
+    ///   --mouse=x,y;x,y    real left clicks at these screen points, one after another, once the days ran; a key name (H, Escape, Left) presses that key
     ///   --linkscan         after the days ran, open every view, check and click every link, print what is wrong, quit
     /// </summary>
     private async void HandleDebugArgs(MapCamera camera)
@@ -209,7 +205,7 @@ public partial class Main : Node2D
         bool clickAfter = false;
         int scroll = 0; // how far down the main panel is, for a --shot of its lower part
         bool linkScan = false;
-        string? shot = null, tip = null, units = null;
+        string? shot = null, tip = null, units = null, paper = null;
         bool guide = false, noDialog = false;
         int days = 0;
         bool climb = false;
@@ -310,6 +306,7 @@ public partial class Main : Node2D
             {
                 units = arg["--units=".Length..];
             }
+            else if (arg.StartsWith("--paper=")) paper = arg["--paper=".Length..];
             else if (arg == "--nodialog")
             {
                 noDialog = true;
@@ -354,7 +351,6 @@ public partial class Main : Node2D
         _clock.Advance(days);
         if (click is not null && clickAfter) Click();
         ShowSelection();
-        ShowNews();
         UpdateAgenda();
         if (noDialog && _dialog.Visible) CloseDialog();
         if (units is not null && _player >= 0 && World.Army is { } army)
@@ -372,9 +368,24 @@ public partial class Main : Node2D
             GetTree().Quit();
             return;
         }
+        if (paper is not null)
+        {
+            OpenPaper(atOnce: true);
+            int at = paper == "ozel" ? _issues.FindLastIndex(i => i.Special) : _issues.Count - 1 - int.Parse(paper, CultureInfo.InvariantCulture);
+            if (at < 0) GD.Print("paper: no such issue");
+            else TurnPaper(at - _issueShown);
+        }
         if (mouse is not null)
             foreach (string point in mouse.Split(';'))
             {
+                if (Enum.TryParse<Key>(point, out var pressed) && !point.Contains(','))
+                {
+                    foreach (bool down in new[] { true, false })
+                        GetViewport().PushInput(new InputEventKey { Keycode = pressed, PhysicalKeycode = pressed, Pressed = down }, true);
+                    await ToSignal(GetTree().CreateTimer(1.2), SceneTreeTimer.SignalName.Timeout); // the paper takes its time to come
+                    GD.Print($"key {point}: paper {PaperOpen}, issue of {(_issues.Count > 0 ? _issues[_issueShown].Date : "-")}");
+                    continue;
+                }
                 var v = point.Split(',').Select(x => float.Parse(x, CultureInfo.InvariantCulture)).ToArray();
                 for (int i = 0; i < 3; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); // laid out
                 // straight into the viewport: the real pointer, which the player may be using, stays where it is
@@ -468,20 +479,11 @@ public partial class Main : Node2D
         _hover.AddThemeColorOverride("font_color", Ink);
         hoverPanel.AddChild(_hover);
 
-        // latest decisions of all governments, bottom right, under the selection
-        var news = BuildWindow(layer, () => SetPanel("news", false));
-        _newsPanel = news.Panel;
-        news.Title.Text = Look.Now.Title("Haberler");
-        _newsPanel.AnchorLeft = _newsPanel.AnchorRight = _newsPanel.AnchorTop = _newsPanel.AnchorBottom = 1;
-        _newsPanel.GrowHorizontal = _newsPanel.GrowVertical = Control.GrowDirection.Begin;
-        _newsPanel.OffsetRight = _newsPanel.OffsetBottom = -8;
-        _news = NewSheet(PanelText + 16, _ => { });
-        news.Body.AddChild(_news);
-        _newsPanel.Resized += FitInfo;
         BuildMapModes(layer);
         BuildDialog(layer);
         BuildGuide(layer);
         BuildBugReport(layer);
+        BuildPaper(layer);
         layer.AddChild(_tip);
     }
 
@@ -514,7 +516,6 @@ public partial class Main : Node2D
     private void UpdatePanels()
     {
         ShowInfoPanel();
-        _newsPanel.Visible = IsOpen("news");
         ShowPolicies();
         FitPolicies();
         CallDeferred(MethodName.FitInfo);
@@ -529,7 +530,6 @@ public partial class Main : Node2D
         _infoStrip.Visible = strip;
         _infoPanel.OffsetRight = strip ? -14 - _infoStrip.GetCombinedMinimumSize().X : -8;
         StyleTabs();
-        ShowNews();
     }
 
     /// <summary>
@@ -596,11 +596,11 @@ public partial class Main : Node2D
         _policyPanel.ResetSize();
     }
 
-    /// <summary>Fits the text area to the window: as tall as the text, but never past the news (or the bottom edge).</summary>
+    /// <summary>Fits the text area to the window: as tall as the text, but never past the bottom edge.</summary>
     private void FitInfo()
     {
-        if (_newsPanel is null || !_infoPanel.Visible) return; // still building the interface, or nothing to show
-        float bottom = _newsPanel.Visible ? _newsPanel.GlobalPosition.Y - 8 : GetViewport().GetVisibleRect().Size.Y - 8;
+        if (!_infoPanel.Visible) return; // nothing to show
+        float bottom = GetViewport().GetVisibleRect().Size.Y - 8;
         float room = bottom - _scroll.GlobalPosition.Y - 12;
         float text = _info.GetCombinedMinimumSize().Y;
         if (text <= 0) return; // not laid out yet; Finished calls again
@@ -671,6 +671,20 @@ public partial class Main : Node2D
 
     public override void _UnhandledInput(InputEvent e)
     {
+        if (e is InputEventKey { Pressed: true, Echo: false, Keycode: Key.H } && !_dialog.Visible)
+        {
+            TogglePaper();
+            return;
+        }
+        if (PaperOpen && e is InputEventKey { Keycode: not (Key.F9 or Key.F11) })
+        {
+            if (e is InputEventKey { Pressed: true, Keycode: var k })
+            {
+                if (k == Key.Escape) ClosePaper();
+                else if (k is Key.Left or Key.Right) TurnPaper(k == Key.Left ? -1 : 1);
+            }
+            return;
+        }
         switch (e)
         {
             case InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape } when _dialog.Visible:
@@ -695,8 +709,8 @@ public partial class Main : Node2D
             case InputEventKey { Pressed: true, Echo: false, Keycode: Key.F11 }:
                 ToggleFullscreen();
                 break;
-            case InputEventKey { Pressed: true, Echo: false } key when key.Keycode is Key.B or Key.P or Key.H:
-                string panel = key.Keycode switch { Key.B => "info", Key.P => "policies", _ => "news" };
+            case InputEventKey { Pressed: true, Echo: false } key when key.Keycode is Key.B or Key.P:
+                string panel = key.Keycode == Key.B ? "info" : "policies";
                 if (panel == "policies" && _area == "") _area = "meclis";
                 if (panel == "info" && _selected == 0 && _player >= 0)
                 {
@@ -878,6 +892,7 @@ public partial class Main : Node2D
     {
         if (country < 0 || !Def.Countries[country].Playable) return;
         _player = country;
+        FirstIssue();
         ApplyPaint();
         _sim.SetBrain(country, null);
         _agendaEvents = World.Events.Total; // notes from now on
@@ -887,40 +902,6 @@ public partial class Main : Node2D
         UpdateAgenda();
     }
 
-    /// <summary>The latest decisions of all governments, newest first, in a dry wire style.</summary>
-    private void ShowNews()
-    {
-        // fewer while the right panel needs the room
-        int room = _infoPanel.Visible ? 2 : 5;
-        if (World.Events.Total == _newsSeen && room == _newsRoom) return;
-        _newsSeen = World.Events.Total;
-        _newsRoom = room;
-        var sb = new Sheet();
-        if (World.Events.Total == 0) sb.Append($"[color=#{InkFaint.ToHtml(false)}]Henüz yok.[/color]");
-        // other countries' building sites would crowd out their politics
-        foreach (var e in World.Events.Recent(200).Where(e => e.Kind < EventKind.BuildingStarted || e.Country == _player).Take(room))
-            sb.Add(new Card(CountryName(e.Country)) { Small = true, Icon = EventIcon(e.Kind), Right = ShortDate(Def.StartDate.AddDays(e.Day)), Body = Cap(EventText(e)) });
-        _news.Show(sb);
-    }
-
-    private static string EventIcon(EventKind k) => k switch
-    {
-        EventKind.Election => "agenda",
-        EventKind.GovernmentChanged => "leader",
-        EventKind.ActionTaken or EventKind.Coup or EventKind.CoupFailed or EventKind.Revolution => "protest",
-        EventKind.Statement => "speech",
-        EventKind.AidChanged => "money",
-        EventKind.SanctionImposed or EventKind.SanctionLifted => "budget",
-        EventKind.TreatyProposed or EventKind.TreatySigned or EventKind.TreatyRefused or EventKind.TreatyBroken or EventKind.EuVeto => "treaty",
-        EventKind.Address or EventKind.PromiseKept or EventKind.PromiseBroken => "speech",
-        EventKind.OperationExposed => "spy",
-        EventKind.PeaceOffered or EventKind.PeaceSigned or EventKind.PeaceRefused or EventKind.MediationOffered or EventKind.MediationRefused or EventKind.MediationSucceeded => "peace",
-        >= EventKind.BuildingStarted => "b_industry",
-        >= EventKind.UnitRaised => "u_infantry",
-        >= EventKind.WarDeclared => "war",
-        >= EventKind.CrisisStarted => "crisis",
-        _ => "law",
-    };
 
     private string EventText(WorldEvent e) => e.Kind switch
     {
