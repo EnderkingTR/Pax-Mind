@@ -77,7 +77,7 @@ public partial class Main
     };
 
     /// <summary>Menus whose views all have two columns (§12.12–§12.14).</summary>
-    private bool TwoColumns(string view) => GroupOf(view) is "devlet" or "ekonomi" or "toplum";
+    private bool TwoColumns(string view) => GroupOf(view) is "devlet" or "ekonomi" or "toplum" || view is "savas" or "baris" && _player >= 0 && Wr.Of(_player).Any();
 
     private string GroupOf(string view)
         => MenuGroups.FirstOrDefault(g => g.Views.Contains(view)).Key ?? (_politics.Areas.Any(a => a.Key == view) ? "toplum" : "");

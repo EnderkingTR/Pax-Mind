@@ -16,14 +16,15 @@ public partial class Main
     private Godot.Collections.Dictionary? _provinceNames;
     private int[] _ownersSeen = [];
     private bool _drawingBorders;
-    private Godot.Collections.Dictionary? _offMapNames;
+    private System.Collections.Generic.Dictionary<string, string>? _offMapNames; // read beside the game too (RefreshBorders), so none of the engine's own
 
     /// <summary>Turkish names of the countries the map data names only in English: those off the map.</summary>
     private string OffMapName(int country)
     {
-        _offMapNames ??= Json.ParseString(FileAccess.GetFileAsString("res://assets/text/map_labels_tr.json")).AsGodotDictionary()["countries"].AsGodotDictionary();
+        _offMapNames ??= Json.ParseString(FileAccess.GetFileAsString("res://assets/text/map_labels_tr.json")).AsGodotDictionary()["countries"].AsGodotDictionary()
+            .ToDictionary(x => x.Key.AsString(), x => x.Value.AsString());
         var c = Def.Countries[country];
-        return _offMapNames.TryGetValue(c.Tag, out var name) ? name.AsString() : c.Name;
+        return _offMapNames.TryGetValue(c.Tag, out var name) ? name : c.Name;
     }
 
     /// <summary>The Turkish name of a province, for everything the player reads.</summary>

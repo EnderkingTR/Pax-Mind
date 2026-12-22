@@ -39,7 +39,7 @@ public partial class Main
             ArticleKind.Goal => a.Giver == w.Defender
                 ? $"{(ours ? "talepleri" : "talebimiz")} kabul edilir ({DemandText(w.Demand)})"
                 : ours ? $"talebimizden vazgeçeriz ({DemandText(w.Demand)})" : $"{giver} talebinden vazgeçer ({DemandText(w.Demand)})",
-            ArticleKind.Pay => $"{giver} {s.ReparationYears} yıl, yılda GSYH'sinin %{Dec(a.Value * s.ReparationStep)}'i kadar tazminat öder",
+            ArticleKind.Pay => $"{giver} {s.ReparationYears} yıl boyunca yılda GSYH'sinden %{Dec(a.Value * s.ReparationStep)} tazminat öder",
             ArticleKind.Demand => $"{giver}: {DemandText(a.Demand!)}",
             _ => $"{giver} {ProvinceName(a.Value)} ilini bırakır",
         };
@@ -92,21 +92,21 @@ public partial class Main
         var draft = Draft(w);
         double value = Peace.ValueFor(World, w, draft, country), most = -WarMind.Reservation(World, w, enemy, country);
         string guess = value <= most - 0.05 ? "Kabul etmelerini bekliyoruz." : value <= most + 0.05 ? "Kararsız kalırlar." : "Reddetmelerini bekliyoruz.";
+        int mood = value <= most - 0.05 ? 1 : value <= most + 0.05 ? 0 : -1;
+        sb.Add(new LetterBlock(draft.IsWhite ? "Taraflar savaştan önceki duruma döner." : string.Join("\n", draft.Articles.Select((a, i) => $"{i + 1}. {Cap(ArticleText(w, a, country))}.")),
+            $"Masadaki teklif, {CountryName(country)} — {CountryName(enemy)}"));
+        sb.Add(new WorthBlock(value, $"Bize değeri {Points(value)}", Tip("peace_value"), most, $"Kabul edecekleri üst sınır {Points(most)}", Tip("peace_limit"), guess, mood));
         var buttons = new List<Btn>
         {
             WarBtn($"wr:tsend:{w.Id}", w.Offer is { } theirs && theirs.From != country ? "Karşı teklif gönder" : "Teklifi gönder", Peace.Check(World, w, country, draft), main: true),
             WarBtn($"wr:tadvise:{w.Id}", "Bakanlığın önerisi", null),
         };
         if (!draft.IsWhite) buttons.Add(WarBtn($"wr:tclear:{w.Id}", "Masayı boşalt", null));
-        sb.Add(new Card("Masadaki teklif")
-        {
-            Icon = "treaty", Tip = Tip("peace"), Body = $"{Esc(Cap(TermsText(w, draft, country)))}\n{guess}",
-            Effects = [new Effect("Bize değeri", Points(value), Math.Sign(Math.Round(value, 2))), new Effect("Kabul edecekleri üst sınır", Points(most), 0)],
-            Buttons = buttons,
-        });
-        sb.Append($"[color=#{faint}]Bir maddeye tıklayınca masaya konur ya da kalkar. Yanındaki sayı {T("peace_value", "değeridir")}; {T("peace_limit", "üst sınırı")} aşan teklifi reddederler.[/color]");
-        DescribeArticles(sb, w, draft, enemy, "İstediklerimiz");
-        DescribeArticles(sb, w, draft, country, "Verdiklerimiz");
+        sb.Buttons(buttons);
+        Sheet wanted = new(), given = new();
+        DescribeArticles(wanted, w, draft, enemy, "İstediklerimiz");
+        DescribeArticles(given, w, draft, country, "Verdiklerimiz");
+        sb.Add(new SplitBlock(wanted, given, HalfText, HalfText));
     }
 
     /// <summary>What one side could give, as buttons that put an article on the table or take it off.</summary>
@@ -114,19 +114,24 @@ public partial class Main
     {
         string faint = InkFaint.ToHtml(false);
         var options = Peace.Options(World, w, giver);
-        Btn Item(PeaceArticle a, string text)
-            => new($"{Cap(text)}  {Points((giver == _player ? -1 : 1) * Peace.Worth(World, w, a))}", $"wr:t:{w.Id}:{Peace.Key(World, w, a)}", On: draft.Articles.Contains(a));
-        void Line(string name, IEnumerable<Btn> items) => sb.Append($"[color=#{faint}]{name}[/color]").Buttons(items);
-        sb.Head(head);
-        Line("Savaşın konusu", options.Where(a => a.Kind == ArticleKind.Goal).Select(a => Item(a, a.Giver == w.Defender ? DemandText(w.Demand) : "talepten vazgeçilmesi")));
-        var land = options.Where(a => a.Kind == ArticleKind.Cede).ToList();
-        if (land.Count > 0) Line("İl", land.Select(a => Item(a, ProvinceName(a.Value))));
-        else if (giver != _player && w.Involves(_player))
+        var rows = new List<ArticleRow>();
+        void Rows(string group, ArticleKind kind, Func<PeaceArticle, string> text)
+        {
+            foreach (var a in options.Where(a => a.Kind == kind))
+            {
+                double worth = (giver == _player ? -1 : 1) * Peace.Worth(World, w, a);
+                rows.Add(new(group, Cap(text(a)), Points(worth), w.Involves(_player) ? Math.Sign(Math.Round(worth, 2)) : 0, $"wr:t:{w.Id}:{Peace.Key(World, w, a)}", draft.Articles.Contains(a)));
+            }
+        }
+        var s = Wars.Settings(World)!;
+        Rows("Savaşın konusu", ArticleKind.Goal, a => a.Giver == w.Defender ? DemandText(w.Demand) : "talepten vazgeçilmesi");
+        Rows("İl", ArticleKind.Cede, a => ProvinceName(a.Value));
+        Rows($"Tazminat, {s.ReparationYears} yıl boyunca", ArticleKind.Pay, a => $"yılda GSYH'den %{Dec(a.Value * s.ReparationStep)}");
+        Rows($"Ek talep, en çok {s.PeaceExtra}", ArticleKind.Demand, a => DemandText(a.Demand!));
+        sb.Head(head, Tip("peace_value"), "değeri");
+        if (rows.Count > 0) sb.Add(new ArticlesBlock(rows));
+        if (giver != _player && w.Involves(_player) && !options.Any(a => a.Kind == ArticleKind.Cede))
             sb.Append($"[color=#{faint}]İl: {(w.Operation ? "operasyonda toprak alınmaz" : "istemek için talep ettiğimiz bir ili (başkent hariç) elimizde tutmalıyız")}.[/color]\n");
-        double step = Wars.Settings(World)!.ReparationStep;
-        Line("Yıllık tazminat, GSYH payı", options.Where(a => a.Kind == ArticleKind.Pay).Select(a => Item(a, $"%{Dec(a.Value * step)}")));
-        var more = options.Where(a => a.Kind == ArticleKind.Demand).ToList();
-        if (more.Count > 0) Line($"Ek talep, en çok {Wars.Settings(World)!.PeaceExtra}", more.Select(a => Item(a, DemandText(a.Demand!))));
     }
 
     /// <summary>Clicks that only change the draft. False if the link is not one of them.</summary>

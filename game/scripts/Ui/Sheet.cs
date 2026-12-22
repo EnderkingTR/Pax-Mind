@@ -91,6 +91,22 @@ public sealed record Scale(string Low, string High, double At, string? Tip);
 
 public sealed record ScalesBlock(IReadOnlyList<Scale> Items) : Block;
 
+/// <summary>One side of a war and who fights beside it.</summary>
+public sealed record Belligerent(Mark Mark, string Name, string Allies);
+
+/// <summary>One number for both sides of a war, as shares.</summary>
+public sealed record DuelRow(string Label, double Left, string LeftText, double Right, string RightText, string Tip);
+
+public sealed record DuelBlock(Belligerent Left, Belligerent Right, string Score, int Mood, string Word, string Tip, IReadOnlyList<DuelRow> Rows) : Block;
+
+/// <summary>What an offer is worth to us and the most the other side is thought to grant, −1 to 1.</summary>
+public sealed record WorthBlock(double Value, string ValueText, string ValueTip, double Limit, string LimitText, string LimitTip, string Guess, int Mood) : Block;
+
+/// <summary>An article that can be put on the table.</summary>
+public sealed record ArticleRow(string Group, string Text, string Value, int Mood, string Meta, bool On);
+
+public sealed record ArticlesBlock(IReadOnlyList<ArticleRow> Items) : Block;
+
 /// <summary>A camp in the chamber.</summary>
 public sealed record Camp(string Name, int Seats, bool Government, string Note);
 
@@ -217,6 +233,19 @@ public sealed class Sheet
                         break;
                     case GroupsBlock g:
                         foreach (var x in g.Items) { Pick(x.Meta, x.Name, x.On); sb.Append($"{x.Share} {x.ValueText} {x.Last}\n"); }
+                        break;
+                    case DuelBlock d:
+                        Tip(d.Tip, d.Word);
+                        sb.Append($"{d.Score} {d.Left.Name} {d.Left.Allies} {d.Right.Name} {d.Right.Allies}\n");
+                        foreach (var x in d.Rows) { Tip(x.Tip, x.Label); sb.Append($"{x.LeftText} {x.RightText}\n"); }
+                        break;
+                    case WorthBlock w:
+                        Tip(w.ValueTip, w.ValueText);
+                        Tip(w.LimitTip, w.LimitText);
+                        sb.Append(w.Guess).Append('\n');
+                        break;
+                    case ArticlesBlock a:
+                        foreach (var x in a.Items) { Pick(x.Meta, x.Text, x.On); sb.Append($"{x.Group} {x.Value}\n"); }
                         break;
                     case SharesBlock h: sb.Append(string.Join(' ', h.Items.Select(x => $"{x.Name} {x.Text}"))).Append('\n'); break;
                     case SitesBlock h:

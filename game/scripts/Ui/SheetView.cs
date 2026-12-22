@@ -164,6 +164,9 @@ public partial class SheetView : VBoxContainer
         RosterBlock r => $"roster {r.Items.Count}",
         ChamberBlock h => $"chamber {string.Concat(h.Camps.Select(c => c.Government ? 'g' : 'o'))}",
         GroupsBlock g => $"groups {g.Items.Count} {string.Join(',', g.Heads)}",
+        DuelBlock d => $"duel {d.Rows.Count}",
+        WorthBlock => "worth",
+        ArticlesBlock a => $"articles {string.Join('|', a.Items.Select(x => x.Group))}",
         SharesBlock h => $"shares {h.Items.Count}",
         SitesBlock h => $"sites {string.Join(',', h.Items.Select(s => s.Icon + s.Most))}",
         ScalesBlock h => $"scales {h.Items.Count}",
@@ -218,6 +221,9 @@ public partial class SheetView : VBoxContainer
             case RosterBlock s: return Roster(s.Items.Count);
             case ChamberBlock h: return Chamber(h);
             case GroupsBlock g: return Groups(g);
+            case DuelBlock d: return Duel(d);
+            case WorthBlock: return Worth();
+            case ArticlesBlock a: return Articles(a);
             case SharesBlock h: return Shares(h);
             case SitesBlock h: return Sites(h);
             case ScalesBlock h: return Scales(h);

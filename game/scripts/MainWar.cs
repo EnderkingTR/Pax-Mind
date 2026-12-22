@@ -19,6 +19,8 @@ public partial class Main
     private WarTable Wr => World.Wars;
 
     private static readonly string[] PostureNames = ["savunma", "baskı", "taarruz"];
+    private static readonly string[] PostureNotes =
+        ["Bütün birlikler sınırı tutar ve daha iyi dayanır.", "Birliklerin yarısı hedef ile saldırır, yarısı sınırı tutar.", "Bütün birlikler hedef ile saldırır."];
 
 
     private static string WarReject(string why) => why switch
@@ -51,7 +53,9 @@ public partial class Main
         var s = Wars.Settings(World)!;
         var wars = Wr.Of(country).ToList();
         double tired = Math.Min(1.5, Wr.Exhaustion(country));
-        sb.Stats(2, new("war", "Savaş", wars.Count == 0 ? "yok" : $"{wars.Count}", Tip("war"), Mood: wars.Count > 0 ? -1 : 0),
+        // with one war of our own, its own numbers say all this
+        if (wars.Count != 1 || !wars[0].IsMain(country))
+            sb.Stats(2, new("war", "Savaş", wars.Count == 0 ? "yok" : $"{wars.Count}", Tip("war"), Mood: wars.Count > 0 ? -1 : 0),
             new("people", "Savaş yorgunluğu", $"%{Percent(tired)}", Tip("war_exhaustion"), Mood: tired > 0.3 ? -1 : 0));
         foreach (var (w, call) in Wr.CallsTo(country))
             sb.Add(new Card($"{CountryName(call.Side)} savaşa çağırıyor")
@@ -65,28 +69,31 @@ public partial class Main
         foreach (var w in wars)
         {
             int side = w.SideOf(country), enemy = w.Enemy(side);
-            string Members(int x) => string.Join(", ", w.Members(x).Select(m => Esc(CountryName(m))));
             sb.Head($"{CountryName(w.Attacker)} — {CountryName(w.Defender)}", Tip(w.Operation ? "military_operation" : "war"), $"{(w.Operation ? "operasyon" : "savaş")}, {World.Day - w.Start} gündür");
             var units = World.Army?.Of(country) ?? [];
             double score = Wars.Score(World, w, side), odds = WarMind.Odds(World, w, side, country);
-            var stats = new List<Figure>
-            {
-                new("war", "Durum", Points(score), Tip("war_score"), Mood: Level(score, -0.05, 0.05)),
-                new("army_power", "Güç payımız", $"%{Percent(odds)}", Tip("war_odds"), Mood: Level(odds, 0.4, 0.6)),
-            };
+            string Allies(int x) => string.Join(", ", w.Members(x).Where(m => m != x).Select(CountryName));
+            Belligerent Side(int x) => new(MarkFor(x), CountryName(x), Allies(x) is { Length: > 0 } with ? $"yanında: {with}" : "yalnız");
+            DuelRow Both(string label, double ours, double theirs, string tip)
+                => new(label, ours, $"%{Percent(Math.Min(1.5, ours))}", theirs, $"%{Percent(Math.Min(1.5, theirs))}", tip);
+            sb.Add(new DuelBlock(Side(side), Side(enemy), Points(score), Level(score, -0.05, 0.05), score > 0.05 ? "üstünüz" : score < -0.05 ? "gerideyiz" : "denge", Tip("war_score"),
+            [
+                Both("Tahmini güç", odds, 1 - odds, Tip("war_odds")),
+                Both("Kaybettiği toprak", Wars.OccupiedShare(World, side), Wars.OccupiedShare(World, enemy), Tip("occupation")),
+                Both("Yorgunluk", Wr.Exhaustion(side), Wr.Exhaustion(enemy), Tip("war_exhaustion")),
+            ]));
+            sb.Append($"Neden: {Esc(DemandText(w.Demand))}");
             if (units.Count > 0)
             {
                 var fed = Armies.Supplied(World, country);
-                double share = units.Count(u => fed[u.Location]) / (double)units.Count;
-                stats.Add(new("b_transport", "İkmalde", $"%{Percent(share)}", Tip("supply"), Mood: share < 0.8 ? -1 : 0));
+                int cut = units.Count(u => !fed[u.Location]);
+                sb.Append($" · {T("supply", "ikmal")}: {(cut == 0 ? "bütün tümenlere ulaşıyor" : $"[color=#{Look.Now.Bad.ToHtml(false)}]{cut} tümenin yolu kesik[/color]")}");
             }
-            sb.Stats(3, stats);
-            sb.Append($"Neden: {Esc(DemandText(w.Demand))}\nBizim taraf: {Members(side)}\nKarşı taraf: {Members(enemy)}\n");
+            sb.Append('\n');
             if (w.Operation) sb.Append($"[color=#{faint}]Savaş ilan edilmedi: ortaklar çağrılmaz, barışta il devredilmez.[/color]\n");
-            string T100(double v) => $"%{Percent(Math.Min(1.5, v))}";
-            sb.Bars(new Bar("Yorgunluk, biz", Wr.Exhaustion(side), T100(Wr.Exhaustion(side)), Tip("war_exhaustion")), new Bar("Yorgunluk, onlar", Wr.Exhaustion(enemy), T100(Wr.Exhaustion(enemy)), Tip("war_exhaustion")),
-                new Bar("Bizden işgal edilen", Wars.OccupiedShare(World, side), T100(Wars.OccupiedShare(World, side)), Tip("occupation"), Strong: true),
-                new Bar("Onlardan işgal edilen", Wars.OccupiedShare(World, enemy), T100(Wars.OccupiedShare(World, enemy)), Tip("occupation")));
+            sb.Buttons(w.IsMain(country)
+                ? new Btn(w.Offer is { } o && o.From != country ? "Barış masası: teklif var" : "Barış masasını aç", "area:baris", Main: true)
+                : WarBtn($"wr:leave:{w.Id}", "Savaştan çekil", Wars.CheckLeave(w, country), hint: "Tarafımız ve herkes bize daha az güvenir."));
 
             int fronts = 0;
             foreach (int foe in w.Members(enemy))
@@ -99,26 +106,31 @@ public partial class Main
                 var (posture, target) = Wr.Order(w.Id, country, foe);
                 var mine = units.Where(u => u.War == w.Id && u.Enemy == foe).ToList();
                 var (theirs, _) = Wr.Order(w.Id, foe, country);
-                string siege = aim > 0 && Wr.Siege(aim) > 0 ? $", kuşatma %{Percent(Wr.Siege(aim))}" : "";
                 // the enemy-held provinces along this front, claimed ones first
                 int mySide = w.SideOf(country);
                 var line = Def.Provinces.Where(p => World.Provinces.Controller(p.Id) == foe && p.Links.Any(q => w.SideOf(World.Provinces.Controller(q)) == mySide))
                     .OrderBy(p => Wars.ClaimOn(World, side, p.Id) is null).ThenBy(p => ProvinceName(p.Id), StringComparer.Ordinal).Take(6).ToList();
-                Btn Aim(int p, string name) => WarBtn($"wr:posture:{w.Id}:{Tag(foe)}:{(int)posture}:{p}", name, null) with { On = Math.Max(0, target) == p };
-                sb.Add(new Card($"Cephe: {CountryName(foe)}")
+                Sheet left = new(), right = new();
+                left.Head($"Cephe: {CountryName(foe)}", Tip("front"), $"{border.Count} sınır ili");
+                left.Stats(2, new Figure("ordu", "Bizden", $"{mine.Count} tümen", Tip("front"), $"{mine.Count(u => u.InBattle)} çarpışmada"),
+                    new Figure("b_fort", "Onların tutumu", PostureNames[(int)theirs], Tip("posture")));
+                left.Append($"{T("posture", "Tutumumuz")}");
+                left.Buttons(Enumerable.Range(0, 3).Select(i => WarBtn($"wr:posture:{w.Id}:{Tag(foe)}:{i}:{target}", Cap(PostureNames[i]), null) with { On = i == (int)posture }));
+                left.Append($"[color=#{faint}]{PostureNotes[(int)posture]}[/color]");
+                // what we would find in each province: the counters on the map say the same
+                right.Head("Hedef il", Tip("war_target"));
+                KindRow Row(int p, string icon, string name)
                 {
-                    Icon = "b_fort", Tip = Tip("front"), Right = $"{border.Count} sınır ili",
-                    Body = $"Bizden {mine.Count} tümen, {mine.Count(u => u.InBattle)} çarpışmada\nSaldırı hedefi: {Esc(ProvinceName(aim))}{siege}\nOnların tutumu: {PostureNames[(int)theirs]}",
-                    Choices = [.. Enumerable.Range(0, 3).Select(i => WarBtn($"wr:posture:{w.Id}:{Tag(foe)}:{i}:{target}", PostureNames[i], null) with { On = i == (int)posture })],
-                });
-                sb.Append($"{T("war_target", "Hedef il")}:");
-                sb.Buttons(line.Select(p => Aim(p.Id, ProvinceName(p.Id))).Prepend(Aim(0, "Kendiliğinden")));
+                    int there = p == 0 ? 0 : World.Army?.Of(foe).Count(u => u.Location == p) ?? 0;
+                    double siege = p == 0 ? 0 : Wr.Siege(p);
+                    return new KindRow(icon, name, [p == 0 ? "" : there == 0 ? "boş" : $"{there}", siege > 0 ? $"%{Percent(siege)}" : ""],
+                        $"wr:posture:{w.Id}:{Tag(foe)}:{(int)posture}:{p}", Math.Max(0, target) == p);
+                }
+                right.Add(new KindsBlock(["tümenleri", "kuşatma"], [Row(0, "more", target > 0 || aim <= 0 ? "Kendiliğinden" : $"Kendiliğinden: {ProvinceName(aim)}"),
+                    .. line.Select(p => Row(p.Id, Wars.ClaimOn(World, side, p.Id) is null ? "city" : "claim", ProvinceName(p.Id)))]));
+                sb.Add(new SplitBlock(left, right, HalfText, HalfText));
             }
             if (fronts == 0) sb.Append($"[color=#{faint}]Düşmanla sınırımız ya da deniz geçişimiz yok; büyük güçler savaşa dışarıdan destek verir.[/color]");
-
-            sb.Buttons(w.IsMain(country)
-                ? new Btn(w.Offer is { } o && o.From != country ? "Barış masası: teklif var" : "Barış masasını aç", "area:baris", Main: true)
-                : WarBtn($"wr:leave:{w.Id}", "Savaştan çekil", Wars.CheckLeave(w, country), hint: "Tarafımız ve herkes bize daha az güvenir."));
         }
     }
 
