@@ -109,6 +109,21 @@ public class LegislatureTests
         Assert.Empty(w.Politics.Bills(grc));
     }
 
+    [Fact]
+    public void A_government_does_not_cut_the_army_for_the_opposition_where_the_army_counts()
+    {
+        int tur = Country("TUR");
+        var w = TestMap.NewWorld();
+        var defence = P(w, "defence_spending");
+        int kurdish = D(w, tur).Blocs.ToList().FindIndex(b => b.Key == "kurdish");
+        Assert.True(Legislatures.EliteStance(w, tur, defence, 1, 0) < 0);
+        Assert.True(Legislatures.VotesFor(w, tur, kurdish, defence, 1, 0, kurdish));
+        Assert.False(Legislatures.VotesFor(w, tur, w.Politics.GovernmentBloc(tur), defence, 1, 0, kurdish));
+        Assert.True(Legislatures.YesShare(w, tur, defence, 1, 0, kurdish) < 0.5);
+        // its own bill it passes all the same
+        Assert.True(Legislatures.VotesFor(w, tur, w.Politics.GovernmentBloc(tur), defence, 1, 0, -1));
+    }
+
     private static CountryPolitics D(WorldState w, int c) => w.Politics.Definition.For(c)!;
 
     [Fact]

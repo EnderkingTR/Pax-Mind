@@ -26,12 +26,9 @@ Görülüp sonraya bırakılan kusurlar. Tasarım kararı bekleyen konular burad
 - [ ] **Yazı tipi klasöründe eksik ve fazlalık.** OFL lisans metinleri yok; IBMPlexSans ve Spectral dosyaları kullanılmıyor.
 - [ ] **Küçük pencerede denenmedi.** `project.godot` pencereyi büyütülmüş açtığı için `--resolution` ve `--windowed` etkisiz; önce bunu aşan bir seçenek gerekiyor.
 
-## Simülasyon
-
-- [ ] **Bir teklife bütün meclis evet diyor görünüyor (incelenmedi).** Türkiye, 21 Ocak 2027: Kürt siyasi hareketinin "Savunma harcaması: Düşük" teklifinde "Bugün oylansa evet" 600/600. Blokların hepsinin desteklemesi beklenmez. *Bakılacak yer:* `Politics/Legislature.cs` oy hesabı ve bu göstergenin nasıl dolduğu.
-
 ## Düzelenler
 
+- [x] **2026-12-22 — Hükümet, muhalefetin savunma kesintisine evet diyordu** (Türkiye, 600/600). Hükümet bloğu tasarrufu sayıyor, ordunun tepkisini saymıyordu; artık güç odaklarının öfkesi de oyuna giriyor (TASARIM.md §6.13).
 - 2026-12-22: Meclis görünümünde uzun blok adları kesiliyordu (TASARIM.md §12.12).
 - 2026-12-22: Kıyı ve sınırlar yakında basamaklıydı; oyuncunun kırmızı çerçevesi bir kalın bir inceydi (TASARIM.md §12.9).
 

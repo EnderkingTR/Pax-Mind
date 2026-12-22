@@ -1073,6 +1073,16 @@ public partial class Main : Node2D
         return Legislatures.RouteOf(def, p) == Route.Law && World.Politics.Seats(country).Sum() > 0 ? Legislatures.YesShare(World, country, p, from, to, proposer) : -1;
     }
 
+    /// <summary>Which blocs would vote for a bill today and which against.</summary>
+    private string VoteLine(int country, Policy p, Bill bill)
+    {
+        var seats = World.Politics.Seats(country);
+        var blocs = _politics.For(country)!.Blocs;
+        var sides = Enumerable.Range(0, seats.Count).Where(b => seats[b] > 0)
+            .ToLookup(b => Legislatures.VotesFor(World, country, b, p, World.Politics.PolicyLevel(country, p.Index), bill.Level, bill.Proposer), b => Esc(blocs[b].NameTr));
+        return (sides[true].Any() ? $"\nEvet: {string.Join(", ", sides[true])}" : "") + (sides[false].Any() ? $"\nHayır: {string.Join(", ", sides[false])}" : "");
+    }
+
     private string VoteHint(int country, Policy p, int from, int to)
         => Forecast(country, p, from, to, -1) is >= 0 and var yes ? $"Bugün oylansa {Seats(country, yes)} evet, {Seats(country, 1 - yes)} hayır: {(yes > 0.5 ? "geçer" : "geçmez")}." : "";
 
@@ -1138,7 +1148,7 @@ public partial class Main : Node2D
             double yes = bill.Stage == BillStage.Assent ? -1 : Forecast(country, p, pol.PolicyLevel(country, p.Index), bill.Level, bill.Proposer);
             right.Add(new Card(p.NameTr)
             {
-                Small = true, Tip = $"policy:{p.Key}", Body = BillState(country, bill),
+                Small = true, Tip = $"policy:{p.Key}", Body = BillState(country, bill) + (yes >= 0 ? VoteLine(country, p, bill) : ""),
                 Bars = yes >= 0 ? [new Bar("Bugün oylansa evet", yes, $"{Seats(country, yes)}", Tip("vote_forecast"), Strong: yes <= 0.5, Mark: 0.5)] : [],
                 Buttons = country == _player && bill.Stage == BillStage.Assent ? [Do($"veto:{bill.Id}", "Veto et")] : [],
             });

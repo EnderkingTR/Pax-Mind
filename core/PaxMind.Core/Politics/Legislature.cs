@@ -56,6 +56,13 @@ public static class Legislatures
     /// </summary>
     public const double CostWeight = 0.01, GovernmentCost = 0.02;
 
+    /// <summary>
+    /// Weight of the elites' anger, times their power, in the government bloc's stance: a ruling party
+    /// does not cut the army's money for the opposition where the army counts. Their thanks win no
+    /// votes for the other side's bill: what the elites want the government can propose itself.
+    /// </summary>
+    public const double EliteWeight = 0.5;
+
     /// <summary>Chance per point of court independence and of rights cut that a court annuls a change.</summary>
     public const double CourtStrike = 0.6;
 
@@ -103,33 +110,47 @@ public static class Legislatures
         return v;
     }
 
+    /// <summary>What a change does to the loyalty of the elites, each counted by its power in the country.</summary>
+    public static double EliteStance(WorldState world, int country, Policy policy, int from, int to)
+    {
+        return Sum(policy.Levels[to].Effects) - Sum(policy.Levels[from].Effects);
+
+        double Sum(IReadOnlyList<EffectSpec> effects)
+        {
+            double v = 0;
+            foreach (var e in effects)
+                if (e.Stat == Stat.Loyalty && e.Elite >= 0 && world.Politics.HasElite(country, (EliteKind)e.Elite))
+                    v += e.Value * world.Politics.ElitePower(country, (EliteKind)e.Elite);
+            return v;
+        }
+    }
+
     /// <summary>
-    /// Share of the seats that would vote for a change. The proposer votes for it. The
-    /// government bloc follows the leader on the other side's bills; other blocs vote by their
-    /// stance, against the other side's bills unless they gain from them.
+    /// Whether a bloc would vote for a change. The proposer does. The government bloc follows the
+    /// leader on the other side's bills, and minds the budget and the elites; other blocs vote by
+    /// their stance, against the other side's bills unless they gain from them.
     /// </summary>
-    public static double YesShare(WorldState world, int country, Policy policy, int from, int to, int proposer)
+    public static bool VotesFor(WorldState world, int country, int bloc, Policy policy, int from, int to, int proposer)
     {
         var pol = world.Politics;
         var def = pol.Definition.For(country)!;
-        var seats = pol.Seats(country);
-        var groups = world.Society.Definition.For(country)!.Identities;
-        int government = pol.GovernmentBloc(country);
+        bool governs = bloc == pol.GovernmentBloc(country);
+        if (bloc == proposer || (proposer < 0 && governs)) return true;
+        var views = governs ? pol.LeaderOf(country)!.Ideology : def.Blocs[bloc].Ideology;
+        double stance = Stance(policy, from, to, views, def.Blocs[bloc].AppealMask, world.Society.Definition.For(country)!.Identities);
+        if (governs) stance += EliteWeight * Math.Min(0, EliteStance(world, country, policy, from, to)) - GovernmentCost * ExtraCost(policy, from, to);
+        return stance > PartyLine;
+    }
+
+    /// <summary>Share of the seats that would vote for a change.</summary>
+    public static double YesShare(WorldState world, int country, Policy policy, int from, int to, int proposer)
+    {
+        var seats = world.Politics.Seats(country);
         double yes = 0, total = 0;
         for (int b = 0; b < seats.Count; b++)
         {
             total += seats[b];
-            if (seats[b] == 0) continue;
-            bool votes;
-            if (b == proposer || (proposer < 0 && b == government)) votes = true;
-            else
-            {
-                var views = b == government ? pol.LeaderOf(country)!.Ideology : def.Blocs[b].Ideology;
-                double stance = Stance(policy, from, to, views, def.Blocs[b].AppealMask, groups);
-                if (b == government) stance -= GovernmentCost * ExtraCost(policy, from, to);
-                votes = stance > PartyLine;
-            }
-            if (votes) yes += seats[b];
+            if (seats[b] > 0 && VotesFor(world, country, b, policy, from, to, proposer)) yes += seats[b];
         }
         return total > 0 ? yes / total : 0;
     }

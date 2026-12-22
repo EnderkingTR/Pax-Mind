@@ -520,7 +520,7 @@ Politikanın `law` alanı kanun mu kararname mi gerektiğini söyler. Kararname 
 
 **Sandalyeler:** Seçim sonucundan, sisteme göre dağıtılır: nispi temsilde barajlı d'Hondt, çoğunluk sisteminde küp kuralı, karma sistemde yarı yarıya. Başlangıçta açıklanan oy niyetinden hesaplanır; ama iktidar 2027'deki çoğunluğunu korur, çünkü bloklar taslak ve oy niyeti son seçimin sonucu değil. İlk seçimden sonra sandalyeler oyları izler.
 
-**Oylama:** Hükümet bloğu hükümetin tasarısına evet der; başkasının tasarısında liderin görüşüyle oy verir. Diğer bloklar tasarıdan ne kazanacaklarına bakar: değişikliğin onay etkilerinin kendi görüşlerine, hitap ettikleri gruplara ve herkese etkisi, eksi maliyeti (piyasacı kamp maliyeti daha çok önemser; hükümet bloğu ayrıca bütçeyi düşünür). Kazanç sıfırın biraz üstündeyse evet. Sandalyelerin yarısından fazlası evet derse geçer.
+**Oylama:** Hükümet bloğu hükümetin tasarısına evet der; başkasının tasarısında liderin görüşüyle oy verir. Başkasının tasarısında güç odaklarının (ordu, iş dünyası…) öfkesini de güçleri oranında sayar; memnuniyetleri ise oy getirmez, çünkü hükümet onu kendisi teklif edebilir. Diğer bloklar tasarıdan ne kazanacaklarına bakar: değişikliğin onay etkilerinin kendi görüşlerine, hitap ettikleri gruplara ve herkese etkisi, eksi maliyeti (piyasacı kamp maliyeti daha çok önemser; hükümet bloğu ayrıca bütçeyi düşünür). Kazanç sıfırın biraz üstündeyse evet. Sandalyelerin yarısından fazlası evet derse geçer.
 
 **Veto, kurul, mahkeme:**
 - Bir bloğun meclisten geçirdiği kanun, vetosu olan ülkede 30 gün onay bekler. Yürütme veto edebilir; meclis aşma payını geçtiyse edemez. Veto halkın güvenini biraz düşürür (180 günde söner). Veto edilmezse yürürlüğe girer.
@@ -1904,3 +1904,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-22:** Arabuluculuk yeniden düzenlendi (§12.18); ekranların yeniden düzenlenmesi bitti. Sırada gerçek malzeme (görseller, ikonlar).
 - **2026-12-22:** Birlik ve bina görselleri kamu malı fotoğraflardan, "dosya fotoğrafı" üslubunda yapıldı (§12.19). Hazır paketler elendi: biri AI ile üretilmiş, diğerleri döneme ya da konuya uymuyor. Küçük ikonların doldurulması ayrı iş.
 - **2026-12-22:** Çizgi ikonlar dolu, damga gibi biçimlerle yeniden çizildi (§12.8); ince çizgili ikonlar web sitesi havası veriyordu.
+- **2026-12-22:** Mecliste hükümet bloğu, muhalefetin tekliflerinde güç odaklarının öfkesini de sayıyor (§6.13). Başlangıçta muhalefetin istediği 63 değişiklikten geçebilenler 8'den 2'ye indi. Meclis kartı kimin evet, kimin hayır diyeceğini yazıyor.
