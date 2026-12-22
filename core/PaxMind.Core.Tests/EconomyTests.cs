@@ -37,6 +37,37 @@ public class EconomyTests
     }
 
     [Fact]
+    public void Causes_and_outlook_add_up_to_what_the_model_does()
+    {
+        var sim = new Simulation(TestMap.NewWorld(), 7, new SimulationOptions { Parallel = false });
+        for (int c = 0; c < sim.World.Map.CountryCount; c++)
+            if (sim.World.Politics.Has(c)) sim.SetBrain(c, new LeaderBrain());
+        Run(sim, 500);
+        var w = sim.World;
+        int changed = 0;
+        foreach (var c in TestMap.Get().Countries.Where(c => c.Playable))
+        {
+            var (cost, growth) = EconomyModel.PolicyEffects(w, c.Index);
+            var causes = EconomyModel.Causes(w, c.Index);
+            changed += causes.Count;
+            Assert.Equal(cost, causes.Sum(x => x.Cost), 9);
+            Assert.Equal(growth, causes.Sum(x => x.Growth), 9);
+
+            var now = w.Economy.Of(c.Index);
+            var o = EconomyModel.Explain(w, c.Index);
+            var next = EconomyModel.Next(w.Economy.Start(c.Index), now, cost, growth, o.BuildingInflation);
+            Assert.Equal(o.Deficit, next.Deficit, 9);
+            Assert.Equal(now.Growth + EconomyModel.Rate * (o.GrowthTarget - now.Growth), next.Growth, 9);
+            Assert.Equal(now.Inflation + EconomyModel.Rate * (o.InflationTarget - now.Inflation), next.Inflation, 9);
+
+            // one entry a month on top of the start
+            Assert.InRange(w.Economy.Past(c.Index).Count, 16, 18);
+            Assert.Equal(now, w.Economy.Past(c.Index)[^1]);
+        }
+        Assert.True(changed > 30, $"only {changed} causes in play");
+    }
+
+    [Fact]
     public void Left_alone_the_economy_keeps_its_prices_and_drifts_to_trend_growth()
     {
         int tur = Country("TUR");

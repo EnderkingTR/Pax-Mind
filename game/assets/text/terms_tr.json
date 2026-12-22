@@ -126,12 +126,12 @@
       "text": "Bölgedeki hükümetlerin son politika değişiklikleri, en yenisi üstte. Yapay zekâ liderler ayda en çok bir karar verir ve oyuncuyla aynı kurallara uyar."
     },
     "gdp": {
-      "title": "GSYİH",
+      "title": "GSYH",
       "text": "Gayrisafi yurt içi hasıla: ülkede bir yılda üretilen her şeyin değeri, ABD doları olarak. Kişi başına düşen değer, ülkenin ne kadar zengin olduğunu gösterir. Başlangıç değeri Dünya Bankası verisidir."
     },
     "growth": {
       "title": "Büyüme",
-      "text": "GSYİH'nin bir yılda yüzde kaç arttığı. Kendi haline bırakılınca ülkenin uzun dönem ortalamasına döner. Bütçe açığı onu biraz hızlandırır. Yüksek borç ve yükselen enflasyon yavaşlatır. Halk büyümeyi oyunun başındaki hızla karşılaştırır."
+      "text": "GSYH'nin bir yılda yüzde kaç arttığı. Kendi haline bırakılınca ülkenin uzun dönem ortalamasına döner. Bütçe açığı onu biraz hızlandırır. Yüksek borç ve yükselen enflasyon yavaşlatır. Halk büyümeyi oyunun başındaki hızla karşılaştırır."
     },
     "inflation": {
       "title": "Enflasyon",
@@ -143,7 +143,7 @@
     },
     "budget": {
       "title": "Bütçe",
-      "text": "Devletin bir yıldaki geliri ve harcaması, GSYİH'ye oranla. Politikaların maliyeti harcamaya eklenir. Gelir ve politikasız harcama şimdilik sabittir; vergi ve kesinti kararları sonra gelecek. Bütçe rakamları yaklaşık tahminlerdir."
+      "text": "Devletin bir yıldaki geliri ve harcaması, GSYH'ye oranla. Politikaların maliyeti harcamaya eklenir. Gelir ve politikasız harcama şimdilik sabittir; vergi ve kesinti kararları sonra gelecek. Bütçe rakamları yaklaşık tahminlerdir."
     },
     "deficit": {
       "title": "Açık / fazla",
@@ -151,7 +151,7 @@
     },
     "debt": {
       "title": "Borç",
-      "text": "Devletin toplam borcu, GSYİH'ye oranla. Açık oldukça artar. Ekonomi büyüdükçe ve fiyatlar yükseldikçe oranı erir. Başlangıçtakinden fazla borç ek faiz getirir. %60'ın üstündeki borç büyümeyi yavaşlatır."
+      "text": "Devletin toplam borcu, GSYH'ye oranla. Açık oldukça artar. Ekonomi büyüdükçe ve fiyatlar yükseldikçe oranı erir. Başlangıçtakinden fazla borç ek faiz getirir. %60'ın üstündeki borç büyümeyi yavaşlatır."
     },
     "budget_pressure": {
       "title": "Bütçe baskısı",
@@ -251,7 +251,7 @@
     },
     "aid": {
       "title": "Dış yardım",
-      "text": "Yıllık milyar dolar olarak. Veren için bütçe yükü, alan için bütçe rahatlığıdır. Alan hükümet ve halkı verene ısınır, ordu ve iş dünyası memnun olur. Yardımı kesmek alanı bir süre kızdırır. Küçük ülkeler GSYİH'lerinin %2'sinden fazlasını veremez."
+      "text": "Yıllık milyar dolar olarak. Veren için bütçe yükü, alan için bütçe rahatlığıdır. Alan hükümet ve halkı verene ısınır, ordu ve iş dünyası memnun olur. Yardımı kesmek alanı bir süre kızdırır. Küçük ülkeler GSYH'lerinin %2'sinden fazlasını veremez."
     },
     "sanctions": {
       "title": "Yaptırım",

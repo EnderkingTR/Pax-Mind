@@ -57,59 +57,75 @@ public partial class Main
         return parts;
     }
 
-    /// <summary>The construction view: spending, sites, and what could be built in the selected province.</summary>
+    /// <summary>The type looked at in the construction view.</summary>
+    private string? _building;
+
+    /// <summary>
+    /// The construction view: at the left what stands in the selected province and what more would cost,
+    /// at the right the type looked at, the sites, and what construction does to the budget.
+    /// </summary>
     private void DescribeConstruction(Sheet sb, int country)
     {
-        string faint = InkFaint.ToHtml(false);
         var b = World.Buildings!;
         var def = b.Definition;
-        double spending = Construction.Spending(World, country);
-        double markup = Construction.Markup(World, country);
-        sb.Stats(2,
-            new("b_industry", "Süren inşaat", $"%{Dec2(spending)}", Tip("construction"), $"yılda, GSYH payı; en çok %{Dec(def.Settings.Capacity)}"),
-            new("money", "Yolsuzluk payı", $"+%{Percent(markup)}", Tip("build_markup"), "fiyatlara eklenir", markup > 0.15 ? -1 : 0));
-        double growth = Construction.GrowthOf(World, country), inflation = Construction.InflationOf(World, country);
-        if (Math.Abs(growth) >= 0.005 || Math.Abs(inflation) >= 0.005)
-            sb.Effects(new Effect("2027'den beri büyüme, puan", SignedPoints(growth), Math.Sign(growth)), new Effect("2027'den beri enflasyon, puan", SignedPoints(inflation), -Math.Sign(inflation)));
-        sb.Append($"[color=#{faint}]Bütçe yılda %{Dec(def.Settings.Routine)}'i zaten karşılıyor; üstü açığa eklenir.[/color]");
-
-        if (b.Projects(country).Count > 0)
-        {
-            sb.Head("Süren işler", null, $"{b.Projects(country).Count}");
-            foreach (var p in b.Projects(country).OrderBy(p => p.Left))
-            {
-                var t = def.Types[p.Type];
-                double done = 1 - p.Left / (double)p.Days;
-                sb.Add(new Card($"{ProvinceName(p.Province)}: {t.NameTr}")
-                {
-                    Small = true, Icon = "b_" + t.Key, Tip = Tip("b_" + t.Key), Right = Construction.Works(World, p.Province) ? $"{BuildTime(p.Left)} kaldı" : "işgal, durdu",
-                    Bars = [new Bar(Money(p.Price), done, $"%{Percent(done)}")], Buttons = [Do($"bd:stop:{t.Key}:{p.Province}", "Vazgeç")],
-                });
-            }
-        }
-
         // the province: the one selected on the map if it is ours, else the capital
         int at = _selected > 0 && World.Provinces.Owner(_selected) == country ? _selected : World.Crises.Definition.Capital(country);
-        if (at <= 0) return;
-        sb.Head(ProvinceName(at), null, $"{People(World.Society.ProvincePopulation(at))} kişi · başka il için haritaya tıkla");
-        foreach (var (group, title) in BuildingGroups)
+        Sheet left = new(), right = new();
+        if (at > 0)
         {
-            sb.Append($"[color=#{faint}]{title}[/color]");
-            foreach (var t in def.Types.Where(t => t.Group == group))
+            var picked = (_building is null ? null : def.Find(_building)) ?? def.Types[0];
+            left.Head(ProvinceName(at), null, $"{People(World.Society.ProvincePopulation(at))} kişi");
+            left.Append($"[color=#{InkFaint.ToHtml(false)}]Başka bir il için haritada tıkla.[/color]");
+            string[] heads = ["seviye", "bedel"];
+            foreach (var (group, title) in BuildingGroups)
             {
-                int level = b.Level(at, t.Index), most = def.Most(at, t);
-                string? why = Construction.Check(World, country, t, at);
-                bool never = why is "no coast" or "no deposit" or "highest level";
-                var q = Construction.QuoteOf(World, country, at, t);
-                sb.Add(new Card(t.NameTr)
+                left.Head(title);
+                left.Add(new KindsBlock(heads, [.. def.Types.Where(t => t.Group == group).Select(t =>
                 {
-                    Icon = "b_" + t.Key, Tip = Tip("b_" + t.Key), Pips = (level, most),
-                    Chips = never ? [] : [new Chip("money", Money(q.Price)), new Chip("time", BuildTime(q.Days))],
-                    Effects = never ? [] : BuildingEffects(t, country, at),
-                    Buttons = [Do($"bd:build:{t.Key}:{at}", "İnşa et", why is null ? null : BuildReject(why), main: true), MapBtn(t)],
-                });
+                    string? why = Construction.Check(World, country, t, at);
+                    return new KindRow("b_" + t.Key, t.NameTr, [def.Most(at, t) > 0 ? $"{b.Level(at, t.Index)} / {def.Most(at, t)}" : "",
+                        why is "no coast" or "no deposit" or "highest level" or "under way" ? BuildReject(why) : Money(Construction.QuoteOf(World, country, at, t).Price)],
+                        $"bd:pick:{t.Key}", t == picked);
+                })]));
+                heads = ["", ""]; // named once
             }
+
+            string? no = Construction.Check(World, country, picked, at);
+            bool never = no is "no coast" or "no deposit" or "highest level";
+            var q = Construction.QuoteOf(World, country, at, picked);
+            right.Add(new Card(picked.NameTr)
+            {
+                Icon = "b_" + picked.Key, Tip = Tip("b_" + picked.Key), Pips = (b.Level(at, picked.Index), def.Most(at, picked)),
+                Chips = never ? [] : [new Chip("money", Money(q.Price)), new Chip("time", BuildTime(q.Days))],
+                Effects = never ? [] : BuildingEffects(picked, country, at),
+                Buttons = [Do($"bd:build:{picked.Key}:{at}", "İnşa et", no is null ? null : BuildReject(no), main: true), MapBtn(picked)],
+            });
         }
+
+        right.Head("Süren işler", null, b.Projects(country).Count > 0 ? $"{b.Projects(country).Count}" : "");
+        if (b.Projects(country).Count == 0) right.Append($"[color=#{InkFaint.ToHtml(false)}]İnşaat yok.[/color]");
+        foreach (var p in b.Projects(country).OrderBy(p => p.Left))
+        {
+            var t = def.Types[p.Type];
+            double done = 1 - p.Left / (double)p.Days;
+            right.Add(new Card($"{ProvinceName(p.Province)}: {t.NameTr}")
+            {
+                Small = true, Tip = Tip("b_" + t.Key), Body = Construction.Works(World, p.Province) ? $"{BuildTime(p.Left)} kaldı" : "İşgal altında, durdu",
+                Bars = [new Bar(Money(p.Price), done, $"%{Percent(done)}")], Buttons = [Do($"bd:stop:{t.Key}:{p.Province}", "Vazgeç")],
+            });
+        }
+
+        double markup = Construction.Markup(World, country), spending = Construction.Spending(World, country);
+        right.Head("İnşaat bütçesi", Tip("construction"), "GSYH payı");
+        right.Add(new BarsBlock([new Bar("Yıllık harcama", spending / def.Settings.Capacity, $"%{Dec2(spending)}", Tip("construction"), Mark: def.Settings.Routine / def.Settings.Capacity)]));
+        right.Append($"[color=#{InkFaint.ToHtml(false)}]En çok %{Dec(def.Settings.Capacity)}. Çizgiye kadarı (%{Dec(def.Settings.Routine)}) bütçede var, üstü açığa eklenir.[/color]");
+        var effects = new List<Effect>();
+        if (markup > 0.005) effects.Add(new("Fiyatlarda yolsuzluk payı", $"+%{Percent(markup)}", markup > 0.15 ? -1 : 0));
+        double growth = Construction.GrowthOf(World, country), inflation = Construction.InflationOf(World, country);
+        if (Math.Abs(growth) >= 0.005) effects.Add(new("2027'den beri büyüme, puan", SignedPoints(growth), Math.Sign(growth)));
+        if (Math.Abs(inflation) >= 0.005) effects.Add(new("2027'den beri enflasyon, puan", SignedPoints(inflation), -Math.Sign(inflation)));
+        if (effects.Count > 0) right.Add(new EffectsBlock(effects));
+        sb.Add(new SplitBlock(left, right, HalfText + 40, HalfText - 40));
     }
 
     private static string Dec2(double v) => v.ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',');
@@ -142,7 +158,16 @@ public partial class Main
         if (!meta.StartsWith("bd:")) return false;
         if (_player < 0 || _pendingPolicies.Contains(meta)) return true;
         var p = meta.Split(':');
-        if (p[1] == "map")
+        if (p[1] == "pick")
+        {
+            _building = p[2];
+            if (_mapMode == MapMode.Buildings && _mapBuilding is not null) // the map follows
+            {
+                _mapBuilding = p[2];
+                SetMapMode(MapMode.Buildings);
+            }
+        }
+        else if (p[1] == "map")
         {
             _mapBuilding = p[2].Length > 0 ? p[2] : null;
             SetMapMode(_mapBuilding is null ? MapMode.Political : MapMode.Buildings);

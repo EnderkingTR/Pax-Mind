@@ -59,6 +59,17 @@ public sealed record KindRow(string Icon, string Name, IReadOnlyList<string> Cel
 
 public sealed record KindsBlock(IReadOnlyList<string> Heads, IReadOnlyList<KindRow> Items) : Block;
 
+/// <summary>A number over time. <paramref name="Span"/> is the least the graph covers from top to bottom.</summary>
+public sealed record Trend(string Label, string Value, string Note, string Tip, IReadOnlyList<double> Points, double Start, double Span, int Mood);
+
+public sealed record TrendsBlock(IReadOnlyList<Trend> Items) : Block;
+
+/// <summary>A line of an account.</summary>
+public sealed record Entry(string Label, string Value, int Mood = 0, string? Tip = null);
+
+/// <summary>An account and what it comes to.</summary>
+public sealed record LedgerBlock(IReadOnlyList<Entry> Items, Entry Total) : Block;
+
 /// <summary>A camp in the chamber.</summary>
 public sealed record Camp(string Name, int Seats, bool Government, string Note);
 
@@ -176,6 +187,12 @@ public sealed class Sheet
                     case ButtonsBlock b: Buttons(b.Items); break;
                     case RosterBlock r:
                         foreach (var x in r.Items) { Pick(x.Meta, x.Name, x.On); sb.Append(x.Value).Append('\n'); }
+                        break;
+                    case TrendsBlock t:
+                        foreach (var x in t.Items) { Tip(x.Tip, x.Label); sb.Append($"{x.Value} {x.Note}\n"); }
+                        break;
+                    case LedgerBlock l:
+                        foreach (var x in l.Items.Append(l.Total)) { Tip(x.Tip, x.Label); sb.Append(x.Value).Append('\n'); }
                         break;
                     case ChamberBlock h:
                         foreach (var c in h.Camps) sb.Append($"{c.Name} {c.Seats} {c.Note}\n");

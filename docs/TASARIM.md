@@ -1553,6 +1553,15 @@ Menünün beş görünümü de aynı genişlikte ve iki sütunlu.
 - Tahmin çekirdeğin kendi hesabıdır (`Legislatures.YesShare`); yeni kural eklenmedi.
 - **Kod:** `Ui/SheetViewState.cs` (`ChamberBlock`, `PolicyBlock`, `LetterBlock`), `Main.cs`, `MainSpeech.cs`.
 
+### 12.13 Ekonomi Ekranı (ilk sürüm, 2026-12-22)
+
+- **Genel durum:** solda büyüme, enflasyon, işsizlik ve borcun 2027'den (en çok son beş yıl) bugüne çizgisi; kesik çizgi başlangıç değeri. Altında halkın bundan ne hissettiği (onay puanı). Sağda üç hesap: bütçe, büyüme ve fiyatlar; her kalem kendi nedeniyle yazılır (değiştirilen politika, savaş, ticaret, protesto, binalar, faiz), altındaki çizginin altında toplamı.
+- **İnşaat:** solda seçili ilde duran 12 bina türü, seviye ve bedelle tek tablo; tıklanan tür sağda açılır (etki, süre, "İnşa et", "Haritada"). Harita bina görünümündeyse seçilen türe geçer. Sağda ayrıca süren işler ve inşaat bütçesi.
+- **Ekonomi, Vergi, Sosyal yardım, Çalışma hayatı:** §12.12'deki politika anahtarları, iki sütun.
+- **Çekirdek:** `EconomyTable.Past` ay ay geçmişi tutar (simülasyon okumaz, hash'e girmez); `EconomyModel.Causes` ve `Explain` aynı hesabı kalemlerine ayırır. Kural değişmedi; kalemlerin modelle aynı toplamı verdiğini test denetler.
+- Başka bir ülkenin ekonomisi sağ panelde eski özet hâliyle duruyor.
+- **Kod:** `MainEconomy.cs`, `MainBuildings.cs`, `Ui/SheetViewEconomy.cs` (`TrendsBlock`, `LedgerBlock`).
+
 ## 13. Yol Haritası
 
 | Aşama | İçerik | Çıktı |
@@ -1586,6 +1595,7 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
   - Gazete kısa bir efektle, dönerek gelir ve gider; filmlerdeki dönerek yaklaşan gazete sahneleri gibi ("Kolonya Cumhuriyeti"ndeki örnek). Efekt hafif olmalı.
   - Görünüşü için iki yön: Call of War'daki gazete ya da gerçek bir gazete sayfası. Karar o oturumda.
 - [ ] **Birliklere ve binalara görseller** (AoH3'teki gibi). AI ile üretilmiş görsel olmaz; kaynak seçilmeli: elle çizim, lisanslı paket, kamu malı fotoğraf ya da sanatçı.
+- [ ] **Haritadaki kırmızı noktalar:** protesto olan iller şu an kırmızı noktalarla gösteriliyor (`map.gdshader`, `province info` alfa kanalı; §6.11). Kullanıcı bunun değişmesini istedi. Yerine ne geleceği seçilmeli; adaylar: ilin üzerinde küçük bir gösteri işareti, yalnızca Onay harita görünümünde boyama, ya da il sınırında ince bir ton. Gösterge düşük güveni değil protestoyu anlatıyor; yeni hâli bunu da açık etmeli.
 - [ ] **Bütün dünya:** haritayı ve verileri (toplum, siyaset, ekonomi, diplomasi, ordu, bina) dünyaya genişletmek (§13, Aşama 5). Önce kapsam ve sıra planlanmalı: açık veriden kendiliğinden gelenler ile elle yazılanlar ayrılmalı.
 - [ ] Oyun dönemi uzunluğu: 25 mi, 30 yıl mı? (Başlangıç tarihi kesinleşti: 1 Ocak 2027)
 - [ ] Prototip ülke listesinin onayı (§9.1)
@@ -1634,7 +1644,7 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - [ ] Bayraklar: eldeki çizimler sade, 8 ülkeninki eksik; serbest lisanslı doğru bir bayrak setiyle değiştirilmeli (§12.7)
 - [ ] Oyunla gelen yazı tiplerinin OFL lisans metinleri `game/assets/fonts/` içine konmalı (§12.7)
 - [ ] Türkçe il adları taslak (§12.9): Arapça, Farsça ve Balkan adları gözden geçirilmeli; çekirdeğin yazdığı metinlerde ("Cephede ilerleme: …") hâlâ kaynak adı var
-- [ ] Yapaylığın kalan adımları (§12.9): ekranları tek tek tasarlamak (Diplomasi §12.10, Ordu §12.11 ve Devlet §12.12 bitti; Ekonomi, Toplum ve sağ panel duruyor), gerçek malzeme
+- [ ] Yapaylığın kalan adımları (§12.9): ekranları tek tek tasarlamak (Diplomasi §12.10, Ordu §12.11, Devlet §12.12 ve Ekonomi §12.13 bitti; Toplum ve sağ panel duruyor), gerçek malzeme
 - [ ] Oyunun kalıcı adı
 - [ ] Liderin kişiliği ve hafızası (§6.12): ilk yıllardan sonra AI liderler pek karar değiştirmiyor; dersler ve kinler daha çok olayla anlam kazanacak (dış ilişkiler, yeni eylemler). Kişilik aralıkları ve yanılgı payı (±%60) taslak.
 - [ ] Karar süreci (§6.13): koalisyon hükümetleri yok; iktidar tek blok. İsrail, Balkanlar ve Irak için yetersiz.
@@ -1828,3 +1838,5 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-22:** Panellerdeki işlevsiz süsler silindi (§12.8), Diplomasi ekranı iki ülkenin karşı karşıya durduğu kendi düzeniyle yeniden kuruldu (§12.10). Bilinen kusurlar `docs/BILINEN_HATALAR.md` dosyasında tutuluyor.
 - **2026-12-22:** Ordu ekranı kendi düzeniyle kuruldu (§12.11). Haberler'in dönerek gelen bir gazeteye dönüşmesi, birlik ve bina görselleri ve bütün dünyaya genişleme sonraki işler olarak not edildi (§14).
 - **2026-12-22:** Devlet ekranı kendi düzeniyle kuruldu (§12.12): yarım daire meclis, oylama tahmini, elitlerin sadakatiyle ödün, metni hep görünen sesleniş. Politika seviyeleri her menüde tek anahtar gibi duruyor.
+- **2026-12-22:** Ekonomi ekranı kuruldu (§12.13): zaman içinde çizgiler, nedenleriyle bütçe, büyüme ve fiyat hesapları, bina tablosu.
+- **2026-12-22:** Haritadaki kırmızı protesto noktaları değiştirilecek (§14); yerine ne geleceği açık.

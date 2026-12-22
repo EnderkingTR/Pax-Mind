@@ -163,10 +163,12 @@ public partial class SheetView : VBoxContainer
         ButtonsBlock s => $"buttons {s.Items.Count}",
         RosterBlock r => $"roster {r.Items.Count}",
         ChamberBlock h => $"chamber {string.Concat(h.Camps.Select(c => c.Government ? 'g' : 'o'))}",
+        TrendsBlock t => $"trends {t.Items.Count}",
+        LedgerBlock l => $"ledger {l.Items.Count}",
         PolicyBlock p => $"policy {p.Levels.Count}",
         LetterBlock => "letter",
         UnitsBlock u => $"units {u.Items.Count}",
-        KindsBlock k => $"kinds {k.Items.Count} {k.Heads.Count}",
+        KindsBlock k => $"kinds {k.Items.Count} {string.Join(',', k.Heads)}",
         FacingBlock f => $"facing {f.Left.Reasons.Count} {f.Right.Reasons.Count}",
         StepsBlock s => $"steps {string.Join(' ', s.Items.Select(i => i.More?.Count ?? -1))}",
         SplitBlock => "split",
@@ -211,6 +213,8 @@ public partial class SheetView : VBoxContainer
             }
             case RosterBlock s: return Roster(s.Items.Count);
             case ChamberBlock h: return Chamber(h);
+            case TrendsBlock t: return Trends(t);
+            case LedgerBlock l: return Ledger(l);
             case PolicyBlock p: return PolicyLine(p);
             case LetterBlock: return Letter();
             case UnitsBlock u: return Units(u.Items.Count);

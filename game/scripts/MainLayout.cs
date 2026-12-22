@@ -20,7 +20,7 @@ public partial class Main
     private const float UnitsText = 310, KitText = 410; // the army view: the divisions, and the kinds they are made of
     private const float HalfText = 360; // the views of the state: two equal columns
     /// <summary>The main panel is as wide as its view needs.</summary>
-    private float ViewWidth => _area switch { "diplomasi" => RosterText + DealText + 21, "ordu" => UnitsText + KitText + 21, _ => GroupOf(_area) == "devlet" ? 2 * HalfText + 21 : PanelText };
+    private float ViewWidth => _area switch { "diplomasi" => RosterText + DealText + 21, "ordu" => UnitsText + KitText + 21, _ => TwoColumns(_area) ? 2 * HalfText + 21 : PanelText };
     private const float InfoText = 396; // the right panel is narrower: its tabs stand beside it
     private SheetView _summary = null!;
     private Label _country = null!, _leader = null!;
@@ -75,6 +75,9 @@ public partial class Main
         "ordu" => World.Army is { } a && a.Has(c),
         _ => _politics.Areas.Any(a => a.Key == key),
     };
+
+    /// <summary>Menus whose views all have two columns (§12.12, §12.13).</summary>
+    private bool TwoColumns(string view) => GroupOf(view) is "devlet" or "ekonomi";
 
     private string GroupOf(string view)
         => MenuGroups.FirstOrDefault(g => g.Views.Contains(view)).Key ?? (_politics.Areas.Any(a => a.Key == view) ? "toplum" : "");

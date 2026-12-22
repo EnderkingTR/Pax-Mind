@@ -78,6 +78,59 @@ public static class EconomyModel
             + Buildings.Construction.GrowthOf(world, country));
     }
 
+    /// <summary>
+    /// <see cref="PolicyEffects"/> cause by cause, for the player: "policy:KEY" for each policy changed since
+    /// the start, then actions, protest, foreign, operations, crises, wars, army and buildings.
+    /// Slower, so leaders use the sum.
+    /// </summary>
+    public static List<(string Key, double Cost, double Growth)> Causes(WorldState world, int country)
+    {
+        var causes = new List<(string, double, double)>();
+        void Add(string key, double cost, double growth)
+        {
+            if (cost != 0 || growth != 0) causes.Add((key, cost, growth));
+        }
+        foreach (var p in world.Politics.Definition.Policies)
+        {
+            var (now, start) = (p.Levels[world.Politics.PolicyLevel(country, p.Index)], p.Levels[p.StartLevel(country)]);
+            Add($"policy:{p.Key}", now.Cost - start.Cost, now.Growth - start.Growth);
+        }
+        Add("actions", world.Politics.ActionCost(country, world.Day), 0);
+        Add("protest", 0, world.Society.Has(country) ? -Systems.Stability.ProtestDrag * world.Society.MeanProtest(country) : 0);
+        var (foreignCost, foreignGrowth) = world.Diplomacy.EconomicEffects(country);
+        Add("foreign", foreignCost, foreignGrowth);
+        Add("operations", world.Information.CostOf(country), 0);
+        Add("crises", world.Crises.CostOf(country), world.Crises.GrowthOf(country, world.Day));
+        Add("wars", Conflict.Wars.CostOf(world, country), Conflict.Wars.GrowthOf(world, country));
+        Add("army", Military.Armies.CostOf(world, country), Military.Armies.GrowthOf(world, country));
+        Add("buildings", Buildings.Construction.CostOf(world, country), Buildings.Construction.GrowthOf(world, country));
+        return causes;
+    }
+
+    /// <summary>What the economy itself adds on top of <see cref="Causes"/>, and where all of it leads.</summary>
+    /// <param name="Interest">Interest on debt added since the start, % of GDP.</param>
+    /// <param name="Deficit">Next month's deficit, % of GDP.</param>
+    /// <param name="GrowthTarget">Growth the economy is moving towards; <paramref name="Stimulus"/> and the drags are parts of it.</param>
+    public readonly record struct Outlook(double Interest, double Deficit, double Stimulus, double DebtDrag, double InflationDrag,
+        double GrowthTarget, double DeficitInflation, double BuildingInflation, double InflationTarget);
+
+    /// <summary>The same sums as <see cref="Next"/>, taken apart for the player.</summary>
+    public static Outlook Explain(WorldState world, int country)
+    {
+        var s = world.Economy.Start(country);
+        var now = world.Economy.Of(country);
+        var (cost, growth) = PolicyEffects(world, country);
+        double interest = ExtraInterest * Math.Max(0, now.Debt - s.Debt);
+        double deficit = s.Spending + cost + interest - s.Revenue, extra = deficit + s.Balance;
+        double stimulus = StimulusGrowth * extra;
+        double debt = -DebtDrag * Math.Max(0, now.Debt - Math.Max(s.Debt, DebtDragFrom));
+        double prices = -InflationDrag * Math.Max(0, now.Inflation - Math.Max(s.Inflation, InflationDragFrom));
+        double fromDeficit = (StimulusInflation + StimulusInflationDebt * now.Debt / 100) * extra;
+        double fromBuildings = Buildings.Construction.InflationOf(world, country);
+        return new Outlook(interest, deficit, stimulus, debt, prices, s.Trend + stimulus + growth + debt + prices,
+            fromDeficit, fromBuildings, Math.Max(-1, s.Inflation + fromBuildings + fromDeficit));
+    }
+
     /// <summary>The economy one month on. <paramref name="policyInflation"/>: points buildings add to prices (§6.18).</summary>
     public static Indicators Next(CountryEconomy s, Indicators now, double policyCost, double policyGrowth, double policyInflation = 0)
     {
@@ -104,6 +157,7 @@ public static class EconomyModel
         if (!eco.Has(country) || !world.Politics.Has(country)) return;
         var (cost, growth) = PolicyEffects(world, country);
         eco.Now[country] = Next(eco.Start(country), eco.Now[country], cost, growth, Buildings.Construction.InflationOf(world, country));
+        eco.Record(country);
 
         var mods = world.Modifiers.ListOf(country);
         mods.RemoveAll(m => m.Source.StartsWith(SourcePrefix, StringComparison.Ordinal));

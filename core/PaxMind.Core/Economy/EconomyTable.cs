@@ -13,16 +13,19 @@ public sealed class EconomyTable
 
     internal readonly Indicators[] Now;
     private readonly bool[] _has;
+    private readonly List<Indicators>[] _past;
 
     internal EconomyTable(EconomyDefinition def)
     {
         Definition = def;
         Now = new Indicators[def.Map.CountryCount];
         _has = new bool[def.Map.CountryCount];
+        _past = new List<Indicators>[def.Map.CountryCount];
         foreach (var c in def.Countries)
         {
             _has[c.Country] = true;
             Now[c.Country] = new Indicators(c.Gdp, c.Growth, c.Inflation, c.Unemployment, c.Debt, -c.Balance, 0);
+            _past[c.Country] = [Now[c.Country]];
         }
     }
 
@@ -38,6 +41,11 @@ public sealed class EconomyTable
     }
 
     public Indicators Of(int country) => Now[country];
+
+    /// <summary>Month by month since the start, for graphs. Nothing in the simulation reads it, so it is not hashed.</summary>
+    public IReadOnlyList<Indicators> Past(int country) => _past[country];
+
+    internal void Record(int country) => _past[country].Add(Now[country]);
 
     /// <summary>Starting values, the yardstick people judge the economy by (§6.9).</summary>
     public CountryEconomy Start(int country) => Definition.For(country)!;

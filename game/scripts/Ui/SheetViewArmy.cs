@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using Godot;
 
@@ -91,6 +92,7 @@ public partial class SheetView
             heads.AddChild(l);
         }
         heads.AddChild(new Control()); // the rows end a little before the edge
+        heads.Visible = shape.Heads.Any(h => h != "");
         column.AddChild(heads);
         var fills = new Action<KindRow>[shape.Items.Count];
         for (int i = 0; i < fills.Length; i++)

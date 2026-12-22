@@ -98,7 +98,7 @@ public partial class Main
     {
         string meta = MoveMeta(move);
         var plan = Foreign.Plan(World, _player, move, World.Day);
-        if (plan.Cost >= 0.05) hint += $"\nBütçeye yük: GSYİH'nin %{Dec(plan.Cost)}'i.";
+        if (plan.Cost >= 0.05) hint += $"\nBütçeye yük: GSYH'nin %{Dec(plan.Cost)}'i.";
         return Do(meta, text, plan.Rejected is { } why ? RejectText(why) : null, hint: hint);
     }
 

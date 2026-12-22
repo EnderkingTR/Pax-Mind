@@ -600,7 +600,7 @@ public partial class Main : Node2D
             int country = _player >= 0 ? _player : _selected == 0 ? -1 : World.Provinces.Owner(_selected);
             string how = _player < 0 ? "Bir ülke seçip oynamaya başlayınca onun politikalarını değiştirebilirsin."
                 : "Kendi ülkende değiştirmek için seviyelerden birine tıkla (soldaki menü).";
-            var levels = new StringBuilder("Yıllık maliyet, GSYİH'ye oranla:");
+            var levels = new StringBuilder("Yıllık maliyet, GSYH'ye oranla:");
             for (int i = 0; i < policy.Levels.Count; i++)
             {
                 var l = policy.Levels[i];
@@ -797,7 +797,7 @@ public partial class Main : Node2D
             case "meclis": DescribeLegislature(sb, country); break;
             case "eylemler": DescribeActions(sb, country); break;
             case "seslenis": DescribeSpeech(sb, country); break;
-            case "durum": DescribeEconomy(sb, country); break;
+            case "durum": DescribeOwnEconomy(sb, country); break;
             case "kamuoyu": DescribeOpinion(sb, country); break;
             case "diplomasi": DescribeDiplomacy(sb, country); break;
             case "kriz": DescribeCrises(sb, country); break;
@@ -1007,7 +1007,7 @@ public partial class Main : Node2D
         var pol = World.Politics;
         var def = _politics.For(country)!;
         // the views of the state are wide: their policies stand in two columns
-        bool wide = !readOnly && GroupOf(area) == "devlet";
+        bool wide = !readOnly && TwoColumns(area);
         Sheet left = wide ? new() : sb, right = new();
         int at = 0, count = _politics.Policies.Count(p => p.Area == area);
         foreach (var p in _politics.Policies.Where(p => p.Area == area))
@@ -1537,12 +1537,12 @@ public partial class Main : Node2D
         double perPerson = World.Society.Has(country) ? eco.GdpPerPerson(country, World.Society.Population(country)) : 0;
         // green or red against 2027: the people judge the economy the same way (§6.9)
         sb.Stats(2,
-            new("money", "GSYİH", gdp, Tip("gdp"), perPerson > 0 ? $"kişi başı {Thousands(perPerson)} $" : ""),
+            new("money", "GSYH", gdp, Tip("gdp"), perPerson > 0 ? $"kişi başı {Thousands(perPerson)} $" : ""),
             new("growth", "Büyüme", $"%{Dec(e.Growth)}", Tip("growth"), Was(s.Growth, e.Growth), Level(e.Growth - s.Growth, -0.3, 0.3)),
             new("inflation", "Enflasyon", $"%{Dec(e.Inflation)}", Tip("inflation"), Was(s.Inflation, e.Inflation), Level(s.Inflation - e.Inflation, -0.5, 0.5)),
             new("work", "İşsizlik", $"%{Dec(e.Unemployment)}", Tip("unemployment"), $"gençlerde %{Dec(eco.YouthUnemployment(country))}", Level(s.Unemployment - e.Unemployment, -0.3, 0.3)));
         double pressure = LeaderBrain.BudgetPressure(World, country);
-        sb.Head("Bütçe", Tip("budget"), "GSYİH'ye oranla");
+        sb.Head("Bütçe", Tip("budget"), "GSYH'ye oranla");
         sb.Stats(3,
             new("tax", "Gelir", $"%{Dec(s.Revenue)}"),
             new("money", "Harcama", $"%{Dec(e.Deficit + s.Revenue - e.PolicyCost)}"),
