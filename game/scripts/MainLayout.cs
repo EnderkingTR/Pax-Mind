@@ -200,16 +200,12 @@ public partial class Main
         Chrome.Push(Add(Chrome.IconButton("save", 22, ToggleSaves, "Kayıtlar: kaydet ya da aç (F6). F5 hızlı kaydeder")), x: 7, y: 5);
         Chrome.Push(Add(Chrome.IconButton("guide", 22, () => ShowGuideStep(0), "İlk oyun rehberini baştan açar")), x: 7, y: 5);
         Chrome.Push(Add(Chrome.IconButton("full", 22, ToggleFullscreen, "Tam ekran / pencere (F11)")), x: 7, y: 5);
+        Chrome.Push(Add(Chrome.IconButton("menu", 22, OpenMenu, "Ana menü (Esc)")), x: 7, y: 5);
     }
 
     /// <summary>A number in the top bar opens the view it comes from; a second click closes it.</summary>
     private void OpenFromSummary(string meta)
     {
-        if (meta == "save:last")
-        {
-            if (Saves() is [var last, ..]) OpenSave(last.Path);
-            return;
-        }
         string view = meta["view:".Length..];
         if (IsOpen("policies") && _area == view) SetPanel("policies", false);
         else Open(view)();
@@ -371,7 +367,6 @@ public partial class Main
             _country.Text = Look.Now.Title("Pax Mind");
             _leader.Text = "ülke seçilmedi";
             sb.Append("Oynamak için haritada bir ülkeye tıkla, sonra sağdaki «Bu ülkeyle oyna» düğmesine bas.");
-            if (Saves() is [var last, ..]) sb.Buttons(new Btn($"Son oyuna dön: {SaveTitle(last.Header)}", "save:last", Main: true));
             _summary.Show(sb);
             return;
         }

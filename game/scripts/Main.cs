@@ -110,15 +110,7 @@ public partial class Main : Node2D
         var military = PaxMind.Core.Military.MilitaryDefinition.Parse(FileAccess.GetFileAsString("res://assets/military/military.json"), _data.Definition);
         var buildings = PaxMind.Core.Buildings.BuildingDefinition.Parse(FileAccess.GetFileAsString("res://assets/buildings/buildings.json"), _data.Definition);
         _defs = new GameData(_society, politics, economy, diplomacy, military, buildings);
-        _sim = _defs.NewGame(_data.Definition, seed: 1);
-        _sim.StartRecording(); // for the bug report (F9): the game can be played again headless
-        // every country is run by an AI leader until the player takes one over (rule 7: same rules);
-        // great powers have their own simple brain (§9.2)
-        foreach (var c in _data.Definition.Countries)
-        {
-            if (c.Playable) _sim.SetBrain(c.Index, new LeaderBrain());
-            if (c.Kind == CountryKind.Power) _sim.SetBrain(c.Index, new PowerBrain());
-        }
+        _sim = NewWorld(_defs, _data.Definition, FreshSeed());
     }
 
     /// <summary>The map, the panels and the camera around the simulation.</summary>
@@ -165,13 +157,24 @@ public partial class Main : Node2D
         UpdatePanels();
         ShowSelection();
         ShowMapModes();
-        if (opened is not null)
+        if (opened?.Kept is { } kept)
         {
-            Resume(opened.Kept, opened.Name, camera);
+            Resume(kept, opened.Name, camera);
             Reopened();
             return;
         }
-        StartGuideOnce();
+        if (opened is not null || PlainStart)
+        {
+            camera.Position -= new Vector2(MenuWidth / 2 / camera.Zoom.X, 0); // the plate covers the left
+            OpenMenu();
+            if (opened is { Pick: true }) NewGameFromMenu();
+            if (opened is not null)
+            {
+                Reopened();
+                return;
+            }
+        }
+        else StartGuideOnce();
         HandleDebugArgs(camera);
     }
 
@@ -225,6 +228,9 @@ public partial class Main : Node2D
     ///   --climb            the player escalates its crisis as soon as it may, while the days run
     ///   --clickafter=prefix  the same, after the days ran
     ///   --mouse=x,y;x,y    real left clicks at these screen points, one after another, once the days ran; a key name (H, Escape, Left) presses that key
+    ///   --mode=lider       the player is the ruler: losing power ends the game (without it, the state)
+    ///   --fall=Coup:army   ends the game this way after the days ran (Revolution:bloc, GovernmentChanged:bloc, or "yok": no land left)
+    ///   --seed=N           the seed of the new world; without it 1 in debug runs, any number in a real game
     ///   --savedir=path     keep saves in this folder instead of the player's own
     ///   --autosave         let the game save by itself although other options are given, every month without the wait
     ///   --reopen           after the days ran, save, open that save, and print the state hash before and after (then --shot)
@@ -236,6 +242,7 @@ public partial class Main : Node2D
         bool clickAfter = false;
         int scroll = 0; // how far down the main panel is, for a --shot of its lower part
         bool linkScan = false, reopen = false;
+        string[]? fall = null;
         string? shot = null, tip = null, units = null, paper = null;
         bool guide = false, noDialog = false;
         int days = 0;
@@ -359,6 +366,8 @@ public partial class Main : Node2D
             else if (arg.StartsWith("--mouse=")) mouse = arg["--mouse=".Length..];
             else if (arg == "--linkscan") linkScan = true;
             else if (arg == "--reopen") reopen = true;
+            else if (arg == "--mode=lider") _mode = PlayMode.Leader;
+            else if (arg.StartsWith("--fall=")) fall = arg["--fall=".Length..].Split(':');
             else if (arg.StartsWith("--bugreport="))
             {
                 bugNote = arg["--bugreport=".Length..];
@@ -407,6 +416,7 @@ public partial class Main : Node2D
             if (at < 0) GD.Print("paper: no such issue");
             else TurnPaper(at - _issueShown);
         }
+        if (fall is not null) EndNow(Enum.TryParse<EventKind>(fall[0], out var how) ? how : null, fall.Length > 1 ? fall[1] : "");
         if (mouse is not null)
             foreach (string point in mouse.Split(';'))
             {
@@ -470,7 +480,9 @@ public partial class Main : Node2D
 
     private void BuildUi()
     {
-        var layer = new CanvasLayer();
+        _top = new CanvasLayer { Layer = 2 }; // over the game's own panels, and shown without them
+        AddChild(_top);
+        var layer = _ui = new CanvasLayer();
         AddChild(layer);
         _terms = Glossary.Load("res://assets/text/terms_tr.json");
         BuildTopBar(layer);
@@ -538,9 +550,11 @@ public partial class Main : Node2D
         BuildDialog(layer);
         BuildGuide(layer);
         BuildBugReport(layer);
-        BuildSaves(layer);
         BuildPaper(layer);
-        layer.AddChild(_tip);
+        BuildMainMenu(_top);
+        BuildEnding(_top);
+        BuildSaves(_top);
+        _top.AddChild(_tip);
     }
 
     private RichTextLabel InfoLabel()
@@ -727,6 +741,12 @@ public partial class Main : Node2D
 
     public override void _UnhandledInput(InputEvent e)
     {
+        if (MenuOpen)
+        {
+            MenuInput(e);
+            return;
+        }
+        if (_endScreen.Visible && e is not InputEventKey { Keycode: Key.Escape or Key.F5 or Key.F6 or Key.F9 or Key.F11 }) return;
         if (e is InputEventKey { Pressed: true, Echo: false, Keycode: Key.H } && !_dialog.Visible)
         {
             TogglePaper();
@@ -770,6 +790,9 @@ public partial class Main : Node2D
                 break;
             case InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape } when _bugPanel.Visible:
                 CloseBugReport();
+                break;
+            case InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape }:
+                OpenMenu();
                 break;
             case InputEventKey { Pressed: true, Echo: false, Keycode: Key.F11 }:
                 ToggleFullscreen();
@@ -961,6 +984,7 @@ public partial class Main : Node2D
         ApplyPaint();
         _sim.SetBrain(country, null);
         _agendaEvents = World.Events.Total; // notes from now on
+        BeginReign();
         RefreshUnits();
         ShowSelection();
         RefreshMapMode();

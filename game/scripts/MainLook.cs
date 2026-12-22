@@ -86,7 +86,7 @@ public partial class Main
 
     /// <summary>The panels over the map, in screen points.</summary>
     private IEnumerable<Rect2> PanelRects()
-        => new Control[] { _topBar, _menuPanel, _policyPanel, _infoPanel, _infoStrip, _modesPanel }.Where(p => p.Visible).Select(p => p.GetGlobalRect().Grow(4));
+        => new Control[] { _topBar, _menuPanel, _policyPanel, _infoPanel, _infoStrip, _modesPanel, _menuPlate, _pickPlate, _filePlate }.Where(p => p.IsVisibleInTree()).Select(p => p.GetGlobalRect().Grow(4));
 
     /// <summary>A click near the edge opens a panel over the very place clicked: the map glides just far enough to show it.</summary>
     private void UncoverSelected()
@@ -130,7 +130,8 @@ public partial class Main
     {
         var look = Look.Now;
         bool political = _mapMode == MapMode.Political;
-        _data.Paint = !political ? PaintProvince
+        _data.Paint = _pick >= 0 ? FadeUnpicked
+            : !political ? PaintProvince
             : look.PlayerFill is { } own ? id => World.Provinces.Owner(id) == _player ? own : null
             : null;
         // a map of data keeps its colours readable: the ground shows through more faintly

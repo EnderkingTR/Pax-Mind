@@ -319,7 +319,7 @@ Politika `SetPolicy` komutuyla açılıp kapatılır; AI da aynı komutu kullan�
 - Oyun duraklatılmış başlar.
 - Oyuncu haritada bir ile tıklar. Sağdaki panelde "Bu ülkeyle oyna" çıkar.
 - Seçilene kadar ve seçildikten sonra diğer bütün ülkeleri AI lider yönetir.
-- Oyuncunun ülkesinin AI'ı devreden çıkar. Ayrı bir menü ekranı yok; sanat aşamasında ana menüye taşınabilir.
+- Oyuncunun ülkesinin AI'ı devreden çıkar. Ülke seçimi artık ana menüde (§12.21).
 
 **AI liderin kararı (`LeaderBrain`, ayda bir):**
 1. **Koalisyon ağırlığı.** Her hücrenin ağırlığı = W · nüfus payı + (1 − W) · taban payı.
@@ -393,7 +393,7 @@ Kullanıcı dört konuda da önerilen seçeneği seçti:
 Kullanıcı dört konuda da önerilen seçeneği seçti:
 - Seçimi olan her ülkede seçim var; bloğu yazılmamış ülkelere taslak bloklar türetilir.
 - Takvim gerçek, veri dosyasında yazılı.
-- Oyuncu seçimi kaybederse oyun sürer, yeni hükümet gelir (şimdilik Devlet Modu gibi).
+- Oyuncu seçimi kaybederse Devlet Modunda oyun sürer, yeni hükümet gelir; Lider Modunda oyun biter (§12.22).
 - Rejim ayarı açıklanan sonucu çarpıtır.
 
 **Takvim** (`politics_2027.toml`, `[elections]`): 23 ülkede bir sonraki ulusal seçim, dönem süresi ve `decides` alanı.
@@ -1359,7 +1359,7 @@ Kullanıcı savaşta birkaç hata buldu ve "bunları tek tek bulmak çok uzun s�
 
 ### 10.7 Kayıt ve Yükleme (2026-12-22)
 
-**Oyuncunun gördüğü.** Üst çubuktaki disket ya da F6 kayıt penceresini açar: ad yazıp kaydetmek, listeden açmak, silmek. F5 tek dosyaya hızlı kaydeder. Oyun kendisi de kaydeder: ay başında (gerçek zamanda en az 90 saniye arayla) ve pencere kapanırken, sırayla üç dosyaya. Kaydedilmemiş gün varken açmak ve silmek ikinci bir basış ister. Ülke seçilmeden önce üst çubukta «Son oyuna dön» düğmesi çıkar. Açılan oyun duraklatılmış başlar.
+**Oyuncunun gördüğü.** Üst çubuktaki disket ya da F6 kayıt penceresini açar: ad yazıp kaydetmek, listeden açmak, silmek. F5 tek dosyaya hızlı kaydeder. Oyun kendisi de kaydeder: ay başında (gerçek zamanda en az 90 saniye arayla) ve pencere kapanırken, sırayla üç dosyaya. Kaydedilmemiş gün varken açmak ve silmek ikinci bir basış ister. Ana menüdeki «Devam et» son kaydı açar (§12.21). Açılan oyun duraklatılmış başlar.
 
 **Dosya.** `user://saves/*.pax`: sıkıştırılmamış kısa bir başlık (ülke, tarih, lider, onay) ve sıkıştırılmış gövde. Liste yalnızca başlıkları okur. Kayıt oyunun baştan oynatılması değil, durumun kendisidir; yıllar sonrası da aynı sürede açılır (ölçüm: yazma 33–61 ms, açma 23–45 ms, en büyük dosya 368 KB).
 
@@ -1636,8 +1636,26 @@ Haberler kutusunun yerini alır. Üst çubuktaki düğme ya da H açar; kendili�
 - **Süren savaş haberdir:** cephede bir şey değişmese de daha ağır bir haber yoksa manşettir.
 - **Değişmeyen köşeler** haberin boş bıraktığı yeri doldurur: savaş ve krizler, meclisler, şantiyeler, seçim takvimi, gergin ilişkiler, toprak talepleri, komşuların liderleri, büyük güçlerin bakışı. İlk sayı yalnızca bunlardan oluşur.
 - **Kullanım:** başlık haberin yerine ya da ekranına götürür. Sol ve sağ ok eski sayıları açar; her sayı kendi haritasını ve rakamlarını saklar. Esc, H, × ya da dışına tıklamak kapatır.
-- **Sınır:** yalnızca görüntüdür; çekirdeğe, kayda ve hash'e dokunmaz. Sayılar kaydedilmez. "Dünya Postası" geçici ad.
+- **Sınır:** yalnızca görüntüdür; çekirdeğe, kayda ve hash'e dokunmaz. Sayılar kayıt dosyasında saklanır (§10.7). "Dünya Postası" geçici ad.
 - **Kod:** `MainPaper.cs` (haber seçimi ve metin), `Ui/Paper.cs` (sayı), `Ui/PaperPage.cs` (dizgi), `Ui/PaperMap.cs` (harita), `Ui/Suffix.cs` (Türkçe ekler).
+
+### 12.21 Ana Menü (2026-12-22)
+
+Oyun menüyle açılır: solda dar bir levha, yanında haritanın kendisi. Ayrı bir kapak görseli yok.
+
+- **Girişler:** Devam et (son kayıt; altında ülke ve tarih), Yeni oyun, Kayıtlı oyunlar, Tam ekran, Çık. Oyun içinde Esc ya da üst çubuktaki düğme aynı menüyü açar; ilk giriş «Oyuna dön» olur ve saat durur. Yeni oyuna geçerken ve çıkarken süren oyun kendiliğinden kaydedilir.
+- **Yeni oyun:** ülke listeden ya da haritadan seçilir. Harita ona yaklaşır, öteki ülkeler solar. Kesimleri ve blokları elle yazılmış beş ülke (Türkiye, Yunanistan, İran, Mısır, İsrail) listenin başındadır. Sağdaki dosyada ülkenin rakamları ve iktidarı neyin değiştirebileceği yazar: seçim tarihi, darbe ve devrim riski.
+- **Kimi yöneteceksin:** Lideri ya da Devleti (§5).
+- **Seed:** her yeni oyun rastgele bir seed ile kurulur, liderler değişir. Test seçenekleriyle açılınca seed 1'dir ve menü çıkmaz.
+- **Kod:** `MainMenu.cs`. Menü, kayıtlar ve sonuç ekranı ayrı bir katmandadır (`_top`); menü açıkken oyunun panelleri gizlenir.
+
+### 12.22 Oyunun Sonu (2026-12-22)
+
+- **Lider Modu:** seçim kaybı, darbe ya da devrim oyunu bitirir. **Devlet Modu:** yalnızca ülkenin ili kalmayınca biter.
+- **Akış:** saat durur, gazetenin özel baskısı gelir; kapanınca sonuç penceresi açılır: ne oldu, yerine kim geldi, ne kadar sürdü, göreve başlarkenki ve son haftaki rakamlar, onayı düşüren nedenler.
+- **Sonra:** ana menü, eski bir kaydı açmak ya da yeni hükümetle Devlet Modunda sürdürmek.
+- **Kod:** `MainEnding.cs`. Yalnızca arayüzdedir: çekirdek oyuncunun kaybettiğini bilmez, dünya sürer. Mod ve bilanço kayıtta saklanır; bu özellikten önceki kayıtlar Devlet Modunda açılır.
+- **Eksik:** dönem sınırı ve ulusal hedefler (§5) henüz yok; iktidarını koruyan oyuncu için oyun bitmez.
 
 ## 13. Yol Haritası
 
@@ -1678,6 +1696,7 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
   - Kurallar: yalnızca kamu malı ya da CC0; her fotoğrafın kaynağı, yazarı ve lisansı kaydedilir; tanınabilir yüz, bayrak, arma ve yazı olmaz ya da kırpılır; ABD ordusu fotoğrafları için "onay anlamına gelmez" notu künyeye girer.
 - [x] **Haritadaki kırmızı noktalar:** yerine pankart işareti geldi (§6.11, 2026-12-22).
 - [ ] **Bütün dünya:** haritayı ve verileri (toplum, siyaset, ekonomi, diplomasi, ordu, bina) dünyaya genişletmek (§13, Aşama 5). Önce kapsam ve sıra planlanmalı: açık veriden kendiliğinden gelenler ile elle yazılanlar ayrılmalı.
+- [ ] **Kazanan için son:** iktidarını koruyan oyuncunun oyunu şimdilik bitmiyor. Dönem sınırı, ulusal hedefler ve "tarihin değerlendirmesi" (§5) kararlaştırılmalı.
 - [ ] Oyun dönemi uzunluğu: 25 mi, 30 yıl mı? (Başlangıç tarihi kesinleşti: 1 Ocak 2027)
 - [ ] Prototip ülke listesinin onayı (§9.1)
 - [ ] Haritanın doğrulanabilen en son duruma göre kontrolü, Aşama 1'in başında: Güney Lübnan hattı, Yemen cephesi, Kuzey Suriye'deki Türk askerî varlığı, Süveyda, Rusya'nın Suriye'deki üsleri
@@ -1932,3 +1951,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-22:** Mecliste hükümet bloğu, muhalefetin tekliflerinde güç odaklarının öfkesini de sayıyor (§6.13). Başlangıçta muhalefetin istediği 63 değişiklikten geçebilenler 8'den 2'ye indi. Meclis kartı kimin evet, kimin hayır diyeceğini yazıyor.
 - **2026-12-22:** Haberler kutusu kalktı, yerine haftalık gazete geldi (§12.20). Kullanıcı üç taslaktan ciddi gazeteyi, büyük olaylarda dev manşetli özel baskıyı seçti.
 - **2026-12-22:** Kayıt ve yükleme eklendi (§10.7): kayıt penceresi (F6), hızlı kayıt (F5), otomatik kayıt. Durum olduğu gibi yazılır; baştan oynatma uzun oyunlarda yavaş ve kod değişince kırılgan olurdu. Arkadaşlarla denemeye giden yol: ana menü ve oyun sonu, sonra Godot'suz paket.
+- **2026-12-22:** Ana menü ve oyunun sonu eklendi (§12.21, §12.22). İki mod ilk kez ayrıldı: Lider Modunda iktidarı kaybetmek oyunu bitirir, Devlet Modunda bitirmez. Biten oyun Devlet Modunda sürdürülebilir. Menünün arka planı görsel değil, haritanın kendisi.

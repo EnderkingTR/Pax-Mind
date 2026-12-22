@@ -18,10 +18,16 @@ public partial class MapCamera : Camera2D
     private Tween? _glide;
 
     /// <summary>Moves there in a moment; the player's own hand on the map stops it.</summary>
-    public void GlideTo(Vector2 at)
+    public void GlideTo(Vector2 at, float zoom = 0)
     {
         _glide?.Kill();
         _glide = CreateTween();
+        if (zoom > 0)
+        {
+            zoom = Mathf.Clamp(zoom, MinZoom, MaxZoom);
+            _glide.SetParallel();
+            _glide.TweenProperty(this, "zoom", new Vector2(zoom, zoom), 0.25).SetTrans(Tween.TransitionType.Sine);
+        }
         _glide.TweenProperty(this, "position", new Vector2(Mathf.Clamp(at.X, 0, MapSize.X), Mathf.Clamp(at.Y, 0, MapSize.Y)), 0.25).SetTrans(Tween.TransitionType.Sine);
     }
 

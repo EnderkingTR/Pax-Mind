@@ -28,12 +28,13 @@ public partial class Main
     /// <summary>What the interface keeps beside the state: whose game it is, the paper, what was read, where one looked.</summary>
     private sealed record Kept(int Player, long AgendaEvents, List<string> Seen, List<string> Answered, List<KeptNote> Notes,
         List<Issue> Issues, List<int> PrintedLeads, Dictionary<string, double> LastFigures, int IssueNumber, int IssueFrom, bool SpecialUnread,
-        int Speed, float X, float Y, float Zoom, int Selected);
+        int Speed, float X, float Y, float Zoom, int Selected,
+        PlayMode Mode = PlayMode.State, Reign? Reign = null, Ending? Ending = null);
 
     private sealed record KeptNote(string Key, string Title, string Body);
 
-    /// <summary>An opened game on its way from the old scene to the new one, with the data it was built on.</summary>
-    private sealed record Handover(MapData Data, GameData Rest, Simulation Sim, Kept Kept, string Name);
+    /// <summary>An opened game, or a new world for the menu (no Kept), on its way from the old scene to the new one, with the data it was built on.</summary>
+    private sealed record Handover(MapData Data, GameData Rest, Simulation Sim, Kept? Kept, string Name, bool Pick = false);
 
     /// <summary>The definitions a world is built from.</summary>
     private sealed record GameData(PaxMind.Core.People.SocietyDefinition Society, PaxMind.Core.Politics.PoliticsDefinition Politics,
@@ -73,7 +74,7 @@ public partial class Main
         _saveFolder = args.FirstOrDefault(a => a.StartsWith("--savedir="))?["--savedir=".Length..] ?? ProjectSettings.GlobalizePath("user://saves");
         // runs for screenshots and checks leave the player's saves alone
         bool asked = args.Contains("--autosave");
-        _autoSaves = asked || args.All(a => a.StartsWith("--style=") || a.StartsWith("--savedir="));
+        _autoSaves = asked || PlainStart;
         if (asked) _autoEveryMs = 0;
         _autoAt = Time.GetTicksMsec();
 
@@ -321,7 +322,7 @@ public partial class Main
         var events = World.Events.All;
         return new Kept(_player, _agendaEvents, [.. _agendaSeen], [.. _agendaAnswered], [.. _notes.Select(n => new KeptNote(n.Key, n.Title, n.Body))],
             _issues, [.. Enumerable.Range(0, events.Count).Where(i => _printedLeads.Contains(events[i]))], _lastFigures, _issueNumber, _issueFrom, _specialUnread,
-            _clock.Speed, camera.Position.X, camera.Position.Y, camera.Zoom.X, _selected);
+            _clock.Speed, camera.Position.X, camera.Position.Y, camera.Zoom.X, _selected, _mode, _reign, _ending);
     }
 
     // ---- opening ---------------------------------------------------------------------------------
@@ -368,12 +369,18 @@ public partial class Main
         _clock.SetSpeed(k.Speed);
         camera.Position = new Vector2(k.X, k.Y);
         camera.Zoom = new Vector2(k.Zoom, k.Zoom);
+        _mode = k.Mode;
+        BeginReign();
+        if (k.Reign is not null) _reign = k.Reign;
+        _ending = k.Ending;
+        _clock.Locked = _ending is not null;
         MarkSaved();
         SetMapMode(MapMode.Political);
         if (k.Selected != 0) SelectProvince(k.Selected);
         else ShowSelection();
         RefreshUnits();
         UpdateAgenda();
+        ShowEnding();
         ShowToast($"Açıldı: {name}, {FormatDate(World.Today)}");
     }
 

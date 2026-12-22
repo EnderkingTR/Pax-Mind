@@ -21,6 +21,19 @@ public partial class GameClock : Node
 
     public Simulation Simulation { get; }
     public bool Paused { get; private set; } = true;
+    /// <summary>While locked, nothing starts the time again: a menu is open, or the game is over.</summary>
+    public bool Locked
+    {
+        get => _locked;
+        set
+        {
+            _locked = value;
+            if (value) SetPaused(true);
+        }
+    }
+
+    private bool _locked;
+
     public int Speed { get; private set; } = 1;
 
     /// <summary>Raised after one or more days were simulated in a frame.</summary>
@@ -41,7 +54,7 @@ public partial class GameClock : Node
 
     public void SetPaused(bool paused)
     {
-        Paused = paused;
+        Paused = paused || Locked;
         _pending = 0;
         StateChanged?.Invoke();
     }
@@ -55,7 +68,7 @@ public partial class GameClock : Node
     /// <summary>Simulates days right away (used by debug options).</summary>
     public void Advance(int days)
     {
-        for (int i = 0; i < days; i++)
+        for (int i = 0; i < days && !Locked; i++)
         {
             Simulation.Tick();
             DayPassed?.Invoke();
@@ -68,7 +81,7 @@ public partial class GameClock : Node
         if (Paused) return;
         _pending += delta * DaysPerSecond[Speed];
         int ticks = 0;
-        while (_pending >= 1 && ticks < MaxTicksPerFrame)
+        while (_pending >= 1 && ticks < MaxTicksPerFrame && !Paused)
         {
             Simulation.Tick();
             DayPassed?.Invoke();

@@ -113,7 +113,7 @@ public partial class Main
         panel.AnchorLeft = panel.AnchorRight = 0.5f;
         panel.AnchorTop = panel.AnchorBottom = 0.86f; // above the map modes
         panel.GrowHorizontal = panel.GrowVertical = Control.GrowDirection.Both;
-        _bugPanel.GetParent().AddChild(panel);
+        _top.AddChild(panel);
         GetTree().CreateTimer(4).Timeout += panel.QueueFree;
     }
 }

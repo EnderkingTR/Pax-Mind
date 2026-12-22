@@ -168,7 +168,8 @@ public static class Chrome
     }
 
     private static Color Open => L.OnPaper ? Lit : CellHover;
-    private static Color OpenInk => L.OnPaper ? OnDark : L.Ink;
+    /// <summary>The ink on what is open or chosen in a list.</summary>
+    public static Color OpenInk => L.OnPaper ? OnDark : L.Ink;
 
     /// <summary>A tile: icon over its name. Lit with a bar along one edge while open.</summary>
     public static void Tile(Button b, bool on, Side bar)

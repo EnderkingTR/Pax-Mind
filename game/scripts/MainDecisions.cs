@@ -89,7 +89,7 @@ public partial class Main
     /// <summary>Called as days pass: new notes from the log, and a window when something new arrives.</summary>
     private void UpdateAgenda()
     {
-        if (_player < 0)
+        if (_player < 0 || _ending is not null)
         {
             _agendaButton.Visible = false;
             return;

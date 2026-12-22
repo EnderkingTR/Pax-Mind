@@ -104,6 +104,7 @@ public partial class Main
         _paperTween.TweenProperty(_paper, "scale", Vector2.One * 0.04f, 0.32).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
         _paperTween.Parallel().TweenProperty(_paper, "rotation", Mathf.Tau * 0.75f, 0.32).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
         _paperTween.TweenCallback(Callable.From(() => _paper.Visible = false));
+        ShowEnding(); // the paper was the news of it
     }
 
     private void TurnPaper(int step)
