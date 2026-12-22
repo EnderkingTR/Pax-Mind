@@ -28,6 +28,9 @@ public static class TestMap
     private static readonly Lazy<PaxMind.Core.Military.MilitaryDefinition> MilitaryDef =
         new(() => PaxMind.Core.Military.MilitaryDefinition.Load(Path.Combine(Assets.Value, "military", "military.json"), Map.Value));
 
+    private static readonly Lazy<PaxMind.Core.Buildings.BuildingDefinition> BuildingDef =
+        new(() => PaxMind.Core.Buildings.BuildingDefinition.Load(Path.Combine(Assets.Value, "buildings", "buildings.json"), Map.Value));
+
     public static PaxMind.Core.Military.MilitaryDefinition Military() => MilitaryDef.Value;
 
     public static DiplomacyDefinition Diplomacy() => DiplomacyDef.Value;
@@ -44,7 +47,7 @@ public static class TestMap
 
     /// <summary>A fresh world in its starting state.</summary>
     public static WorldState NewWorld(ulong seed = 1, bool army = true)
-        => new(Map.Value, SocietyDef.Value, PoliticsDef.Value, EconomyDef.Value, DiplomacyDef.Value, seed, army ? MilitaryDef.Value : null);
+        => new(Map.Value, SocietyDef.Value, PoliticsDef.Value, EconomyDef.Value, DiplomacyDef.Value, seed, army ? MilitaryDef.Value : null, army ? BuildingDef.Value : null);
 
     private static string FindAssets()
     {

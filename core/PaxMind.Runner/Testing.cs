@@ -11,9 +11,9 @@ using PaxMind.Core.Replay;
 
 /// <summary>The game's data, loaded once.</summary>
 sealed record GameData(MapDefinition Map, SocietyDefinition Society, PoliticsDefinition Politics, EconomyDefinition Economy,
-    DiplomacyDefinition Diplomacy, PaxMind.Core.Military.MilitaryDefinition Military)
+    DiplomacyDefinition Diplomacy, PaxMind.Core.Military.MilitaryDefinition Military, PaxMind.Core.Buildings.BuildingDefinition Buildings)
 {
-    public WorldState NewWorld(ulong seed) => new(Map, Society, Politics, Economy, Diplomacy, seed, Military);
+    public WorldState NewWorld(ulong seed) => new(Map, Society, Politics, Economy, Diplomacy, seed, Military, Buildings);
 }
 
 /// <summary>Bug hunting in the headless runner (TASARIM.md §10.6): replays of bug reports, and fuzzing with the audit.</summary>

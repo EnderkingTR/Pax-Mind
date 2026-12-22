@@ -74,6 +74,7 @@ public sealed class Simulation
             AddSystem(new CrisisSystem());
             AddSystem(new WarSystem());
             AddSystem(new ArmySystem());
+            AddSystem(new BuildingSystem());
         }
     }
 

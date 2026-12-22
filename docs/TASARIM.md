@@ -805,7 +805,7 @@ Anayasa özetleri basitleştirilmiştir ve gözden geçirilecek:
 
 ### 6.17 Ordu ve insan gücü (ilk sürümü uygulandı, 2026-12-20; sayılar taslak)
 
-Kullanıcı askerî tarafta büyük bir derinlik istedi (2026-12-19). Bu ilk adım insan gücünü ve birlikleri getiriyor. Fabrikalar ve bina inşası sonra gelecek.
+Kullanıcı askerî tarafta büyük bir derinlik istedi (2026-12-19). Bu ilk adım insan gücünü ve birlikleri getiriyor. Fabrikalar ve binalar §6.18'de.
 
 Kullanıcının dört kararı (üçünde önerilen seçenek):
 - tümen ölçeğinde 5 tür birlik;
@@ -939,6 +939,56 @@ Savaşın dışındaki bir ülke iki tarafa birden barış şartı sunar. Kurall
 **Ölçüm** (karadan ve denizden 30'ar AI savaşı, oyundaki diğer savaşlarla birlikte): 54 öneriden 49'u barış getirdi. Denenen 60 savaşın 25'ine arabulucu girdi; Körfez'de ABD, Çin ve Rusya, Balkanlar'da ABD, AB ve komşular, Doğu Akdeniz'de Mısır. Savaş süresi ortanca 83 (kara) ve 73 gün (deniz). Eşik ilk denemede düşüktü: neredeyse her savaşa 31. günde biri giriyordu.
 
 **Bilinen eksikler:** Önerilerin %90'ı kabul görüyor, çünkü arabulucu iki tarafı oldukça iyi okuyor; oyuncu denemelerinde kolay gelirse yanılma payı artırılmalı. Arabulucu baskı uygulayamıyor (yaptırım tehdidi, yardım vaadi).
+
+### 6.18 Binalar (ilk sürümü uygulandı, 2026-12-22; sayılar taslak)
+
+Veri `tools/buildings/buildings_2027.toml`, çekirdekte `Buildings/`, `WorldState.Buildings`, `Systems/Building.cs`, AI'da `Ai/BuildMind.cs`.
+
+**Kullanıcının kararları (2026-12-22):**
+- Binalar il il kurulur. İşgal edilen ildeki bina iki tarafa da çalışmaz; il devredilirse bina yeni sahibine geçer.
+- Ondan fazla tür olsun (öneri altı türdü).
+- Savunma sanayii seviyesi ülkenin neyi yapabildiğini söyler; ne kadar yaptığını silah fabrikaları belirler.
+- Yatırımın nereye gittiği iç siyaseti etkiler.
+
+**Türler.** Her ilde tür başına 0–3 seviye. Her türün tek bir ana işi var:
+
+| Grup | Tür | Ne yapar |
+|---|---|---|
+| Ekonomi | Sanayi bölgesi | büyüme |
+| | Enerji santrali | enflasyonu düşürür |
+| | Maden ve petrol sahası | bütçeye gelir; yalnızca yatağı olan illerde |
+| | Liman | büyüme, çıkarma süresini kısaltır; yalnızca kıyıda |
+| | Havaalanı | büyüme (turizm), yolu kesilen birliklere ikmal |
+| | Ulaşım ağı | biraz büyüme, birliklerin yürüyüşünü kısaltır |
+| Ordu | Silah fabrikası | yılda 1 milyar $'lık donanım |
+| | Askerî üs | buradaki birlikler daha çabuk toparlanır |
+| | Savunma hattı | kuşatmayı uzatır, savunmayı güçlendirir |
+| Halk | Hastane | herkesin onayı |
+| | Üniversite | 45 yaş altının onayı, biraz büyüme |
+| | Toplu konut | düşük ve orta eğitimlilerin onayı |
+
+**Fiyat ve etki.** Sivil binaların fiyatı ilin yıllık üretiminin bir yüzdesi, etkisi ilin nüfus payı kadardır. Böylece aynı bina küçük ve büyük ülkede aynı ağırlıktadır. Fabrika, üs ve savunma hattının fiyatı sabittir.
+
+**Başlangıç.** 2027'de duran binalar ekonomi ve bütçe verisinin içinde sayılır; etkiler başlangıca göre farktır. Silah fabrikaları, yataklar, büyük limanlar, üsler ve savunma hatları elle yerleştirildi. Diğerleri ilin nüfusundan ve ülkenin gelirinden kuralla türetilir. Fabrikaların toplamı eski sanayi üretimiyle aynıdır (Türkiye ve İsrail 8 milyar $).
+
+**İnşaat.**
+- Ülke yılda en çok GSYH'nin %2'si kadar inşaat yürütebilir. Bir iş en çok %1'ini alır; büyük iş daha pahalı değil, daha uzun olur.
+- Bütçe yılda %0,5'i zaten karşılar. Üstü açığa eklenir.
+- İşgal edilen ilde inşaat durur ama kapasitedeki yerini korur. İl devredilirse inşaat kaybolur.
+- Vazgeçilen inşaatın parası geri gelmez.
+- İnşaat meclise gitmez; yürütmenin elindedir.
+
+**Siyaset.**
+- **Bölgeler:** İnsanlar kendi bölgelerine yapılan yatırımı üç yıl hatırlar. Ülke ortalamasından az alan bölgeler küser. Bölge, kimlik grubu ve kent-kır ayrımıyla bulunur; çünkü hücreler ülke seviyesindedir (kural 8). Bu yüzden aynı grubun başka ildeki üyeleri de memnun olur.
+- **İhaleler:** Süren inşaat iş dünyasının sadakatini artırır.
+- **Yolsuzluk payı:** Mahkemeler ne kadar bağımsız değilse fiyatlar o kadar yüksektir (en çok %35). Yolsuzlukla mücadele kampanyası payı düşürür.
+- **Seçim:** Seçimden önce açılan bina sandıkta hatırlanır.
+
+**AI.** Lider ayda bir, parasına göre en çok kazandıran işi seçer. İnşaatı bütçenin karşıladığı pay civarında tutar; büyüme düşükse ya da seçim yaklaşıyorsa artırır, borçluysa kısar. Dar koalisyonlu rejim tabanının yaşadığı yere yapar. Tehlikede sınırına savunma hattı kurar. Savaşta yalnızca fabrika ve savunma hattı yapar.
+
+**Arayüz.** Ekonomi menüsünde "İnşaat" görünümü: süren işler ve seçili ilde yapılabilecekler, fiyat, süre ve etkisiyle. "Binalar" harita modu bir türün nerede olduğunu gösterir. Sağdaki İl sekmesi her ülkenin binalarını yazar. Son kararlarda yalnızca oyuncunun inşaatları görünür.
+
+**Ölçüm** (10 yıl, 32 AI lider): 1.215 inşaat başladı, 1.062 bina açıldı. Büyümeye etkisi çoğu ülkede 0,2–0,5 puan. Savaş süreleri değişmedi (ortanca karadan 83, denizden 73 gün).
 
 ## 7. Bilgi Savaşı ve Dış Müdahale (ilk sürümü uygulandı, 2026-12-19; sayılar taslak)
 
@@ -1367,13 +1417,14 @@ AI liderler teklif verirken aynı tahmini kullanır (kural 7).
 
 ### 12.4 Harita Modları (ilk sürüm, 2026-12-21)
 
-Haritanın altında beş mod var. Modlar yalnızca illerin dolgu rengini değiştirir. Sınırlar, işgal taraması ve protesto noktaları her modda görünür.
+Haritanın altında altı mod var. Modlar yalnızca illerin dolgu rengini değiştirir. Sınırlar, işgal taraması ve protesto noktaları her modda görünür.
 
 - **Siyasi:** ülke renkleri.
 - **İlişkiler:** her hükümetin bize bakışı, kırmızıdan (düşmanca) yeşile (yakın).
 - **Anlaşmalar:** güvenlik ve ticaret anlaşması olanlar, yaptırımlar.
 - **Savaş:** bizim taraf, düşman ve başka savaşlardaki ülkeler.
 - **Onay:** il il lidere onay, %20 ile %70 arası.
+- **Binalar:** il il bina seviyeleri; İnşaat görünümündeki "haritada" bağlantısı tek bir türü gösterir (§6.18).
 
 Diplomatik modlar oyuncunun ülkesinin gözünden çizilir; oyuncu ülke seçmeden önce seçili ülkenin gözünden. Sarı, bakılan ülkedir. Renkler soluk ve kâğıda uygundur (kural 1). Her ilin rengi arama dokusundan okunduğu için mod değiştirmek ucuzdur. Mod gün geçtikçe yeniden çizilir.
 
@@ -1424,7 +1475,7 @@ Metinler `game/assets/text/guide_tr.json` dosyasında. Kod yalnızca bir adımı
 | **0. Tasarım** | Temel prensipler, kaynak sistemi, bu doküman | Kesinleşmiş tasarım dokümanı |
 | **0.5. Performans denemesi ✅** | Tüm dünya ölçeğinde sahte veriyle (200 ülke, kesimler, AI döngüsü iskeleti) headless C# benchmark | Tamamlandı, bkz. Bölüm 10.4 |
 | **1. Harita prototipi 🟡** | Balkanlar, Orta Doğu, Mısır ve Moldova; Natural Earth'ten Godot'ya pipeline | İlk sürüm çalışıyor (§9.3). Doğrulama ve iyileştirmeler bekliyor. |
-| **2. Simülasyon çekirdeği 🟡** | Toplum modeli (kesimler, kamuoyu), basit ekonomi, ordular (insan gücü ve birlikler, §6.17), diplomasi ve sözleşmeler; sonra bina inşası ve savaş sanayii | Arayüzsüz çalışan simülasyon |
+| **2. Simülasyon çekirdeği 🟡** | Toplum modeli (kesimler, kamuoyu), basit ekonomi, ordular (insan gücü ve birlikler, §6.17), diplomasi ve sözleşmeler, binalar (§6.18) | Arayüzsüz çalışan simülasyon |
 | **3. AI v1** | Pazarlık, kazanan koalisyon, hafıza ve algı | Gözlemci modu: AI'ları izleyip "mantıklı mı?" diye sormak |
 | **4. Oynanabilir dilim** | Oyuncu arayüzü, ulusa sesleniş, istihbarat ve diplomasi ekranları | Arkadaşlarla playtest |
 | **5. Genişleme** | Bilgi savaşı, tüm dünya, sanat, ses | Steam "Coming Soon" sayfası, wishlist |
@@ -1508,11 +1559,14 @@ Metinler `game/assets/text/guide_tr.json` dosyasında. Kod yalnızca bir adımı
   - Askerler iş gücünden çıkıyor ama işsizliğe yansımıyor.
   - Ölenler ilin nüfusundan değil, yalnızca hücrelerden düşüyor.
   - Silah satışı büyük gücün ilişkisini ya da gelirini değiştirmiyor.
-- [ ] Savaş sanayii ve bina inşası (§6.17'nin devamı), tasarlanacak:
-  - Hangi binalar olacak, il düzeyinde mi?
-  - Fabrika türleri ve ürettikleri.
-  - Bugünkü savunma sanayii seviyesinin fabrikalara dönüşmesi.
-  - Bütün bunların siyaset odağını gölgelememesi.
+- [ ] Binalar (§6.18):
+  - Fiyatlar, etkiler, başlangıç seviyeleri ve yatakların yerleri taslak; kullanıcı gözden geçirecek.
+  - On iki tür öğrenmeyi zorlaştırabilir. Oyun denemesinde az kullanılan türler birleştirilebilir.
+  - AI hastaneyi neredeyse hiç seçmiyor; işletme gideri etkisine göre yüksek kalıyor.
+  - Bahreyn ve Transdinyester'de AI hiç inşaat yapmıyor.
+  - Binalar savaşta hasar görmüyor.
+  - Barış masasında bir ilin değeri binalarını hesaba katmıyor.
+  - Savunma sanayii seviyesi (0–3) oyun içinde yükselemiyor.
 - [ ] Savaş (§6.16):
   - Sayıların hepsi taslak.
   - AI hedef seçmiyor, cepheler kendiliğinden yön buluyor.
@@ -1666,3 +1720,4 @@ Metinler `game/assets/text/guide_tr.json` dosyasında. Kod yalnızca bir adımı
 - **2026-12-22:** Deniz geçişleri ve çıkarma eklendi (§6.16.3): boğazlar ve yakın adalar için elle yazılmış 21 geçiş. Tarama eski bir hata da buldu: iki savaş aynı ili üst üste alınca, ikinci barış ili savaşı çoktan bitmiş eski işgalciye geri veriyordu. Artık son barış ili asıl sahibine verir.
 - **2026-12-22:** Barış masası eklendi (§6.16.4): şartlar madde madde ve iki yönlü, ek talepler, karşı teklif, barıştan sonra üç yıl savaş yasağı. AI savaştan elde edebileceğinden fazlasını beklemiyor; yeni başlayan savaşta bir süre direniyor.
 - **2026-12-22:** Arabuluculuk eklendi (§6.16.5); üç oturumluk savaş planı bitti. Sırada bina sistemi ve savaş sanayii var.
+- **2026-12-22:** Bina sistemi eklendi (§6.18). Kullanıcı il il kurulumu, ondan fazla türü (öneri altıydı), teknoloji ile üretimin ayrılmasını ve yatırımın iç siyaseti etkilemesini seçti. 12 tür var. Yıllık üretim artık savunma sanayii seviyesinden değil, işgal edilebilen silah fabrikalarından geliyor. Bütçenin 2027'de zaten karşıladığı inşaat (GSYH'nin %0,5'i) ayrı tutuldu, böylece AI ülkelerin bütçeleri kaymıyor. Rastgele oyuncu denemesi bir açık buldu: işgal edilen ildeki inşaat kapasiteden düşüyordu; düzeltildi. 162 test geçiyor, simülasyon deterministik.

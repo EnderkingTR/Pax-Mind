@@ -59,7 +59,7 @@ public class SeaTests
         var a = w.Army!;
         var s = a.Definition.Army;
         int tur = C("TUR"), island = P("GRC:Notio Aigaio"), shore = P("TUR:Mugla");
-        Assert.True(Moves.HopDays(w, tur, shore, island) >= (1 + s.SeaDays) * s.EnemySlowdown);
+        Assert.True(Moves.HopDays(w, tur, shore, island) >= (1 + s.SeaDays * (1 - Buildings.Construction.Local(w, shore, t => t.Sea))) * s.EnemySlowdown); // less what the port saves
         var group = a.Of(tur).Where(u => u.Kind == UnitKind.Infantry).Take(4).ToList();
         foreach (var u in group) sim.Commands.Submit(tur, new MoveUnit(u.Id, island));
         sim.Tick();

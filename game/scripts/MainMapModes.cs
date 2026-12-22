@@ -12,7 +12,7 @@ namespace PaxMind;
 /// </summary>
 public partial class Main
 {
-    private enum MapMode { Political, Relations, Ties, War, Approval }
+    private enum MapMode { Political, Relations, Ties, War, Approval, Buildings }
 
     private static readonly (MapMode Mode, string Title, string Hint)[] MapModes =
     [
@@ -21,6 +21,7 @@ public partial class Main
         (MapMode.Ties, "Anlaşmalar", "Güvenlik ve ticaret anlaşmaları, yaptırımlar"),
         (MapMode.War, "Savaş", "Savaştaki taraflar ve cepheler"),
         (MapMode.Approval, "Onay", "İl il lidere onay"),
+        (MapMode.Buildings, "Binalar", "İl il binalar; türü Ekonomi, İnşaat bölümünden seç"),
     ];
 
     // muted, paper-friendly colours (rule 1: no neon)
@@ -59,7 +60,7 @@ public partial class Main
         {
             var b = new Button { Text = name, Flat = true, FocusMode = Control.FocusModeEnum.None, TooltipText = hint };
             var m = mode;
-            b.Pressed += () => SetMapMode(m);
+            b.Pressed += () => { _mapBuilding = null; SetMapMode(m); };
             _modeButtons[mode] = b;
             row.AddChild(b);
         }
@@ -99,6 +100,7 @@ public partial class Main
             MapMode.Ties => f < 0 ? "Bir ülke seç." : $"{Key(Ally, "güvenlik anlaşması")}  {Key(Partner, "ticaret anlaşması")}  {Key(Hostile, "yaptırım")}{from}",
             MapMode.War => f < 0 ? $"{Key(AtWarElsewhere, "savaşta")}" : $"{Key(Ally, "bizim taraf")}  {Key(Enemy, "düşman")}  {Key(AtWarElsewhere, "başka savaşta")}{from}",
             MapMode.Approval => $"{Key(Hostile, "%20")}  {Key(Neutral, "%45")}  {Key(Friendly, "%70")}  [color=#{InkFaint.ToHtml(false)}]lidere onay, il il[/color]",
+            MapMode.Buildings => $"{Key(Neutral, "yok")}  {Key(Ally, "çok")}  {Key(Grey, "yapılamaz")}  [color=#{InkFaint.ToHtml(false)}]{(_mapBuilding is null ? "bütün binalar" : Esc(World.Buildings?.Definition.Find(_mapBuilding)?.NameTr ?? ""))}[/color]",
             _ => "",
         };
         _legend.Visible = _legend.Text != "";
@@ -114,6 +116,8 @@ public partial class Main
         var dip = World.Diplomacy;
         switch (_mapMode)
         {
+            case MapMode.Buildings:
+                return PaintBuildings(id);
             case MapMode.Approval:
                 return World.Society.Has(owner) && World.Politics.Has(owner)
                     ? Diverging((World.Society.ProvinceApproval(id) - 0.45) / 0.25) : Grey;

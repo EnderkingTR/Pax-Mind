@@ -443,7 +443,7 @@
     },
     "arms_industry": {
       "title": "Savunma sanayii",
-      "text": "Ülkenin kendi donanımını yapma gücü, 0-3. Seviye hangi türleri yapabileceğini (piyade her yerde; mekanize ve topçu 1; zırhlı ve hava savunma 2) ve yılda ne kadar üretebileceğini belirler."
+      "text": "Ülkenin hangi donanımı yapmayı bildiği, 0-3: piyade her yerde; mekanize ve topçu 1; zırhlı ve hava savunma 2. Yılda ne kadar üretileceğini silah fabrikaları belirler."
     },
     "units_here": {
       "title": "Birlikler",
@@ -468,6 +468,70 @@
     "war_motion": {
       "title": "Savaş önergesi",
       "text": "Hükümetin savaş ya da operasyon için meclisten izin istemesi. Meclis bir hafta içinde oylar. Hükümet bloğunun çoğu lidere uyar, sevilmeyen bir savaşta bir kısmı ayrılır. Diğer bloklar ideolojilerine, halkın hedefe bakışına, toprak talebine ve hedefin bizi tehdit edip etmediğine göre oy verir. Reddedilirse liderin kararlılık itibarı, onayı ve ordunun sadakati düşer. Danışma meclisi görüşür ama engelleyemez."
+    },
+    "buildings": {
+      "title": "Binalar",
+      "text": "İlde duran binalar ve seviyeleri. Bir bina yalnızca il sahibinin elindeyken çalışır; işgal altında iki tarafa da yaramaz. İl devredilirse bina yeni sahibine geçer."
+    },
+    "construction": {
+      "title": "Süren inşaat",
+      "text": "Şu an yapılan binalara bir yılda harcanan para. Bütçenin zaten karşıladığı payın üstü açığı büyütür. Müteahhitler iş dünyasını memnun eder. Vazgeçilen inşaatın parası geri gelmez."
+    },
+    "build_capacity": {
+      "title": "İnşaat kapasitesi",
+      "text": "Ülkenin bir yılda yürütebileceği en çok inşaat, GSYH'ye oranla. Ekonomi büyüdükçe artar. Tek bir büyük iş kapasitenin yarısını geçemez, onun yerine uzar."
+    },
+    "build_markup": {
+      "title": "Yolsuzluk payı",
+      "text": "Mahkemeler ne kadar bağımsız değilse ihaleler o kadar pahalıya gider. Yolsuzlukla mücadele kampanyası payı düşürür."
+    },
+    "b_industry": {
+      "title": "Sanayi bölgesi",
+      "text": "Büyümeyi artırır, işsizliği azaltır. Fiyatı ve etkisi ilin nüfusuyla orantılıdır. İl halkı yatırımı üç yıl hatırlar."
+    },
+    "b_power": {
+      "title": "Enerji santrali",
+      "text": "Enerji ucuzlar, enflasyon düşer. Fiyatı ve etkisi ilin nüfusuyla orantılıdır."
+    },
+    "b_mine": {
+      "title": "Maden ve petrol sahası",
+      "text": "Bütçeye her yıl para getirir. Yalnızca yatağı olan illerde yapılır; yatağın büyüklüğü hem fiyatı hem geliri belirler. İl düşerse gelir de gider."
+    },
+    "b_port": {
+      "title": "Liman",
+      "text": "Ticaretle büyümeyi artırır. Buradan denize açılan birlikler karşı kıyıya daha çabuk varır. Yalnızca kıyı illerinde."
+    },
+    "b_airport": {
+      "title": "Havaalanı",
+      "text": "Turizmle büyümeyi artırır. Yolu kesilen birlikler, çalışan bir havaalanının yanında ikmalsiz kalmaz."
+    },
+    "b_transport": {
+      "title": "Ulaşım ağı",
+      "text": "Karayolu ve demiryolu. Birlikler bu ile daha çabuk varır, ekonomi biraz büyür."
+    },
+    "b_arms": {
+      "title": "Silah fabrikası",
+      "text": "Ordunun donanımını yapar: seviye başına yılda 1 milyar $'lık. Hangi türlerin yapılabileceğini savunma sanayii seviyesi belirler."
+    },
+    "b_base": {
+      "title": "Askerî üs",
+      "text": "Burada duran birlikler eksiklerini daha çabuk tamamlar ve morallerini daha çabuk toplar."
+    },
+    "b_fort": {
+      "title": "Savunma hattı",
+      "text": "İli almak uzar ve burada savunan birlikler daha iyi dayanır. Komşusu tehlikeli iller için."
+    },
+    "b_hospital": {
+      "title": "Hastane",
+      "text": "İlde yaşayanların hükümete onayını kalıcı olarak artırır. Her yıl işletme gideri vardır."
+    },
+    "b_university": {
+      "title": "Üniversite",
+      "text": "45 yaş altının onayını artırır ve büyümeye biraz katkı yapar. Her yıl işletme gideri vardır."
+    },
+    "b_housing": {
+      "title": "Toplu konut",
+      "text": "Düşük ve orta eğitimlilerin onayını artırır; kısa sürede biter."
     }
   }
 }

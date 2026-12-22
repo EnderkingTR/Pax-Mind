@@ -71,16 +71,17 @@ var politics = PoliticsDefinition.Load(Path.Combine(mapDir, "..", "politics", "p
 var economy = EconomyDefinition.Load(Path.Combine(mapDir, "..", "economy", "economy.json"), map);
 var diplomacy = DiplomacyDefinition.Load(Path.Combine(mapDir, "..", "diplomacy", "diplomacy.json"), map, society);
 var military = PaxMind.Core.Military.MilitaryDefinition.Load(Path.Combine(mapDir, "..", "military", "military.json"), map);
+var buildings = PaxMind.Core.Buildings.BuildingDefinition.Load(Path.Combine(mapDir, "..", "buildings", "buildings.json"), map);
 Console.WriteLine($"map: {map.ProvinceCount} provinces, {map.CountryCount} countries, start {map.StartDate:yyyy-MM-dd}; " +
                   $"society: {society.Countries.Count()} countries, {society.Countries.Sum(c => c.Population) / 1e6:F1} M people " +
                   $"(loaded in {load.ElapsedMilliseconds} ms)");
 
-var data = new GameData(map, society, politics, economy, diplomacy, military);
+var data = new GameData(map, society, politics, economy, diplomacy, military, buildings);
 if (replayDir is not null) return Testing.Replay(data, replayDir, after, threads);
 if (warlab) return Testing.WarLab(data, seeds, seed, daysGiven ? days : 365, threads, pairs);
 if (fuzz is not null) return Testing.Fuzz(data, fuzz, seeds, seed, daysGiven ? days : 730, threads, trace, balance);
 
-var (hash, sim) = Run(map, society, politics, economy, diplomacy, military, seed, days, threads, chaos, ai, warArg);
+var (hash, sim) = Run(map, society, politics, economy, diplomacy, military, buildings, seed, days, threads, chaos, ai, warArg);
 var s = sim.Stats;
 Console.WriteLine($"simulated {days} days to {sim.World.Today:yyyy-MM-dd} with {threads} thread(s){(chaos ? ", chaos brains" : "")}");
 Console.WriteLine($"tick: avg {s.AverageMs:F3} ms, p99 {s.Percentile(0.99):F3} ms, max {s.MaxMs:F3} ms " +
@@ -197,6 +198,18 @@ if (report)
                 + $"  cost {PaxMind.Core.Military.Armies.CostOf(w, c.Index):0.00}%  growth {PaxMind.Core.Military.Armies.GrowthOf(w, c.Index):+0.00;-0.00}");
         }
     }
+    if (w.Buildings is { } bld)
+    {
+        Console.WriteLine($"buildings: started {w.Events.TotalOf(EventKind.BuildingStarted)}, opened {w.Events.TotalOf(EventKind.BuildingFinished)}; levels against the start by type:");
+        Console.WriteLine("       " + string.Join(" ", bld.Definition.Types.Select(t => $"{t.Key[..Math.Min(6, t.Key.Length)],6}")) + "  spending  cost growth inflation  markup");
+        foreach (var c in map.Countries.Where(c => c.Playable))
+        {
+            var own = map.Provinces.Where(p => w.Provinces.Owner(p.Id) == c.Index).ToList();
+            Console.WriteLine($"  {c.Tag,-4} " + string.Join(" ", bld.Definition.Types.Select(t => $"{own.Sum(p => bld.Level(p.Id, t.Index) - bld.Definition.StartLevel(p.Id, t.Index)),6}"))
+                + $"  {PaxMind.Core.Buildings.Construction.Spending(w, c.Index),8:0.00} {PaxMind.Core.Buildings.Construction.CostOf(w, c.Index),5:0.00} {PaxMind.Core.Buildings.Construction.GrowthOf(w, c.Index),6:+0.00;-0.00}"
+                + $" {PaxMind.Core.Buildings.Construction.InflationOf(w, c.Index),9:+0.00;-0.00} {PaxMind.Core.Buildings.Construction.Markup(w, c.Index),7:0.00}");
+        }
+    }
     Console.WriteLine("elections and changes of power:");
     foreach (var e in w.Events.All.Where(e => e.Kind is EventKind.Election or EventKind.GovernmentChanged or EventKind.Coup or EventKind.CoupFailed or EventKind.Revolution))
     {
@@ -217,7 +230,7 @@ if (report)
 
 if (verify)
 {
-    var (single, _) = Run(map, society, politics, economy, diplomacy, military, seed, days, 1, chaos, ai, warArg);
+    var (single, _) = Run(map, society, politics, economy, diplomacy, military, buildings, seed, days, 1, chaos, ai, warArg);
     bool same = single == hash;
     Console.WriteLine($"single-thread hash: {single:X16} -> {(same ? "DETERMINISTIC" : "MISMATCH")}");
     if (!same) return 1;
@@ -225,9 +238,9 @@ if (verify)
 return 0;
 
 static (ulong Hash, Simulation Sim) Run(MapDefinition map, SocietyDefinition society, PoliticsDefinition politics, EconomyDefinition economy,
-    DiplomacyDefinition diplomacy, PaxMind.Core.Military.MilitaryDefinition military, ulong seed, int days, int threads, bool chaos, bool ai, string? war = null)
+    DiplomacyDefinition diplomacy, PaxMind.Core.Military.MilitaryDefinition military, PaxMind.Core.Buildings.BuildingDefinition buildings, ulong seed, int days, int threads, bool chaos, bool ai, string? war = null)
 {
-    var sim = new Simulation(new WorldState(map, society, politics, economy, diplomacy, seed, military), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads });
+    var sim = new Simulation(new WorldState(map, society, politics, economy, diplomacy, seed, military, buildings), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads });
     if (chaos)
         foreach (var c in map.Countries)
             if (c.Playable) sim.SetBrain(c.Index, new ChaosBrain());

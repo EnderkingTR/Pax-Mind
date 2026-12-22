@@ -22,6 +22,7 @@ public partial class Main
         "no such unit" => "birlik yok",
         "bad amount" => "geçersiz miktar",
         "industry too weak" => "sanayi yetersiz",
+        "no factory" => "çalışan silah fabrikası yok",
         "not a seller" => "satmıyor",
         "will not sell" => "bize satmıyor",
         _ => why,
@@ -92,7 +93,7 @@ public partial class Main
         sb.Append($"\n{T("arms", "Donanım")}: depoda ");
         sb.Append(string.Join(" · ", def.Kinds.Select(k => $"{Esc(k.NameTr)} {Dec(a.Stock(country, k.Kind))}"))).Append(" takım\n");
         int industry = def.For(country)!.Industry;
-        sb.Append($"  {T("arms_industry", "savunma sanayii")}: seviye {industry}, yılda {Bn(s.Industry[industry])}\n");
+        sb.Append($"  {T("arms_industry", "savunma sanayii")}: seviye {industry} · {T("b_arms", "fabrikalar")}: yılda {Bn(PaxMind.Core.Buildings.Construction.KitCapacity(World, country))}\n");
         foreach (var o in a.Orders(country))
         {
             string who = o.AtHome ? "yurt içi" : Esc(CountryName(o.Seller));
@@ -107,7 +108,7 @@ public partial class Main
                 links.Add(ArmyLink($"ar:order:{(int)k.Kind}:{Tag(seller)}", $"{Esc(CountryName(seller))} {Bn(k.Price * s.ForeignMarkup)}", Armies.CheckOrder(World, country, k.Kind, 1, seller)));
             sb.Append($"    {Esc(k.NameTr)}: {string.Join(" · ", links)}\n");
         }
-        sb.Append($"[color=#{faint}]Yurt içi siparişler sanayinin yıllık kapasitesiyle sırayla yapılır. Dışarıdan alınan donanım {s.DeliveryDays} günde gelir; satıcı bize küserse ya da yaptırım koyarsa satış durur.[/color]\n");
+        sb.Append($"[color=#{faint}]Yurt içi siparişler silah fabrikalarının yıllık kapasitesiyle sırayla yapılır. Dışarıdan alınan donanım {s.DeliveryDays} günde gelir; satıcı bize küserse ya da yaptırım koyarsa satış durur.[/color]\n");
     }
 
     /// <summary>Any country's army in the "Dış" tab: its size against the start.</summary>

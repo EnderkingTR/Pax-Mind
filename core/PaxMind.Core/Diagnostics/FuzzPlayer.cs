@@ -129,6 +129,19 @@ public sealed class FuzzPlayer(float chance = 0.5f, bool moveUnits = true) : ICo
             output.Add(new SetPolicy(p.Key, rng.Next(p.Levels.Count)));
             return;
         }
+        if (world.Buildings is { } bt && rng.Chance(0.5f))
+        {
+            var types = bt.Definition.Types;
+            if (rng.Chance(0.1f) && bt.Projects(me).Count > 0)
+            {
+                var stop = bt.Projects(me)[rng.Next(bt.Projects(me).Count)];
+                output.Add(new CancelBuild(types[stop.Type].Key, stop.Province));
+                return;
+            }
+            var own = world.Map.Provinces.Where(x => world.Provinces.Owner(x.Id) == me).ToList();
+            for (int i = 0; i < 5 && own.Count > 0; i++) output.Add(new Build(types[rng.Next(types.Count)].Key, own[rng.Next(own.Count)].Id));
+            return;
+        }
         if (world.Army is not null && moveUnits)
         {
             if (rng.Chance(0.5f)) output.Add(new RaiseUnit((UnitKind)rng.Next(Enum.GetValues<UnitKind>().Length)));

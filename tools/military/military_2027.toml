@@ -135,13 +135,13 @@ labour_force = 0.55     # labour force as a share of adults
 foreign_markup = 1.25   # kit bought from a great power costs this much more
 delivery_days = 180     # a foreign order arrives this long after it is placed
 arms_opinion = 0.15     # a great power sells only to countries it sees at least this well
-industry = [0.0, 1.0, 3.0, 8.0]   # yearly output of the home arms industry, billion US$, by level
 
 # Army elite: raising and cutting units moves its loyalty.
 raise_loyalty = 0.01
 disband_loyalty = -0.02
 
-# Arms industry level, 0..3 (0 = can make infantry kit only). Missing countries are 0.
+# Arms industry level, 0..3: what a country knows how to make (0 = infantry kit only). How much it
+# makes in a year is up to its factories (tools/buildings). Missing countries are 0.
 [industry_level]
 TUR = 3
 ISR = 3

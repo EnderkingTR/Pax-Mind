@@ -73,16 +73,17 @@ public static class EconomyModel
         // secret operations abroad are paid from the budget too (§7.2), mobilisations and clashes (§6.15)
         // and wars, with their reparations (§6.16)
         return (cost + foreignCost + world.Information.CostOf(country) + world.Crises.CostOf(country) + Conflict.Wars.CostOf(world, country)
-            + Military.Armies.CostOf(world, country),
-            growth + foreignGrowth + world.Crises.GrowthOf(country, world.Day) + Conflict.Wars.GrowthOf(world, country) + Military.Armies.GrowthOf(world, country));
+            + Military.Armies.CostOf(world, country) + Buildings.Construction.CostOf(world, country), // and construction (§6.18)
+            growth + foreignGrowth + world.Crises.GrowthOf(country, world.Day) + Conflict.Wars.GrowthOf(world, country) + Military.Armies.GrowthOf(world, country)
+            + Buildings.Construction.GrowthOf(world, country));
     }
 
-    /// <summary>The economy one month on.</summary>
-    public static Indicators Next(CountryEconomy s, Indicators now, double policyCost, double policyGrowth)
+    /// <summary>The economy one month on. <paramref name="policyInflation"/>: points buildings add to prices (§6.18).</summary>
+    public static Indicators Next(CountryEconomy s, Indicators now, double policyCost, double policyGrowth, double policyInflation = 0)
     {
         double deficit = s.Spending + policyCost + ExtraInterest * Math.Max(0, now.Debt - s.Debt) - s.Revenue;
         double stimulus = deficit + s.Balance; // extra deficit against the start
-        double inflationTarget = Math.Max(-1, s.Inflation + (StimulusInflation + StimulusInflationDebt * now.Debt / 100) * stimulus);
+        double inflationTarget = Math.Max(-1, s.Inflation + policyInflation + (StimulusInflation + StimulusInflationDebt * now.Debt / 100) * stimulus);
         double growthTarget = s.Trend + StimulusGrowth * stimulus + policyGrowth
             - DebtDrag * Math.Max(0, now.Debt - Math.Max(s.Debt, DebtDragFrom))
             - InflationDrag * Math.Max(0, now.Inflation - Math.Max(s.Inflation, InflationDragFrom));
@@ -102,7 +103,7 @@ public static class EconomyModel
         var eco = world.Economy;
         if (!eco.Has(country) || !world.Politics.Has(country)) return;
         var (cost, growth) = PolicyEffects(world, country);
-        eco.Now[country] = Next(eco.Start(country), eco.Now[country], cost, growth);
+        eco.Now[country] = Next(eco.Start(country), eco.Now[country], cost, growth, Buildings.Construction.InflationOf(world, country));
 
         var mods = world.Modifiers.ListOf(country);
         mods.RemoveAll(m => m.Source.StartsWith(SourcePrefix, StringComparison.Ordinal));
@@ -117,10 +118,11 @@ public static class EconomyModel
     {
         var s = world.Economy.Start(country);
         var now = world.Economy.Of(country);
+        double cheaper = Buildings.Construction.InflationOf(world, country);
         double g = 0, infl = 0, unemp = 0, debt = 0, deficit = 0;
         for (int m = 0; m < months; m++)
         {
-            now = Next(s, now, cost, growth);
+            now = Next(s, now, cost, growth, cheaper);
             g += now.Growth;
             infl += now.Inflation;
             unemp += now.Unemployment;

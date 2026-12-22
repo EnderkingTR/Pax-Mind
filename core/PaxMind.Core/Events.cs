@@ -114,6 +114,12 @@ public enum EventKind
     ArmsDelivered,
     /// <summary>A great power stopped an arms sale. Subject: "SELLER:kind:sets".</summary>
     ArmsSaleHalted,
+    /// <summary>Country started a building. Subject: "province:type:level".</summary>
+    BuildingStarted,
+    /// <summary>A building opened. Subject: "province:type:level".</summary>
+    BuildingFinished,
+    /// <summary>Country gave up a building under construction. Subject: "province:type:0".</summary>
+    BuildingCancelled,
 }
 
 /// <summary>Why a government did something, as far as the decision maker says. The player gives none.</summary>

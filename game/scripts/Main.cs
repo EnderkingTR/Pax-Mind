@@ -87,7 +87,8 @@ public partial class Main : Node2D
         var economy = EconomyDefinition.Parse(FileAccess.GetFileAsString("res://assets/economy/economy.json"), _data.Definition);
         var diplomacy = DiplomacyDefinition.Parse(FileAccess.GetFileAsString("res://assets/diplomacy/diplomacy.json"), _data.Definition, _society);
         var military = PaxMind.Core.Military.MilitaryDefinition.Parse(FileAccess.GetFileAsString("res://assets/military/military.json"), _data.Definition);
-        _sim = new Simulation(new WorldState(_data.Definition, _society, politics, economy, diplomacy, seed: 1, military), seed: 1);
+        var buildings = PaxMind.Core.Buildings.BuildingDefinition.Parse(FileAccess.GetFileAsString("res://assets/buildings/buildings.json"), _data.Definition);
+        _sim = new Simulation(new WorldState(_data.Definition, _society, politics, economy, diplomacy, seed: 1, military, buildings), seed: 1);
         _sim.StartRecording(); // for the bug report (F9): the game can be played again headless
         // every country is run by an AI leader until the player takes one over (rule 7: same rules);
         // great powers have their own simple brain (§9.2)
@@ -286,7 +287,7 @@ public partial class Main : Node2D
             {
                 SetMapMode(arg["--map=".Length..] switch
                 {
-                    "iliskiler" => MapMode.Relations, "anlasmalar" => MapMode.Ties, "savas" => MapMode.War, "onay" => MapMode.Approval, _ => MapMode.Political,
+                    "iliskiler" => MapMode.Relations, "anlasmalar" => MapMode.Ties, "savas" => MapMode.War, "onay" => MapMode.Approval, "binalar" => MapMode.Buildings, _ => MapMode.Political,
                 });
             }
             else if (arg.StartsWith("--units="))
@@ -817,6 +818,7 @@ public partial class Main : Node2D
             case "arabulucu": DescribeMediation(sb, country); break;
             case "baris": DescribePeaceTable(sb, country); break;
             case "ordu": DescribeArmy(sb, country); break;
+            case "insaat": DescribeConstruction(sb, country); break;
             default: DescribeArea(sb, country, _area); break;
         }
         _policies.Text = sb.ToString().TrimEnd('\n');
@@ -870,7 +872,8 @@ public partial class Main : Node2D
         var sb = new StringBuilder();
         sb.Append(T("news", "Son kararlar")).Append('\n');
         if (World.Events.Total == 0) sb.Append($"[color=#{InkFaint.ToHtml(false)}]Henüz yok.[/color]");
-        foreach (var e in World.Events.Recent(5))
+        // other countries' building sites would crowd out their politics
+        foreach (var e in World.Events.Recent(200).Where(e => e.Kind < EventKind.BuildingStarted || e.Country == _player).Take(5))
             sb.Append($"{ShortDate(Def.StartDate.AddDays(e.Day))} · {Esc(CountryName(e.Country))}: {EventText(e)}\n");
         _news.Text = sb.ToString().TrimEnd('\n');
     }
@@ -896,6 +899,7 @@ public partial class Main : Node2D
         EventKind.Statement or EventKind.AidChanged or EventKind.SanctionImposed or EventKind.SanctionLifted or EventKind.TreatyProposed
             or EventKind.TreatySigned or EventKind.TreatyRefused or EventKind.TreatyBroken or EventKind.EuVeto => ForeignEventText(e),
         EventKind.Address or EventKind.PromiseKept or EventKind.PromiseBroken or EventKind.OperationExposed => SpeechEventText(e),
+        >= EventKind.BuildingStarted => BuildingEventText(e),
         >= EventKind.UnitRaised => ArmyEventText(e),
         >= EventKind.WarDeclared => WarEventText(e),
         >= EventKind.CrisisStarted => CrisisEventText(e),
@@ -1090,7 +1094,7 @@ public partial class Main : Node2D
             TakeAction(meta);
             return;
         }
-        if (UnitClick(meta) || ForeignClick(meta) || SpeechClick(meta) || OperationClick(meta) || CrisisClick(meta) || WarClick(meta) || ArmyClick(meta)) return;
+        if (UnitClick(meta) || ForeignClick(meta) || SpeechClick(meta) || OperationClick(meta) || CrisisClick(meta) || WarClick(meta) || ArmyClick(meta) || BuildingClick(meta)) return;
         if (meta.StartsWith("area:"))
         {
             _area = meta["area:".Length..];
@@ -1174,6 +1178,7 @@ public partial class Main : Node2D
                 }
             }
         }
+        DescribeBuildingsIn(sb, id);
         DescribeUnitsIn(sb, id);
         int occupier = state.Occupier(id);
         if (occupier != MapDefinition.None)

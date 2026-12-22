@@ -16,7 +16,6 @@ public sealed record ArmySettings
 {
     public IReadOnlyList<double> Manpower { get; init; } = [];
     public IReadOnlyList<double> TrainingCap { get; init; } = [];
-    public IReadOnlyList<double> Industry { get; init; } = [];
     public double Morale { get; init; }
     public double TrainingNew { get; init; }
     public double TrainingMonth { get; init; }
@@ -124,7 +123,7 @@ public sealed class MilitaryDefinition
         var kinds = file.Kinds.Select((k, i) => new KindDef((UnitKind)i, k.Key, k.NameTr, k.Men, k.Attack, k.Defence, k.Urban,
             k.Support, k.AirCover, k.Price, k.Tech)).ToArray();
         var a = file.Army;
-        if (a.Manpower.Count == 0 || a.Manpower.Count != a.TrainingCap.Count || a.Industry.Count != 4 || a.KmPerPixel <= 0 || a.SpeedKm <= 0 || a.SiegeDays <= 0 || a.EnemySlowdown < 1
+        if (a.Manpower.Count == 0 || a.Manpower.Count != a.TrainingCap.Count || a.KmPerPixel <= 0 || a.SpeedKm <= 0 || a.SiegeDays <= 0 || a.EnemySlowdown < 1
             || a.SeaDays < 0 || a.LandingDays < 0 || a.LandingForce is <= 0 or > 1)
             throw new InvalidDataException("military: army settings are incomplete");
         UnitKind KindOf(string key, string tag)

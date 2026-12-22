@@ -22,7 +22,7 @@ WB_CODE = {"KOS": "XKX"}
 KINDS = ["infantry", "mechanized", "armour", "artillery", "air_defence"]
 UNIT_KEYS = {"name_tr", "men", "attack", "defence", "urban", "support", "air_cover", "price", "tech"}
 OVERRIDE_KEYS = {"personnel", "training", "equipment", "mix"}
-LISTS = {"manpower", "training_cap", "industry"}
+LISTS = {"manpower", "training_cap"}
 INTS = {"speed_km", "min_days", "delivery_days", "sea_days", "landing_days"}
 
 
@@ -88,8 +88,6 @@ def main() -> int:
     for key in ("manpower", "training_cap"):
         if len(army[key]) != levels:
             raise BuildError(f"army.{key}: needs one value per conscription level ({levels})")
-    if len(army["industry"]) != 4:
-        raise BuildError("army.industry: needs 4 values (levels 0..3)")
     for key, v in army.items():
         if key == "mix" or key in LISTS:
             continue
@@ -146,7 +144,7 @@ def main() -> int:
     doc = {
         "meta": {
             "scenario": "2027",
-            "units": "men: soldiers; price: billion US$ per set of kit; industry: billion US$ a year",
+            "units": "men: soldiers; price: billion US$ per set of kit; industry: what it can make, 0..3 (how much: factories, tools/buildings)",
             "sources": "World Bank WDI MS.MIL.TOTL.P1, from the IISS Military Balance (CC BY 4.0), for personnel; "
                        "everything else hand-written (tools/military/military_2027.toml)",
         },

@@ -102,6 +102,26 @@ public sealed class Audit
         foreach (var war in w.Wars.All)
             if (day - war.Start > 3 * 365) Report("war-endless", $"{war.Id}", day, $"{Tag(war.Attacker)} vs {Tag(war.Defender)} since day {war.Start}");
 
+        // buildings (§6.18): levels within bounds, sites only on the builder's land and moving on
+        if (w.Buildings is { } b)
+        {
+            for (int p = 1; p <= map.ProvinceCount; p++)
+                foreach (var t in b.Definition.Types)
+                    if (b.Level(p, t.Index) < 0 || b.Level(p, t.Index) > b.Definition.Most(p, t))
+                        Report("building-level", $"{p}|{t.Key}", day, $"{P(p)}: {t.Key} level {b.Level(p, t.Index)}");
+            for (int c = 0; c < map.CountryCount; c++)
+            {
+                foreach (var pr in b.Projects(c))
+                {
+                    string site = $"{Tag(c)} {b.Definition.Types[pr.Type].Key} in {P(pr.Province)}, {pr.Left} of {pr.Days} days left";
+                    if (w.Provinces.Owner(pr.Province) != c) Report("site-abroad", $"{c}|{pr.Province}", day, site);
+                    if (pr.Left <= 0 || pr.Left > pr.Days || !double.IsFinite(pr.Price)) Report("site-numbers", $"{c}|{pr.Province}|{pr.Type}", day, site);
+                }
+                if (b.Projects(c).Count > 0 && Buildings.Construction.Spending(w, c) > 1.5 * b.Definition.Settings.Capacity)
+                    Report("site-overspending", Tag(c), day, $"{Tag(c)}: {Buildings.Construction.Spending(w, c):F2}% of GDP a year");
+            }
+        }
+
         for (int c = 0; c < map.CountryCount; c++)
         {
             if (!w.Politics.Has(c)) continue;

@@ -77,8 +77,10 @@ public static class Moves
         var b = world.Map.Province(to);
         double km = Math.Sqrt((a.CenterX - b.CenterX) * (a.CenterX - b.CenterX) + (a.CenterY - b.CenterY) * (a.CenterY - b.CenterY)) * s.KmPerPixel;
         double days = Math.Max(s.MinDays, km / s.SpeedKm);
-        if (world.Map.Crossing(from, to) is not null) days += s.SeaDays;
+        if (world.Map.Crossing(from, to) is not null) 
+            days += s.SeaDays * (1 - Buildings.Construction.Local(world, from, t => t.Sea)); // a port loads faster (§6.18)
         if (Hostile(world, country, world.Provinces.Controller(to))) days *= s.EnemySlowdown;
+        else days *= 1 - Buildings.Construction.Local(world, to, t => t.March);
         return Math.Max(1, (int)Math.Ceiling(days));
     }
 

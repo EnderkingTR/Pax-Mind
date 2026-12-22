@@ -170,6 +170,7 @@ public sealed class LeaderBrain : ICountryBrain
         // wars (§6.16): fronts, peace and calls to arms
         WarMind.Think(world, country, ThresholdFor(leader), crisisMoves);
         ArmyMind.Think(world, country, crisisMoves);
+        BuildMind.Think(world, country, crisisMoves); // §6.18
         foreach (var m in crisisMoves) output.Add(m);
         if (CrisisMind.Start(world, country, ThresholdFor(leader)) is { } demand) output.Add(demand);
         // a decision, and separately an address: speaking does not take the place of governing

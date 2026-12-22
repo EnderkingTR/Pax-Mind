@@ -27,7 +27,7 @@ public partial class Main
     private static readonly (string Key, string Title, string Hint, string[] Views)[] MenuGroups =
     [
         ("devlet", "Devlet", "Meclis, eylemler, ulusa sesleniş, devlet yönetimi ve güvenlik (P)", ["meclis", "eylemler", "seslenis", "governance", "security"]),
-        ("ekonomi", "Ekonomi", "Ekonominin durumu, vergi, sosyal yardım ve çalışma hayatı", ["durum", "economy", "taxes", "welfare", "labour"]),
+        ("ekonomi", "Ekonomi", "Ekonominin durumu, inşaat, vergi, sosyal yardım ve çalışma hayatı", ["durum", "insaat", "economy", "taxes", "welfare", "labour"]),
         ("toplum", "Toplum", "Kamuoyu, eğitim, sağlık, din, medya, göç ve kimlik", ["kamuoyu", "education", "health", "religion", "media", "migration", "identity"]),
         ("diplomasi", "Diplomasi", "Ülkelerle ilişkiler ve krizler", ["diplomasi", "kriz", "arabulucu"]),
         ("ordu", "Ordu", "Ordu, birlikler, silah alımı ve savaşlar", ["ordu", "savas", "baris"]),
@@ -35,7 +35,7 @@ public partial class Main
 
     private static readonly Dictionary<string, string> ViewNames = new()
     {
-        ["meclis"] = "Meclis", ["eylemler"] = "Eylemler", ["seslenis"] = "Sesleniş", ["durum"] = "Genel durum",
+        ["meclis"] = "Meclis", ["eylemler"] = "Eylemler", ["seslenis"] = "Sesleniş", ["durum"] = "Genel durum", ["insaat"] = "İnşaat",
         ["kamuoyu"] = "Kamuoyu", ["diplomasi"] = "İlişkiler", ["kriz"] = "Krizler", ["arabulucu"] = "Arabuluculuk", ["ordu"] = "Ordu", ["savas"] = "Savaşlar", ["baris"] = "Barış masası",
     };
 
@@ -55,6 +55,7 @@ public partial class Main
     {
         "meclis" or "eylemler" or "seslenis" => World.Politics.Has(c),
         "durum" => World.Economy.Has(c),
+        "insaat" => World.Buildings is not null && World.Economy.Has(c) && World.Society.Has(c),
         "kamuoyu" => World.Society.Has(c),
         "diplomasi" => World.Diplomacy.IsActor(c),
         "kriz" => World.Crises.Definition.MaxAsChallenger > 0,

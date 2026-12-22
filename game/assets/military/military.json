@@ -1,7 +1,7 @@
 {
  "meta": {
   "scenario": "2027",
-  "units": "men: soldiers; price: billion US$ per set of kit; industry: billion US$ a year",
+  "units": "men: soldiers; price: billion US$ per set of kit; industry: what it can make, 0..3 (how much: factories, tools/buildings)",
   "sources": "World Bank WDI MS.MIL.TOTL.P1, from the IISS Military Balance (CC BY 4.0), for personnel; everything else hand-written (tools/military/military_2027.toml)"
  },
  "kinds": [
@@ -124,12 +124,6 @@
   "foreign_markup": 1.25,
   "delivery_days": 180,
   "arms_opinion": 0.15,
-  "industry": [
-   0.0,
-   1.0,
-   3.0,
-   8.0
-  ],
   "raise_loyalty": 0.01,
   "disband_loyalty": -0.02,
   "km_per_pixel": 1.5163167965621989

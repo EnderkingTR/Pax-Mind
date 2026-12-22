@@ -1,3 +1,4 @@
+using PaxMind.Core.Buildings;
 using PaxMind.Core.Conflict;
 using PaxMind.Core.Modifiers;
 using PaxMind.Core.People;
@@ -151,7 +152,8 @@ public static class Armies
         var def = world.Army!.Definition;
         if (seller < 0)
         {
-            if (def.For(country)!.Industry < def.Kind(kind).Tech) return "industry too weak";
+            if (def.For(country)!.Industry < def.Kind(kind).Tech) return "industry too weak"; // what it knows how to make
+            if (Construction.KitCapacity(world, country) <= 0) return "no factory"; // how much, its factories decide (§6.18)
             return null;
         }
         if (!def.IsSeller(seller)) return "not a seller";
@@ -240,10 +242,12 @@ public static class Armies
         foreach (var u in a.Of(country))
         {
             bool fed = supplied[u.Location];
+            // a base on our side's land refills and rests its units faster (§6.18)
+            double care = 1 + (Moves.Friendly(world, country, world.Provinces.Controller(u.Location)) ? Construction.Local(world, u.Location, t => t.Refill) : 0);
             if (month && u.Training < cap) u.Training = Math.Min(cap, u.Training + s.TrainingMonth * (u.InBattle ? 0.5 : 1));
             if (!fed) u.Morale -= s.MoraleSupply;
             else if (!u.InBattle)
-                u.Morale += s.MoraleWeek * (Moves.Friendly(world, country, world.Provinces.Controller(u.Location)) ? 1 : s.MoraleAbroad);
+                u.Morale += s.MoraleWeek * (Moves.Friendly(world, country, world.Provinces.Controller(u.Location)) ? care : s.MoraleAbroad);
             u.Morale = Math.Clamp(u.Morale, 0, moraleCap);
             if (u.InBattle || !fed) continue;
             // refill: men from manpower, kit from the store
@@ -251,7 +255,7 @@ public static class Armies
             double missing = u.Full - u.Men;
             if (missing > 0 && available > 0)
             {
-                double add = Math.Min(Math.Min(missing, k.Men * s.Reinforce), available);
+                double add = Math.Min(Math.Min(missing, k.Men * s.Reinforce * care), available);
                 // new men dilute training a little
                 u.Training = (u.Training * u.Men + s.TrainingNew * add) / (u.Men + add);
                 u.Men += add;
@@ -260,7 +264,7 @@ public static class Armies
             double gap = 1 - u.Equipment;
             if (gap > 0)
             {
-                double take = Math.Min(Math.Min(gap, s.Reinforce), a.Stock(country, u.Kind));
+                double take = Math.Min(Math.Min(gap, s.Reinforce * care), a.Stock(country, u.Kind));
                 if (take > 0) { u.Equipment += take; a.AddStock(country, u.Kind, -take); }
             }
         }
@@ -286,6 +290,9 @@ public static class Armies
                 foreach (int q in map.Province(queue.Dequeue()).Links)
                     if (!reached[q] && Moves.Friendly(world, country, prov.Controller(q))) { reached[q] = true; queue.Enqueue(q); }
         }
+        // airports keep the land around them in supply by air (§6.18)
+        foreach (var p in map.Provinces)
+            if (!reached[p.Id] && p.Playable && Moves.Friendly(world, country, prov.Controller(p.Id)) && Construction.Airlift(world, p.Id)) reached[p.Id] = true;
         var fed = (bool[])reached.Clone();
         foreach (var p in map.Provinces)
             if (reached[p.Id])
@@ -314,7 +321,7 @@ public static class Armies
         var def = a.Definition;
         var orders = a.Orders(country);
         if (orders.Count == 0) return;
-        double capacity = def.Army.Industry[def.For(country)!.Industry] / 365.0;
+        double capacity = Construction.KitCapacity(world, country) / 365.0;
         foreach (var o in orders.ToArray())
         {
             if (o.AtHome)
@@ -363,7 +370,7 @@ public static class Armies
         foreach (var o in a.Orders(country))
             if (o.AtHome) home += o.Total - o.Done;
             else abroad += o.Total * 365.0 / s.DeliveryDays;
-        home = Math.Min(home * 12, s.Industry[a.Definition.For(country)!.Industry]); // what the industry spends in a year at most
+        home = Math.Min(home * 12, home > 0 ? Construction.KitCapacity(world, country) : 0); // what the industry spends in a year at most
         return cost + (home + abroad) / Math.Max(1e-9, gdp) * 100;
     }
 

@@ -615,6 +615,7 @@ public static class Wars
         double pop = world.Society.ProvincePopulation(province);
         double share = world.Society.Has(from) ? pop / Math.Max(1, world.Society.Population(from)) : 0;
         world.Provinces.SetOwner(province, to);
+        world.Buildings?.Lose(from, province); // buildings pass to the new owner, sites are abandoned (§6.18)
         world.Society.MoveProvince(province, from, to);
         world.Economy.MoveGdp(from, to, share);
         world.Events.Add(new WorldEvent(day, to, EventKind.ProvinceCeded, $"{province}:{Tag(world, from)}", Motive.None));

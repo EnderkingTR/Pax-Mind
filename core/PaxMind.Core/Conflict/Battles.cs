@@ -128,7 +128,7 @@ public static class Battles
         bool urban = Wars.Ground(world, p) < 1;
         double push = urban ? att.UrbanAttack : att.Attack;
         double hold = dfn.Defence; // the garrison counts only where no unit holds the province (a siege)
-        if (w.SideOf(world.Provinces.Owner(p)) == w.SideOf(defender)) hold *= ws.OwnGround;
+        if (w.SideOf(world.Provinces.Owner(p)) == w.SideOf(defender)) hold *= ws.OwnGround * (1 + Buildings.Construction.Local(world, p, t => t.Defence));
         hold *= ws.Postures[(int)wars.Order(w.Id, defender, attacker).Posture].Defence;
         push *= 1 + Help(world, w, w.SideOf(attacker), dfn.Cover);
         hold *= 1 + Help(world, w, w.SideOf(defender), att.Cover);
@@ -184,7 +184,8 @@ public static class Battles
         double force = Armies.ForceOf(def, besiegers, u => Beach(s, u, day) * (fed(u) ? 1 : ws.OutOfSupply) * (1 - ws.Weakness * Math.Min(1, wars.Exhaustion(u.Country)))).Attack;
         bool urban = Wars.Ground(world, p) < 1;
         double garrison = s.Garrison * (urban ? 2 : 1);
-        double progress = wars.Siege(p) + force / Math.Max(1e-9, force + garrison) / s.SiegeDays * Wars.Ground(world, p);
+        double progress = wars.Siege(p) + force / Math.Max(1e-9, force + garrison) / s.SiegeDays * Wars.Ground(world, p)
+            / (1 + Buildings.Construction.Local(world, p, t => t.Siege)); // a line of defence (§6.18)
         if (progress < 1)
         {
             wars.SetSiege(p, progress);

@@ -1,0 +1,354 @@
+# Buildings (TASARIM.md §6.18). Draft values.
+#
+# A province holds levels 0..max of each type. Every type does one main thing. What a country had
+# in 2027 is already in its economy and budget data, so effects count from the starting level.
+#
+# Types:
+#   group        economy, army or people: how the interface lists them
+#   price_share  price of a level, % of the province's own yearly output; or
+#   price        price of a level, billion US$ (what does not depend on how many people live there)
+#   days         days to build a level
+#   upkeep       yearly running cost, share of the price
+#   needs        "coast" or "deposit"
+#   jobs         true: people see it as investment in their region (approval, for some years)
+#   growth       growth points for the province's share of the people, per level
+#   inflation    the same, inflation points
+#   revenue      billion US$ a year to the budget, per level (times the size of the deposit)
+#   kit          billion US$ of army kit a year, per level
+#   march        share of marching days saved into the province, per level
+#   sea          share of sea crossing days saved for units leaving the province, per level
+#   airlift      true: units in and next to it stay in supply when cut off from the capital
+#   refill       units standing there refill and recover this much faster, per level
+#   siege        a siege takes this much longer, per level
+#   defence      units defending there hold this much better, per level
+#   approval     approval for the province's share of the people, per level, among `who`
+#   who          { age = [...], education = [...], settlement = [...] }; left out = everyone
+
+[settings]
+capacity = 2.0          # most a country can build in a year, % of GDP
+project_rate = 1.0      # most one project spends in a year, % of GDP; bigger ones take longer
+max_days = 3650         # a project that would take longer cannot be started
+routine = 0.5           # construction the 2027 budget already pays for, % of GDP a year
+corruption = 0.35       # markup where the courts are not independent at all
+corruption_fight = 0.6  # the markup is multiplied by this while the anti-corruption campaign runs
+contracts = 0.03        # loyalty of the business elite per 1% of GDP under construction (more with corruption)
+contracts_max = 0.06
+invest = 0.01           # approval per 1% of the region's yearly output invested there
+invest_max = 0.06
+neglect = 0.008         # approval lost per 1% by which a region gets less than the country's average
+invest_days = 1095      # how long people remember it
+invest_cap = 10.0       # most a province's memory holds, %
+
+[types.industry]
+name_tr = "Sanayi bölgesi"
+group = "economy"
+price_share = 5.0
+days = 540
+jobs = true
+growth = 0.8
+
+[types.power]
+name_tr = "Enerji santrali"
+group = "economy"
+price_share = 4.0
+days = 720
+jobs = true
+inflation = -1.2
+
+[types.mine]
+name_tr = "Maden ve petrol sahası"
+group = "economy"
+price = 2.5
+days = 900
+needs = "deposit"
+jobs = true
+revenue = 0.8
+
+[types.port]
+name_tr = "Liman"
+group = "economy"
+price_share = 4.0
+days = 540
+needs = "coast"
+jobs = true
+growth = 0.6
+sea = 0.2
+
+[types.airport]
+name_tr = "Havaalanı"
+group = "economy"
+price_share = 4.0
+days = 540
+jobs = true
+growth = 0.5
+airlift = true
+
+[types.transport]
+name_tr = "Ulaşım ağı"
+group = "economy"
+price_share = 4.0
+days = 450
+jobs = true
+growth = 0.4
+march = 0.12
+
+[types.arms]
+name_tr = "Silah fabrikası"
+group = "army"
+price = 2.0
+days = 720
+jobs = true
+kit = 1.0
+
+[types.base]
+name_tr = "Askerî üs"
+group = "army"
+price = 0.15
+days = 300
+upkeep = 0.05
+refill = 0.5
+
+[types.fort]
+name_tr = "Savunma hattı"
+group = "army"
+price = 0.15
+days = 300
+upkeep = 0.05
+siege = 0.5
+defence = 0.08
+
+[types.hospital]
+name_tr = "Hastane"
+group = "people"
+price_share = 2.5
+days = 360
+upkeep = 0.1
+jobs = true
+approval = 0.015
+
+[types.university]
+name_tr = "Üniversite"
+group = "people"
+price_share = 2.5
+days = 540
+upkeep = 0.1
+jobs = true
+growth = 0.1
+approval = 0.02
+who = { age = ["18-29", "30-44"] }
+
+[types.housing]
+name_tr = "Toplu konut"
+group = "people"
+price_share = 3.0
+days = 360
+jobs = true
+approval = 0.018
+who = { education = ["low", "middle"] }
+
+# ---- what stood in 2027 ----------------------------------------------------------------------
+# Most types start by rule: how many people live in the province and how rich the country is.
+# start_people: millions of people for level 1 and 2 (urban people for industry);
+# wealth: GDP per person (US$) above which the level is one higher (never above 2).
+
+[start]
+wealth = 15000
+poor = 3000    # below this one lower
+[start.people]
+industry = [0.5, 3.0]
+power = [0.7, 4.0]
+port = [0.4, 2.5]
+airport = [1.0, 5.0]
+transport = [0.5, 3.0]
+hospital = [1.0, 5.0]
+university = [0.6, 4.0]
+housing = [2.0, 8.0]
+
+# Arms factories: levels add up to what the country made before (one level = 1 billion US$ a year).
+[start.arms]
+"TUR:Ankara" = 3
+"TUR:Istanbul" = 1
+"TUR:Kinkkale" = 1
+"TUR:Eskisehir" = 1
+"TUR:Sakarya" = 1
+"TUR:Kayseri" = 1
+"ISR:Haifa" = 3
+"ISR:HaMerkaz" = 3
+"ISR:Tel Aviv" = 1
+"ISR:Jerusalem" = 1
+"IRN:Esfahan" = 1
+"IRN:Tehran" = 1
+"IRN:Markazi" = 1
+"EGY:Al Qahirah" = 1
+"SRB:Šumadijski" = 1
+"ROU:Arges" = 1
+"BGR:Stara Zagora" = 1
+"HRV:Karlovacka" = 1
+"GRC:Attiki" = 1
+"ARE:Abu Dhabi" = 1
+"SAU:Al Kharj" = 1
+"JOR:Zarqa" = 1
+"SNA:Amanat Al Asimah" = 1
+
+# Deposits: [level in 2027, most it can carry, size]. Size scales price and revenue.
+[deposits]
+"SAU:Ash Sharqiyah" = [2, 3, 8.0]
+"SAU:Al Ahsa" = [3, 4, 10.0]
+"SAU:Shaybah" = [2, 3, 5.0]
+"SAU:Turaif" = [1, 3, 1.0]
+"SAU:Mahd adh Dhahab" = [1, 2, 0.5]
+"ARE:Al Dhafra" = [3, 4, 6.0]
+"KWT:Al Jahrah" = [2, 3, 4.0]
+"KWT:Kuwait City" = [2, 3, 4.0]
+"QAT:Qatar" = [3, 4, 6.0]
+"BHR:Bahrain" = [1, 2, 1.0]
+"OMN:Al Wusta" = [2, 3, 1.5]
+"OMN:Al Dhahira" = [1, 3, 1.5]
+"OMN:Thumrait" = [1, 2, 1.0]
+"IRQ:Al-Basrah" = [2, 4, 6.0]
+"IRQ:Maysan" = [1, 3, 2.0]
+"IRQ:At-Ta'mim" = [1, 3, 3.0]
+"IRQ:Arbil" = [1, 2, 1.0]
+"IRQ:Al-Anbar" = [0, 2, 1.0]
+"IRN:Khuzestan" = [2, 4, 6.0]
+"IRN:Bushehr" = [2, 4, 5.0]
+"IRN:Kohgiluyeh and Buyer Ahmad" = [1, 3, 2.0]
+"IRN:Ilam" = [1, 3, 1.0]
+"IRN:Kerman" = [1, 3, 1.0]
+"IRN:Bafq" = [1, 2, 0.5]
+"IRN:East Azarbaijan" = [1, 2, 0.5]
+"SYR:Dayr Az Zawr" = [1, 3, 0.3]
+"SYR:Hasaka (Al Haksa)" = [1, 3, 0.3]
+"SYR:Homs (Hims)" = [0, 2, 0.2]
+"YEM:Ma'rib" = [1, 3, 0.1]
+"YEM:Shabwah" = [1, 2, 0.1]
+"YEM:Hadramawt" = [1, 3, 0.1]
+"EGY:Ras Gharib" = [1, 3, 1.0]
+"EGY:Matruh" = [1, 3, 1.0]
+"EGY:Marsa Alam" = [1, 2, 0.4]
+"EGY:Bur Sa`id" = [1, 3, 2.0]
+"ISR:Haifa" = [2, 3, 1.5]
+"ISR:HaDarom" = [1, 2, 0.8]
+"JOR:Karak" = [1, 2, 0.5]
+"JOR:Ma`an" = [1, 2, 0.4]
+"CYP:Limassol" = [0, 2, 0.4]
+"TUR:Batman" = [1, 2, 0.5]
+"TUR:Sirnak" = [1, 3, 1.0]
+"TUR:Zinguldak" = [1, 3, 2.0]
+"TUR:Manisa" = [1, 2, 0.6]
+"TUR:K. Maras" = [1, 2, 0.8]
+"TUR:Eskisehir" = [1, 3, 0.8]
+"TUR:Usak" = [1, 2, 0.4]
+"TUR:Artvin" = [1, 2, 0.4]
+"ROU:Prahova" = [1, 2, 0.6]
+"ROU:Gorj" = [1, 2, 0.6]
+"ROU:Constanta" = [1, 3, 1.5]
+"BGR:Stara Zagora" = [1, 2, 0.5]
+"BGR:Sofia" = [1, 2, 0.4]
+"SRB:Borski" = [1, 3, 0.8]
+"SRB:Macvanski" = [0, 2, 0.8]
+"SRB:Kolubarski" = [1, 2, 0.3]
+"GRC:Dytiki Makedonia" = [1, 2, 0.4]
+"GRC:Stereá Elláda" = [1, 2, 0.4]
+"BIH:Tuzla" = [1, 2, 0.2]
+"BIH:Zenica-Doboj" = [1, 2, 0.2]
+"KOS:Kosovska Mitrovica" = [1, 2, 0.1]
+"KOS:Pristina" = [1, 2, 0.15]
+"ALB:Fier" = [1, 2, 0.2]
+"ALB:Kukës" = [0, 2, 0.1]
+"HRV:Istarska" = [1, 2, 0.3]
+"MKD:Eastern" = [1, 2, 0.15]
+"MNE:North" = [1, 2, 0.05]
+
+# Every capital has a base and an airport; these come on top.
+[start.airport]
+"TUR:Antalya" = 2
+"TUR:Mugla" = 2
+"TUR:Izmir" = 2
+"ARE:Dubay" = 3
+"QAT:Qatar" = 3
+"GRC:Kriti" = 2
+"GRC:Notio Aigaio" = 2
+"HRV:Splitsko-Dalmatinska" = 1
+"EGY:Al Bahr al Ahmar" = 2
+"EGY:Janub Sina'" = 2
+"SAU:Jeddah" = 2
+"CYP:Larnaca" = 1
+
+[start.port]
+"TUR:Kocaeli" = 2
+"TUR:Mersin" = 2
+"TUR:Izmir" = 2
+"ARE:Dubay" = 3
+"ARE:Abu Dhabi" = 2
+"EGY:Bur Sa`id" = 3
+"EGY:Al Iskandariyah" = 3
+"EGY:As Suways" = 2
+"GRC:Attiki" = 3
+"ROU:Constanta" = 2
+"BGR:Varna" = 1
+"BGR:Burgas" = 1
+"HRV:Primorsko-Goranska" = 1
+"SVN:Obalno-kraška" = 1
+"ALB:Durrës" = 1
+"MNE:Coast" = 1
+"ISR:Haifa" = 2
+"JOR:Aqaba" = 1
+"IRN:Hormozgan" = 2
+"IRQ:Al-Basrah" = 1
+"OMN:Dhofar" = 1
+"SAU:Jeddah" = 2
+"SAU:Yanbu" = 1
+"SYR:Lattakia" = 1
+"SYR:Tartus" = 1
+"SNA:Al Hudaydah" = 1
+"YEM:`Adan" = 1
+"CYP:Limassol" = 1
+
+[start.base]
+"TUR:Diyarbakir" = 2
+"TUR:Adana" = 2
+"TUR:Malatya" = 1
+"TUR:Erzurum" = 1
+"TUR:Istanbul" = 1
+"TUR:Izmir" = 1
+"TUR:Edirne" = 1
+"TUR:Sirnak" = 1
+"ISR:HaDarom" = 2
+"ISR:HaZafon" = 2
+"IRN:Kermanshah" = 1
+"IRN:Hormozgan" = 1
+"IRN:Khuzestan" = 1
+"IRN:West Azarbaijan" = 1
+"EGY:Al Isma`iliyah" = 2
+"EGY:Matruh" = 1
+"GRC:Anatoliki Makedonia kai Thraki" = 2
+"GRC:Notio Aigaio" = 1
+"SAU:Tabuk" = 1
+"SAU:Hafar al Batin" = 1
+"SAU:Jizan" = 1
+"SRB:Nišavski" = 1
+"ROU:Constanta" = 1
+"SYR:Homs (Hims)" = 1
+"JOR:Zarqa" = 1
+"IRQ:Ninawa" = 1
+
+[start.fort]
+"TUR:Hatay" = 1
+"TUR:Kilis" = 1
+"TUR:Hakkari" = 1
+"ISR:HaZafon" = 1
+"ISR:HaDarom" = 1
+"SYR:Golan Heights" = 1
+"IRN:Khuzestan" = 1
+"IRN:Hormozgan" = 1
+"EGY:Shamal Sina'" = 1
+"GRC:Anatoliki Makedonia kai Thraki" = 1
+"GRC:Voreio Aigaio" = 1
+"CYP:Nicosia" = 1
+"KWT:Al Jahrah" = 1
+"SAU:Najran" = 1
+"SAU:Jizan" = 1
+"LBN:South Lebanon" = 1
+"SNA:Al Hudaydah" = 1
+"YEM:Ma'rib" = 1
