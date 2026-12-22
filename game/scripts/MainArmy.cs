@@ -139,7 +139,7 @@ public partial class Main
     {
         if (World.Army is not { } a || !a.Has(country)) return;
         double ratio = Armies.Power(a, country) / Math.Max(1e-9, a.StartPower(country));
-        sb.Append($"\n{T("army_power", "Ordu")}: {a.Of(country).Count} birlik, {People(a.Men(country))} asker, 2027 gücünün %{Percent(ratio)}'i\n");
+        sb.Append($"\n{T("army_power", "Ordu")}: {a.Of(country).Count} birlik, {People(a.Men(country))} asker, gücü 2027'ye göre %{Percent(ratio)}\n");
     }
 
     private bool ArmyClick(string meta)

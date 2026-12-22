@@ -1571,6 +1571,18 @@ Menünün beş görünümü de aynı genişlikte ve iki sütunlu.
 - Başka ülkelerin kamuoyu sağ panelde eski özet hâliyle duruyor.
 - **Kod:** `MainPeople.cs`, `Ui/SheetViewPeople.cs` (`GroupsBlock`).
 
+### 12.15 Sağ Panel (yeni düzen, 2026-12-22)
+
+Haritada tıklanan il ve ülkesi. Kendi ülkemizde üç sekme (İl, Yönetim, Dış) kalır; halk, ekonomi ve politikalar zaten soldaki ekranlarda tam hâliyle durur. Başka ülkede yedi sekme: Halk ve Kamuoyu tek "Halk" sekmesinde birleşti.
+
+- **İl:** nüfus, kentli payı ve alan tek satır; onay, güven ve protesto ülke ortalamasıyla yan yana; kimlikler tek şeritte paylarıyla; binalar ikon ve seviye kutularıyla.
+- **Yönetim:** liderin kişiliği ve görüşleri iki uç arasında bir işaret (temkinli – gözü kara, devletçi – piyasacı); yüzde yazılmaz.
+- **Halk:** seçilen kesimin onayı, nedenleri ve oyu üstte, bütün kesimlerin listesi altında (§12.14 ile aynı parçalar).
+- **Ekonomi:** §12.13'teki çizgiler ve hesaplar alt alta; başka ülkelerin de nedenleri görünür.
+- **Dış:** büyük güçler, en yakın ve en gergin üç ülke tek tablo düzeninde (bakışı, karşılığı, halkı); tıklanan satırın nedenleri altında açılır.
+- **Politikalar:** düz liste; 2027'den beri değişen politika "eski → yeni" diye yazılır.
+- **Kod:** `Ui/SheetViewPlace.cs` (`SharesBlock`, `SitesBlock`, `ScalesBlock`); tablo satırı bayrak ve renk alabilir (`KindRow.Mark`, `Moods`).
+
 ## 13. Yol Haritası
 
 | Aşama | İçerik | Çıktı |
@@ -1653,7 +1665,7 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - [ ] Bayraklar: eldeki çizimler sade, 8 ülkeninki eksik; serbest lisanslı doğru bir bayrak setiyle değiştirilmeli (§12.7)
 - [ ] Oyunla gelen yazı tiplerinin OFL lisans metinleri `game/assets/fonts/` içine konmalı (§12.7)
 - [ ] Türkçe il adları taslak (§12.9): Arapça, Farsça ve Balkan adları gözden geçirilmeli; çekirdeğin yazdığı metinlerde ("Cephede ilerleme: …") hâlâ kaynak adı var
-- [ ] Yapaylığın kalan adımları (§12.9): ekranları tek tek tasarlamak (Diplomasi §12.10, Ordu §12.11, Devlet §12.12, Ekonomi §12.13 ve Toplum §12.14 bitti; sağ panel duruyor), gerçek malzeme
+- [ ] Yapaylığın kalan adımları (§12.9): ekranları tek tek tasarlamak (Diplomasi §12.10, Ordu §12.11, Devlet §12.12, Ekonomi §12.13, Toplum §12.14 ve sağ panel §12.15 bitti; Krizler, Savaşlar, Barış masası ve Arabuluculuk eski dar düzende), gerçek malzeme
 - [ ] Oyunun kalıcı adı
 - [ ] Liderin kişiliği ve hafızası (§6.12): ilk yıllardan sonra AI liderler pek karar değiştirmiyor; dersler ve kinler daha çok olayla anlam kazanacak (dış ilişkiler, yeni eylemler). Kişilik aralıkları ve yanılgı payı (±%60) taslak.
 - [ ] Karar süreci (§6.13): koalisyon hükümetleri yok; iktidar tek blok. İsrail, Balkanlar ve Irak için yetersiz.
@@ -1850,3 +1862,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-22:** Ekonomi ekranı kuruldu (§12.13): zaman içinde çizgiler, nedenleriyle bütçe, büyüme ve fiyat hesapları, bina tablosu.
 - **2026-12-22:** Haritadaki kırmızı protesto noktaları değiştirilecek (§14); yerine ne geleceği açık.
 - **2026-12-22:** Toplum ekranı kuruldu (§12.14): bütün kesimler yan yana, seçilen kesimin nedenleri, oyu ve istekleri.
+- **2026-12-22:** Sağ panel yeniden düzenlendi (§12.15): kendi ülkemizde yalnızca soldaki ekranlarda olmayan sekmeler, kişilik ve görüşler iki uç arasında, il ülke ortalamasıyla karşılaştırılır.

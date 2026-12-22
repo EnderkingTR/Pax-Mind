@@ -63,36 +63,43 @@ public partial class Main
         if (Math.Abs(growth) >= 0.05 || Math.Abs(cost) >= 0.05)
             sb.Append($"[color=#{faint}]2027'ye göre büyümeye {Points(growth / 100)}, bütçeye %{Dec(cost)} yük[/color]\n");
 
-        // the great powers: how the government sees each, how each sees it, and what the people think
+        // the great powers and the warmest and coldest relations, both ways; the picked one with its reasons
+        if (_tieOf != country) (_tieOf, _tie) = (country, -1);
+        bool society = World.Society.Has(country);
+        string[] heads = ["bakışı", "karşılığı", society ? "halkı" : ""];
+        void Table(IEnumerable<int> with)
+        {
+            sb.Add(new KindsBlock(heads, [.. with.Select(o =>
+            {
+                double mine = Dip.Opinion(country, o), theirs = Dip.Opinion(o, country), people = society ? Dip.PublicView(country, o) : 0;
+                return new KindRow("", CountryName(o), [Signed(mine), Signed(theirs), society ? Signed(people) : ""], $"fr:{Tag(o)}", o == _tie, MarkFor(o),
+                    [Level(mine, -0.25, 0.25), Level(theirs, -0.25, 0.25), Level(people, -0.25, 0.25)]);
+            })]));
+            if (!with.Contains(_tie)) return;
+            var why = Dip.Reasons(country, _tie, RelationStat.Opinion).Where(r => Math.Abs(r.Effect) >= 0.03).Take(4).ToList();
+            sb.Append($"{T("foreign_opinion", OpinionWord(Dip.Opinion(country, _tie)))} · {T("diplomatic_trust", "güven")} %{Percent(Dip.Trust(country, _tie))}"
+                + (why.Count == 0 ? $" · [color=#{faint}]2027'den beri belirgin bir değişiklik yok[/color]" : ""));
+            if (why.Count > 0) sb.Effects(why.Select(r => new Effect(r.LabelTr, Signed(r.Effect), Math.Sign(r.Effect))));
+        }
         sb.Head("Büyük güçler", Tip("great_powers"));
-        foreach (int p in def.Actors.Where(def.IsPower))
-            if (p != country) RelationLine(sb, country, p);
-        // the rest: the warmest and the coldest relations
+        Table(def.Actors.Where(p => def.IsPower(p) && p != country).ToList());
+        heads = ["", "", ""]; // named once
         var others = def.Actors.Where(a => a != country && !def.IsPower(a)).OrderByDescending(a => Dip.Opinion(country, a)).ThenBy(a => a).ToList();
         if (others.Count > 0)
         {
             sb.Head("En yakın", Tip("relations"));
-            foreach (int a in others.Take(3)) RelationLine(sb, country, a);
+            Table(others.Take(3).ToList());
             sb.Head("En gergin", Tip("relations"));
-            foreach (int a in others.TakeLast(3).Reverse()) RelationLine(sb, country, a);
+            Table(others.Skip(3).TakeLast(3).Reverse().ToList());
         }
+        if (_tie < 0) sb.Append($"[color=#{faint}]Nedenleri için bir ülkeye tıkla.[/color]\n");
         DescribeCountryCrises(sb, country);
         DescribeCountryWars(sb, country);
         DescribeCountryArmy(sb, country);
     }
 
-    /// <summary>One relation: the country's opinion and trust, the other side's opinion, the public's view, and the latest causes.</summary>
-    private void RelationLine(Sheet sb, int country, int other)
-    {
-        double mine = Dip.Opinion(country, other), theirs = Dip.Opinion(other, country);
-        string body = $"{T("diplomatic_trust", "güven")}\u00A0%{Percent(Dip.Trust(country, other))} · onların bakışı {Signed(theirs)}";
-        if (World.Society.Has(country)) body += $" · {T("public_view", "halk")} {Signed(Dip.PublicView(country, other))}";
-        sb.Add(new Card(CountryName(other))
-        {
-            Small = true, Tip = Tip("foreign_opinion"), Right = $"{OpinionWord(mine)} {Signed(mine)}", Body = body,
-            Effects = [.. Dip.Reasons(country, other, RelationStat.Opinion).Where(r => Math.Abs(r.Effect) >= 0.03).Take(2).Select(r => new Effect(r.LabelTr, Signed(r.Effect), Math.Sign(r.Effect)))],
-        });
-    }
+    /// <summary>The relation looked at in the "Dış" tab, and whose it is.</summary>
+    private int _tie = -1, _tieOf = -1;
 
     private Mark MarkFor(int c) => new(Tag(c), Look.Now.CountryInk(Def.Countries[c].Color, Def.Countries[c].Playable).ToHtml(false));
 
@@ -155,6 +162,12 @@ public partial class Main
     /// <summary>Clicks in the diplomacy view: picking the other side, and the player's steps.</summary>
     private bool ForeignClick(string meta)
     {
+        if (meta.StartsWith("fr:"))
+        {
+            int with = ByTag(meta["fr:".Length..]);
+            _tie = _tie == with ? -1 : with; // the right panel is drawn again after every click in it
+            return true;
+        }
         if (meta.StartsWith("dip:"))
         {
             _dipTarget = ByTag(meta["dip:".Length..]);

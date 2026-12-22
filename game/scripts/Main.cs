@@ -72,10 +72,10 @@ public partial class Main : Node2D
     private int _selected;
     private int _hovered;
 
-    private enum InfoTab { Province, Dealings, Government, People, Opinion, Economy, Foreign, Policies }
+    private enum InfoTab { Province, Dealings, Government, People, Economy, Foreign, Policies }
 
     private static readonly (InfoTab Tab, string Title)[] TabTitles =
-        [(InfoTab.Province, "İl"), (InfoTab.Dealings, "Diplomasi"), (InfoTab.Government, "Yönetim"), (InfoTab.People, "Halk"), (InfoTab.Opinion, "Kamuoyu"), (InfoTab.Economy, "Ekonomi"), (InfoTab.Foreign, "Dış"), (InfoTab.Policies, "Politikalar")];
+        [(InfoTab.Province, "İl"), (InfoTab.Dealings, "Diplomasi"), (InfoTab.Government, "Yönetim"), (InfoTab.People, "Halk"), (InfoTab.Economy, "Ekonomi"), (InfoTab.Foreign, "Dış"), (InfoTab.Policies, "Politikalar")];
 
     private MapDefinition Def => _data.Definition;
     private WorldState World => _sim.World;
@@ -243,8 +243,7 @@ public partial class Main : Node2D
                 _tab = arg["--tab=".Length..] switch
                 {
                     "yonetim" => InfoTab.Government,
-                    "halk" => InfoTab.People,
-                    "kamuoyu" => InfoTab.Opinion,
+                    "halk" or "kamuoyu" => InfoTab.People,
                     "ekonomi" => InfoTab.Economy,
                     "dis" => InfoTab.Foreign,
                     "diplomasi" => InfoTab.Dealings,
@@ -741,11 +740,12 @@ public partial class Main : Node2D
             _playButton.Visible = _player < 0 && owner >= 0 && Def.Countries[owner].Playable;
             _tabButtons[InfoTab.Dealings].Visible = CanDealWith(owner);
             _tabButtons[InfoTab.Government].Visible = politics;
-            _tabButtons[InfoTab.People].Visible = people;
-            _tabButtons[InfoTab.Opinion].Visible = people;
-            _tabButtons[InfoTab.Economy].Visible = World.Economy.Has(owner);
+            // the player's own people, economy and policies are in the main panel, in full (§12.15)
+            bool theirs = owner != _player;
+            _tabButtons[InfoTab.People].Visible = theirs && people && politics;
+            _tabButtons[InfoTab.Economy].Visible = theirs && politics && World.Economy.Has(owner);
             _tabButtons[InfoTab.Foreign].Visible = World.Diplomacy.IsActor(owner);
-            _tabButtons[InfoTab.Policies].Visible = politics && _politics.Policies.Count > 0;
+            _tabButtons[InfoTab.Policies].Visible = theirs && politics && _politics.Policies.Count > 0;
             if (!_tabButtons[_tab].Visible) _tab = InfoTab.Province;
             StyleTabs();
             _infoTitle.Text = Look.Now.Title(ProvinceName(_selected));
@@ -757,9 +757,8 @@ public partial class Main : Node2D
             {
                 case InfoTab.Dealings: DescribeDealings(sb, _player, owner); break;
                 case InfoTab.Government: DescribeGovernment(sb, owner); break;
-                case InfoTab.People: DescribePeople(sb, owner); break;
-                case InfoTab.Opinion: DescribeOpinion(sb, owner); break;
-                case InfoTab.Economy: DescribeEconomy(sb, owner); break;
+                case InfoTab.People: DescribeTheirPeople(sb, owner); break;
+                case InfoTab.Economy: DescribeTheirEconomy(sb, owner); break;
                 case InfoTab.Foreign: DescribeForeign(sb, owner); break;
                 case InfoTab.Policies: DescribeAllPolicies(sb, owner); break;
                 default: DescribeProvince(sb, _selected); break;
@@ -1002,12 +1001,12 @@ public partial class Main : Node2D
     /// The policies of one area: each with its levels; the player picks one to propose (§6.13).
     /// Read only (no level links) where the panel takes no clicks, as in the right panel.
     /// </summary>
-    private void DescribeArea(Sheet sb, int country, string area, bool readOnly = false)
+    private void DescribeArea(Sheet sb, int country, string area)
     {
         var pol = World.Politics;
         var def = _politics.For(country)!;
         // the views of the state are wide: their policies stand in two columns
-        bool wide = !readOnly && TwoColumns(area);
+        bool wide = TwoColumns(area);
         Sheet left = wide ? new() : sb, right = new();
         int at = 0, count = _politics.Policies.Count(p => p.Area == area);
         foreach (var p in _politics.Policies.Where(p => p.Area == area))
@@ -1016,7 +1015,7 @@ public partial class Main : Node2D
             var bill = pol.PendingBill(country, p.Index);
             int wait = pol.PolicyChangedDay(country, p.Index) + PoliticsTable.PolicyCooldownDays - World.Day;
             bool queued = country == _player && _pendingPolicies.Contains(p.Key);
-            bool free = !readOnly && country == _player && bill is null && wait <= 0 && !queued;
+            bool free = country == _player && bill is null && wait <= 0 && !queued;
             string route = Legislatures.RouteOf(def, p) switch { Route.Law => "kanunla", Route.Consultation => "danışmayla", _ => "kararnameyle" };
             string state = queued ? "sırada"
                 : bill is not null ? BillState(country, bill)
@@ -1028,8 +1027,7 @@ public partial class Main : Node2D
                 if (p.Levels[i].Cost > 0) name += $" %{Dec(p.Levels[i].Cost)}";
                 return i == level ? new Btn(name, null, On: true) : new Btn(name, free ? $"level:{p.Key}:{i}" : null, free ? null : "", Hint: free ? VoteHint(country, p, level, i) : "");
             });
-            if (readOnly) sb.Add(new Card(p.NameTr) { Tip = $"policy:{p.Key}", Right = LevelName(p, level), Body = state == "" ? "" : $"[color=#{Look.Now.Trim.Lightened(0.2f).ToHtml(false)}]{state}[/color]" });
-            else (wide && at++ >= (count + 1) / 2 ? right : left).Add(new PolicyBlock(p.NameTr, $"policy:{p.Key}", route, state, [.. levels]));
+            (wide && at++ >= (count + 1) / 2 ? right : left).Add(new PolicyBlock(p.NameTr, $"policy:{p.Key}", route, state, [.. levels]));
         }
         if (wide && area == "media") DescribeInformationSpace(right, country); // what these policies decide
         if (wide) sb.Add(new SplitBlock(left, right, HalfText, HalfText));
@@ -1213,23 +1211,26 @@ public partial class Main : Node2D
         else if (_player >= 0 && owner == _player && World.Buildings is not null)
             sb.Buttons(new Btn("Bu ilde inşa et", "area:insaat", Main: true, Hint: "Ana panelde İnşaat görünümünü bu il için açar"));
 
+        string size = $"{Thousands(p.AreaKm2)} km²";
+        sb.Append(pop > 0 ? $"{T("population", $"{People(pop)} kişi")} · kentli %{Percent(people.ProvinceUrban(id) / pop)} · {size}\n" : size + "\n");
+
+        // each against the country as a whole: is this province calmer or angrier than the rest?
         var stats = new List<Figure>();
-        if (pop > 0) stats.Add(new("people", "Nüfus", People(pop), Tip("population"), $"kentli %{Percent(people.ProvinceUrban(id) / pop)}"));
-        stats.Add(new("area", "Alan", $"{Thousands(p.AreaKm2)} km²"));
+        string Country(double v) => $"ülkede %{Percent(v)}";
         if (politics)
         {
             double approval = people.ProvinceApproval(id);
-            stats.Add(new("approval", "Lidere onay", $"%{Percent(approval)}", Tip("approval"), Mood: Level(approval, 0.35, 0.5)));
+            stats.Add(new("approval", "Lidere onay", $"%{Percent(approval)}", Tip("approval"), Country(people.MeanApproval(owner)), Level(approval, 0.35, 0.5)));
         }
-        if (pop > 0) stats.Add(new("trust", "Hükümete güven", $"%{Percent(people.ProvinceMean(id, Opinion.Trust))}", Tip("province_trust")));
+        if (pop > 0) stats.Add(new("trust", "Hükümete güven", $"%{Percent(people.ProvinceMean(id, Opinion.Trust))}", Tip("province_trust"), Country(people.Mean(owner, Opinion.Trust))));
         if (politics)
         {
             double protest = people.ProvinceProtest(id);
-            stats.Add(new("protest", "Protesto", protest < 0.005 ? "sakin" : $"%{Dec(protest * 100)}", Tip("protest"), Mood: protest < 0.02 ? 0 : -1));
+            stats.Add(new("protest", "Protesto", protest < 0.005 ? "sakin" : $"%{Dec(protest * 100)}", Tip("protest"), $"ülkede %{Dec(people.MeanProtest(owner) * 100)}", protest < 0.02 ? 0 : -1));
         }
         if (CanDealWith(owner))
-            stats.Add(new("relations", "Bize bakışları", $"{OpinionWord(Dip.Opinion(owner, _player))} {Signed(Dip.Opinion(owner, _player))}", Tip("foreign_opinion"), Mood: Level(Dip.Opinion(owner, _player), -0.25, 0.25)));
-        sb.Stats(2, stats);
+            stats.Add(new("relations", "Bize bakışları", OpinionWord(Dip.Opinion(owner, _player)), Tip("foreign_opinion"), Signed(Dip.Opinion(owner, _player)), Level(Dip.Opinion(owner, _player), -0.25, 0.25)));
+        sb.Stats(stats.Count == 3 ? 3 : 2, stats);
 
         int occupier = state.Occupier(id);
         if (occupier != MapDefinition.None)
@@ -1257,7 +1258,7 @@ public partial class Main : Node2D
             if (shares.Count > 0)
             {
                 sb.Head("Kimlik", Tip("identity"));
-                sb.Bars(shares.Select(x => new Bar(x.NameTr, x.Share, $"%{Percent(x.Share)}")));
+                sb.Add(new SharesBlock([.. shares.OrderByDescending(x => x.Share).Select(x => new Part(x.NameTr, x.Share, $"%{Percent(x.Share)}"))]));
             }
         }
         DescribeBuildingsIn(sb, id);
@@ -1308,12 +1309,17 @@ public partial class Main : Node2D
         {
             Icon = "leader", Tip = Tip("leader"), Right = $"{age} yaşında",
             Body = $"{Esc(def.TitleTr)}{(junta ? " (askerî yönetim)" : "")} · {(country == _player ? "yönetimde sen varsın" : "yapay zekâ yönetiyor")}\n"
-                + $"{Leanings(leader.Ideology[0], leader.Ideology[1], leader.Ideology[2])}\n{CredibilityLine(country)}",
+                + CredibilityLine(country),
         });
         sb.Head("Kişilik", Tip("personality"), words);
-        sb.Stats(4, Enumerable.Range(0, LeaderTraits.Count).Select(i => Badge(Cap(TraitWords[i].Name), leader.Traits[i], "personality",
-                leader.Traits[i] >= 0.6 ? TraitWords[i].High : leader.Traits[i] <= 0.4 ? TraitWords[i].Low : "ölçülü"))
-            .Append(Badge("İnanç", leader.Conviction, "conviction")));
+        sb.Add(new ScalesBlock([.. Enumerable.Range(0, LeaderTraits.Count).Select(i => new Scale(TraitWords[i].Low, TraitWords[i].High, leader.Traits[i], Tip("personality")))
+            , new Scale("esnek", "inançlı", leader.Conviction, Tip("conviction"))]));
+        sb.Head("Görüşleri", Tip("leader"));
+        sb.Add(new ScalesBlock([
+            new Scale("devletçi", "piyasacı", (leader.Ideology[0] + 1) / 2, Tip("economy")),
+            new Scale("geleneksel", "seküler", (leader.Ideology[1] + 1) / 2, Tip("values")),
+            new Scale("otoriter", "özgürlükçü", (leader.Ideology[2] + 1) / 2, Tip("authority")),
+        ]));
 
         sb.Head("Rejim", Tip("regime"), RegimeNames[pol.Label(country)]);
         sb.Stats(4, Badge("Adil seçim", r.Elections, "regime_settings"), Badge("Basın", r.Press, "regime_settings"),
@@ -1408,95 +1414,10 @@ public partial class Main : Node2D
     /// <summary>A yearly chance in words.</summary>
     private static string RiskWord(double yearly) => yearly < 0.05 ? "düşük" : yearly < 0.20 ? "orta" : "yüksek";
 
-    /// <summary>The country's adults along each axis (the "views" of TASARIM.md §6.1) and their lasting traits (§6.2).</summary>
-    private void DescribePeople(Sheet sb, int country)
-    {
-        var people = World.Society;
-        var def = _society.For(country)!;
-        void View(SocietyAxis axis, string title, string tip, string[] labels)
-        {
-            var sums = new double[people.AxisSize(country, axis)];
-            people.Aggregate(country, axis, sums);
-            double total = sums.Sum();
-            sb.Head(title, Tip(tip));
-            sb.Bars(labels.Select((l, i) => new Bar(l, sums[i] / total, $"%{Percent(sums[i] / total)}")));
-        }
-        View(SocietyAxis.Age, "Yetişkinler, yaş", "adults", ["18–29", "30–44", "45–64", "65+"]);
-        View(SocietyAxis.Education, "Eğitim", "education", ["düşük", "orta", "yüksek"]);
-        View(SocietyAxis.Settlement, "Yerleşim", "settlement", ["kentli", "kırsal"]);
-        if (def.Identities.Count > 0) View(SocietyAxis.Identity, "Kimlik", "identity", def.Identities.Select(g => g.NameTr).ToArray());
-        sb.Head("Görüşler");
-        RegionDefaultNote(sb, def);
-        sb.Append("Eğilim: ").Append(Leanings(people.Mean(country, Opinion.Economy),
-            people.Mean(country, Opinion.Values), people.Mean(country, Opinion.Authority))).Append('\n');
-        var weights = new double[people.IssueCount(country)];
-        people.Demands(country, weights);
-        sb.Head("Öncelikler", Tip("priorities"));
-        sb.Bars(Enumerable.Range(0, weights.Length).OrderByDescending(i => weights[i]).Take(5)
-            .Select(i => new Bar(def.Opinion.Issues[i].NameTr, weights[i], $"%{Percent(weights[i])}")));
-        var media = new double[CountryOpinion.ChannelCount];
-        people.MediaMix(country, media);
-        sb.Head("Haber kaynağı", Tip("media"));
-        string[] channels = ["TV", "sosyal medya", "basın", "çevre"];
-        sb.Bars(channels.Select((c, i) => new Bar(c, media[i], $"%{Percent(media[i])}")));
-        DescribeInformationSpace(sb, country);
-    }
-
     private void RegionDefaultNote(Sheet sb, CountrySociety def)
     {
         if (def.Opinion.RegionDefault is not null)
             sb.Append($"[color=#{InkFaint.ToHtml(false)}]Görüşler: [/color]").Append(T("region_default", "bölge varsayılanı")).Append('\n');
-    }
-
-    /// <summary>Approval and why, trust, activism and vote intention (§6.7).</summary>
-    private void DescribeOpinion(Sheet sb, int country)
-    {
-        var people = World.Society;
-        var def = _society.For(country)!;
-        bool groups = def.Identities.Count > 0 && def.Opinion.RegionDefault is null; // regional defaults treat every group alike
-        bool politics = World.Politics.Has(country);
-        var stats = new List<Figure>();
-        if (politics)
-        {
-            double now = people.MeanApproval(country), target = PublicOpinion.Target(World, country, Stat.Approval, CellSelector.All);
-            stats.Add(new("approval", "Lidere onay", $"%{Percent(now)}", Tip("approval"), Math.Abs(target - now) >= 0.005 ? $"%{Percent(target)} yönünde" : "sabit", Level(target - now, -0.005, 0.005)));
-        }
-        stats.Add(new("trust", "Güven", $"%{Percent(people.Mean(country, Opinion.Trust))}", Tip("trust")));
-        stats.Add(new("protest", "Aktivizm", $"%{Percent(people.Mean(country, Opinion.Activism))}", Tip("activism")));
-        sb.Stats(3, stats);
-        RegionDefaultNote(sb, def);
-        if (politics)
-        {
-            var reasons = PublicOpinion.Reasons(World, country, Stat.Approval, CellSelector.All).Where(r => Math.Abs(r.Effect) >= 0.005).Take(6).ToList();
-            if (reasons.Count > 0)
-            {
-                sb.Head("Onayın nedenleri", Tip("reasons"), "puan");
-                sb.Effects(reasons.Select(r => new Effect(r.LabelTr, Points(r.Effect), Math.Sign(r.Effect))));
-            }
-            if (groups)
-            {
-                sb.Head("Kesimlere göre onay", Tip("identity"));
-                sb.Bars(Groups(by => people.MeanApprovalBy(country, SocietyAxis.Identity, by), def));
-            }
-        }
-        if (groups)
-        {
-            sb.Head("Kesimlere göre güven", Tip("trust"));
-            sb.Bars(Groups(by => people.MeanBy(country, SocietyAxis.Identity, Opinion.Trust, by), def));
-        }
-        var blocs = politics ? _politics.For(country)!.Blocs : [];
-        if (blocs.Count == 0) return;
-        sb.Head("Oy niyeti", Tip("vote_intention"));
-        int government = World.Politics.GovernmentBloc(country);
-        sb.Bars(blocs.Select((b, i) => new Bar(b.NameTr + (i == government ? " (iktidar)" : ""), people.MeanSupport(country, i), $"%{Percent(people.MeanSupport(country, i))}", Strong: i == government)));
-    }
-
-    /// <summary>One bar per identity group with the value <paramref name="fill"/> puts in its slot.</summary>
-    private static IEnumerable<Bar> Groups(Action<double[]> fill, CountrySociety def)
-    {
-        var by = new double[Cells.MaxIdentities];
-        fill(by);
-        return def.Identities.Select((g, i) => new Bar(g.NameTr, by[i], $"%{Percent(by[i])}")).ToList();
     }
 
     /// <summary>Three ideology axes in words, each explaining its own axis.</summary>
@@ -1526,32 +1447,6 @@ public partial class Main : Node2D
 
     /// <summary>One decimal, Turkish style: "3,7".</summary>
     private static string Dec(double v) => v.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',');
-
-    /// <summary>The economy (§6.9): where it stands, where it started, and the budget.</summary>
-    private void DescribeEconomy(Sheet sb, int country)
-    {
-        var eco = World.Economy;
-        var e = eco.Of(country);
-        var s = eco.Start(country);
-        string Was(double start, double now) => Math.Abs(now - start) < 0.05 ? "" : $"başta %{Dec(start)}";
-        string gdp = e.Gdp >= 1000 ? $"{Dec(e.Gdp / 1000)} trilyon $" : $"{Math.Round(e.Gdp).ToString(CultureInfo.InvariantCulture)} milyar $";
-        double perPerson = World.Society.Has(country) ? eco.GdpPerPerson(country, World.Society.Population(country)) : 0;
-        // green or red against 2027: the people judge the economy the same way (§6.9)
-        sb.Stats(2,
-            new("money", "GSYH", gdp, Tip("gdp"), perPerson > 0 ? $"kişi başı {Thousands(perPerson)} $" : ""),
-            new("growth", "Büyüme", $"%{Dec(e.Growth)}", Tip("growth"), Was(s.Growth, e.Growth), Level(e.Growth - s.Growth, -0.3, 0.3)),
-            new("inflation", "Enflasyon", $"%{Dec(e.Inflation)}", Tip("inflation"), Was(s.Inflation, e.Inflation), Level(s.Inflation - e.Inflation, -0.5, 0.5)),
-            new("work", "İşsizlik", $"%{Dec(e.Unemployment)}", Tip("unemployment"), $"gençlerde %{Dec(eco.YouthUnemployment(country))}", Level(s.Unemployment - e.Unemployment, -0.3, 0.3)));
-        double pressure = LeaderBrain.BudgetPressure(World, country);
-        sb.Head("Bütçe", Tip("budget"), "GSYH'ye oranla");
-        sb.Stats(3,
-            new("tax", "Gelir", $"%{Dec(s.Revenue)}"),
-            new("money", "Harcama", $"%{Dec(e.Deficit + s.Revenue - e.PolicyCost)}"),
-            new("law", "Politikalar", $"%{Dec(e.PolicyCost)}"),
-            new("budget", e.Deficit >= 0 ? "Açık" : "Fazla", $"%{Dec(Math.Abs(e.Deficit))}", Tip("deficit"), Mood: Level(-e.Deficit, -4, 0)),
-            new("debt", "Borç", $"%{Dec(e.Debt)}", Tip("debt"), Was(s.Debt, e.Debt)),
-            new("crisis", "Bütçe baskısı", pressure < 1.3 ? "düşük" : pressure < 2 ? "orta" : "yüksek", Tip("budget_pressure"), Mood: pressure < 1.3 ? 0 : -1));
-    }
 
     private static string Thousands(double v)
         => Math.Round(v).ToString("#,0", CultureInfo.InvariantCulture).Replace(',', '.');

@@ -231,7 +231,7 @@ public partial class Main
     private static readonly Dictionary<InfoTab, string> TabIcons = new()
     {
         [InfoTab.Province] = "area", [InfoTab.Dealings] = "diplomasi", [InfoTab.Government] = "regime", [InfoTab.People] = "people",
-        [InfoTab.Opinion] = "approval", [InfoTab.Economy] = "ekonomi", [InfoTab.Foreign] = "relations", [InfoTab.Policies] = "law",
+        [InfoTab.Economy] = "ekonomi", [InfoTab.Foreign] = "relations", [InfoTab.Policies] = "law",
     };
 
     private PanelContainer _infoStrip = null!;
@@ -397,12 +397,17 @@ public partial class Main
     /// <summary>Every policy of a country by area: what an AI government has chosen, for reading.</summary>
     private void DescribeAllPolicies(Sheet sb, int country)
     {
-        string faint = InkFaint.ToHtml(false);
-        if (country == _player) sb.Append($"[color=#{faint}]Kendi politikalarını soldaki menüden değiştirirsin.[/color]\n\n");
         foreach (var area in _politics.Areas)
         {
             sb.Head(area.NameTr);
-            DescribeArea(sb, country, area.Key, readOnly: true);
+            var here = _politics.Policies.Where(p => p.Area == area.Key).ToList();
+            sb.Add(new LedgerBlock([.. here.Select(p =>
+            {
+                int level = World.Politics.PolicyLevel(country, p.Index), start = p.StartLevel(country);
+                return new Entry(p.NameTr, level == start ? LevelName(p, level) : $"{LevelName(p, start)} → {LevelName(p, level)}", 0, $"policy:{p.Key}");
+            })], null));
+            foreach (var p in here)
+                if (World.Politics.PendingBill(country, p.Index) is { } bill) sb.Append($"[color=#{InkFaint.ToHtml(false)}]{Esc(p.NameTr)} {BillState(country, bill)}[/color]\n");
         }
     }
 }

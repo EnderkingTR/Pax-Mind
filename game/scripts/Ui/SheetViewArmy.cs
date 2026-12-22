@@ -79,7 +79,7 @@ public partial class SheetView
     private (Control, Action<Block>) Kinds(KindsBlock shape)
     {
         var look = Look.Now;
-        float cell = _width * 0.19f;
+        float cell = _width * (shape.Heads.Count > 2 && shape.Items.Any(i => i.Mark is not null) ? 0.14f : 0.19f);
         var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         column.AddThemeConstantOverride("separation", 0);
         var heads = new HBoxContainer();
@@ -100,8 +100,10 @@ public partial class SheetView
             KindRow? now = null;
             var (b, inside) = LineOf(column, 31);
             b.Pressed += () => Click(now!.Meta);
-            var icon = Icons.Rect(shape.Items[i].Icon, 24, Chrome.IconInk);
-            inside.AddChild(icon);
+            TextureRect? icon = null;
+            CountryMark? mark = null;
+            if (shape.Items[i].Mark is null) inside.AddChild(icon = Icons.Rect(shape.Items[i].Icon, 24, Chrome.IconInk));
+            else inside.AddChild(mark = MarkOf(24, 16));
             var name = Chrome.Label("", 15, look.Ink, font: look.Ui);
             name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             inside.AddChild(name);
@@ -118,11 +120,13 @@ public partial class SheetView
                 now = x;
                 name.Text = x.Name;
                 name.AddThemeColorOverride("font_color", RowInk(x.On));
-                icon.Modulate = x.On && look.OnPaper ? RowInk(true) : Chrome.IconInk;
+                if (x.Mark is { } m) mark?.Set(m.Tag, new Color(m.Colour));
+                if (icon is not null) icon.Modulate = x.On && look.OnPaper ? RowInk(true) : Chrome.IconInk;
                 for (int c = 0; c < cells.Length; c++)
                 {
                     cells[c].Text = x.Cells[c];
-                    cells[c].AddThemeColorOverride("font_color", RowInk(x.On));
+                    int mood = x.Moods?[c] ?? 0;
+                    cells[c].AddThemeColorOverride("font_color", mood == 0 || x.On && look.OnPaper ? RowInk(x.On) : Chrome.Mood(mood));
                 }
                 Chrome.ListRow(b, x.On);
             };

@@ -54,8 +54,8 @@ public sealed record UnitRow(string Icon, string Name, string Place, int Mood, d
 
 public sealed record UnitsBlock(IReadOnlyList<UnitRow> Items) : Block;
 
-/// <summary>A line of a table of kinds: symbol, name and a number under each heading.</summary>
-public sealed record KindRow(string Icon, string Name, IReadOnlyList<string> Cells, string Meta, bool On);
+/// <summary>A line of a table of kinds: symbol (or a country's <paramref name="Mark"/>), name and a number under each heading.</summary>
+public sealed record KindRow(string Icon, string Name, IReadOnlyList<string> Cells, string Meta, bool On, Mark? Mark = null, IReadOnlyList<int>? Moods = null);
 
 public sealed record KindsBlock(IReadOnlyList<string> Heads, IReadOnlyList<KindRow> Items) : Block;
 
@@ -67,14 +67,29 @@ public sealed record TrendsBlock(IReadOnlyList<Trend> Items) : Block;
 /// <summary>A line of an account.</summary>
 public sealed record Entry(string Label, string Value, int Mood = 0, string? Tip = null);
 
-/// <summary>An account and what it comes to.</summary>
-public sealed record LedgerBlock(IReadOnlyList<Entry> Items, Entry Total) : Block;
+/// <summary>An account and what it comes to; with no total, a plain list.</summary>
+public sealed record LedgerBlock(IReadOnlyList<Entry> Items, Entry? Total) : Block;
 
 /// <summary>A group of people in a list of them; <paramref name="Value"/> is drawn as a bar.</summary>
 public sealed record GroupRow(string Name, string Share, double Value, string ValueText, string Last, int Mood, string Meta, bool On);
 
 /// <summary>Groups one under another. Three headings, or empty ones; <paramref name="Mean"/> is marked on every bar.</summary>
 public sealed record GroupsBlock(IReadOnlyList<string> Heads, IReadOnlyList<GroupRow> Items, double Mean) : Block;
+
+/// <summary>Parts of a whole, largest first.</summary>
+public sealed record Part(string Name, double Share, string Text);
+
+public sealed record SharesBlock(IReadOnlyList<Part> Items) : Block;
+
+/// <summary>A building in a place and its level.</summary>
+public sealed record Site(string Icon, string Name, int Level, int Most, string? Tip);
+
+public sealed record SitesBlock(IReadOnlyList<Site> Items) : Block;
+
+/// <summary>A place between two opposites, 0 at the low end and 1 at the high one.</summary>
+public sealed record Scale(string Low, string High, double At, string? Tip);
+
+public sealed record ScalesBlock(IReadOnlyList<Scale> Items) : Block;
 
 /// <summary>A camp in the chamber.</summary>
 public sealed record Camp(string Name, int Seats, bool Government, string Note);
@@ -198,10 +213,17 @@ public sealed class Sheet
                         foreach (var x in t.Items) { Tip(x.Tip, x.Label); sb.Append($"{x.Value} {x.Note}\n"); }
                         break;
                     case LedgerBlock l:
-                        foreach (var x in l.Items.Append(l.Total)) { Tip(x.Tip, x.Label); sb.Append(x.Value).Append('\n'); }
+                        foreach (var x in l.Total is null ? l.Items : l.Items.Append(l.Total)) { Tip(x.Tip, x.Label); sb.Append(x.Value).Append('\n'); }
                         break;
                     case GroupsBlock g:
                         foreach (var x in g.Items) { Pick(x.Meta, x.Name, x.On); sb.Append($"{x.Share} {x.ValueText} {x.Last}\n"); }
+                        break;
+                    case SharesBlock h: sb.Append(string.Join(' ', h.Items.Select(x => $"{x.Name} {x.Text}"))).Append('\n'); break;
+                    case SitesBlock h:
+                        foreach (var x in h.Items) { Tip(x.Tip, x.Name); sb.Append($"{x.Level}/{x.Most}\n"); }
+                        break;
+                    case ScalesBlock h:
+                        foreach (var x in h.Items) { Tip(x.Tip, x.Low); sb.Append(x.High).Append('\n'); }
                         break;
                     case ChamberBlock h:
                         foreach (var c in h.Camps) sb.Append($"{c.Name} {c.Seats} {c.Note}\n");

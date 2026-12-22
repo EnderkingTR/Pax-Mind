@@ -18,10 +18,25 @@ public partial class Main
     /// </summary>
     private void DescribeOwnEconomy(Sheet sb, int country)
     {
+        Sheet left = new(), right = new();
+        EconomyPast(left, country);
+        EconomyAccounts(right, country);
+        sb.Add(new SplitBlock(left, right, HalfText, HalfText));
+    }
+
+    /// <summary>Another country's economy, for the right panel: the same numbers, one under another.</summary>
+    private void DescribeTheirEconomy(Sheet sb, int country)
+    {
+        EconomyPast(sb, country);
+        EconomyAccounts(sb, country);
+    }
+
+    /// <summary>The numbers over time and what people feel of them.</summary>
+    private void EconomyPast(Sheet left, int country)
+    {
         var eco = World.Economy;
         var (e, s) = (eco.Of(country), eco.Start(country));
         var past = eco.Past(country).TakeLast(TrendMonths + 1).ToList();
-        Sheet left = new(), right = new();
         string faint = InkFaint.ToHtml(false);
 
         string gdp = e.Gdp >= 1000 ? $"{Dec(e.Gdp / 1000)} trilyon $" : $"{Thousands(e.Gdp)} milyar $";
@@ -41,7 +56,13 @@ public partial class Main
         left.Head("Halk ne hissediyor", null, "onay, puan");
         if (felt.Count == 0) left.Append($"[color=#{faint}]2027 başına göre hissedilir bir değişiklik yok.[/color]");
         else left.Add(new EffectsBlock([.. felt.Select(m => new Effect(m.LabelTr, InPoints(m.Value * 100), Math.Sign(m.Value)))]));
+    }
 
+    /// <summary>The budget, growth and prices as accounts, cause by cause.</summary>
+    private void EconomyAccounts(Sheet right, int country)
+    {
+        string faint = InkFaint.ToHtml(false);
+        var (e, s) = (World.Economy.Of(country), World.Economy.Start(country));
         var causes = EconomyModel.Causes(World, country);
         var o = EconomyModel.Explain(World, country);
         // under this much an entry reads 0,0; such entries go together
@@ -79,7 +100,6 @@ public partial class Main
         AddIf(prices, "Binalar", o.BuildingInflation, -1, Tip("buildings"));
         right.Add(new LedgerBlock(prices, new Entry("Varacağı yer", $"%{Dec(o.InflationTarget)}", Level(e.Inflation - o.InflationTarget, -0.5, 0.5))));
         right.Append($"[color=#{faint}]Ekonomi her ay aradaki farkın altıda birini kapatır.[/color]");
-        sb.Add(new SplitBlock(left, right, HalfText, HalfText));
     }
 
     private static string InPoints(double v) => (v >= 0 ? "+" : "−") + Dec(Math.Abs(v));

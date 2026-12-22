@@ -164,12 +164,15 @@ public partial class SheetView : VBoxContainer
         RosterBlock r => $"roster {r.Items.Count}",
         ChamberBlock h => $"chamber {string.Concat(h.Camps.Select(c => c.Government ? 'g' : 'o'))}",
         GroupsBlock g => $"groups {g.Items.Count} {string.Join(',', g.Heads)}",
+        SharesBlock h => $"shares {h.Items.Count}",
+        SitesBlock h => $"sites {string.Join(',', h.Items.Select(s => s.Icon + s.Most))}",
+        ScalesBlock h => $"scales {h.Items.Count}",
         TrendsBlock t => $"trends {t.Items.Count}",
-        LedgerBlock l => $"ledger {l.Items.Count}",
+        LedgerBlock l => $"ledger {l.Items.Count} {l.Total is null}",
         PolicyBlock p => $"policy {p.Levels.Count}",
         LetterBlock => "letter",
         UnitsBlock u => $"units {u.Items.Count}",
-        KindsBlock k => $"kinds {k.Items.Count} {string.Join(',', k.Heads)}",
+        KindsBlock k => $"kinds {k.Items.Count} {k.Items.Any(i => i.Mark is not null)} {string.Join(',', k.Heads)}",
         FacingBlock f => $"facing {f.Left.Reasons.Count} {f.Right.Reasons.Count}",
         StepsBlock s => $"steps {string.Join(' ', s.Items.Select(i => i.More?.Count ?? -1))}",
         SplitBlock => "split",
@@ -215,6 +218,9 @@ public partial class SheetView : VBoxContainer
             case RosterBlock s: return Roster(s.Items.Count);
             case ChamberBlock h: return Chamber(h);
             case GroupsBlock g: return Groups(g);
+            case SharesBlock h: return Shares(h);
+            case SitesBlock h: return Sites(h);
+            case ScalesBlock h: return Scales(h);
             case TrendsBlock t: return Trends(t);
             case LedgerBlock l: return Ledger(l);
             case PolicyBlock p: return PolicyLine(p);

@@ -96,13 +96,16 @@ public partial class SheetView
             });
         }
         foreach (var _ in shape.Items) Row(false);
-        column.AddChild(new ColorRect { Color = Chrome.Line, CustomMinimumSize = new Vector2(0, 1), MouseFilter = MouseFilterEnum.Ignore });
-        Row(true);
+        if (shape.Total is not null)
+        {
+            column.AddChild(new ColorRect { Color = Chrome.Line, CustomMinimumSize = new Vector2(0, 1), MouseFilter = MouseFilterEnum.Ignore });
+            Row(true);
+        }
         return (column, x =>
         {
             var l = (LedgerBlock)x;
             for (int i = 0; i < l.Items.Count; i++) fills[i](l.Items[i]);
-            fills[^1](l.Total);
+            if (l.Total is not null) fills[^1](l.Total);
         });
     }
 }

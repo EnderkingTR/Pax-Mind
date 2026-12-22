@@ -147,7 +147,7 @@ public partial class Main
         if (here.Count > 0)
         {
             sb.Head("Binalar", Tip("buildings"), Construction.Works(World, province) ? "" : "işgal altında, çalışmıyor");
-            sb.Stats(2, here.Select(t => new Figure("b_" + t.Key, t.NameTr, $"{b.Level(province, t.Index)} / {b.Definition.Most(province, t)}", Tip("b_" + t.Key))));
+            sb.Add(new SitesBlock([.. here.Select(t => new Site("b_" + t.Key, t.NameTr, b.Level(province, t.Index), b.Definition.Most(province, t), Tip("b_" + t.Key)))]));
         }
         foreach (var p in b.Projects(World.Provinces.Owner(province)).Where(p => p.Province == province))
             sb.Append($"Yapılıyor: {Esc(b.Definition.Types[p.Type].NameTr)}, {BuildTime(p.Left)} kaldı\n");
