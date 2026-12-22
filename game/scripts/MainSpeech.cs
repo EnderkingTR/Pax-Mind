@@ -44,11 +44,13 @@ public partial class Main
         if (!audiences.Any(a => a.Key == _spAudience)) _spAudience = Speeches.All;
 
         int wait = info.LastAddress(country) + def.Cooldown - World.Day;
-        sb.Stats(2, new("trust", "Güvenilirlik", $"%{Percent(info.Credibility(country))}", Tip("credibility")),
+        // at the left what is chosen, at the right what comes of it: always in view
+        var whole = sb;
+        var result = new Sheet();
+        sb = new Sheet();
+        result.Head("Sesleniş metni", Tip("address"));
+        result.Stats(2, new("trust", "Güvenilirlik", $"%{Percent(info.Credibility(country))}", Tip("credibility")),
             new("time", "Sesleniş", wait > 0 ? $"{wait} gün sonra" : "hazır", Tip("address"), Mood: wait > 0 ? 0 : 1));
-        foreach (var p in info.Promises(country))
-            sb.Append($"[color=#{faint}]Söz: {Esc(_politics.Policies[p.Policy].LabelTr(p.Level))}, {p.Deadline - World.Day} gün kaldı[/color]\n");
-
         void Pick(string label, string term, IEnumerable<(string Meta, string Name, bool On)> items)
             => sb.Head(label, Tip(term)).Buttons(items.Select(i => new Btn(i.Name, $"sp:{i.Meta}", On: i.On)));
         Pick("Konu", "address", def.Topics.Select((t, i) => ($"topic:{i}", t.NameTr, i == _spTopic)));
@@ -86,11 +88,13 @@ public partial class Main
             effects.Add(Expect("herkes", Delta(CellSelector.All)));
             if (_spAudience != Speeches.All) effects.Add(Expect("kitle", Delta(Speeches.Selector(World, country, _spAudience)!.Value)));
         }
-        sb.Add(new Card("Sesleniş metni")
-        {
-            Icon = "speech", Tip = Tip("address"), Body = $"[i]“{Esc(AddressText(country, address))}”[/i]", Effects = effects,
-            Buttons = [Do("sp:give", "Seslen", plan.Rejected is { } why ? SpeechReject(why) : null, main: true)],
-        });
+        result.Add(new LetterBlock($"“{AddressText(country, address)}”", $"{World.Politics.LeaderOf(country)!.Name}, {_politics.For(country)!.TitleTr}"));
+        if (effects.Count > 0) result.Add(new EffectsBlock(effects));
+        result.Steps(new StepRow(Do("sp:give", "Seslen", plan.Rejected is { } why ? SpeechReject(why) : null, main: true), $"{def.Channels[_spChannel].NameTr} üzerinden"));
+        var open = info.Promises(country);
+        if (open.Count > 0)
+            result.Head("Açık sözler", Tip("promise")).Append(string.Join("\n", open.Select(p => $"{Esc(_politics.Policies[p.Policy].LabelTr(p.Level))} [color=#{faint}]{p.Deadline - World.Day} gün kaldı[/color]")));
+        whole.Add(new SplitBlock(sb, result, HalfText + 60, HalfText - 60));
     }
 
     /// <summary>The words of an address: the stance's sentence and, if made, the promise.</summary>

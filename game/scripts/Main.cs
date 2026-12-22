@@ -816,27 +816,38 @@ public partial class Main : Node2D
         _policies.Show(sb);
     }
 
-    /// <summary>The player's one-off actions (§6.11): a crackdown, a concession to each elite, with cost and cool-down.</summary>
+    /// <summary>
+    /// The player's one-off actions (§6.11): at the left how firmly it holds power and the crackdown,
+    /// at the right the elites with their loyalty and what each may be given.
+    /// </summary>
     private void DescribeActions(Sheet sb, int country)
     {
         var pol = World.Politics;
-        Btn Choice(ActionDef a, int elite, string label)
+        Btn Act(ActionDef a, int elite, string label, bool main = false)
         {
             string key = elite >= 0 ? $"{a.Key}:{PoliticsDefinition.EliteKey((EliteKind)elite)}" : a.Key;
             int wait = pol.ActionDay(country, a.Index, elite) + a.Cooldown - World.Day;
-            return Do($"action:{key}", label, wait > 0 ? $"{wait} gün" : null);
+            return Do($"action:{key}", label, wait > 0 ? $"{wait} gün" : null, main);
         }
+        string Terms(ActionDef a) => $"[color=#{InkFaint.ToHtml(false)}]Yıllık bedeli, GSYH'ye oranla %{a.Cost.ToString("0.##", new CultureInfo("tr-TR"))}. {a.Cooldown} günde bir yapılabilir.[/color]";
+        Sheet left = new(), right = new();
+        DescribeStability(left, country);
         foreach (var a in _politics.Actions)
         {
-            var elites = Enum.GetValues<EliteKind>().Where(k => pol.HasElite(country, k)).OrderByDescending(k => pol.ElitePower(country, k));
-            sb.Add(new Card(a.NameTr)
-            {
-                Icon = a.TargetsElite ? "money" : "protest", Tip = Tip(a.Key),
-                Body = Esc(_terms.Get(a.Key)!.Text),
-                Chips = a.Cost > 0 ? [new Chip("money", $"GSYİH'nin %{Dec(a.Cost)}'i"), new Chip("time", $"{a.Cooldown} günde bir")] : [new Chip("time", $"{a.Cooldown} günde bir")],
-                Buttons = a.TargetsElite ? [.. elites.Select(k => Choice(a, (int)k, EliteNames[k]))] : [Choice(a, -1, "Uygula")],
-            });
+            var side = a.TargetsElite ? right : left;
+            side.Head(a.NameTr, Tip(a.Key), a.TargetsElite ? "çubuk: sadakat" : "");
+            side.Append($"{Esc(a.NoteTr)}\n{Terms(a)}");
+            if (!a.TargetsElite) side.Steps(new StepRow(Act(a, -1, "Uygula", main: true)));
+            else
+                side.Steps(Enum.GetValues<EliteKind>().Where(k => pol.HasElite(country, k)).OrderByDescending(k => pol.ElitePower(country, k)).Select(k =>
+                {
+                    double loyalty = pol.EliteLoyalty(country, k), target = Stability.LoyaltyTarget(World, country, k);
+                    string trend = target > loyalty + 0.02 ? ", artıyor" : target < loyalty - 0.02 ? ", düşüyor" : "";
+                    return new StepRow(new Btn(EliteNames[k], null), $"sadakat %{Percent(loyalty)}{trend} · güç %{Percent(pol.ElitePower(country, k))}",
+                        loyalty < 0.35 ? -1 : 0, [Act(a, (int)k, "Ödün ver")], loyalty);
+                }));
         }
+        sb.Add(new SplitBlock(left, right, HalfText, HalfText));
     }
 
     /// <summary>A step as a button: the command's meta, or why it cannot be taken now.</summary>
@@ -995,6 +1006,10 @@ public partial class Main : Node2D
     {
         var pol = World.Politics;
         var def = _politics.For(country)!;
+        // the views of the state are wide: their policies stand in two columns
+        bool wide = !readOnly && GroupOf(area) == "devlet";
+        Sheet left = wide ? new() : sb, right = new();
+        int at = 0, count = _politics.Policies.Count(p => p.Area == area);
         foreach (var p in _politics.Policies.Where(p => p.Area == area))
         {
             int level = pol.PolicyLevel(country, p.Index);
@@ -1011,15 +1026,12 @@ public partial class Main : Node2D
             {
                 string name = LevelName(p, i);
                 if (p.Levels[i].Cost > 0) name += $" %{Dec(p.Levels[i].Cost)}";
-                return i == level ? new Btn(name, null, On: true) : new Btn(name, free ? $"level:{p.Key}:{i}" : null, free ? null : "");
+                return i == level ? new Btn(name, null, On: true) : new Btn(name, free ? $"level:{p.Key}:{i}" : null, free ? null : "", Hint: free ? VoteHint(country, p, level, i) : "");
             });
-            sb.Add(new Card(p.NameTr)
-            {
-                Tip = $"policy:{p.Key}", Right = readOnly ? LevelName(p, level) : route,
-                Body = state == "" ? "" : $"[color=#{Look.Now.Trim.Lightened(0.2f).ToHtml(false)}]{state}[/color]",
-                Choices = readOnly ? [] : [.. levels],
-            });
+            if (readOnly) sb.Add(new Card(p.NameTr) { Tip = $"policy:{p.Key}", Right = LevelName(p, level), Body = state == "" ? "" : $"[color=#{Look.Now.Trim.Lightened(0.2f).ToHtml(false)}]{state}[/color]" });
+            else (wide && at++ >= (count + 1) / 2 ? right : left).Add(new PolicyBlock(p.NameTr, $"policy:{p.Key}", route, state, [.. levels]));
         }
+        if (wide) sb.Add(new SplitBlock(left, right, HalfText, HalfText));
     }
 
     /// <summary>Where a bill stands: "→ Yüksek: mecliste, oylamaya 12 gün".</summary>
@@ -1038,7 +1050,22 @@ public partial class Main : Node2D
         return $"→ {Esc(LevelName(p, bill.Level))}: {where}{by}";
     }
 
-    /// <summary>The country's legislature (§6.13): powers, seats, vetoes, bills on their way and the latest votes.</summary>
+    /// <summary>How the chamber would vote on a change today, or -1 where none votes.</summary>
+    private double Forecast(int country, Policy p, int from, int to, int proposer)
+    {
+        var def = _politics.For(country)!;
+        return Legislatures.RouteOf(def, p) == Route.Law && World.Politics.Seats(country).Sum() > 0 ? Legislatures.YesShare(World, country, p, from, to, proposer) : -1;
+    }
+
+    private string VoteHint(int country, Policy p, int from, int to)
+        => Forecast(country, p, from, to, -1) is >= 0 and var yes ? $"Bugün oylansa {Seats(country, yes)} evet, {Seats(country, 1 - yes)} hayır: {(yes > 0.5 ? "geçer" : "geçmez")}." : "";
+
+    private int Seats(int country, double share) => (int)Math.Round(share * World.Politics.Seats(country).Sum());
+
+    /// <summary>
+    /// The country's legislature (§6.13): at the left the chamber as it sits and who can stop a law,
+    /// at the right the bills on their way with how the vote would go, and the latest votes.
+    /// </summary>
     private void DescribeLegislature(Sheet sb, int country)
     {
         var pol = World.Politics;
@@ -1046,54 +1073,66 @@ public partial class Main : Node2D
         var inst = def.Institutions;
         var leg = inst.Legislature;
         string faint = InkFaint.ToHtml(false);
-
-        // what waits comes first
-        var bills = pol.Bills(country);
-        sb.Head("Gündemdeki tasarılar", Tip("bills"), bills.Count > 0 ? $"{bills.Count}" : "yok");
-        foreach (var bill in bills)
-            sb.Add(new Card(_politics.Policies[bill.Policy].NameTr)
-            {
-                Small = true, Icon = "law", Tip = $"policy:{_politics.Policies[bill.Policy].Key}", Body = BillState(country, bill),
-                Buttons = country == _player && bill.Stage == BillStage.Assent ? [Do($"veto:{bill.Id}", "Veto et")] : [],
-            });
+        Sheet left = new(), right = new();
 
         if (leg.Role == LegislatureRole.None)
         {
-            sb.Head("Meclis", Tip("legislature"));
-            sb.Append($"Çalışmıyor. Bütün kararlar {T("decree", "kararnameyle")} alınır.\n");
+            left.Head("Meclis", Tip("legislature"));
+            left.Append($"Çalışmıyor. Bütün kararlar {T("decree", "kararnameyle")} alınır.");
         }
         else
         {
-            sb.Head(leg.NameTr, Tip("legislature"), $"{leg.Seats} sandalye");
-            sb.Append(leg.Role == LegislatureRole.Full ? "Kanunları oylar." : "Görüş bildirir, kanunları engelleyemez.");
+            left.Head(leg.NameTr, Tip("legislature"), $"{leg.Seats} sandalye");
             var seats = pol.Seats(country);
+            string power = leg.Role == LegislatureRole.Full ? "Kanunları oylar." : "Görüş bildirir, kanunları engelleyemez.";
             if (seats.Count == def.Blocs.Count && seats.Count > 0)
             {
                 int government = pol.GovernmentBloc(country), total = seats.Sum();
                 string system = leg.System switch
                 {
-                    ElectoralSystem.Majoritarian => "çoğunluk sistemi",
-                    ElectoralSystem.Mixed => "karma sistem",
-                    _ => leg.Threshold > 0 ? $"nispi temsil, baraj %{Percent(leg.Threshold)}" : "nispi temsil",
+                    ElectoralSystem.Majoritarian => "Çoğunluk sistemi",
+                    ElectoralSystem.Mixed => "Karma sistem",
+                    _ => leg.Threshold > 0 ? $"Nispi temsil, baraj %{Percent(leg.Threshold)}" : "Nispi temsil",
                 };
-                sb.Append($" [color=#{faint}]Çoğunluk {total / 2 + 1} sandalye, {system}.[/color]");
-                sb.Bars(Enumerable.Range(0, seats.Count).OrderByDescending(b => seats[b])
-                    .Select(b => new Bar(def.Blocs[b].NameTr + (b == government ? " (iktidar)" : ""), seats[b] / (double)total, $"{seats[b]}", Strong: b == government)));
+                left.Add(new ChamberBlock([.. Enumerable.Range(0, seats.Count).OrderBy(b => b == government).ThenByDescending(b => seats[b])
+                        .Select(b => new Camp(def.Blocs[b].NameTr, seats[b], b == government, (b == government ? "iktidar, " : "") + $"%{Percent(seats[b] / (double)total)}"))],
+                    government >= 0 ? $"{seats[government]}" : $"{total}", government >= 0 ? $"çoğunluk {total / 2 + 1}" : "sandalye"));
+                left.Append($"[color=#{faint}]{power} {system}.[/color]");
             }
+            else left.Append(power);
         }
-        if (inst.VetoOverride is { } over)
-            sb.Append(over >= 1 ? $"{T("veto", "Veto")}: yürütme meclisin kanunlarını reddedebilir; meclis bunu aşamaz.\n"
-                : $"{T("veto", "Veto")}: yürütme reddedebilir; meclis %{Percent(over)} ile aşar.\n");
-        if (inst.Council is { } council)
-            sb.Append($"{T("council", Esc(council.NameTr))}: kanunları kendi görüşüne göre denetler.\n");
-        if (leg.Role != LegislatureRole.None)
-            sb.Append($"{T("court", "Mahkemeler")}: hakları kısan değişiklikleri iptal edebilir (bağımsızlık %{Percent(pol.Settings(country).Courts)}).\n");
 
+        // who can stop a law, and how
+        var brakes = new List<string>();
+        if (inst.VetoOverride is { } over)
+            brakes.Add($"{T("veto", "Veto")}: yürütme reddedebilir; meclis {(over >= 1 ? "bunu aşamaz" : $"%{Percent(over)} ile aşar")}.");
+        if (inst.Council is { } council)
+            brakes.Add($"{T("council", Esc(council.NameTr))}: kanunları kendi görüşüne göre denetler.");
+        if (leg.Role != LegislatureRole.None)
+            brakes.Add($"{T("court", "Mahkemeler")}: hakları kısan değişiklikleri iptal edebilir, bağımsızlık %{Percent(pol.Settings(country).Courts)}.");
+        if (brakes.Count > 0) left.Head("Kanunu durdurabilenler").Append(string.Join("\n", brakes));
+
+        var bills = pol.Bills(country);
+        right.Head("Gündemdeki tasarılar", Tip("bills"), bills.Count > 0 ? $"{bills.Count}" : "");
+        if (bills.Count == 0)
+            right.Append($"[color=#{faint}]Bekleyen tasarı yok. Yeni bir değişiklik Devlet, Ekonomi ve Toplum menülerindeki politikalardan önerilir.[/color]");
+        foreach (var bill in bills)
+        {
+            var p = _politics.Policies[bill.Policy];
+            double yes = bill.Stage == BillStage.Assent ? -1 : Forecast(country, p, pol.PolicyLevel(country, p.Index), bill.Level, bill.Proposer);
+            right.Add(new Card(p.NameTr)
+            {
+                Small = true, Tip = $"policy:{p.Key}", Body = BillState(country, bill),
+                Bars = yes >= 0 ? [new Bar("Bugün oylansa evet", yes, $"{Seats(country, yes)}", Tip("vote_forecast"), Strong: yes <= 0.5, Mark: 0.5)] : [],
+                Buttons = country == _player && bill.Stage == BillStage.Assent ? [Do($"veto:{bill.Id}", "Veto et")] : [],
+            });
+        }
         var votes = World.Events.All.Where(e => e.Country == country && e.Kind is EventKind.BillPassed or EventKind.BillRejected
-            or EventKind.BillVetoed or EventKind.BillBlocked or EventKind.CourtAnnulled).TakeLast(4).Reverse().ToList();
-        if (votes.Count == 0) return;
-        sb.Head("Son kararlar");
-        foreach (var e in votes) sb.Append($"[color=#{faint}]{ShortDate(Def.StartDate.AddDays(e.Day))}[/color] {EventText(e)}\n");
+            or EventKind.BillVetoed or EventKind.BillBlocked or EventKind.CourtAnnulled).TakeLast(6).Reverse().ToList();
+        right.Head("Son kararlar");
+        right.Append(votes.Count == 0 ? $"[color=#{faint}]Henüz oylama yapılmadı.[/color]"
+            : string.Join("\n", votes.Select(e => $"[color=#{faint}]{ShortDate(Def.StartDate.AddDays(e.Day))}[/color] {EventText(e)}")));
+        sb.Add(new SplitBlock(left, right, HalfText, HalfText));
     }
 
     private void TogglePolicy(string meta)

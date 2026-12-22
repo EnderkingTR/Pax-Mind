@@ -13,7 +13,7 @@ public partial class SheetView
         var row = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         row.AddThemeConstantOverride("separation", 10);
         var left = new SheetView(s.LeftWidth, Click, Hover, Leave) { SizeFlagsHorizontal = SizeFlags.Fill };
-        left.AddThemeConstantOverride("separation", 2);
+        if (s.LeftWidth < s.RightWidth) left.AddThemeConstantOverride("separation", 2); // a list beside what it lists
         var right = new SheetView(s.RightWidth, Click, Hover, Leave);
         row.AddChild(left);
         row.AddChild(new ColorRect { Color = Chrome.Line, CustomMinimumSize = new Vector2(1, 0), MouseFilter = MouseFilterEnum.Ignore });
@@ -249,6 +249,14 @@ public partial class SheetView
                 note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
                 words.AddChild(name);
                 words.AddChild(note);
+                var track = new Control { CustomMinimumSize = new Vector2(40, 5), MouseFilter = MouseFilterEnum.Ignore };
+                track.Draw += () =>
+                {
+                    if (now is null) return;
+                    track.DrawRect(new Rect2(Vector2.Zero, track.Size), new Color(0, 0, 0, look.OnPaper ? 0.16f : 0.38f));
+                    track.DrawRect(new Rect2(0, 0, Mathf.Floor(track.Size.X * Mathf.Clamp((float)now.Share, 0, 1)), 5), now.Mood < 0 ? look.Bad : look.Trim);
+                };
+                words.AddChild(track);
                 row.AddChild(words);
                 var (choices, fill) = Buttons(more.Count, 4);
                 ((FlowContainer)choices).Alignment = FlowContainer.AlignmentMode.End;
@@ -263,6 +271,9 @@ public partial class SheetView
                 column.AddChild(framed);
                 fills[i] = x =>
                 {
+                    now = x;
+                    track.Visible = x.Share >= 0;
+                    track.QueueRedraw();
                     name.Text = x.Act.Text;
                     note.Text = x.Outcome;
                     note.Visible = x.Outcome != "";

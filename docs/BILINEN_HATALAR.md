@@ -21,7 +21,6 @@ Görülüp sonraya bırakılan kusurlar. Tasarım kararı bekleyen konular burad
 ## Arayüz
 
 - [ ] **Sekiz ülkenin bayrağı yok** (SAU, IRQ, SNA, ALB, CYP, KOS, MNE, MDA); yerine harita rengi görünüyor. Doğru ve serbest lisanslı bir set gerekiyor.
-- [ ] **Uzun blok adları kesiliyor.** Meclis görünümünde "Muhafazakâr-milliyetçi ittifak (ikti…" sığmıyor. Devlet ekranı tasarlanırken çözülecek.
 - [ ] **İlişkinin nedenleri toplamı vermiyor.** Diplomasi ekranı yalnızca sonradan olanları listeliyor; başlangıçtaki ilişki ayrı satır olarak yok.
 - [ ] **P kısayolu** elle denenmedi.
 - [ ] **Yazı tipi klasöründe eksik ve fazlalık.** OFL lisans metinleri yok; IBMPlexSans ve Spectral dosyaları kullanılmıyor.
@@ -29,6 +28,7 @@ Görülüp sonraya bırakılan kusurlar. Tasarım kararı bekleyen konular burad
 
 ## Düzelenler
 
+- 2026-12-22: Meclis görünümünde uzun blok adları kesiliyordu (TASARIM.md §12.12).
 - 2026-12-22: Kıyı ve sınırlar yakında basamaklıydı; oyuncunun kırmızı çerçevesi bir kalın bir inceydi (TASARIM.md §12.9).
 
 ## Sistemlerin bilinen eksikleri

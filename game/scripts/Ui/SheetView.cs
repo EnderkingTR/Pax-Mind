@@ -162,6 +162,9 @@ public partial class SheetView : VBoxContainer
         EffectsBlock s => $"effects {s.Items.Count}",
         ButtonsBlock s => $"buttons {s.Items.Count}",
         RosterBlock r => $"roster {r.Items.Count}",
+        ChamberBlock h => $"chamber {string.Concat(h.Camps.Select(c => c.Government ? 'g' : 'o'))}",
+        PolicyBlock p => $"policy {p.Levels.Count}",
+        LetterBlock => "letter",
         UnitsBlock u => $"units {u.Items.Count}",
         KindsBlock k => $"kinds {k.Items.Count} {k.Heads.Count}",
         FacingBlock f => $"facing {f.Left.Reasons.Count} {f.Right.Reasons.Count}",
@@ -207,6 +210,9 @@ public partial class SheetView : VBoxContainer
                 return (node, x => fill(((ButtonsBlock)x).Items));
             }
             case RosterBlock s: return Roster(s.Items.Count);
+            case ChamberBlock h: return Chamber(h);
+            case PolicyBlock p: return PolicyLine(p);
+            case LetterBlock: return Letter();
             case UnitsBlock u: return Units(u.Items.Count);
             case KindsBlock k: return Kinds(k);
             case FacingBlock f: return Facing(f);
@@ -364,6 +370,7 @@ public partial class SheetView : VBoxContainer
                 track.DrawRect(new Rect2(Vector2.Zero, track.Size), new Color(0, 0, 0, Look.Now.OnPaper ? 0.16f : 0.38f));
                 if (now is null) return;
                 track.DrawRect(new Rect2(0, 0, Mathf.Floor(track.Size.X * Mathf.Clamp((float)now.Share, 0, 1)), track.Size.Y), now.Strong ? Look.Now.Accent : Look.Now.Trim);
+                if (now.Mark >= 0) track.DrawRect(new Rect2(Mathf.Floor(track.Size.X * (float)now.Mark), -4, 2, track.Size.Y + 8), Look.Now.Ink);
             };
             row.AddChild(track);
             var value = Chrome.Label("", 15, Look.Now.Ink, font: Look.Now.Number);

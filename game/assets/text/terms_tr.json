@@ -201,6 +201,10 @@
       "title": "Hafıza",
       "text": "Lider her kararın sonucunu tahmin eder ve bazen yanılır. Kararından üç ay sonra sonuca bakar; beklediğinden kötü ya da iyi çıktıysa ders alır ve o kararı bir süre farklı değerlendirir. Ders zamanla unutulur.\n\nÖdün verdiği halde sadakati düşen bir elite ve darbe girişimine kalkışanlara güvenmez; bu gruplara kolay kolay yeni ödün vermez. Yeni gelen lider eskisinin kinini taşımaz, derslerin yarısı devlette kalır."
     },
+    "vote_forecast": {
+      "title": "Oylama tahmini",
+      "text": "Tasarı bugün oylansa evet diyecek sandalyelerin payı. Çizgi yarıyı gösterir: kanun yarıdan fazla evetle geçer. Öneren kamp evet der; diğerleri değişiklikten ne kazanacaklarına bakar. Oylama gününe kadar değişebilir."
+    },
     "legislature": {
       "title": "Meclis",
       "text": "Kanunları görüşen kurul. Tam yetkili bir meclis kanunları oylar: tasarı, sandalyelerin yarısından fazlası evet derse geçer. Danışma meclisi görüşür ama engelleyemez. Bazı ülkelerde meclis yoktur ya da askıya alınmıştır; orada her şey kararnameyle olur.\n\nSandalyeler seçim sonuçlarından, ülkenin seçim sistemine göre dağıtılır. Muhalefet çoğunluğu bulursa kendi kanun tekliflerini de geçirebilir."

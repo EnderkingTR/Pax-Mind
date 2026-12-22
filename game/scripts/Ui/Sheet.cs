@@ -14,8 +14,8 @@ public sealed record Figure(string Icon, string Label, string Value, string? Tip
 /// <summary>A cause and its size: "enflasyon  −4", green or red.</summary>
 public sealed record Effect(string Label, string Value, int Mood);
 
-/// <summary>A share as a bar with its name on the left and its number on the right.</summary>
-public sealed record Bar(string Label, double Share, string Value, string? Tip = null, string Note = "", bool Strong = false);
+/// <summary>A share as a bar with its name on the left and its number on the right; <paramref name="Mark"/> is a line to reach.</summary>
+public sealed record Bar(string Label, double Share, string Value, string? Tip = null, string Note = "", bool Strong = false, double Mark = -1);
 
 /// <summary>A small icon and text in a card: price, time.</summary>
 public sealed record Chip(string Icon, string Text);
@@ -59,8 +59,20 @@ public sealed record KindRow(string Icon, string Name, IReadOnlyList<string> Cel
 
 public sealed record KindsBlock(IReadOnlyList<string> Heads, IReadOnlyList<KindRow> Items) : Block;
 
-/// <summary>A step as one line: what it is, what comes of it. With <paramref name="More"/> the choices stand at its right instead.</summary>
-public sealed record StepRow(Btn Act, string Outcome = "", int Mood = 0, IReadOnlyList<Btn>? More = null);
+/// <summary>A camp in the chamber.</summary>
+public sealed record Camp(string Name, int Seats, bool Government, string Note);
+
+/// <summary>A legislature as it sits, camps from left to right.</summary>
+public sealed record ChamberBlock(IReadOnlyList<Camp> Camps, string Big, string Small) : Block;
+
+/// <summary>A policy and its levels; the one in force is on.</summary>
+public sealed record PolicyBlock(string Name, string Tip, string Route, string State, IReadOnlyList<Btn> Levels) : Block;
+
+/// <summary>Words to be read out, and who says them.</summary>
+public sealed record LetterBlock(string Text, string Sign) : Block;
+
+/// <summary>A step as one line: what it is, what comes of it. With <paramref name="More"/> the choices stand at its right instead, and it may have a bar.</summary>
+public sealed record StepRow(Btn Act, string Outcome = "", int Mood = 0, IReadOnlyList<Btn>? More = null, double Share = -1);
 
 public sealed record StepsBlock(IReadOnlyList<StepRow> Items) : Block;
 
@@ -165,6 +177,16 @@ public sealed class Sheet
                     case RosterBlock r:
                         foreach (var x in r.Items) { Pick(x.Meta, x.Name, x.On); sb.Append(x.Value).Append('\n'); }
                         break;
+                    case ChamberBlock h:
+                        foreach (var c in h.Camps) sb.Append($"{c.Name} {c.Seats} {c.Note}\n");
+                        sb.Append($"{h.Big} {h.Small}\n");
+                        break;
+                    case PolicyBlock p:
+                        Tip(p.Tip, p.Name);
+                        sb.Append($"{p.Route} {p.State}\n");
+                        Buttons(p.Levels);
+                        break;
+                    case LetterBlock l: sb.Append($"{l.Text} {l.Sign}\n"); break;
                     case UnitsBlock u:
                         foreach (var x in u.Items) { Pick(x.Meta, x.Name, x.On); sb.Append($"{x.Place} {x.Kit:0.00} {x.Training:0.00} {x.Morale:0.00}\n"); }
                         break;

@@ -1542,6 +1542,17 @@ Kendi düzeniyle tasarlanan ilk ekran. Diğer görünümlerden geniş; genişli�
 - İki sütunlu ekranlarda kısa olan sütun, sonuna gelince görünürde kalır.
 - **Kod:** `Ui/SheetViewArmy.cs` (`UnitsBlock`, `KindsBlock`), `MainArmy.cs`.
 
+### 12.12 Devlet Ekranı (ilk sürüm, 2026-12-22)
+
+Menünün beş görünümü de aynı genişlikte ve iki sütunlu.
+
+- **Meclis:** solda yarım daire, her nokta bir sandalye; iktidar sağda ve vurgu renginde, ortada sandalyesi ve gereken çoğunluk. Altında kamplar ve kanunu durdurabilenler. Sağda tasarılar, bugün oylansa kaç evet çıkacağı (çizgi yarıyı gösterir) ve son kararlar.
+- **Eylemler:** solda istikrar ve bastırma, sağda elitler; her birinin sadakati, gücü ve ödün düğmesi yan yana.
+- **Sesleniş:** solda seçimler, sağda okunacak metin, beklenen etki ve "Seslen". Metin seçim yapılırken hep görünür.
+- **Politikalar** (Ekonomi ve Toplum menülerinde de): ad, yol ve satır boyunca tek bir anahtar gibi duran seviyeler. Kanunla değişenlerde seviyenin üzerine gelince oylama tahmini yazar.
+- Tahmin çekirdeğin kendi hesabıdır (`Legislatures.YesShare`); yeni kural eklenmedi.
+- **Kod:** `Ui/SheetViewState.cs` (`ChamberBlock`, `PolicyBlock`, `LetterBlock`), `Main.cs`, `MainSpeech.cs`.
+
 ## 13. Yol Haritası
 
 | Aşama | İçerik | Çıktı |
@@ -1623,7 +1634,7 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - [ ] Bayraklar: eldeki çizimler sade, 8 ülkeninki eksik; serbest lisanslı doğru bir bayrak setiyle değiştirilmeli (§12.7)
 - [ ] Oyunla gelen yazı tiplerinin OFL lisans metinleri `game/assets/fonts/` içine konmalı (§12.7)
 - [ ] Türkçe il adları taslak (§12.9): Arapça, Farsça ve Balkan adları gözden geçirilmeli; çekirdeğin yazdığı metinlerde ("Cephede ilerleme: …") hâlâ kaynak adı var
-- [ ] Yapaylığın kalan adımları (§12.9): ekranları tek tek tasarlamak (Diplomasi §12.10 ve Ordu §12.11 bitti; sırada Devlet), gerçek malzeme
+- [ ] Yapaylığın kalan adımları (§12.9): ekranları tek tek tasarlamak (Diplomasi §12.10, Ordu §12.11 ve Devlet §12.12 bitti; Ekonomi, Toplum ve sağ panel duruyor), gerçek malzeme
 - [ ] Oyunun kalıcı adı
 - [ ] Liderin kişiliği ve hafızası (§6.12): ilk yıllardan sonra AI liderler pek karar değiştirmiyor; dersler ve kinler daha çok olayla anlam kazanacak (dış ilişkiler, yeni eylemler). Kişilik aralıkları ve yanılgı payı (±%60) taslak.
 - [ ] Karar süreci (§6.13): koalisyon hükümetleri yok; iktidar tek blok. İsrail, Balkanlar ve Irak için yetersiz.
@@ -1816,3 +1827,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-22:** Kıyı ve sınırlar basamaksız ve eşit kalınlıkta çiziliyor; oyuncunun ülkesindeki kırmızı çerçeve kaldırıldı, yerine çok hafif bir kontür geldi (§12.9).
 - **2026-12-22:** Panellerdeki işlevsiz süsler silindi (§12.8), Diplomasi ekranı iki ülkenin karşı karşıya durduğu kendi düzeniyle yeniden kuruldu (§12.10). Bilinen kusurlar `docs/BILINEN_HATALAR.md` dosyasında tutuluyor.
 - **2026-12-22:** Ordu ekranı kendi düzeniyle kuruldu (§12.11). Haberler'in dönerek gelen bir gazeteye dönüşmesi, birlik ve bina görselleri ve bütün dünyaya genişleme sonraki işler olarak not edildi (§14).
+- **2026-12-22:** Devlet ekranı kendi düzeniyle kuruldu (§12.12): yarım daire meclis, oylama tahmini, elitlerin sadakatiyle ödün, metni hep görünen sesleniş. Politika seviyeleri her menüde tek anahtar gibi duruyor.
