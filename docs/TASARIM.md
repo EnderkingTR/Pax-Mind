@@ -1499,7 +1499,7 @@ Paneller açık zeminde düz yazı olmaktan çıktı. Örnek Age of History 3'ü
 - **Sol menü ve harita modları:** ikonlu kareler; açık olanın kenarında kırmızı çizgi.
 - **Panel içeriği** birkaç parçadan kurulur: gösterge hücresi (ikon, ad, sayı), kart (ikon, başlık, fiyat ve süre, etkiler, düğmeler), oran çubuğu (düz) ve bölüm başlığı. Liderin kişiliği ve rejim gibi birbirine benzer çok sayıda oran, çubuk yerine küçük rozetlerden bir tabloda durur. İyi etki yeşil, kötü etki kırmızı.
 - **Düğmeler:** ana eylem kırmızı, seçili seçenek dolu, yapılamayan soluk ve nedeni yanında.
-- **İkonlar** elle çizilmiş 24×24 çizgi ikonlardır (`game/assets/icons/ui.json`). Birlik ikonları NATO işaretlerine benzer.
+- **İkonlar** elle çizilmiş 24×24 dolu biçimlerdir, ayrıntılar damga gibi içlerinden kesilir (`game/assets/icons/ui.json`: `fill`, `line`, `hole`, `cut`, `top`). Birlik ikonları NATO işaretlerine benzer.
 - **Kırpılma yok:** kaydırılan panel satır ortasında değil, bir parçanın sonunda biter.
 - **Harita ile panel:** ülke ve deniz adları panelin altında yarım kalmaz; kendi çizgisi üzerinde açık alana kayar, sığmazsa yazılmaz. Tıklanan il açılan panelin altında kalacaksa harita gereken kadar kayar.
 - **Diplomasi listesi** önce büyük güçleri ve ilişkisi en belirgin dört ülkeyi gösterir, ötekiler tek düğmeyle açılır.
@@ -1903,3 +1903,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-22:** Krizler yeniden düzenlendi (§12.17): iki taraf karşı karşıya, tırmanma merdiveni geri adımın bedelleriyle.
 - **2026-12-22:** Arabuluculuk yeniden düzenlendi (§12.18); ekranların yeniden düzenlenmesi bitti. Sırada gerçek malzeme (görseller, ikonlar).
 - **2026-12-22:** Birlik ve bina görselleri kamu malı fotoğraflardan, "dosya fotoğrafı" üslubunda yapıldı (§12.19). Hazır paketler elendi: biri AI ile üretilmiş, diğerleri döneme ya da konuya uymuyor. Küçük ikonların doldurulması ayrı iş.
+- **2026-12-22:** Çizgi ikonlar dolu, damga gibi biçimlerle yeniden çizildi (§12.8); ince çizgili ikonlar web sitesi havası veriyordu.
