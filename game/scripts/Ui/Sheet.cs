@@ -27,6 +27,9 @@ public sealed record TextBlock(string Text) : Block;
 
 public sealed record HeadBlock(string Title, string? Tip, string Note) : Block;
 
+/// <summary>A photograph by icon key (<see cref="Photos"/>), as wide as the column; nothing if there is none.</summary>
+public sealed record PhotoBlock(string Key) : Block;
+
 public sealed record StatsBlock(IReadOnlyList<Figure> Items, int Columns) : Block;
 
 public sealed record BarsBlock(IReadOnlyList<Bar> Items) : Block;

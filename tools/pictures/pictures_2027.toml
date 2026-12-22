@@ -1,0 +1,71 @@
+# Birlik ve bina fotoğrafları (TASARIM.md §12.19). Anahtar, arayüzdeki ikonun anahtarıdır.
+# title: Wikimedia Commons'taki dosya adı. Yalnızca kamu malı ve CC0; build.py lisansı sayfasından denetler.
+# crop: kullanılan parça (sol, üst, sağ, alt; 0-1). Bayrak, yazı ve tanınabilir yüz kadrajın dışında kalmalı.
+
+[u_infantry]
+title = "Indian soldiers and U.S. Army paratroopers exit a CH47 Chinook helicopter during a field training exercise in 2013.jpg"
+crop = [0.0, 0.32, 0.9, 0.86]
+
+[u_mechanized]
+title = "Italian Dardo infantry fighting vehicle during exercise in Germany, 2021.jpg"
+crop = [0.02, 0.2, 0.98, 0.78]
+
+[u_armour]
+title = "Challenger II Basra 2008.jpg"
+crop = [0.1, 0.22, 1.0, 0.78]
+
+[u_artillery]
+title = "French Caesar self-propelled howitzer in Iraq.jpg"
+crop = [0.0, 0.1, 1.0, 0.86]
+
+[u_air_defence]
+title = "Sun rises over Patriot missile launcher in Slovakia (7337597).jpg"
+crop = [0.15, 0.32, 0.85, 0.8]
+
+[b_industry]
+title = "OIL REFINERY IN THE SUNSET - NARA - 546384.jpg"
+crop = [0.05, 0.4, 0.95, 0.94]
+
+[b_power]
+title = "Cooling Towers of Ironbridge B Power Station.JPG"
+crop = [0.0, 0.35, 1.0, 0.92]
+
+[b_mine]
+title = "Jack 1212.JPG"
+crop = [0.0, 0.33, 1.0, 0.9]
+
+[b_port]
+title = "Aerial view of shipping containers, and big container cranes at Tacoma's container port -a.jpg"
+crop = [0.0, 0.25, 0.85, 0.8]
+
+[b_airport]
+title = "Aerial View of Frankfurt Airport 1.jpg"
+crop = [0.1, 0.2, 1.0, 1.0]
+
+[b_transport]
+title = "Črni Kal viaducts.jpg"
+crop = [0.0, 0.35, 1.0, 0.88]
+
+[b_arms]
+title = "President Visited Scranton Army Ammunition Plant (54015659736).jpg"
+crop = [0.1, 0.2, 1.0, 0.8]
+
+[b_base]
+title = "Clark Air Base aerial 1989.JPEG"
+crop = [0.0, 0.25, 1.0, 0.86]
+
+[b_fort]
+title = "Atlantikwall Katwijk 003.jpg"
+crop = [0.1, 0.35, 1.0, 0.9]
+
+[b_hospital]
+title = "New Beaumont Hospital.jpg"
+crop = [0.05, 0.1, 0.95, 1.0]
+
+[b_university]
+title = "JB Morrell Library University of York May25.jpg"
+crop = [0.0, 0.15, 1.0, 0.7]
+
+[b_housing]
+title = "Neuperlach 0629.jpg"
+crop = [0.0, 0.05, 1.0, 0.65]

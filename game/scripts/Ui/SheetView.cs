@@ -160,6 +160,7 @@ public partial class SheetView : VBoxContainer
     {
         StatsBlock s => $"stats {s.Columns} {string.Concat(s.Items.Select(i => i.Meta is null ? '-' : '+'))}",
         BarsBlock s => $"bars {s.Items.Count}",
+        PhotoBlock p => $"photo {p.Key}",
         EffectsBlock s => $"effects {s.Items.Count}",
         ButtonsBlock s => $"buttons {s.Items.Count}",
         RosterBlock r => $"roster {r.Items.Count}",
@@ -195,6 +196,7 @@ public partial class SheetView : VBoxContainer
                 return (text, x => set(((TextBlock)x).Text));
             }
             case HeadBlock: return Head();
+            case PhotoBlock p: return (Photos.Get(p.Key) is null ? new Control() : Photos.Frame(p.Key, Mathf.Round(_width * 0.4f)), _ => { });
             case StatsBlock s:
             {
                 var grid = new GridContainer { Columns = s.Columns, SizeFlagsHorizontal = SizeFlags.ExpandFill };

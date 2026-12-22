@@ -102,6 +102,7 @@ public partial class Main
 
         var kind = def.Kind(_armyKind);
         sb.Head($"{kind.NameTr} tümeni", Tip("raise_unit"), $"{Thousands(kind.Men)} asker");
+        sb.Add(new PhotoBlock(UnitIcon(kind)));
         Bar Force(string label, double v, string tip) => new(label, v / 2, v.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ','), Tip(tip));
         var force = new List<Bar> { Force("Saldırı", kind.Attack, "unit_attack"), Force("Savunma", kind.Defence, "unit_defence"), Force("Şehirde saldırı", kind.Attack * kind.Urban, "unit_urban") };
         if (kind.AirCover > 0) force.Add(Force("Hava örtüsü", kind.AirCover, "unit_cover"));

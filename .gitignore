@@ -37,3 +37,6 @@ tools/military/data/raw/
 
 # Bug reports saved by the game (F9)
 bugs/
+
+# Downloaded photographs (re-downloaded by tools/pictures/build.py)
+tools/pictures/data/raw/

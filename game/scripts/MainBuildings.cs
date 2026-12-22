@@ -93,9 +93,10 @@ public partial class Main
             string? no = Construction.Check(World, country, picked, at);
             bool never = no is "no coast" or "no deposit" or "highest level";
             var q = Construction.QuoteOf(World, country, at, picked);
+            right.Add(new PhotoBlock("b_" + picked.Key));
             right.Add(new Card(picked.NameTr)
             {
-                Icon = "b_" + picked.Key, Tip = Tip("b_" + picked.Key), Pips = (b.Level(at, picked.Index), def.Most(at, picked)),
+                Icon = Photos.Get("b_" + picked.Key) is null ? "b_" + picked.Key : null, Tip = Tip("b_" + picked.Key), Pips = (b.Level(at, picked.Index), def.Most(at, picked)),
                 Chips = never ? [] : [new Chip("money", Money(q.Price)), new Chip("time", BuildTime(q.Days))],
                 Effects = never ? [] : BuildingEffects(picked, country, at),
                 Buttons = [Do($"bd:build:{picked.Key}:{at}", "İnşa et", no is null ? null : BuildReject(no), main: true), MapBtn(picked)],

@@ -1606,6 +1606,15 @@ Kriz varken ekran geniş; yokken itibarımız ve toprak talepleri dar bir listed
 
 Bizim olmadığımız her savaş için: iki taraf karşı karşıya (§12.16), önereceğimiz şartlar metin olarak, altında her taraf için bir değer çizgisi. Yeşil bölüm o tarafın razı olacağını tahmin ettiğimiz aralık; iki üçgen de yeşildeyse barış beklenir. Maddeler iki sütunda: kim ne verir. Süren bir arabuluculukta şartlar ve kimin yanıt verdiği görünür. **Kod:** `MainMediation.cs`; `WorthBlock.Least`. Bununla bütün ekranlar yeni düzene geçti.
 
+### 12.19 Fotoğraflar
+
+Birliklerin ve binaların görselleri kamu malı ya da CC0 fotoğraflardır (Wikimedia Commons), AI ile üretilmiş hiçbir şey yoktur.
+
+- **Üslup:** "dosya fotoğrafı". Dosyada gri durur, oyunda stilin iki mürekkebi ve kâğıdıyla, hafif grenle basılır (`shaders/photo.gdshader`); böylece her stile kendiliğinden uyar.
+- **Yer:** Ordu ekranında seçili türün başlığının altında, İnşaat'ta seçili binanın kartının üstünde (`PhotoBlock`). Fotoğraf varken kartta büyük ikon çizilmez. Küçük listelerde fotoğraf okunmaz, orada ikonlar kalır.
+- **Araç:** `tools/pictures/`: `pictures_2027.toml` (hangi dosya, hangi kadraj) ve `build.py`. Lisans, sayfasındaki etiketten denetlenir; kamu malı ya da CC0 değilse durur. Kaynak, yazar ve lisans `game/assets/pictures/sources.json` dosyasına yazılır.
+- **Kadraj:** Bayrak, yazı, arma ve tanınabilir yüz dışarıda kalır. Künyeye ABD ordusu fotoğrafları için "onay anlamına gelmez" notu girer.
+
 ## 13. Yol Haritası
 
 | Aşama | İçerik | Çıktı |
@@ -1638,7 +1647,10 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
   - Sağ alttaki Haberler kutusu kalkar. Üst çubuktaki düğmesi ve H kısayolu kalır; biri kullanılınca gazete açılır.
   - Gazete kısa bir efektle, dönerek gelir ve gider; filmlerdeki dönerek yaklaşan gazete sahneleri gibi ("Kolonya Cumhuriyeti"ndeki örnek). Efekt hafif olmalı.
   - Görünüşü için iki yön: Call of War'daki gazete ya da gerçek bir gazete sayfası. Karar o oturumda.
-- [ ] **Birliklere ve binalara görseller** (AoH3'teki gibi). AI ile üretilmiş görsel olmaz; kaynak seçilmeli: elle çizim, lisanslı paket, kamu malı fotoğraf ya da sanatçı.
+- [x] **Birliklere ve binalara görseller** (AoH3'teki gibi). AI ile üretilmiş görsel olmaz; kaynak seçilmeli: elle çizim, lisanslı paket, kamu malı fotoğraf ya da sanatçı.
+  - Araştırma (2026-12-22): bakılan hazır paketler uymadı. "Modern Military Vehicles…" (Unity, 19,99 $) AI ile üretildiğini kendisi yazıyor; "Military Units Icons" (14,99 $) İkinci Dünya Savaşı karışık ve mobil oyun havasında; "Strategy Buildings Icons" (9,99 $) fantastik.
+  - Aday: Wikimedia Commons'taki kamu malı ve CC0 fotoğraflar, tek bir iki mürekkepli baskı işleminden geçirilerek. Kullanıcı bunu seçti (§12.19).
+  - Kurallar: yalnızca kamu malı ya da CC0; her fotoğrafın kaynağı, yazarı ve lisansı kaydedilir; tanınabilir yüz, bayrak, arma ve yazı olmaz ya da kırpılır; ABD ordusu fotoğrafları için "onay anlamına gelmez" notu künyeye girer.
 - [x] **Haritadaki kırmızı noktalar:** yerine pankart işareti geldi (§6.11, 2026-12-22).
 - [ ] **Bütün dünya:** haritayı ve verileri (toplum, siyaset, ekonomi, diplomasi, ordu, bina) dünyaya genişletmek (§13, Aşama 5). Önce kapsam ve sıra planlanmalı: açık veriden kendiliğinden gelenler ile elle yazılanlar ayrılmalı.
 - [ ] Oyun dönemi uzunluğu: 25 mi, 30 yıl mı? (Başlangıç tarihi kesinleşti: 1 Ocak 2027)
@@ -1682,7 +1694,7 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - [ ] Kimlik gruplarının yaş ve eğitim farkları. Şu an grup içi dağılım ülke ortalaması; Körfez'deki yabancı işçiler gibi belirgin durumlar için grup başına düzeltme gerekebilir (§6.1).
 - [ ] Nüfus ızgarasını WorldPop'a geçirmek. Sunucusu 2026-12-17'de erişilemiyordu (§6.1.1, `tools/society/README.md`).
 - [ ] Natural Earth'te bazı il sınırları gerçek idari sınırdan dar. Örneğin Bağdat'ın sınırı yalnızca şehri kapsıyor ve banliyöleri komşu illere düşüyor. Daha iyi sınır verisiyle düzeltilmeli (§9.3).
-- [ ] Oyunda kaynaklar (credits) ekranı: geoBoundaries ilçe verisi CC BY 3.0 IGO, atıf zorunlu (§9.3)
+- [ ] Oyunda kaynaklar (credits) ekranı: fotoğraflar (`assets/pictures/sources.json`, §12.19), geoBoundaries ilçe verisi CC BY 3.0 IGO, atıf zorunlu (§9.3)
 - [ ] Suudi Arabistan, İran, Umman ve BAE'de il içi sınırlar yapay (merkezler arası çizgi). Lisansı uygun gerçek ilçe verisi bulunursa değiştirilmeli (§9.3)
 - [ ] Sanat stili kesinleşmesi: yönler oyunda denenebiliyor; kullanıcı brifinge yakın (koyu `brifing` mi, kâğıt `dosya` mı), arkadaşlarına da soracak (§12.7)
 - [ ] Bayraklar: eldeki çizimler sade, 8 ülkeninki eksik; serbest lisanslı doğru bir bayrak setiyle değiştirilmeli (§12.7)
@@ -1890,3 +1902,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-22:** Savaşlar ve Barış masası yeniden düzenlendi (§12.16): taraflar karşı karşıya, teklif metin olarak ve kabul çizgisiyle.
 - **2026-12-22:** Krizler yeniden düzenlendi (§12.17): iki taraf karşı karşıya, tırmanma merdiveni geri adımın bedelleriyle.
 - **2026-12-22:** Arabuluculuk yeniden düzenlendi (§12.18); ekranların yeniden düzenlenmesi bitti. Sırada gerçek malzeme (görseller, ikonlar).
+- **2026-12-22:** Birlik ve bina görselleri kamu malı fotoğraflardan, "dosya fotoğrafı" üslubunda yapıldı (§12.19). Hazır paketler elendi: biri AI ile üretilmiş, diğerleri döneme ya da konuya uymuyor. Küçük ikonların doldurulması ayrı iş.
