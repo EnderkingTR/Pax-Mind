@@ -5,6 +5,7 @@ Usage (from tools/mapgen):  .venv/Scripts/python.exe build.py
 Outputs, in game/assets/map/:
   provinces.idmap  binary: b"PXID", u32 version, u32 width, u32 height, u32 raw_length,
                    then zlib-compressed width*height little-endian u16 province ids (0 = sea)
+  provinces_fine.idmap  the same at FINE times the resolution, only for drawing smooth shores and borders
   provinces.json   map metadata and the province list
   countries.json   country list (playable, de facto, off-map)
 And tools/mapgen/out/preview.png, a country-coloured preview for a quick look.
@@ -33,6 +34,7 @@ HERE = Path(__file__).parent
 RAW = HERE / "data" / "raw"
 OUT_GAME = HERE.parent.parent / "game" / "assets" / "map"
 OUT_DEBUG = HERE / "out"
+FINE = 2  # finer grid for drawing; the game itself counts in pixels of the plain one
 EQUAL_AREA = 6933  # for km2
 
 # Muted, print-like palette (no neon). Neighbouring countries get different colours.
@@ -357,17 +359,25 @@ def main() -> int:
     ids = features.rasterize(shapes, out_shape=(height, width), transform=transform, fill=0, dtype="uint16")
 
     # tiny provinces must still own pixels
+    thin = []
     counts = np.bincount(ids.ravel(), minlength=int(allp["id"].max()) + 1)
     for r in proj.itertuples():
         if counts[r.id] == 0:
             mask = features.rasterize([(r.geometry, 1)], out_shape=(height, width), transform=transform,
                                       fill=0, dtype="uint8", all_touched=True).astype(bool)
             ids[mask] = r.id
+            thin.append(r.id)
             print(f"note: {r.tag}/{r.name} needed all_touched rasterisation ({mask.sum()} px)")
     counts = np.bincount(ids.ravel(), minlength=int(allp["id"].max()) + 1)
     lost = [f"{r.tag}/{r.name}" for r in proj.itertuples() if counts[r.id] == 0]
     if lost:
         raise BuildError(f"provinces without pixels: {lost}")
+
+    fine = features.rasterize(shapes, out_shape=(height * FINE, width * FINE), transform=from_origin(xmin, ymax, px / FINE, px / FINE),
+                              fill=0, dtype="uint16")
+    for r in proj[proj["id"].isin(thin)].itertuples():
+        fine[features.rasterize([(r.geometry, 1)], out_shape=fine.shape, transform=from_origin(xmin, ymax, px / FINE, px / FINE),
+                                fill=0, dtype="uint8", all_touched=True) > 0] = r.id
 
     # ---- 9. adjacency and label positions from the raster
     def pairs(a, b):
@@ -480,12 +490,12 @@ def main() -> int:
     OUT_GAME.mkdir(parents=True, exist_ok=True)
     OUT_DEBUG.mkdir(parents=True, exist_ok=True)
 
-    raw = ids.astype("<u2").tobytes()
-    packed = zlib.compress(raw, 9)
-    with open(OUT_GAME / "provinces.idmap", "wb") as f:
-        f.write(b"PXID")
-        f.write(struct.pack("<IIII", 1, width, height, len(raw)))
-        f.write(packed)
+    for file, grid in (("provinces.idmap", ids), ("provinces_fine.idmap", fine)):
+        raw = grid.astype("<u2").tobytes()
+        with open(OUT_GAME / file, "wb") as f:
+            f.write(b"PXID")
+            f.write(struct.pack("<IIII", 1, grid.shape[1], grid.shape[0], len(raw)))
+            f.write(zlib.compress(raw, 9))
 
     def clean(v):
         return None if v is None or (isinstance(v, float) and math.isnan(v)) else v
@@ -540,7 +550,7 @@ def main() -> int:
     # summary
     n_play = int(allp["playable"].sum())
     print(f"map {width}x{height}, {px / 1000:.2f} km/px, {n_play} playable provinces, {len(allp) - n_play} other")
-    print(f"idmap {len(packed) / 1e6:.2f} MB compressed ({len(raw) / 1e6:.1f} MB raw)")
+    print(f"idmap {(OUT_GAME / 'provinces.idmap').stat().st_size / 1e6:.2f} MB, fine {(OUT_GAME / 'provinces_fine.idmap').stat().st_size / 1e6:.2f} MB")
     small = allp[allp["playable"]].nsmallest(5, "area_km2")[["tag", "name", "area_km2"]]
     large = allp[allp["playable"]].nlargest(5, "area_km2")[["tag", "name", "area_km2"]]
     print("smallest:", [(t, n, round(a)) for t, n, a in small.itertuples(index=False)])

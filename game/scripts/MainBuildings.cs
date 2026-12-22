@@ -6,6 +6,7 @@ using System.Text;
 using PaxMind.Core;
 using PaxMind.Core.Buildings;
 using PaxMind.Core.Commands;
+using PaxMind.Ui;
 
 namespace PaxMind;
 
@@ -36,74 +37,77 @@ public partial class Main
     private static string BuildTime(int days) => days >= 730 ? $"{Dec(days / 365.0)} yıl" : $"{Math.Max(1, (int)Math.Round(days / 30.4))} ay";
 
     /// <summary>What one more level does, in numbers for the whole country where that is what it changes.</summary>
-    private string BuildingEffect(BuildingType t, int country, int province)
+    private List<Effect> BuildingEffects(BuildingType t, int country, int province)
     {
         double share = World.Society.ProvincePopulation(province) / Math.Max(1, World.Society.Population(country));
         string Small(double v) => (v >= 0 ? "+" : "−") + (Math.Abs(v) < 0.01 ? "0,01'den az" : Math.Abs(v).ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ','));
-        var parts = new List<string>();
-        if (t.Growth != 0) parts.Add($"büyüme {Small(t.Growth * share)}");
-        if (t.Inflation != 0) parts.Add($"enflasyon {Small(t.Inflation * share)}");
-        if (t.Revenue != 0) parts.Add($"yılda {Money(t.Revenue * World.Buildings!.Definition.DepositSize(province))} gelir");
-        if (t.Kit != 0) parts.Add($"yılda {Money(t.Kit)} donanım");
-        if (t.March != 0) parts.Add($"yürüyüş %{Percent(t.March)} kısalır");
-        if (t.Sea != 0) parts.Add($"çıkarma %{Percent(t.Sea)} kısalır");
-        if (t.Airlift) parts.Add("yolu kesilse de ikmal");
-        if (t.Refill != 0) parts.Add($"birlikler %{Percent(t.Refill)} hızlı toparlanır");
-        if (t.Siege != 0) parts.Add($"kuşatma %{Percent(t.Siege)} uzar");
-        if (t.Defence != 0) parts.Add($"savunma +%{Percent(t.Defence)}");
-        if (t.Approval != 0) parts.Add("hizmet alanların onayı artar");
-        return string.Join(", ", parts);
+        var parts = new List<Effect>();
+        void Good(string label, string value) => parts.Add(new Effect(label, value, 1));
+        if (t.Growth != 0) parts.Add(new("Büyüme, puan", Small(t.Growth * share), Math.Sign(t.Growth)));
+        if (t.Inflation != 0) parts.Add(new("Enflasyon, puan", Small(t.Inflation * share), -Math.Sign(t.Inflation)));
+        if (t.Revenue != 0) Good("Yıllık gelir", $"+{Money(t.Revenue * World.Buildings!.Definition.DepositSize(province))}");
+        if (t.Kit != 0) Good("Yıllık donanım üretimi", $"+{Money(t.Kit)}");
+        if (t.March != 0) Good("Yürüyüş süresi", $"−%{Percent(t.March)}");
+        if (t.Sea != 0) Good("Çıkarma süresi", $"−%{Percent(t.Sea)}");
+        if (t.Airlift) Good("Yolu kesilse de ikmal", "var");
+        if (t.Refill != 0) Good("Birliklerin toparlanması", $"+%{Percent(t.Refill)}");
+        if (t.Siege != 0) Good("Kuşatma süresi", $"+%{Percent(t.Siege)}");
+        if (t.Defence != 0) Good("Savunma", $"+%{Percent(t.Defence)}");
+        if (t.Approval != 0) Good("Hizmet alanların onayı", "artar");
+        return parts;
     }
 
     /// <summary>The construction view: spending, sites, and what could be built in the selected province.</summary>
-    private void DescribeConstruction(StringBuilder sb, int country)
+    private void DescribeConstruction(Sheet sb, int country)
     {
         string faint = InkFaint.ToHtml(false);
         var b = World.Buildings!;
         var def = b.Definition;
         double spending = Construction.Spending(World, country);
-        sb.Append($"{T("construction", "Süren inşaat")}: yılda GSYH'nin %{Dec2(spending)}'i · {T("build_capacity", "en çok")} %{Dec(def.Settings.Capacity)}\n");
-        sb.Append($"[color=#{faint}]Bütçe yılda %{Dec(def.Settings.Routine)}'i zaten karşılıyor; üstü açığa eklenir.[/color]\n");
-        sb.Append($"{T("build_markup", "Yolsuzluk payı")}: fiyatlar %{Percent(Construction.Markup(World, country))} daha yüksek\n");
+        double markup = Construction.Markup(World, country);
+        sb.Stats(2,
+            new("b_industry", "Süren inşaat", $"%{Dec2(spending)}", Tip("construction"), $"yılda, GSYH payı; en çok %{Dec(def.Settings.Capacity)}"),
+            new("money", "Yolsuzluk payı", $"+%{Percent(markup)}", Tip("build_markup"), "fiyatlara eklenir", markup > 0.15 ? -1 : 0));
         double growth = Construction.GrowthOf(World, country), inflation = Construction.InflationOf(World, country);
         if (Math.Abs(growth) >= 0.005 || Math.Abs(inflation) >= 0.005)
-            sb.Append($"2027'den beri: büyüme {SignedPoints(growth)} · enflasyon {SignedPoints(inflation)} puan\n");
+            sb.Effects(new Effect("2027'den beri büyüme, puan", SignedPoints(growth), Math.Sign(growth)), new Effect("2027'den beri enflasyon, puan", SignedPoints(inflation), -Math.Sign(inflation)));
+        sb.Append($"[color=#{faint}]Bütçe yılda %{Dec(def.Settings.Routine)}'i zaten karşılıyor; üstü açığa eklenir.[/color]");
 
         if (b.Projects(country).Count > 0)
         {
-            sb.Append('\n');
+            sb.Head("Süren işler", null, $"{b.Projects(country).Count}");
             foreach (var p in b.Projects(country).OrderBy(p => p.Left))
             {
                 var t = def.Types[p.Type];
-                string state = Construction.Works(World, p.Province) ? $"{BuildTime(p.Left)} kaldı" : "işgal nedeniyle durdu";
-                sb.Append($"{Esc(ProvinceName(p.Province))}: {Esc(t.NameTr)}, %{Percent(1 - p.Left / (double)p.Days)} [color=#{faint}]({state}, {Money(p.Price)})[/color] · ");
-                sb.Append(BuildLink($"bd:stop:{t.Key}:{p.Province}", "vazgeç", null)).Append('\n');
+                double done = 1 - p.Left / (double)p.Days;
+                sb.Add(new Card($"{ProvinceName(p.Province)}: {t.NameTr}")
+                {
+                    Small = true, Icon = "b_" + t.Key, Tip = Tip("b_" + t.Key), Right = Construction.Works(World, p.Province) ? $"{BuildTime(p.Left)} kaldı" : "işgal, durdu",
+                    Bars = [new Bar(Money(p.Price), done, $"%{Percent(done)}")], Buttons = [Do($"bd:stop:{t.Key}:{p.Province}", "Vazgeç")],
+                });
             }
         }
 
         // the province: the one selected on the map if it is ours, else the capital
         int at = _selected > 0 && World.Provinces.Owner(_selected) == country ? _selected : World.Crises.Definition.Capital(country);
         if (at <= 0) return;
-        double pop = World.Society.ProvincePopulation(at);
-        sb.Append($"\n[font_size=19]{Esc(ProvinceName(at))}[/font_size]  [color=#{faint}]{People(pop)} kişi · başka bir il için haritada ona tıkla[/color]\n");
+        sb.Head(ProvinceName(at), null, $"{People(World.Society.ProvincePopulation(at))} kişi · başka il için haritaya tıkla");
         foreach (var (group, title) in BuildingGroups)
         {
-            sb.Append($"\n[color=#{faint}]{title}[/color]\n");
+            sb.Append($"[color=#{faint}]{title}[/color]");
             foreach (var t in def.Types.Where(t => t.Group == group))
             {
                 int level = b.Level(at, t.Index), most = def.Most(at, t);
                 string? why = Construction.Check(World, country, t, at);
-                sb.Append($"{T("b_" + t.Key, Esc(t.NameTr))} {(most > 0 ? $"{level}/{most}" : "")}");
-                if (why is "no coast" or "no deposit" or "highest level")
-                {
-                    sb.Append($" [color=#{faint}]{BuildReject(why)}[/color]");
-                    sb.Append(" · ").Append(MapLink(t));
-                    sb.Append('\n');
-                    continue;
-                }
+                bool never = why is "no coast" or "no deposit" or "highest level";
                 var q = Construction.QuoteOf(World, country, at, t);
-                sb.Append(" · ").Append(BuildLink($"bd:build:{t.Key}:{at}", "inşa et", why)).Append(" · ").Append(MapLink(t));
-                sb.Append($"\n  [color=#{faint}]{Money(q.Price)}, {BuildTime(q.Days)} · {BuildingEffect(t, country, at)}[/color]\n");
+                sb.Add(new Card(t.NameTr)
+                {
+                    Icon = "b_" + t.Key, Tip = Tip("b_" + t.Key), Pips = (level, most),
+                    Chips = never ? [] : [new Chip("money", Money(q.Price)), new Chip("time", BuildTime(q.Days))],
+                    Effects = never ? [] : BuildingEffects(t, country, at),
+                    Buttons = [Do($"bd:build:{t.Key}:{at}", "İnşa et", why is null ? null : BuildReject(why), main: true), MapBtn(t)],
+                });
             }
         }
     }
@@ -112,29 +116,25 @@ public partial class Main
 
     private static string SignedPoints(double v) => (v >= 0 ? "+" : "−") + Dec2(Math.Abs(v));
 
-    private string MapLink(BuildingType t)
-        => _mapMode == MapMode.Buildings && _mapBuilding == t.Key ? $"[url=bd:map:]haritadan kaldır[/url]" : $"[url=bd:map:{t.Key}]haritada[/url]";
-
-    private string BuildLink(string meta, string text, string? rejected)
+    /// <summary>Shows where the type stands on the map, and back.</summary>
+    private Btn MapBtn(BuildingType t)
     {
-        string faint = InkFaint.ToHtml(false);
-        if (_pendingPolicies.Contains(meta)) return $"[color=#{faint}]{text} (sırada)[/color]";
-        if (rejected is not null) return $"[color=#{faint}]{Esc(BuildReject(rejected))}[/color]";
-        return $"[url={meta}][u]{text}[/u][/url]";
+        bool on = _mapMode == MapMode.Buildings && _mapBuilding == t.Key;
+        return new Btn("Haritada", on ? "bd:map:" : $"bd:map:{t.Key}", On: on, Hint: "Bu türün il il seviyelerini haritada gösterir");
     }
 
     /// <summary>What stands in a province, for the right panel: any country's.</summary>
-    private void DescribeBuildingsIn(StringBuilder sb, int province)
+    private void DescribeBuildingsIn(Sheet sb, int province)
     {
         if (World.Buildings is not { } b) return;
-        var here = b.Definition.Types.Where(t => b.Level(province, t.Index) > 0).Select(t => $"{Esc(t.NameTr)} {b.Level(province, t.Index)}").ToList();
-        if (here.Count == 0) return;
-        sb.Append($"{T("buildings", "Binalar")}: {string.Join(", ", here)}");
-        if (!Construction.Works(World, province)) sb.Append($" [color=#{InkFaint.ToHtml(false)}](işgal altında, çalışmıyor)[/color]");
-        sb.Append('\n');
-        int owner = World.Provinces.Owner(province);
-        foreach (var p in b.Projects(owner).Where(p => p.Province == province))
-            sb.Append($"  yapılıyor: {Esc(b.Definition.Types[p.Type].NameTr)}, {BuildTime(p.Left)} kaldı\n");
+        var here = b.Definition.Types.Where(t => b.Level(province, t.Index) > 0).ToList();
+        if (here.Count > 0)
+        {
+            sb.Head("Binalar", Tip("buildings"), Construction.Works(World, province) ? "" : "işgal altında, çalışmıyor");
+            sb.Stats(2, here.Select(t => new Figure("b_" + t.Key, t.NameTr, $"{b.Level(province, t.Index)} / {b.Definition.Most(province, t)}", Tip("b_" + t.Key))));
+        }
+        foreach (var p in b.Projects(World.Provinces.Owner(province)).Where(p => p.Province == province))
+            sb.Append($"Yapılıyor: {Esc(b.Definition.Types[p.Type].NameTr)}, {BuildTime(p.Left)} kaldı\n");
     }
 
     private bool BuildingClick(string meta)

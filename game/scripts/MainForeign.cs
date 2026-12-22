@@ -7,6 +7,7 @@ using PaxMind.Core;
 using PaxMind.Core.Commands;
 using PaxMind.Core.Diplomacy;
 using PaxMind.Core.Map;
+using PaxMind.Ui;
 
 namespace PaxMind;
 
@@ -38,7 +39,7 @@ public partial class Main
     };
 
     /// <summary>The "Dış" tab: ties, the great powers, the closest and the worst relations, and why.</summary>
-    private void DescribeForeign(StringBuilder sb, int country)
+    private void DescribeForeign(Sheet sb, int country)
     {
         var def = Dip.Definition;
         string faint = InkFaint.ToHtml(false);
@@ -60,22 +61,19 @@ public partial class Main
         if (by.Count > 0) sb.Append($"{T("sanctions", "Uyguladığı yaptırımlar")}: {Names(by)}\n");
         var (cost, growth) = Dip.EconomicEffects(country);
         if (Math.Abs(growth) >= 0.05 || Math.Abs(cost) >= 0.05)
-            sb.Append($"[color=#{faint}]başlangıca göre büyümeye {Points(growth / 100)}, bütçeye %{Dec(cost)} yük[/color]\n");
+            sb.Append($"[color=#{faint}]2027'ye göre büyümeye {Points(growth / 100)}, bütçeye %{Dec(cost)} yük[/color]\n");
 
         // the great powers: how the government sees each, how each sees it, and what the people think
-        sb.Append('\n').Append(T("great_powers", "Büyük güçler")).Append('\n');
+        sb.Head("Büyük güçler", Tip("great_powers"));
         foreach (int p in def.Actors.Where(def.IsPower))
-        {
-            if (p == country) continue;
-            RelationLine(sb, country, p);
-        }
+            if (p != country) RelationLine(sb, country, p);
         // the rest: the warmest and the coldest relations
         var others = def.Actors.Where(a => a != country && !def.IsPower(a)).OrderByDescending(a => Dip.Opinion(country, a)).ThenBy(a => a).ToList();
         if (others.Count > 0)
         {
-            sb.Append('\n').Append(T("relations", "En yakın")).Append('\n');
+            sb.Head("En yakın", Tip("relations"));
             foreach (int a in others.Take(3)) RelationLine(sb, country, a);
-            sb.Append(T("relations", "En gergin")).Append('\n');
+            sb.Head("En gergin", Tip("relations"));
             foreach (int a in others.TakeLast(3).Reverse()) RelationLine(sb, country, a);
         }
         DescribeCountryCrises(sb, country);
@@ -84,96 +82,53 @@ public partial class Main
     }
 
     /// <summary>One relation: the country's opinion and trust, the other side's opinion, the public's view, and the latest causes.</summary>
-    private void RelationLine(StringBuilder sb, int country, int other)
+    private void RelationLine(Sheet sb, int country, int other)
     {
-        string faint = InkFaint.ToHtml(false);
         double mine = Dip.Opinion(country, other), theirs = Dip.Opinion(other, country);
-        sb.Append($"  {Esc(CountryName(other))}: {T("foreign_opinion", OpinionWord(mine))} {Signed(mine)}");
-        sb.Append($" · {T("diplomatic_trust", "güven")}\u00A0%{Percent(Dip.Trust(country, other))}");
-        sb.Append($" · onlar {Signed(theirs)}");
-        if (World.Society.Has(country)) sb.Append($" · {T("public_view", "halk")} {Signed(Dip.PublicView(country, other))}");
-        sb.Append('\n');
-        var why = Dip.Reasons(country, other, RelationStat.Opinion).Where(r => Math.Abs(r.Effect) >= 0.03).Take(2).Select(r => $"{Esc(r.LabelTr)} {Signed(r.Effect)}").ToList();
-        if (why.Count > 0) sb.Append($"    [color=#{faint}]{string.Join(" · ", why)}[/color]\n");
+        string body = $"{T("diplomatic_trust", "güven")}\u00A0%{Percent(Dip.Trust(country, other))} · onların bakışı {Signed(theirs)}";
+        if (World.Society.Has(country)) body += $" · {T("public_view", "halk")} {Signed(Dip.PublicView(country, other))}";
+        sb.Add(new Card(CountryName(other))
+        {
+            Small = true, Tip = Tip("foreign_opinion"), Right = $"{OpinionWord(mine)} {Signed(mine)}", Body = body,
+            Effects = [.. Dip.Reasons(country, other, RelationStat.Opinion).Where(r => Math.Abs(r.Effect) >= 0.03).Take(2).Select(r => new Effect(r.LabelTr, Signed(r.Effect), Math.Sign(r.Effect)))],
+        });
     }
 
+    private Mark MarkFor(int c) => new(Tag(c), Look.Now.CountryInk(Def.Countries[c].Color, Def.Countries[c].Playable).ToHtml(false));
+
     /// <summary>
-    /// The player's diplomacy view: offers waiting for an answer, a choice of the other side, and
-    /// the steps toward it. A step that the rules do not allow shows why, faint.
+    /// The player's diplomacy view (TASARIM.md §12.10): at the left the countries that matter to it,
+    /// warmest first, with how each sees us; at the right the one picked, face to face.
     /// </summary>
-    private void DescribeDiplomacy(StringBuilder sb, int country)
+    private void DescribeDiplomacy(Sheet sb, int country)
     {
         var def = Dip.Definition;
-        string faint = InkFaint.ToHtml(false);
-        var offers = Dip.ProposalsTo(country);
-        if (offers.Count > 0)
-        {
-            sb.Append(T("treaty_offer", "Bekleyen teklifler")).Append('\n');
-            foreach (var p in offers)
-            {
-                int left = DiplomacyTable.ProposalDays - (World.Day - p.Day);
-                string kind = p.Kind == TreatyKind.Trade ? "ticaret" : "güvenlik";
-                sb.Append($"  {Esc(CountryName(p.From))}, {kind} anlaşması [color=#{faint}]({left} gün)[/color]: ");
-                sb.Append(MoveLink(country, new Move(MoveKind.Accept, p.From, Id: p.Id), "kabul")).Append(" · ");
-                sb.Append(MoveLink(country, new Move(MoveKind.Decline, p.From, Id: p.Id), "ret")).Append('\n');
-            }
-            sb.Append('\n');
-        }
-
-        // the other sides worth a look: the powers, the region, and every tie; the rest on request is not needed yet
-        var near = def.Actors.Where(a => a != country && (def.IsPower(a) || (def.Region(a) >= 0 && def.Region(a) == def.Region(country))
+        // the other sides worth a look: the powers, the region, and every tie; any other by a click on the map
+        var near = def.Actors.Where(a => a != country && (a == _dipTarget || def.IsPower(a) || (def.Region(a) >= 0 && def.Region(a) == def.Region(country))
             || Dip.TreatiesOf(country).Any(t => t.Has(a)) || Dip.Aid(a, country) > 0 || Dip.Aid(country, a) > 0
             || Dip.Sanctions(a, country) || Dip.Sanctions(country, a) || Math.Abs(Dip.Opinion(country, a)) > 0.4)).ToList();
         if (_dipTarget < 0 || _dipTarget == country || !def.IsActor(_dipTarget)) _dipTarget = near.Count > 0 ? near[0] : -1;
-        sb.Append(string.Join(" · ", near.Select(a => a == _dipTarget
-            ? $"[u]{Esc(Tag(a))}[/u]"
-            : $"[url=dip:{Tag(a)}][color=#{faint}]{Esc(Tag(a))}[/color][/url]"))).Append("\n\n");
         if (_dipTarget < 0) return;
-        int t = _dipTarget;
-        RelationLine(sb, country, t);
-        string ties = string.Join(", ", new[]
-        {
-            Dip.TreatyBetween(TreatyKind.Trade, country, t) is not null ? "ticaret anlaşması" : null,
-            Dip.TreatyBetween(TreatyKind.Security, country, t) is not null ? "güvenlik anlaşması" : null,
-            Dip.Aid(country, t) > 0 ? $"verdiğimiz yardım {Billions(Dip.Aid(country, t))}" : null,
-            Dip.Aid(t, country) > 0 ? $"aldığımız yardım {Billions(Dip.Aid(t, country))}" : null,
-            Dip.Sanctions(country, t) ? "yaptırımımız var" : null,
-            Dip.Sanctions(t, country) ? "bize yaptırım uyguluyor" : null,
-        }.Where(s => s is not null));
-        if (ties.Length > 0) sb.Append($"  [color=#{faint}]{ties}[/color]\n");
-        sb.Append('\n');
 
-        void Line(string label, params (Move Move, string Text)[] moves)
-            => sb.Append($"  {label}: ").Append(string.Join(" · ", moves.Select(m => MoveLink(country, m.Move, m.Text)))).Append('\n');
-        Line(T("statement", "Açıklama"), (new Move(MoveKind.Support, t), "destek"), (new Move(MoveKind.Condemn, t), "kınama"),
-            (new Move(MoveKind.Recall, t), "büyükelçiyi çağır"));
-        foreach (var kind in new[] { TreatyKind.Trade, TreatyKind.Security })
+        RosterRow Row(int a)
         {
-            string label = kind == TreatyKind.Trade ? T("trade_treaty", "Ticaret anlaşması") : T("security_treaty", "Güvenlik anlaşması");
-            if (Dip.TreatyBetween(kind, country, t) is { } treaty) Line(label, (new Move(MoveKind.Leave, t, Id: treaty.Id), "çekil"));
-            else Line(label, (new Move(kind == TreatyKind.Trade ? MoveKind.ProposeTrade : MoveKind.ProposeSecurity, t), "teklif et"));
+            double view = Dip.Opinion(a, country);
+            var (value, mood) = World.Wars.Of(country).Any(w => w.Opposed(country, a)) ? ("savaş", -1)
+                : Cr.Between(country, a) is not null ? ("kriz", -1) : (Signed(view), Level(view, -0.25, 0.25));
+            return new RosterRow(MarkFor(a), CountryName(a), value, mood, $"dip:{Tag(a)}", a == _dipTarget);
         }
-        double now = Dip.Aid(country, t), step = Math.Max(0.05, Math.Round(0.0005 * Dip.Gdp(country), 1));
-        var aid = new List<(Move, string)> { (new Move(MoveKind.Aid, t, Math.Round(now + step, 2)), $"+{Billions(step)}") };
-        if (now > 0) aid.Add((new Move(MoveKind.Aid, t, 0), "kes"));
-        Line(T("aid", "Yardım"), aid.ToArray());
-        Line(T("sanctions", "Yaptırım"), Dip.Sanctions(country, t)
-            ? (new Move(MoveKind.LiftSanction, t), "kaldır")
-            : (new Move(MoveKind.Sanction, t), "uygula"));
-        DescribeOperations(sb, country, t);
-        DescribeDemands(sb, country, t);
-    }
+        var sorted = near.OrderByDescending(a => Dip.Opinion(a, country)).ThenBy(a => a).Select(a => (Actor: a, Row: Row(a))).ToList();
+        var list = new Sheet();
+        list.Head("Büyük güçler", Tip("great_powers"));
+        list.Add(new RosterBlock(sorted.Where(x => def.IsPower(x.Actor)).Select(x => x.Row).ToList()));
+        list.Head("Ülkeler", Tip("foreign_opinion"), "bize bakışları");
+        list.Add(new RosterBlock(sorted.Where(x => !def.IsPower(x.Actor)).Select(x => x.Row).ToList()));
 
-    /// <summary>A step as a link, or faint with the reason the rules give; queued steps are marked.</summary>
-    private string MoveLink(int country, Move move, string text)
-    {
-        string faint = InkFaint.ToHtml(false);
-        string meta = MoveMeta(move);
-        if (_pendingPolicies.Contains(meta)) return $"[color=#{faint}]{text} (sırada)[/color]";
-        var plan = Foreign.Plan(World, country, move, World.Day);
-        if (plan.Rejected is { } why) return $"[color=#{faint}]{text} ({Esc(RejectText(why))})[/color]";
-        string effect = plan.Cost >= 0.05 ? $" [color=#{faint}]%{Dec(plan.Cost)}[/color]" : "";
-        return $"[url={meta}]{text}[/url]{effect}";
+        var deal = new Sheet();
+        // offers of the country in view are shown with it
+        foreach (var p in Dip.ProposalsTo(country).Where(p => p.From != _dipTarget)) deal.Add(OfferCard(p));
+        DescribeDealings(deal, country, _dipTarget);
+        sb.Add(new SplitBlock(list, deal, RosterText, DealText));
     }
 
     private string MoveMeta(Move m) => $"move:{m.Kind}:{Tag(m.Target)}:{m.Amount.ToString(CultureInfo.InvariantCulture)}:{m.Id}";
@@ -203,6 +158,7 @@ public partial class Main
         if (meta.StartsWith("dip:"))
         {
             _dipTarget = ByTag(meta["dip:".Length..]);
+            _policyScroll.ScrollVertical = 0;
             _tip.Visible = false;
             ShowPolicies();
             return true;

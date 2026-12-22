@@ -7,6 +7,7 @@ using Godot;
 using PaxMind.Core.Commands;
 using PaxMind.Core.Military;
 using PaxMind.Map;
+using PaxMind.Ui;
 
 namespace PaxMind;
 
@@ -64,7 +65,11 @@ public partial class Main
                 bool selected = c == _player && units.Any(u => _selUnits.Contains(u.Id));
                 bool sieging = siege > 0 && World.Provinces.Controller(p) != c;
                 stacks.Add(new UnitStack(p, c, at, fill, units.Count.ToString(CultureInfo.InvariantCulture), c == _player, selected,
-                    battle, sieging ? siege : 0) { Slot = i - (list.Count - 1) / 2f });
+                    battle, sieging ? siege : 0) {
+                    Slot = i - (list.Count - 1) / 2f,
+                    Kind = units.GroupBy(u => u.Kind).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).First().Key,
+                    Strength = (float)(units.Sum(u => u.Men) / System.Math.Max(1, units.Sum(u => u.Full))),
+                });
             }
         }
         _unitLayer.Stacks = stacks;
@@ -90,6 +95,7 @@ public partial class Main
                 }
         _unitLayer.Roads = roads;
         _unitLayer.QueueRedraw();
+        _cities?.QueueRedraw();
     }
 
     /// <summary>A box's colour by its country's side as the player sees it: ours, allies, enemies, others.</summary>
@@ -98,7 +104,7 @@ public partial class Main
         int me = MapFocus;
         if (me < 0) return new Color(Def.Countries[country].Color).Darkened(0.3f);
         // the same colours as the war map mode
-        if (country == me) return Self;
+        if (country == me) return Look.Now.UnitFill;
         if (Moves.Hostile(World, me, country)) return Enemy;
         if (Moves.Friendly(World, me, country)) return Ally;
         return new Color(Def.Countries[country].Color).Darkened(0.35f);
@@ -106,11 +112,14 @@ public partial class Main
 
     private Vector2 Center(int province) => new(Def.Province(province).CenterX, Def.Province(province).CenterY);
 
+    /// <summary>A point of the screen, as an input event gives it, on the map under the camera.</summary>
+    private Vector2 OnMap(Vector2 screen) => GetViewport().GetCanvasTransform().AffineInverse() * screen;
+
     /// <summary>A left click on the map: the player's units if it hits them, otherwise false.</summary>
-    private bool ClickUnits(bool add)
+    private bool ClickUnits(Vector2 screen, bool add)
     {
         if (_player < 0 || World.Army is not { } a) return false;
-        var hit = _unitLayer.At(_unitLayer.ToLocal(GetGlobalMousePosition()));
+        var hit = _unitLayer.At(_unitLayer.ToLocal(OnMap(screen)));
         if (hit is null || !hit.Mine)
         {
             if (_selUnits.Count > 0 && !add) { _selUnits.Clear(); RefreshUnits(); }
@@ -120,8 +129,10 @@ public partial class Main
         if (!add) _selUnits.Clear();
         foreach (int id in here)
             if (!_selUnits.Contains(id)) _selUnits.Add(id);
+        _closed.Remove("info");
         RefreshUnits();
         ShowSelection();
+        if (_area == "ordu") ShowPolicies(); // the list there marks them
         return true;
     }
 
@@ -129,15 +140,17 @@ public partial class Main
     {
         _selUnits.Clear();
         _selUnits.AddRange(ids);
+        _closed.Remove("info");
         RefreshUnits();
         ShowSelection();
+        if (_area == "ordu") ShowPolicies(); // the list there marks them
     }
 
     /// <summary>A right click (not a drag) sends the selected units to the province under the mouse.</summary>
-    private void OrderUnits()
+    private void OrderUnits(Vector2 screen)
     {
         if (_player < 0 || _selUnits.Count == 0 || World.Army is not { } a) return;
-        int target = ProvinceUnderMouse();
+        int target = ProvinceAt(screen);
         if (target == 0) return;
         string? why = null;
         int sent = 0;
@@ -149,7 +162,7 @@ public partial class Main
             sent++;
         }
         _hover.Text = sent > 0
-            ? $"{sent} tümen → {Def.Province(target).Name}"
+            ? $"{sent} tümen → {ProvinceName(target)}"
             : $"Oraya gidilemez: {MoveReject(why ?? "")}";
         ((Control)_hover.GetParent()).Visible = true;
         if (_clock.Paused && sent > 0) _hover.Text += " (oyun duraklatılmış: emir zaman akınca uygulanır)";
@@ -171,56 +184,54 @@ public partial class Main
                 _rightPress = mb.Position;
                 break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: false } mb:
-                if (_rightPress.X >= 0 && mb.Position.DistanceTo(_rightPress) < 6) OrderUnits();
+                if (_rightPress.X >= 0 && mb.Position.DistanceTo(_rightPress) < 6) OrderUnits(mb.Position);
                 _rightPress = new Vector2(-1, -1);
                 break;
         }
     }
 
     /// <summary>The selected units in the right panel. False if none is selected.</summary>
-    private bool ShowUnitSelection()
+    private bool DescribeSelectedUnits(Sheet sb)
     {
         if (_selUnits.Count == 0 || _player < 0 || World.Army is not { } a) return false;
         string faint = InkFaint.ToHtml(false);
         var def = a.Definition;
-        _header.Text = _selUnits.Count == 1 ? "Seçili tümen" : $"Seçili {_selUnits.Count} tümen";
-        _tabRow.Visible = false;
-        _playButton.Visible = false;
-        _dipBox.Visible = false;
-        var sb = new StringBuilder();
+        _infoTitle.Text = Look.Now.Title(_selUnits.Count == 1 ? "Seçili tümen" : $"Seçili {_selUnits.Count} tümen");
+        _infoSub.Text = "Sağ tık: bir ile gönder";
+        _infoSwatch.Visible = true;
+        _infoSwatch.Set(Def.Countries[_player].Tag, Look.Now.CountryInk(Def.Countries[_player].Color, true));
         foreach (int id in _selUnits)
         {
             if (a.Find(_player, id) is not { } u) continue;
-            sb.Append($"[b]{Esc(Armies.Name(World, u))}[/b]\n");
-            sb.Append($"  {Esc(Def.Province(u.Location).Name)}");
             int holder = World.Provinces.Controller(u.Location);
-            if (holder != _player) sb.Append($" ({Esc(CountryName(holder))})");
-            if (u.InBattle) sb.Append(" · [color=#b3261e]çarpışmada[/color]");
-            else if (Wr.Siege(u.Location) > 0 && holder != _player) sb.Append($" · kuşatma %{Percent(Wr.Siege(u.Location))}");
-            sb.Append('\n');
+            var body = new StringBuilder(Esc(ProvinceName(u.Location)));
+            if (holder != _player) body.Append($" ({Esc(CountryName(holder))})");
+            if (Wr.Siege(u.Location) > 0 && holder != _player) body.Append($" · kuşatma %{Percent(Wr.Siege(u.Location))}");
             if (u.BeachUntil > World.Day && holder != _player)
-                sb.Append($"  {T("landing", "çıkarma")}: {u.BeachUntil - World.Day} gün daha %{Percent(def.Army.LandingForce)} güçle saldırır\n");
+                body.Append($"\n{T("landing", "Çıkarma")}: {u.BeachUntil - World.Day} gün daha %{Percent(def.Army.LandingForce)} güçle saldırır");
             if (u.Moving)
             {
                 int days = Math.Max(0, u.NextHop - World.Day);
                 for (int i = 1; i < u.Path.Count; i++) days += Moves.HopDays(World, _player, u.Path[i - 1], u.Path[i]);
-                sb.Append($"  yolda: {Esc(Def.Province(u.Goal).Name)}, yaklaşık {days} gün\n");
+                body.Append($"\nYolda: {Esc(ProvinceName(u.Goal))}, yaklaşık {days} gün");
             }
-            sb.Append($"  {Thousands(u.Men)}/{Thousands(u.Full)} asker · {T("equipment", "donanım")} %{Percent(u.Equipment)} · {T("morale", "moral")} %{Percent(u.Morale)}");
-            if (Armies.Worn(def.Army, u, Armies.MoraleCap(World, _player))) sb.Append($" · [color=#{faint}]yıpranmış, geri çekilir[/color]");
-            sb.Append("\n  ");
-            var links = new List<string>();
-            if (u.Moving) links.Add(ArmyLink($"un:stop:{u.Id}", "dur", null));
-            if (_selUnits.Count > 1) links.Add($"[url=un:only:{u.Id}]yalnız bunu seç[/url]");
-            links.Add(ArmyLink($"ar:disband:{u.Id}", "dağıt", Armies.CheckDisband(World, _player, u)));
-            sb.Append(string.Join(" · ", links)).Append("\n\n");
+            bool worn = Armies.Worn(def.Army, u, Armies.MoraleCap(World, _player));
+            if (worn) body.Append("\nYıpranmış, geri çekilir");
+            var buttons = new List<Btn>();
+            if (u.Moving) buttons.Add(ArmyBtn($"un:stop:{u.Id}", "Dur", null));
+            if (_selUnits.Count > 1) buttons.Add(new Btn("Yalnız bunu seç", $"un:only:{u.Id}"));
+            buttons.Add(ArmyBtn($"ar:disband:{u.Id}", "Dağıt", Armies.CheckDisband(World, _player, u)));
+            sb.Add(new Card(Armies.Name(World, u))
+            {
+                Icon = UnitIcon(def.Kind(u.Kind)), Right = u.InBattle ? "çarpışmada" : u.Moving ? "yolda" : "hazır", Body = body.ToString(),
+                Chips = [new Chip("people", $"{Thousands(u.Men)} asker"), new Chip("b_arms", $"donanım %{Percent(u.Equipment)}")],
+                Bars = [new Bar("Moral", u.Morale, $"%{Percent(u.Morale)}", Tip("morale"), Strong: worn)],
+                Buttons = buttons,
+            });
         }
-        if (!a.Manual(_player))
-            sb.Append($"[color=#{faint}]Ordu genelkurmayda: emir verdiğinde komuta elle yönetime geçer.[/color]\n");
-        else sb.Append(ArmyLink("ar:auto:0", "genelkurmaya bırak", null)).Append('\n');
-        sb.Append($"[color=#{faint}]Sağ tık: seçili tümenleri bir ile gönder. Shift + sol tık: seçime ekle. Esc: seçimi bırak.\n");
-        sb.Append("Düşmanın tuttuğu bir ilde birlikler durur; il alınmadan ileri geçilmez. Orada düşman birliği yoksa il kuşatılır.[/color]");
-        _info.Text = sb.ToString();
+        if (a.Manual(_player)) sb.Buttons(ArmyBtn("ar:auto:0", "Genelkurmaya bırak", null));
+        else sb.Append($"[color=#{faint}]Ordu genelkurmayda: emir verdiğinde komuta elle yönetime geçer.[/color]\n");
+        sb.Append($"[color=#{faint}]Shift + sol tık: seçime ekle. Esc: seçimi bırak.\nDüşmanın tuttuğu bir ilde birlikler durur; il alınmadan ileri geçilmez. Orada düşman birliği yoksa il kuşatılır.[/color]");
         return true;
     }
 
@@ -252,13 +263,16 @@ public partial class Main
     {
         if (GetViewport().GetCamera2D() is MapCamera cam)
         {
-            cam.Position = at;
             if (cam.Zoom.X < 1.5f) cam.Zoom = new Vector2(1.5f, 1.5f);
+            // to the middle of what the panels leave free, not of the window
+            float width = GetViewport().GetVisibleRect().Size.X;
+            float left = _policyPanel.Visible ? _policyPanel.GetGlobalRect().End.X : 0, right = _infoPanel.Visible ? _infoPanel.GlobalPosition.X : width;
+            cam.Position = at - new Vector2((left + right - width) / 2 / cam.Zoom.X, 0);
         }
     }
 
     /// <summary>Units in a province, for the province panel.</summary>
-    private void DescribeUnitsIn(StringBuilder sb, int province)
+    private void DescribeUnitsIn(Sheet sb, int province)
     {
         if (World.Army is not { } a) return;
         var lines = new List<string>();
@@ -271,7 +285,7 @@ public partial class Main
             lines.Add($"{Esc(CountryName(c))} {here.Count} tümen{state}");
         }
         if (Def.Province(province).SeaNeighbors.Length > 0)
-            sb.Append($"{T("sea_crossing", "Deniz geçişi")}: {string.Join(", ", Def.Province(province).SeaNeighbors.Select(q => Esc(Def.Province(q).Name)))}\n");
+            sb.Append($"{T("sea_crossing", "Deniz geçişi")}: {string.Join(", ", Def.Province(province).SeaNeighbors.Select(q => Esc(ProvinceName(q))))}\n");
         if (lines.Count > 0) sb.Append($"{T("units_here", "Birlikler")}: {string.Join(", ", lines)}\n");
         if (Wr.Siege(province) > 0) sb.Append($"{T("siege", "Kuşatma")}: %{Percent(Wr.Siege(province))}\n");
     }

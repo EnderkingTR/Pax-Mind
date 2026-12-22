@@ -6,6 +6,7 @@ Natural Earth verisinden oyunun il haritasını üretir.
 cd tools/mapgen
 .\.venv\Scripts\python.exe download.py   # ham veriyi indirir (bir kez)
 .\.venv\Scripts\python.exe build.py      # haritayı üretir
+.\.venv\Scripts\python.exe terrain.py    # kabartma, deniz tabanı, göl, nehir ve şehirler (build.py sonrası)
 ```
 
 - **Girdi:** `data/raw/` (Natural Earth, git'e girmez) ve `scenario_2027.toml` (tüm elle verilen kararlar).
@@ -36,7 +37,7 @@ Bir parçayı değiştirmek ya da yeni parça eklemek için yalnızca merkez lis
 
 | Veri | Kaynak | Lisans |
 |---|---|---|
-| Ülke, il, tartışmalı bölge sınırları; şehirler | Natural Earth 10m | Kamu malı |
+| Ülke, il, tartışmalı bölge sınırları; şehirler, nehirler, göller, kabartma, deniz tabanı ve derinlik | Natural Earth 10m | Kamu malı |
 | Mısır, Yemen, Irak, Suriye ilçe sınırları | geoBoundaries gbOpen ADM2. Asıl kaynaklar: CAPMAS, OCHA, ilgili ülkelerin istatistik kurumları | CC BY 3.0 IGO, **atıf zorunlu** |
 | Ürdün ilçe sınırları | geoBoundaries gbOpen ADM2 | Kamu malı |
 

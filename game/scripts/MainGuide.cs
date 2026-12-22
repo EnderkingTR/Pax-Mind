@@ -32,42 +32,27 @@ public partial class Main
             _guide.Add(new GuideStep(s["key"].AsString(), s["title"].AsString(), s["text"].AsString(), s.ContainsKey("next") && s["next"].AsBool()));
         }
 
-        _guidePanel = new PanelContainer { Visible = false, CustomMinimumSize = new Vector2(500, 0) };
-        var style = PanelStyle();
-        style.SetBorderWidthAll(2);
-        _guidePanel.AddThemeStyleboxOverride("panel", style);
+        var window = BuildWindow(layer, EndGuide);
+        _guidePanel = window.Panel;
+        _guidePanel.Visible = false;
+        _guideTitle = window.Title;
         _guidePanel.AnchorLeft = _guidePanel.AnchorRight = 0.5f;
         _guidePanel.AnchorTop = _guidePanel.AnchorBottom = 1;
         _guidePanel.GrowHorizontal = Control.GrowDirection.Both;
         _guidePanel.GrowVertical = Control.GrowDirection.Begin;
-        _guidePanel.OffsetBottom = -100; // above the map modes
-        layer.AddChild(_guidePanel);
-        var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 6);
-        _guidePanel.AddChild(column);
-        _guideTitle = new Label();
-        _guideTitle.AddThemeColorOverride("font_color", Ink);
-        _guideTitle.AddThemeFontSizeOverride("font_size", 18);
-        column.AddChild(_guideTitle);
+        _guidePanel.OffsetBottom = -118; // above the map modes
+        var column = window.Body;
         _guideText = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(470, 0) };
         _guideText.AddThemeColorOverride("font_color", Ink);
         column.AddChild(_guideText);
         var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
         row.AddThemeConstantOverride("separation", 8);
         column.AddChild(row);
-        var close = ClockButton("Rehberi kapat", () => EndGuide());
-        close.AddThemeColorOverride("font_color", InkFaint);
+        var close = SmallButton("Rehberi kapat", true);
+        close.Pressed += EndGuide;
         row.AddChild(close);
         _guideNext = ActionButton("Devam", () => ShowGuideStep(_guideStep + 1));
         row.AddChild(_guideNext);
-    }
-
-    private Button BuildGuideButton()
-    {
-        var b = ClockButton("Rehber", () => ShowGuideStep(0));
-        b.TooltipText = "İlk oyun rehberini baştan açar";
-        b.AddThemeColorOverride("font_color", Ink);
-        return b;
     }
 
     /// <summary>Opens the guide at the start of the first game, and only then.</summary>
@@ -89,7 +74,7 @@ public partial class Main
         }
         _guideStep = step;
         var s = _guide[step];
-        _guideTitle.Text = s.Title;
+        _guideTitle.Text = PaxMind.Ui.Look.Now.Title(s.Title);
         _guideText.Text = s.Text;
         _guideNext.Visible = s.Next;
         _guideNext.Text = step == _guide.Count - 1 ? "Bitir" : "Devam";

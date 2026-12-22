@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text;
 using Godot;
 using PaxMind.Core.Military;
+using PaxMind.Ui;
 
 namespace PaxMind;
 
@@ -13,9 +14,17 @@ namespace PaxMind;
 /// </summary>
 public partial class Main
 {
-    private const float TopY = 76; // panels start under the top bar
-    private RichTextLabel _summary = null!;
-    private PanelContainer _menuPanel = null!;
+    private const float TopY = 78; // panels start under the top bar
+    private const float PanelText = 444; // width of what a panel holds
+    private const float RosterText = 240, DealText = 480; // the diplomacy view: the countries, and the one picked
+    private const float UnitsText = 310, KitText = 410; // the army view: the divisions, and the kinds they are made of
+    /// <summary>The main panel is as wide as its view needs.</summary>
+    private float ViewWidth => _area switch { "diplomasi" => RosterText + DealText + 21, "ordu" => UnitsText + KitText + 21, _ => PanelText };
+    private const float InfoText = 396; // the right panel is narrower: its tabs stand beside it
+    private SheetView _summary = null!;
+    private Label _country = null!, _leader = null!;
+    private CountryMark _flag = null!;
+    private PanelContainer _menuPanel = null!, _topBar = null!;
     private readonly Dictionary<string, Button> _menuButtons = [];
     private Label _viewTitle = null!;
     private HFlowContainer _viewRow = null!;
@@ -69,69 +78,211 @@ public partial class Main
     private string GroupOf(string view)
         => MenuGroups.FirstOrDefault(g => g.Views.Contains(view)).Key ?? (_politics.Areas.Any(a => a.Key == view) ? "toplum" : "");
 
-    /// <summary>The bar across the top: the player's country at a glance, then the clock.</summary>
-    private HBoxContainer BuildTopBar(CanvasLayer layer)
+    private SheetView NewSheet(float width, System.Action<string> click) => new(width, click, ShowTip, () => _tip.Visible = false);
+
+    /// <summary>A sheet in a scroll area, with room between the words and the scroll bar.</summary>
+    private static ScrollContainer Scrolled(SheetView sheet, float width = PanelText)
     {
-        var bar = new PanelContainer();
-        bar.AddThemeStyleboxOverride("panel", PanelStyle());
-        bar.AnchorRight = 1;
-        bar.OffsetLeft = 16;
-        bar.OffsetRight = -16;
-        bar.OffsetTop = 16;
-        layer.AddChild(bar);
+        var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(width + 16, 0) };
+        var margin = new MarginContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        margin.AddThemeConstantOverride("margin_right", 8);
+        margin.AddChild(sheet);
+        scroll.AddChild(margin);
+        return scroll;
+    }
+
+    /// <summary>A panel: plate, a band with the title and a close button, and a column for the rest.</summary>
+    private (PanelContainer Panel, VBoxContainer Body, Label Title) BuildWindow(CanvasLayer layer, System.Action? close, int titleSize = 19)
+    {
+        // the map shows beside the tab, so only the tab and the sheet take the mouse
+        var panel = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        panel.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
+        layer.AddChild(panel);
+        var column = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        column.AddThemeConstantOverride("separation", 0);
+        panel.AddChild(column);
+        var band = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
+        band.AddThemeStyleboxOverride("panel", Chrome.Band());
+        column.AddChild(band);
+        var sheet = new PanelContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        sheet.AddThemeStyleboxOverride("panel", Chrome.Plate(1, 1));
+        column.AddChild(sheet);
         var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 6);
-        bar.AddChild(row);
-        _summary = new RichTextLabel
+        band.AddChild(row);
+        var title = Chrome.Label("", titleSize, Ink, head: true);
+        title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        row.AddThemeConstantOverride("separation", 12);
+        row.AddChild(title);
+        if (close is not null)
         {
-            BbcodeEnabled = true, FitContent = true, ScrollActive = false,
-            AutowrapMode = TextServer.AutowrapMode.Off, MetaUnderlined = false,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
-        };
-        _summary.AddThemeColorOverride("default_color", Ink);
-        _summary.MetaHoverStarted += meta => ShowTip(meta.AsString());
-        _summary.MetaHoverEnded += _ => _tip.Visible = false;
+            var x = Chrome.IconButton("close", 20, close, "Kapat");
+            Chrome.Paint(x, Chrome.Box(Look.Now.Band, null, 5, 5), Chrome.Box(Chrome.CellHover, null, 5, 5), InkFaint, Ink);
+            x.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
+            row.AddChild(x);
+        }
+        var margin = new MarginContainer();
+        foreach (string side in new[] { "left", "right", "top", "bottom" }) margin.AddThemeConstantOverride("margin_" + side, 9);
+        sheet.AddChild(margin);
+        var body = new VBoxContainer();
+        body.AddThemeConstantOverride("separation", 7);
+        margin.AddChild(body);
+        return (panel, body, title);
+    }
+
+    private static Button TabButton(string text, System.Action press)
+    {
+        var b = new Button { Text = text, FocusMode = Control.FocusModeEnum.None };
+        b.AddThemeFontSizeOverride("font_size", 15);
+        b.Pressed += press;
+        return b;
+    }
+
+    /// <summary>The bar across the top: whose country, its numbers (each opens its own view), then the windows and the clock.</summary>
+    private void BuildTopBar(CanvasLayer layer)
+    {
+        var bar = _topBar = new PanelContainer { AnchorRight = 1 };
+        bar.AddThemeStyleboxOverride("panel", Chrome.Plate(8, 6));
+        layer.AddChild(bar);
+        var row = new HBoxContainer { CustomMinimumSize = new Vector2(0, 54) };
+        row.AddThemeConstantOverride("separation", 10);
+        bar.AddChild(row);
+
+        _flag = new CountryMark(new Vector2(60, 40), new Vector2(10, 42));
+        row.AddChild(_flag);
+        var whose = new VBoxContainer { SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, CustomMinimumSize = new Vector2(170, 0) };
+        whose.AddThemeConstantOverride("separation", 1);
+        whose.AddChild(_country = Chrome.Label("", 20, Ink, head: true));
+        whose.AddChild(_leader = Chrome.Label("", 14, InkFaint));
+        row.AddChild(whose);
+        _summary = NewSheet(700, OpenFromSummary);
+        _summary.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _summary.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         row.AddChild(_summary);
-        row.AddChild(new VSeparator());
-        return row;
+
+        Button Add(Button b)
+        {
+            b.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+            row.AddChild(b);
+            return b;
+        }
+        Add(BuildAgendaButton());
+        _panelButtons["news"] = Add(Chrome.IconButton("news", 24, () => SetPanel("news", _closed.Contains("news")), "Haberler: son kararlar (H)"));
+
+        var clock = new PanelContainer { SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        clock.AddThemeStyleboxOverride("panel", Chrome.WellBox(10, 4, Chrome.Line));
+        row.AddChild(clock);
+        var time = new HBoxContainer();
+        time.AddThemeConstantOverride("separation", 9);
+        clock.AddChild(time);
+        _date = Chrome.Label(FormatDate(World.Today), 17, Ink, font: Look.Now.Section);
+        _date.CustomMinimumSize = new Vector2(158, 0);
+        time.AddChild(_date);
+        time.AddChild(_pause = Chrome.IconButton("play", 18, () => _clock.SetPaused(!_clock.Paused), "Duraklat / devam (Boşluk)"));
+        var speeds = new HBoxContainer { SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        speeds.AddThemeConstantOverride("separation", 3);
+        time.AddChild(speeds);
+        for (int s = 1; s <= 5; s++)
+        {
+            int speed = s;
+            var b = new Button { FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(15, 10 + 4 * s), SizeFlagsVertical = Control.SizeFlags.ShrinkEnd, TooltipText = $"Hız {s} ({s} tuşu)" };
+            b.Pressed += () =>
+            {
+                _clock.SetSpeed(speed);
+                if (_clock.Paused) _clock.SetPaused(false);
+            };
+            _speedButtons[s] = b;
+            speeds.AddChild(b);
+        }
+        Chrome.Push(Add(Chrome.IconButton("guide", 22, () => ShowGuideStep(0), "İlk oyun rehberini baştan açar")), x: 7, y: 5);
+        Chrome.Push(Add(Chrome.IconButton("full", 22, ToggleFullscreen, "Tam ekran / pencere (F11)")), x: 7, y: 5);
+    }
+
+    /// <summary>A number in the top bar opens the view it comes from; a second click closes it.</summary>
+    private void OpenFromSummary(string meta)
+    {
+        string view = meta["view:".Length..];
+        if (IsOpen("policies") && _area == view) SetPanel("policies", false);
+        else Open(view)();
     }
 
     /// <summary>The left menu and the main panel it opens.</summary>
     private void BuildMenu(CanvasLayer layer)
     {
-        _menuPanel = new PanelContainer { Position = new Vector2(16, TopY), Visible = false };
-        _menuPanel.AddThemeStyleboxOverride("panel", PanelStyle());
+        _menuPanel = new PanelContainer { Position = new Vector2(8, TopY), Visible = false };
+        _menuPanel.AddThemeStyleboxOverride("panel", Chrome.Plate(4, 4));
         layer.AddChild(_menuPanel);
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 2);
         _menuPanel.AddChild(column);
         foreach (var (key, title, hint, _) in MenuGroups)
         {
-            var b = new Button { Text = title, Flat = true, FocusMode = Control.FocusModeEnum.None, Alignment = HorizontalAlignment.Left };
-            b.CustomMinimumSize = new Vector2(110, 34);
-            b.TooltipText = hint;
             string group = key;
-            b.Pressed += () => OpenGroup(group);
+            var b = TileButton(key, title, hint, 30, () => OpenGroup(group));
+            b.CustomMinimumSize = new Vector2(92, 70);
             _menuButtons[key] = b;
             column.AddChild(b);
         }
     }
 
-    /// <summary>The main panel's head: the group's name with a close button, and its views as tabs.</summary>
-    private VBoxContainer BuildViewHead()
+    private static readonly Dictionary<InfoTab, string> TabIcons = new()
     {
-        var head = new VBoxContainer();
-        head.AddThemeConstantOverride("separation", 6);
-        _viewTitle = new Label { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        _viewTitle.AddThemeColorOverride("font_color", Ink);
-        _viewTitle.AddThemeFontSizeOverride("font_size", 19);
-        head.AddChild(WithClose(_viewTitle, "policies"));
+        [InfoTab.Province] = "area", [InfoTab.Dealings] = "diplomasi", [InfoTab.Government] = "regime", [InfoTab.People] = "people",
+        [InfoTab.Opinion] = "approval", [InfoTab.Economy] = "ekonomi", [InfoTab.Foreign] = "relations", [InfoTab.Policies] = "law",
+    };
+
+    private PanelContainer _infoStrip = null!;
+    private ColorRect _stripSwatch = null!;
+
+    /// <summary>
+    /// The narrow strip along the right edge: the selected country's colour and the tabs. It stays when
+    /// the panel is folded away; the open tab's own button folds it, any other opens it there.
+    /// </summary>
+    private void BuildInfoStrip(CanvasLayer layer)
+    {
+        _infoStrip = new PanelContainer { Visible = false, AnchorLeft = 1, AnchorRight = 1, GrowHorizontal = Control.GrowDirection.Begin, OffsetRight = -8, OffsetTop = TopY };
+        _infoStrip.AddThemeStyleboxOverride("panel", Chrome.Plate(4, 4));
+        layer.AddChild(_infoStrip);
+        _tabRow = new VBoxContainer();
+        _tabRow.AddThemeConstantOverride("separation", 1);
+        _infoStrip.AddChild(_tabRow);
+        _tabRow.AddChild(_stripSwatch = Chrome.Swatch(0, 9));
+        foreach (var (tab, title) in TabTitles)
+        {
+            var b = TileButton(TabIcons[tab], title, "", 22, () =>
+            {
+                if (tab == _tab && IsOpen("info")) SetPanel("info", false);
+                else
+                {
+                    OpenTab(tab);
+                    SetPanel("info", true);
+                }
+            });
+            b.CustomMinimumSize = new Vector2(78, 50);
+            b.AddThemeFontSizeOverride("font_size", 13);
+            _tabButtons[tab] = b;
+            _tabRow.AddChild(b);
+        }
+    }
+
+    /// <summary>An icon with its name under it.</summary>
+    private static Button TileButton(string icon, string title, string hint, int size, System.Action press)
+    {
+        var b = Chrome.IconButton(icon, size, press, hint);
+        b.Text = title;
+        b.IconAlignment = HorizontalAlignment.Center;
+        b.VerticalIconAlignment = VerticalAlignment.Top;
+        b.AddThemeFontSizeOverride("font_size", 14);
+        b.AddThemeConstantOverride("h_separation", 3);
+        return b;
+    }
+
+    /// <summary>The main panel's views, as tabs.</summary>
+    private HFlowContainer BuildViewTabs()
+    {
         _viewRow = new HFlowContainer();
         _viewRow.AddThemeConstantOverride("h_separation", 2);
         _viewRow.AddThemeConstantOverride("v_separation", 2);
-        head.AddChild(_viewRow);
-        head.AddChild(new HSeparator());
-        return head;
+        return _viewRow;
     }
 
     /// <summary>Opens a group on its first view; the open group's button closes the panel again.</summary>
@@ -169,15 +320,14 @@ public partial class Main
             _viewButtons.Clear();
             foreach (string v in views)
             {
-                var b = new Button { Text = ViewName(v), Flat = true, FocusMode = Control.FocusModeEnum.None };
                 string view = v;
-                b.Pressed += () => OpenView(view);
+                var b = TabButton(ViewName(v), () => OpenView(view));
                 _viewButtons[v] = b;
                 _viewRow.AddChild(b);
             }
         }
-        _viewTitle.Text = MenuGroups.First(g => g.Key == group).Title;
-        foreach (var (v, b) in _viewButtons) StyleTab(b, v == _area);
+        _viewTitle.Text = Look.Now.Title(MenuGroups.First(g => g.Key == group).Title);
+        foreach (var (v, b) in _viewButtons) Chrome.Tab(b, v == _area);
         _viewRow.Visible = views.Count > 1;
     }
 
@@ -186,50 +336,16 @@ public partial class Main
         string open = IsOpen("policies") ? GroupOf(_area) : "";
         foreach (var (key, b) in _menuButtons)
         {
-            bool on = key == open;
-            var style = new StyleBoxFlat
-            {
-                BgColor = on ? new Color(Ink, 0.08f) : Colors.Transparent,
-                BorderColor = Ink, ContentMarginLeft = 10, ContentMarginRight = 10,
-            };
-            style.BorderWidthLeft = on ? 3 : 0;
-            var hover = (StyleBoxFlat)style.Duplicate();
-            hover.BgColor = new Color(Ink, 0.08f);
-            b.AddThemeStyleboxOverride("normal", style);
-            b.AddThemeStyleboxOverride("pressed", style);
-            b.AddThemeStyleboxOverride("hover", hover);
-            b.AddThemeStyleboxOverride("hover_pressed", hover);
-            b.AddThemeColorOverride("font_color", Ink);
-            b.AddThemeColorOverride("font_hover_color", Ink);
-            b.AddThemeColorOverride("font_pressed_color", Ink);
-            b.AddThemeFontSizeOverride("font_size", 18);
+            Chrome.Tile(b, key == open, Side.Left);
             b.Visible = _player >= 0 && ViewsOf(key, _player).Count > 0;
         }
     }
 
-    /// <summary>A tab: dark text and a line under it when open, faint otherwise.</summary>
-    private static void StyleTab(Button b, bool open)
-    {
-        var line = new StyleBoxFlat { BgColor = Colors.Transparent, BorderColor = Ink, ContentMarginLeft = 6, ContentMarginRight = 6 };
-        line.BorderWidthBottom = open ? 2 : 0;
-        foreach (string state in new[] { "normal", "hover", "pressed", "hover_pressed" }) b.AddThemeStyleboxOverride(state, line);
-        b.AddThemeColorOverride("font_color", open ? Ink : InkFaint);
-        b.AddThemeColorOverride("font_hover_color", Ink);
-        b.AddThemeColorOverride("font_pressed_color", Ink);
-    }
-
     /// <summary>A framed button for the one thing to do next, such as choosing a country.</summary>
-    private Button ActionButton(string text, System.Action onPressed)
+    private static Button ActionButton(string text, System.Action onPressed)
     {
         var b = new Button { Text = text, FocusMode = Control.FocusModeEnum.None };
-        var normal = new StyleBoxFlat { BgColor = Ink, ContentMarginLeft = 14, ContentMarginRight = 14, ContentMarginTop = 6, ContentMarginBottom = 6 };
-        var hover = (StyleBoxFlat)normal.Duplicate();
-        hover.BgColor = Ink.Lightened(0.15f);
-        b.AddThemeStyleboxOverride("normal", normal);
-        b.AddThemeStyleboxOverride("pressed", normal);
-        b.AddThemeStyleboxOverride("hover", hover);
-        b.AddThemeStyleboxOverride("hover_pressed", hover);
-        foreach (string c in new[] { "font_color", "font_hover_color", "font_pressed_color" }) b.AddThemeColorOverride(c, Paper);
+        Chrome.Push(b, main: true, x: 14, y: 6);
         b.Pressed += onPressed;
         return b;
     }
@@ -237,41 +353,52 @@ public partial class Main
     /// <summary>The player's country at a glance; before choosing, what to do first.</summary>
     private void ShowSummary()
     {
-        if (_player < 0)
+        var sb = new Sheet();
+        int c = _player;
+        _flag.Visible = c >= 0;
+        if (c < 0)
         {
-            _summary.Text = "Oynamak için haritada bir ülkeye tıkla, sonra sağdaki «Bu ülkeyle oyna» düğmesine bas.";
+            _country.Text = Look.Now.Title("Pax Mind");
+            _leader.Text = "ülke seçilmedi";
+            sb.Append("Oynamak için haritada bir ülkeye tıkla, sonra sağdaki «Bu ülkeyle oyna» düğmesine bas.");
+            _summary.Show(sb);
             return;
         }
-        int c = _player;
-        string faint = InkFaint.ToHtml(false);
-        string dot = $"  [color=#{faint}]·[/color]  ";
-        var parts = new List<string> { Esc(CountryName(c)) };
-        if (World.Society.Has(c)) parts.Add($"{T("approval", "Onay")} %{Percent(World.Society.MeanApproval(c))}");
+        _flag.Set(Def.Countries[c].Tag, Look.Now.CountryInk(Def.Countries[c].Color, true));
+        _country.Text = Look.Now.Title(CountryName(c));
+        _leader.Text = World.Politics.Has(c) ? $"{_politics.For(c)!.TitleTr} {World.Politics.LeaderOf(c)!.Name}" : "";
+        var stats = new List<Figure>();
+        if (World.Society.Has(c))
+        {
+            double approval = World.Society.MeanApproval(c);
+            stats.Add(new("approval", "Onay", $"%{Percent(approval)}", Tip("approval"), Mood: Level(approval, 0.35, 0.5), Meta: "view:kamuoyu"));
+        }
         if (World.Economy.Has(c))
         {
             var e = World.Economy.Of(c);
-            parts.Add($"{T("growth", "Büyüme")} %{Dec(e.Growth)}");
-            parts.Add($"{T("inflation", "Enflasyon")} %{Dec(e.Inflation)}");
-            parts.Add(e.Deficit >= 0 ? $"{T("deficit", "Açık")} %{Dec(e.Deficit)}" : $"{T("deficit", "Fazla")} %{Dec(-e.Deficit)}");
+            var start = World.Economy.Start(c);
+            stats.Add(new("growth", "Büyüme", $"%{Dec(e.Growth)}", Tip("growth"), Mood: Level(e.Growth, 0, 3), Meta: "view:durum"));
+            stats.Add(new("inflation", "Enflasyon", $"%{Dec(e.Inflation)}", Tip("inflation"), Mood: Level(start.Inflation - e.Inflation, -0.5, 0.5), Meta: "view:durum"));
+            stats.Add(new("budget", e.Deficit >= 0 ? "Açık" : "Fazla", $"%{Dec(System.Math.Abs(e.Deficit))}", Tip("deficit"), Mood: Level(-e.Deficit, -4, 0), Meta: "view:durum"));
         }
         if (World.Army is { } a && a.Has(c))
-            parts.Add($"{T("army_power", "Ordu")} %{Percent(Armies.Power(a, c) / System.Math.Max(1e-9, a.StartPower(c)))}");
+            stats.Add(new("army_power", "Ordu", $"%{Percent(Armies.Power(a, c) / System.Math.Max(1e-9, a.StartPower(c)))}", Tip("army_power"), Meta: "view:ordu"));
         int wars = World.Wars.Of(c).Count(), crises = World.Crises.Involving(c).Count();
-        parts.Add(wars > 0 ? $"{wars} savaş" : $"[color=#{faint}]savaş yok[/color]");
-        if (crises > 0) parts.Add($"{crises} kriz");
-        _summary.Text = string.Join(dot, parts);
+        stats.Add(new("war", "Savaş", wars > 0 ? $"{wars}" : "yok", Tip("war"), Mood: wars > 0 ? -1 : 0, Meta: "view:savas"));
+        stats.Add(new("crisis", "Kriz", crises > 0 ? $"{crises}" : "yok", Tip("crisis"), Mood: crises > 0 ? -1 : 0, Meta: "view:kriz"));
+        sb.Stats(stats.Count, stats);
+        _summary.Show(sb);
     }
 
     /// <summary>Every policy of a country by area: what an AI government has chosen, for reading.</summary>
-    private void DescribeAllPolicies(StringBuilder sb, int country)
+    private void DescribeAllPolicies(Sheet sb, int country)
     {
         string faint = InkFaint.ToHtml(false);
         if (country == _player) sb.Append($"[color=#{faint}]Kendi politikalarını soldaki menüden değiştirirsin.[/color]\n\n");
         foreach (var area in _politics.Areas)
         {
-            sb.Append($"[u]{Esc(area.NameTr)}[/u]\n");
+            sb.Head(area.NameTr);
             DescribeArea(sb, country, area.Key, readOnly: true);
-            sb.Append('\n');
         }
     }
 }

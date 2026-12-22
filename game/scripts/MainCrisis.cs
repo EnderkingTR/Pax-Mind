@@ -7,6 +7,7 @@ using PaxMind.Core;
 using PaxMind.Core.Commands;
 using PaxMind.Core.Conflict;
 using PaxMind.Core.Diplomacy;
+using PaxMind.Ui;
 
 namespace PaxMind;
 
@@ -45,124 +46,111 @@ public partial class Main
         _ => why,
     };
 
-    /// <summary>A crisis command as a link, or faint with the reason the rules give.</summary>
-    private string CrisisLink(string meta, string text, string? rejected)
-    {
-        string faint = InkFaint.ToHtml(false);
-        if (_pendingPolicies.Contains(meta)) return $"[color=#{faint}]{text} (sırada)[/color]";
-        if (rejected is not null) return $"[color=#{faint}]{text} ({Esc(CrisisReject(rejected))})[/color]";
-        return $"[url={meta}]{text}[/url]";
-    }
+    private Btn CrisisBtn(string meta, string text, string? rejected, string hint = "", bool main = false)
+        => Do(meta, text, rejected is null ? null : CrisisReject(rejected), main, hint);
 
-    /// <summary>The demands the player may make of the country picked in the diplomacy view.</summary>
-    private void DescribeDemands(StringBuilder sb, int country, int t)
+    /// <summary>The demands the player may make of a country: over a crisis, or straight by a war or an operation.</summary>
+    private void DescribeDemands(Sheet sb, int country, int t)
     {
         if (Cr.Definition.MaxAsChallenger <= 0 || !World.Politics.Has(t)) return;
-        string faint = InkFaint.ToHtml(false);
+        sb.Head("Talepler", Tip("demand"));
         if (Cr.Between(country, t) is { } open)
         {
-            sb.Append($"  {T("crisis", "Kriz")}: {Esc(DemandText(open.Demand))}, {StageName(open.Stage)} [color=#{faint}](Kriz görünümünde)[/color]\n");
+            sb.Append($"{T("crisis", "Kriz")} sürüyor: {Esc(DemandText(open.Demand))}, {StageName(open.Stage)}.");
+            sb.Buttons(new Btn("Krizi aç", "area:kriz"));
             return;
         }
         DescribeMotion(sb, country);
         var demands = Crises.DemandsOn(World, country, t);
-        sb.Append($"  {T("demand", "Talep")} [color=#{faint}](kriz başlatır; ya da doğrudan {T("war", "savaş")} veya {T("military_operation", "operasyon")})[/color]:\n");
-        foreach (var d in demands)
+        if (demands.Count == 0) sb.Append("Bu ülkeden isteyebileceğimiz bir şey yok.");
+        else sb.Append($"[color=#{InkFaint.ToHtml(false)}]Talep bir {T("crisis", "kriz")} başlatır. {T("war", "Savaş")} ve {T("military_operation", "operasyon")} krizi atlar.[/color]");
+        var rows = demands.Select(d => (Demand: d, War: ProposeWarButtons(country, t, d))).ToList();
+        // who decides on a war is mostly the same for every demand: said once, over them
+        string shared = rows.Count > 1 && rows.All(r => r.War.Note == rows[0].War.Note) ? rows[0].War.Note : "";
+        if (shared != "") sb.Append($"\n[color=#{InkFaint.ToHtml(false)}]{Esc(Cap(shared))}[/color]");
+        sb.Steps(rows.Select(r =>
         {
+            var (d, (buttons, note)) = r;
             string meta = $"cr:demand:{Tag(t)}:{d.Kind}:{d.Policy}:{d.Level}:{d.Third}:{d.Claim}";
-            sb.Append($"    {CrisisLink(meta, Esc(DemandText(d)), Crises.CheckDemand(World, country, t, d, World.Day))}{ProposeWarLinks(country, t, d)}\n");
-        }
+            return new StepRow(new Btn(Cap(DemandText(d)), null), shared != "" ? "" : note,
+                More: [CrisisBtn(meta, "Talep et", Crises.CheckDemand(World, country, t, d, World.Day)), .. buttons]);
+        }));
     }
 
     /// <summary>
     /// The player's crisis view: every crisis it is in, with the odds as its leader sees them and
     /// the moves open to it; requests to stand by others; its claims.
     /// </summary>
-    private void DescribeCrises(StringBuilder sb, int country)
+    private void DescribeCrises(Sheet sb, int country)
     {
         string faint = InkFaint.ToHtml(false);
-        sb.Append($"{T("resolve", "Kararlılık itibarı")}\u00A0%{Percent(Cr.Resolve(country))}\n\n");
         var mine = Cr.Involving(country).ToList();
-        if (mine.Count == 0) sb.Append($"[color=#{faint}]Süren kriz yok. Talepler diplomasi görünümünde.[/color]\n");
+        sb.Stats(2, new("trust", "Kararlılık itibarı", $"%{Percent(Cr.Resolve(country))}", Tip("resolve")),
+            new("crisis", "Süren kriz", mine.Count == 0 ? "yok" : $"{mine.Count}", Tip("crisis"), Mood: mine.Count > 0 ? -1 : 0));
+
+        foreach (var r in Cr.RequestsTo(country))
+        {
+            if (Cr.Find(r.Crisis) is not { } c) continue;
+            sb.Add(new Card($"{CountryName(r.From)} güvence istiyor")
+            {
+                Icon = "trust", Small = true, Tip = Tip("guarantee"), Right = $"{Cr.Definition.Guarantee.RequestDays - (World.Day - r.Day)} gün",
+                Body = $"{Esc(CountryName(c.Other(r.From)))} karşısında yanında durmamızı istiyor.",
+                Buttons = [CrisisBtn($"cr:answer:{r.Id}:1", "Güvence ver", null), CrisisBtn($"cr:answer:{r.Id}:0", "Reddet", null)],
+            });
+        }
+
+        if (mine.Count == 0) sb.Append($"[color=#{faint}]Süren kriz yok. Talepte bulunmak için haritada bir ülkeye tıkla, sonra Diplomasi sekmesine geç.[/color]");
         foreach (var c in mine)
         {
-            int side = c.SideOf(country);
-            sb.Append($"{Esc(CountryName(c.Challenger))} → {Esc(CountryName(c.Target))}: {Esc(DemandText(c.Demand))}\n");
-            int days = World.Day - c.StageDay;
+            int side = c.SideOf(country), days = World.Day - c.StageDay;
             string stage = c.Stage == Stage.Ultimatum
-                ? $"{T("ultimatum", "ültimatom")}, süre {Math.Max(0, Crises.Deadline(World, c) - World.Day)} gün"
-                : $"{T("crisis_stage", StageName(c.Stage))}, {days} gündür";
-            sb.Append($"  {stage}");
-            if (c.TargetMobilised) sb.Append($" · {Esc(CountryName(c.Target))} yığınak yaptı");
-            sb.Append('\n');
-            // the odds as this leader believes them: the player sees what its leader would (rule 7)
-            double p = Crises.Odds(World, c, country);
-            double ours = side == c.Challenger ? p : 1 - p;
-            sb.Append($"  {T("clash_odds", "çatışmada tahmini şansımız")}\u00A0%{Percent(ours)}");
+                ? $"{T("ultimatum", "Ültimatom")}, süre {Math.Max(0, Crises.Deadline(World, c) - World.Day)} gün"
+                : $"{T("crisis_stage", Cap(StageName(c.Stage)))}, {days} gündür";
+            var body = new StringBuilder($"İstenen: {Esc(DemandText(c.Demand))}\n{stage}");
+            if (c.TargetMobilised) body.Append($"\n{Esc(CountryName(c.Target))} yığınak yaptı");
             if (c.Guarantees.Count > 0)
-                sb.Append(" · güvenceler: " + string.Join(", ", c.Guarantees.Select(g => $"{Esc(CountryName(g.Guarantor))} → {Esc(CountryName(g.Side))}")));
-            sb.Append('\n');
-            var links = new List<string>();
+                body.Append("\nGüvenceler: " + string.Join(", ", c.Guarantees.Select(g => $"{Esc(CountryName(g.Guarantor))} → {Esc(CountryName(g.Side))}")));
+            // the odds as this leader believes them: the player sees what its leader would (rule 7)
+            double p = Crises.Odds(World, c, country), ours = side == c.Challenger ? p : 1 - p;
+            var buttons = new List<Btn>();
             if (country == c.Challenger)
             {
                 if (c.Stage < Stage.Ultimatum)
-                    links.Add(CrisisLink($"cr:escalate:{c.Id}", $"tırmandır: {StageName(c.Stage + 1)}", Crises.CheckEscalate(World, c, country, World.Day)));
+                    buttons.Add(CrisisBtn($"cr:escalate:{c.Id}", $"Tırmandır: {StageName(c.Stage + 1)}", Crises.CheckEscalate(World, c, country, World.Day), main: true));
                 else
                 {
-                    links.Add(CrisisLink($"cr:strike:{c.Id}", "sınır çatışması", Crises.CheckStrike(World, c, country, World.Day)));
-                    if (Wars.Settings(World) is not null) links.Add(DeclareLink(c, country));
+                    buttons.Add(CrisisBtn($"cr:strike:{c.Id}", "Sınır çatışması", Crises.CheckStrike(World, c, country, World.Day)));
+                    if (Wars.Settings(World) is not null) buttons.AddRange(DeclareButtons(c, country));
                 }
-                var back = Cr.Definition.Stages[(int)c.Stage];
-                string cost = back.BackDownApproval < 0 ? $" [color=#{faint}]onay {Points(back.BackDownApproval)}[/color]" : "";
-                links.Add(CrisisLink($"cr:back:{c.Id}", "geri adım", null) + cost);
+                double price = Cr.Definition.Stages[(int)c.Stage].BackDownApproval;
+                buttons.Add(CrisisBtn($"cr:back:{c.Id}", price < 0 ? $"Geri adım (onay {Points(price)})" : "Geri adım", null));
             }
             else if (country == c.Target)
             {
-                links.Add(CrisisLink($"cr:concede:{c.Id}", "boyun eğ", null)
-                    + $" [color=#{faint}]onay {Points(Cr.Definition.ConcedeApproval * Crises.Stake(World, c.Demand))}[/color]");
-                links.Add(CrisisLink($"cr:mobilise:{c.Id}", "yığınak", Crises.CheckMobilise(c, country)));
+                buttons.Add(CrisisBtn($"cr:concede:{c.Id}", $"Boyun eğ (onay {Points(Cr.Definition.ConcedeApproval * Crises.Stake(World, c.Demand))})", null));
+                buttons.Add(CrisisBtn($"cr:mobilise:{c.Id}", "Yığınak yap", Crises.CheckMobilise(c, country)));
             }
-            else
-                links.Add(CrisisLink($"cr:withdraw:{c.Id}", "güvenceyi geri çek", null));
-            sb.Append("  ").Append(string.Join(" · ", links)).Append('\n');
-            if (country == c.Challenger || country == c.Target)
+            else buttons.Add(CrisisBtn($"cr:withdraw:{c.Id}", "Güvenceyi geri çek", null));
+            sb.Add(new Card($"{CountryName(c.Challenger)} → {CountryName(c.Target)}")
             {
-                // who to ask: those who like us better than the other side
-                var asks = Dip.Definition.Actors.Where(g => Crises.CheckRequest(World, c, country, g) is null
-                    && Dip.Opinion(g, country) > Dip.Opinion(g, c.Other(country)))
-                    .OrderByDescending(g => Dip.Opinion(g, country) - Dip.Opinion(g, c.Other(country))).Take(5).ToList();
-                var waiting = Cr.RequestsFor(c.Id).Where(r => r.From == country).Select(r => Esc(Tag(r.Guarantor))).ToList();
-                if (asks.Count > 0 || waiting.Count > 0)
-                {
-                    sb.Append($"  {T("guarantee", "güvence iste")}: ");
-                    sb.Append(string.Join(" · ", asks.Select(g => CrisisLink($"cr:ask:{c.Id}:{Tag(g)}", Esc(Tag(g)), null))));
-                    if (waiting.Count > 0) sb.Append($" [color=#{faint}](bekleniyor: {string.Join(", ", waiting)})[/color]");
-                    sb.Append('\n');
-                }
-            }
-            sb.Append('\n');
-        }
-
-        var requests = Cr.RequestsTo(country);
-        if (requests.Count > 0)
-        {
-            sb.Append(T("guarantee", "Güvence istekleri")).Append('\n');
-            foreach (var r in requests)
-            {
-                if (Cr.Find(r.Crisis) is not { } c) continue;
-                int left = Cr.Definition.Guarantee.RequestDays - (World.Day - r.Day);
-                sb.Append($"  {Esc(CountryName(r.From))}, {Esc(CountryName(c.Other(r.From)))} karşısında [color=#{faint}]({left} gün)[/color]: ");
-                sb.Append(CrisisLink($"cr:answer:{r.Id}:1", "güvence ver", null)).Append(" · ").Append(CrisisLink($"cr:answer:{r.Id}:0", "reddet", null)).Append('\n');
-            }
-            sb.Append('\n');
+                Icon = "crisis", Tip = Tip("crisis"), Body = body.ToString(),
+                Bars = [new Bar("Tahmini şansımız", ours, $"%{Percent(ours)}", Tip("clash_odds"))], Buttons = buttons,
+            });
+            if (country != c.Challenger && country != c.Target) continue;
+            // who to ask: those who like us better than the other side
+            var asks = Dip.Definition.Actors.Where(g => Crises.CheckRequest(World, c, country, g) is null
+                && Dip.Opinion(g, country) > Dip.Opinion(g, c.Other(country)))
+                .OrderByDescending(g => Dip.Opinion(g, country) - Dip.Opinion(g, c.Other(country))).Take(5).ToList();
+            var waiting = Cr.RequestsFor(c.Id).Where(r => r.From == country).Select(r => new Btn(CountryName(r.Guarantor), null, "bekleniyor")).ToList();
+            if (asks.Count + waiting.Count == 0) continue;
+            sb.Append($"{T("guarantee", "Güvence iste")}:");
+            sb.Buttons(asks.Select(g => CrisisBtn($"cr:ask:{c.Id}:{Tag(g)}", CountryName(g), null)).Concat(waiting));
         }
 
         var claims = Cr.ClaimsOf(country).ToList();
-        if (claims.Count > 0)
-        {
-            sb.Append(T("claim", "Toprak talepleri")).Append('\n');
-            foreach (var c in claims) sb.Append($"  {ClaimLine(c)}\n");
-        }
+        if (claims.Count == 0) return;
+        sb.Head("Toprak talepleri", Tip("claim"));
+        foreach (var c in claims) sb.Append($"{ClaimLine(c)}\n");
     }
 
     private string ClaimLine(ClaimDef c)
@@ -179,13 +167,13 @@ public partial class Main
     }
 
     /// <summary>Crises and claims in the "Dış" tab of any country.</summary>
-    private void DescribeCountryCrises(StringBuilder sb, int country)
+    private void DescribeCountryCrises(Sheet sb, int country)
     {
         if (Cr.Definition.MaxAsChallenger <= 0) return;
         var crises = Cr.Involving(country).ToList();
         var claims = Cr.ClaimsOf(country).Where(c => Cr.Status(c.Index) == ClaimStatus.Active).ToList();
         if (crises.Count == 0 && claims.Count == 0) return;
-        sb.Append('\n');
+        sb.Head("Krizler ve talepler");
         foreach (var c in crises)
             sb.Append($"{T("crisis", "Kriz")}: {Esc(CountryName(c.Challenger))} → {Esc(CountryName(c.Target))}, {Esc(DemandText(c.Demand))} ({StageName(c.Stage)})\n");
         foreach (var c in claims) sb.Append($"{T("claim", "Toprak talebi")}: {ClaimLine(c)}\n");

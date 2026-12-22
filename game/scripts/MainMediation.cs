@@ -1,8 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using PaxMind.Core.Ai;
 using PaxMind.Core.Conflict;
+using PaxMind.Ui;
 
 namespace PaxMind;
 
@@ -20,56 +21,59 @@ public partial class Main
     };
 
     /// <summary>Every war the player is not in, with its own table of terms.</summary>
-    private void DescribeMediation(StringBuilder sb, int country)
+    private void DescribeMediation(Sheet sb, int country)
     {
         string faint = InkFaint.ToHtml(false);
-        sb.Append($"[color=#{faint}]İki taraf da kabul ederse barış imzalanır. Aracılık eden ülkeye ikisi de daha çok güvenir.[/color]\n\n");
+        sb.Append($"[color=#{faint}]İki taraf da kabul ederse barış imzalanır. Aracılık eden ülkeye ikisi de daha çok güvenir.[/color]");
         foreach (var w in Wr.All.Where(w => !w.Involves(country)))
         {
-            string a = Esc(CountryName(w.Attacker)), d = Esc(CountryName(w.Defender));
+            string a = CountryName(w.Attacker), d = CountryName(w.Defender);
             double score = Wars.Score(World, w, w.Attacker);
-            string ahead = Math.Abs(score) < 0.1 ? "denge var" : $"{(score > 0 ? a : d)} önde ({Points(Math.Abs(score))})";
-            sb.Append($"{a} — {d}, {World.Day - w.Start} gündür · {ahead}\n  [color=#{faint}]neden: {Esc(DemandText(w.Demand))}[/color]\n");
+            string ahead = Math.Abs(score) < 0.1 ? "Denge var." : $"{(score > 0 ? a : d)} önde ({Points(Math.Abs(score))}).";
+            sb.Head($"{a} — {d}", Tip("mediation"), $"{World.Day - w.Start} gündür");
+            sb.Append($"Neden: {Esc(DemandText(w.Demand))}\n{Esc(ahead)}\n");
             if (w.Mediation is { } m)
             {
                 string Said(int side) => $"{Esc(CountryName(side))} {(m.AnswerOf(w, side) == true ? "kabul etti" : "henüz yanıt vermedi")}";
-                sb.Append($"  {T("mediation", "Arabulucu")}: {(m.By == country ? "biz" : Esc(CountryName(m.By)))}, {Esc(TermsText(w, m.Terms, country))}\n    {Said(w.Attacker)} · {Said(w.Defender)}\n\n");
+                sb.Append($"{T("mediation", "Arabulucu")}: {(m.By == country ? "biz" : Esc(CountryName(m.By)))}, {Esc(TermsText(w, m.Terms, country))}\n{Said(w.Attacker)} · {Said(w.Defender)}\n");
                 continue;
             }
             if (Mediations.Check(World, w, country, World.Day) is { } why)
             {
-                sb.Append($"  {T("mediation", "Arabuluculuk")}: [color=#{faint}]{Esc(MediationReject(why))}[/color]\n\n");
+                sb.Append($"[color=#{faint}]Aracı olamayız: {Esc(MediationReject(why))}.[/color]\n");
                 continue;
             }
             var draft = Draft(w);
-            sb.Append($"  {T("mediation", "Önereceğimiz şartlar")}: {Esc(TermsText(w, draft, country))}\n");
-            foreach (int side in new[] { w.Attacker, w.Defender })
+            var guesses = new[] { w.Attacker, w.Defender }.Select(side =>
             {
                 double spare = Peace.ValueFor(World, w, draft, side) - WarMind.Reservation(World, w, side, country, country);
-                string guess = spare >= 0.05 ? "kabul etmesini bekliyoruz" : spare >= -0.05 ? "kararsız kalır" : $"reddetmesini bekliyoruz, {Points(-spare)} daha ister";
-                sb.Append($"    {Esc(CountryName(side))}: {T("peace_value", "değeri")}\u00A0{Points(Peace.ValueFor(World, w, draft, side))}, {guess}\n");
-            }
-            sb.Append("    ").Append(WarLink($"wr:msend:{w.Id}", "taraflara sun", Peace.Check(World, w, w.Attacker, draft))).Append(" · ")
-              .Append(WarMind.MediationTerms(World, w, country) is null
-                  ? $"[color=#{faint}]bakanlığın önerisi (şimdilik ortak zemin yok)[/color]" : WarLink($"wr:tadvise:{w.Id}", "bakanlığın önerisi", null));
-            if (!draft.IsWhite) sb.Append(" · ").Append(WarLink($"wr:tclear:{w.Id}", "masayı boşalt", null));
-            sb.Append('\n');
-            DescribeArticles(sb, w, draft, w.Attacker, $"{CountryName(w.Attacker)} verir");
-            DescribeArticles(sb, w, draft, w.Defender, $"{CountryName(w.Defender)} verir");
-            sb.Append('\n');
+                string guess = spare >= 0.05 ? "kabul etmesini bekliyoruz" : spare >= -0.05 ? "kararsız kalır" : $"reddeder, {Points(-spare)} daha ister";
+                return new Effect($"{CountryName(side)}: {guess}", Points(Peace.ValueFor(World, w, draft, side)), Level(spare, -0.05, 0.05));
+            }).ToList();
+            var buttons = new List<Btn>
+            {
+                WarBtn($"wr:msend:{w.Id}", "Taraflara sun", Peace.Check(World, w, w.Attacker, draft), main: true),
+                WarMind.MediationTerms(World, w, country) is null ? new Btn("Bakanlığın önerisi", null, "ortak zemin yok") : WarBtn($"wr:tadvise:{w.Id}", "Bakanlığın önerisi", null),
+            };
+            if (!draft.IsWhite) buttons.Add(WarBtn($"wr:tclear:{w.Id}", "Masayı boşalt", null));
+            sb.Add(new Card("Önereceğimiz şartlar") { Icon = "peace", Tip = Tip("peace_value"), Body = Esc(Cap(TermsText(w, draft, country))), Effects = guesses, Buttons = buttons });
+            DescribeArticles(sb, w, draft, w.Attacker, $"{a} verir");
+            DescribeArticles(sb, w, draft, w.Defender, $"{d} verir");
         }
     }
 
     /// <summary>A mediator's terms, in the peace table of a side: what they are worth, who has answered, yes or no.</summary>
-    private void DescribeMediator(StringBuilder sb, War w, int country)
+    private void DescribeMediator(Sheet sb, War w, int country)
     {
         if (w.Mediation is not { } m) return;
-        string faint = InkFaint.ToHtml(false);
-        sb.Append('\n');
-        int enemy = w.Enemy(country), left = Wars.Settings(World)!.OfferDays - (World.Day - m.Day);
-        sb.Append($"  {T("mediation", "Arabulucu")}: {Esc(CountryName(m.By))} [color=#{faint}]({left} gün)[/color]: {Esc(TermsText(w, m.Terms, country))}\n    ");
-        sb.Append($"{T("peace_value", "bize değeri")}\u00A0{Points(Peace.ValueFor(World, w, m.Terms, country))} · {Esc(CountryName(enemy))} {(m.AnswerOf(w, enemy) == true ? "kabul etti" : "henüz yanıt vermedi")} · ");
-        if (m.AnswerOf(w, country) == true) sb.Append("biz kabul ettik\n");
-        else sb.Append(WarLink($"wr:manswer:{w.Id}:1", "kabul et", Peace.Check(World, w, country, m.Terms))).Append(" · ").Append(WarLink($"wr:manswer:{w.Id}:0", "reddet", null)).Append('\n');
+        int enemy = w.Enemy(country);
+        bool said = m.AnswerOf(w, country) == true;
+        sb.Add(new Card($"Arabulucu: {CountryName(m.By)}")
+        {
+            Icon = "relations", Tip = Tip("mediation"), Right = $"{Wars.Settings(World)!.OfferDays - (World.Day - m.Day)} gün",
+            Body = $"{Esc(Cap(TermsText(w, m.Terms, country)))}\n{T("peace_value", "Bize değeri")}\u00A0{Points(Peace.ValueFor(World, w, m.Terms, country))}\n"
+                + $"{Esc(CountryName(enemy))} {(m.AnswerOf(w, enemy) == true ? "kabul etti" : "henüz yanıt vermedi")}.{(said ? " Biz kabul ettik." : "")}",
+            Buttons = said ? [] : [WarBtn($"wr:manswer:{w.Id}:1", "Kabul et", Peace.Check(World, w, country, m.Terms), main: true), WarBtn($"wr:manswer:{w.Id}:0", "Reddet", null)],
+        });
     }
 }

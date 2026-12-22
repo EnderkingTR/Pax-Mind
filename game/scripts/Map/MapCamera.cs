@@ -15,6 +15,15 @@ public partial class MapCamera : Camera2D
     private const float WheelStep = 1.15f;
     private const float KeyPanSpeed = 900f; // screen pixels per second
     private bool _dragging;
+    private Tween? _glide;
+
+    /// <summary>Moves there in a moment; the player's own hand on the map stops it.</summary>
+    public void GlideTo(Vector2 at)
+    {
+        _glide?.Kill();
+        _glide = CreateTween();
+        _glide.TweenProperty(this, "position", new Vector2(Mathf.Clamp(at.X, 0, MapSize.X), Mathf.Clamp(at.Y, 0, MapSize.Y)), 0.25).SetTrans(Tween.TransitionType.Sine);
+    }
 
     public override void _UnhandledInput(InputEvent e)
     {
@@ -28,6 +37,7 @@ public partial class MapCamera : Camera2D
                 break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Right or MouseButton.Middle } mb:
                 _dragging = mb.Pressed;
+                _glide?.Kill();
                 break;
             case InputEventMouseMotion mm when _dragging:
                 Position -= mm.Relative / Zoom;
@@ -45,6 +55,7 @@ public partial class MapCamera : Camera2D
         if (Input.IsKeyPressed(Key.S) || Input.IsKeyPressed(Key.Down)) dir.Y += 1;
         if (dir != Vector2.Zero)
         {
+            _glide?.Kill();
             Position += dir.Normalized() * KeyPanSpeed * (float)delta / Zoom.X;
             ClampToMap();
         }
@@ -56,6 +67,7 @@ public partial class MapCamera : Camera2D
         float oldZoom = Zoom.X;
         float newZoom = Mathf.Clamp(oldZoom * factor, MinZoom, MaxZoom);
         if (Mathf.IsEqualApprox(oldZoom, newZoom)) return;
+        _glide?.Kill();
         Vector2 fromCenter = screenPos - GetViewportRect().Size / 2f;
         Vector2 worldUnderCursor = Position + fromCenter / oldZoom;
         Zoom = new Vector2(newZoom, newZoom);

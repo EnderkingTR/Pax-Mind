@@ -9,6 +9,7 @@ using PaxMind.Core.Commands;
 using PaxMind.Core.Information;
 using PaxMind.Core.Modifiers;
 using PaxMind.Core.Systems;
+using PaxMind.Ui;
 
 namespace PaxMind;
 
@@ -28,7 +29,7 @@ public partial class Main
     /// The player's address view: pick a topic, a stance, a tone, an audience, a channel and,
     /// if wanted, a promise on a policy of the topic; see the text and the expected effect; speak.
     /// </summary>
-    private void DescribeSpeech(StringBuilder sb, int country)
+    private void DescribeSpeech(Sheet sb, int country)
     {
         var info = World.Information;
         var def = Speech;
@@ -42,24 +43,20 @@ public partial class Main
         var audiences = Speeches.Audiences(World, country).ToList();
         if (!audiences.Any(a => a.Key == _spAudience)) _spAudience = Speeches.All;
 
-        sb.Append($"{T("credibility", "Güvenilirlik")}\u00A0%{Percent(info.Credibility(country))}");
         int wait = info.LastAddress(country) + def.Cooldown - World.Day;
-        sb.Append(wait > 0 ? $" · [color=#{faint}]yeni sesleniş {wait} gün sonra[/color]\n" : " · seslenmeye hazır\n");
+        sb.Stats(2, new("trust", "Güvenilirlik", $"%{Percent(info.Credibility(country))}", Tip("credibility")),
+            new("time", "Sesleniş", wait > 0 ? $"{wait} gün sonra" : "hazır", Tip("address"), Mood: wait > 0 ? 0 : 1));
         foreach (var p in info.Promises(country))
-        {
-            var pol = _politics.Policies[p.Policy];
-            sb.Append($"  [color=#{faint}]söz: {Esc(pol.LabelTr(p.Level))}, {p.Deadline - World.Day} gün kaldı[/color]\n");
-        }
-        sb.Append('\n');
+            sb.Append($"[color=#{faint}]Söz: {Esc(_politics.Policies[p.Policy].LabelTr(p.Level))}, {p.Deadline - World.Day} gün kaldı[/color]\n");
 
-        string Pick(string label, string term, IEnumerable<(string Meta, string Name, bool On)> items)
-            => $"{T(term, label)}: " + string.Join(" · ", items.Select(i => i.On ? $"[u]{Esc(i.Name)}[/u]" : $"[url=sp:{i.Meta}][color=#{faint}]{Esc(i.Name)}[/color][/url]")) + "\n";
-        sb.Append(Pick("Konu", "address", def.Topics.Select((t, i) => ($"topic:{i}", t.NameTr, i == _spTopic))));
-        sb.Append(Pick("Tutum", "address", topic.Stances.Select((s, i) => ($"stance:{i}", s.NameTr, i == _spStance))));
-        sb.Append(Pick("Ton", "tone", def.Tones.Select((t, i) => ($"tone:{i}", t.NameTr, i == _spTone))));
-        sb.Append(Pick("Kitle", "audience", audiences.Select(a => ($"aud:{a.Key}", a.NameTr, a.Key == _spAudience))));
-        sb.Append(Pick("Kanal", "channel", def.Channels.Select((c, i) => ($"ch:{i}",
-            $"{c.NameTr} %{Percent(info.Availability(country, i) * (0.8 + 0.4 * info.Control(country, i)))}", i == _spChannel))));
+        void Pick(string label, string term, IEnumerable<(string Meta, string Name, bool On)> items)
+            => sb.Head(label, Tip(term)).Buttons(items.Select(i => new Btn(i.Name, $"sp:{i.Meta}", On: i.On)));
+        Pick("Konu", "address", def.Topics.Select((t, i) => ($"topic:{i}", t.NameTr, i == _spTopic)));
+        Pick("Tutum", "address", topic.Stances.Select((s, i) => ($"stance:{i}", s.NameTr, i == _spStance)));
+        Pick("Ton", "tone", def.Tones.Select((t, i) => ($"tone:{i}", t.NameTr, i == _spTone)));
+        Pick("Kitle", "audience", audiences.Select(a => ($"aud:{a.Key}", a.NameTr, a.Key == _spAudience)));
+        Pick("Kanal", "channel", def.Channels.Select((c, i) => ($"ch:{i}",
+            $"{c.NameTr} %{Percent(info.Availability(country, i) * (0.8 + 0.4 * info.Control(country, i)))}", i == _spChannel)));
 
         // a promise: a level of one of the topic's policies, within the promise period
         var promises = new List<(string Meta, string Name, bool On)> { ("promise:-1:-1", "yok", _spPromise < 0) };
@@ -71,35 +68,29 @@ public partial class Main
                     promises.Add(($"promise:{p.Index}:{l}", p.LabelTr(l), _spPromise == p.Index && _spPromiseLevel == l));
         }
         if (_spPromise >= 0 && !promises.Any(x => x.On)) (_spPromise, _spPromiseLevel) = (-1, -1);
+        sb.Head("Söz", Tip("promise"));
         if (_spPromiseOpen)
-        {
-            sb.Append($"{T("promise", "Söz")}: [url=sp:promises]» kapat[/url]\n");
-            foreach (var (meta, name, on) in promises)
-                sb.Append(on ? $"  [u]{Esc(name)}[/u]\n" : $"  [url=sp:{meta}][color=#{faint}]{Esc(name)}[/color][/url]\n");
-        }
+            sb.Buttons(promises.Select(x => new Btn(x.Name, $"sp:{x.Meta}", On: x.On)).Append(new Btn("Kapat", "sp:promises")));
         else
-        {
-            string chosen = promises.First(x => x.On).Name;
-            sb.Append($"{T("promise", "Söz")}: [u]{Esc(chosen)}[/u] · [url=sp:promises][color=#{faint}]seç[/color][/url]\n");
-        }
+            sb.Buttons(new Btn(promises.First(x => x.On).Name, null, On: true), new Btn("Seç…", "sp:promises"));
 
         var address = CurrentAddress();
-        sb.Append($"\n[i]“{Esc(AddressText(country, address))}”[/i]\n");
         var plan = Speeches.Plan(World, country, address, World.Day);
-        if (plan.Rejected is { } why)
+        var effects = new List<Effect>();
+        if (plan.Rejected is null)
         {
-            sb.Append($"[color=#{faint}]{Esc(SpeechReject(why))}[/color]\n");
-            return;
+            // what it would do to approval now, among everyone and among the audience
+            double Delta(CellSelector who)
+                => PublicOpinion.Target(World, country, Stat.Approval, who, plan.People) - PublicOpinion.Target(World, country, Stat.Approval, who);
+            Effect Expect(string who, double d) => new($"Beklenen onay, {who}", Points(d), Math.Sign(Math.Round(d, 2)));
+            effects.Add(Expect("herkes", Delta(CellSelector.All)));
+            if (_spAudience != Speeches.All) effects.Add(Expect("kitle", Delta(Speeches.Selector(World, country, _spAudience)!.Value)));
         }
-        // what it would do to approval now, among everyone and among the audience
-        double Delta(CellSelector who)
-            => PublicOpinion.Target(World, country, Stat.Approval, who, plan.People) - PublicOpinion.Target(World, country, Stat.Approval, who);
-        var audience = Speeches.Selector(World, country, _spAudience)!.Value;
-        sb.Append($"beklenen onay: herkes {Points(Delta(CellSelector.All))}");
-        if (_spAudience != Speeches.All) sb.Append($" · kitle {Points(Delta(audience))}");
-        sb.Append('\n');
-        bool queued = _pendingPolicies.Contains("sp:give");
-        sb.Append(queued ? $"[color=#{faint}]sesleniş sırada[/color]\n" : "[url=sp:give]» Seslen[/url]\n");
+        sb.Add(new Card("Sesleniş metni")
+        {
+            Icon = "speech", Tip = Tip("address"), Body = $"[i]“{Esc(AddressText(country, address))}”[/i]", Effects = effects,
+            Buttons = [Do("sp:give", "Seslen", plan.Rejected is { } why ? SpeechReject(why) : null, main: true)],
+        });
     }
 
     /// <summary>The words of an address: the stance's sentence and, if made, the promise.</summary>
@@ -156,29 +147,28 @@ public partial class Main
     }
 
     /// <summary>The player's operations against the selected country in the diplomacy view (§7.2).</summary>
-    private void DescribeOperations(StringBuilder sb, int country, int target)
+    private void DescribeOperations(Sheet sb, int country, int target)
     {
         if (!World.Society.Has(target) || !World.Politics.Has(target)) return;
         var info = World.Information;
         string faint = InkFaint.ToHtml(false);
-        sb.Append($"  {T("propaganda", "Propaganda")}: ");
+        sb.Head("Gizli operasyon", Tip("propaganda"), $"ifşa ihtimali ayda %{Percent(info.ExposureChance(target))}");
         if (info.OperationsIn(target).FirstOrDefault(o => o.Issuer == country) is { } running)
         {
             string what = running.Narrative == Narrative.Against ? "hükümet aleyhine" : "lehimize";
-            sb.Append($"{what}, {Speech.Channels[running.Channel].NameTr}, {World.Day - running.Day} gündür · [url=op:stop:{running.Id}]durdur[/url]\n");
+            sb.Append($"Propaganda sürüyor: {what}, {Speech.Channels[running.Channel].NameTr}, {World.Day - running.Day} gündür.");
+            sb.Buttons(Do($"op:stop:{running.Id}", "Durdur"));
             return;
         }
         int channel = LeaderBrain.BestChannel(World, target, null, foreign: true);
-        string Link(Narrative n, string text)
+        StepRow Launch(Narrative n, string text, string hint)
         {
-            string meta = $"op:launch:{Tag(target)}:{channel}:{n}";
-            if (_pendingPolicies.Contains(meta)) return $"[color=#{faint}]{text} (sırada)[/color]";
             var plan = Speeches.PlanOperation(World, country, target, channel, Speeches.All, n, World.Day);
-            if (plan.Rejected is { } why) return $"[color=#{faint}]{text} ({Esc(OpReject(why))})[/color]";
-            return $"[url={meta}]{text}[/url] [color=#{faint}]%{Percent(plan.Strength)}[/color]";
+            return new(Do($"op:launch:{Tag(target)}:{channel}:{n}", text, plan.Rejected is { } why ? OpReject(why) : null,
+                hint: $"{hint}\nKanal: {Speech.Channels[channel].NameTr}. Etki gücü %{Percent(plan.Strength)}."), $"etki gücü %{Percent(plan.Strength)}");
         }
-        sb.Append($"{Link(Narrative.Against, "hükümet aleyhine")} · {Link(Narrative.For, "lehimize")}");
-        sb.Append($" [color=#{faint}]({Speech.Channels[channel].NameTr}; ifşa ayda %{Percent(info.ExposureChance(target))})[/color]\n");
+        sb.Steps(Launch(Narrative.Against, "Hükümet aleyhine propaganda", "Halkın kendi hükümetine desteğini aşındırır."),
+            Launch(Narrative.For, "Lehimize propaganda", "Halkın bize bakışını iyileştirir."));
     }
 
     private static string OpReject(string why) => why switch
@@ -203,22 +193,21 @@ public partial class Main
     }
 
     /// <summary>Credibility and open promises, under the leader in the government tab.</summary>
-    private void DescribeCredibility(StringBuilder sb, int country)
+    private string CredibilityLine(int country)
     {
         var info = World.Information;
-        sb.Append($"  {T("credibility", "güvenilirlik")}\u00A0%{Percent(info.Credibility(country))}");
+        string line = $"{T("credibility", "Güvenilirlik")}\u00A0%{Percent(info.Credibility(country))}";
         var open = info.Promises(country);
-        if (open.Count > 0) sb.Append(" · sözler: " + string.Join(", ", open.Select(p => Esc(_politics.Policies[p.Policy].LabelTr(p.Level)))));
-        sb.Append('\n');
+        return open.Count == 0 ? line : line + " · sözler: " + string.Join(", ", open.Select(p => Esc(_politics.Policies[p.Policy].LabelTr(p.Level))));
     }
 
     /// <summary>The state's grip on each channel, after the news habits in the people tab.</summary>
-    private void DescribeInformationSpace(StringBuilder sb, int country)
+    private void DescribeInformationSpace(Sheet sb, int country)
     {
         if (!World.Politics.Has(country)) return;
         var info = World.Information;
-        sb.Append($"{T("channel_control", "Devlet denetimi")}: " + string.Join(" · ",
-            Speech.Channels.Select((c, i) => $"{c.NameTr}\u00A0%{Percent(info.Control(country, i))}")) + "\n");
+        sb.Head("Devlet denetimi", Tip("channel_control"));
+        sb.Bars(Speech.Channels.Select((c, i) => new Bar(c.NameTr, info.Control(country, i), $"%{Percent(info.Control(country, i))}")));
     }
 
     private string SpeechEventText(WorldEvent e)

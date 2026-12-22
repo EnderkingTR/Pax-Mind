@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Godot;
+using PaxMind.Ui;
 
 namespace PaxMind;
 
@@ -47,26 +48,58 @@ public partial class Main
         }
 
         string Fingerprint() => string.Join("\u0001",
-            _policies.Text, _info.Text, _dipInfo.Text, _area, _dialog.Visible, _dialogBody.Text,
+            _policies.Source, _info.Source, _policyPanel.Visible, _area, _tab, _mapMode, _mapBuilding, _dialog.Visible, _dialogBody.Text,
             _sim.Commands.PendingCount, _sim.Record?.Steps.Count ?? 0, _selUnits.Count, _tip.Visible);
 
-        // the right panel, each tab, for the player's country
+        // clicks every acting link of a panel, one at a time, each from the same view
+        void ClickAll(string where, SheetView panel, System.Action open)
+        {
+            open();
+            CheckText(where, panel.Source, true);
+            foreach (string meta in UrlOpen.Matches(panel.Source).Select(m => m.Groups[1].Value).Where(x => x.Contains(':') && !x.StartsWith("policy:")).Distinct().ToList())
+            {
+                open();
+                if (!panel.Source.Contains($"[url={meta}]") || panel.Source.Contains($"[url={meta}]") && Lit(panel.Source, meta)) continue; // taken away by an earlier click, or already in force
+                string before = Fingerprint();
+                if (panel == _info) InfoClick(meta);
+                else TogglePolicy(meta);
+                clicks++;
+                if (Fingerprint() == before) found.Add($"{where}: clicking [url={meta}] changes nothing");
+                if (_dialog.Visible) CloseDialog();
+                _tip.Visible = false;
+            }
+        }
+        static bool Lit(string source, string meta) => Regex.IsMatch(source, Regex.Escape($"[url={meta}]") + @"[^\n]*\[/url\]\*");
+
+        // the right panel, each tab, for the player's capital and for a neighbour's
         if (_player >= 0)
         {
-            int cap = World.Crises.Definition.Capital(_player);
-            if (cap > 0) _selected = cap;
-            foreach (var (tab, title) in TabTitles)
+            int home = World.Crises.Definition.Capital(_player);
+            int abroad = Enumerable.Range(1, Def.ProvinceCount).FirstOrDefault(p => CanDealWith(World.Provinces.Owner(p))
+                && Def.Province(p).Links.Any(q => World.Provinces.Owner(q) == _player));
+            foreach (int at in new[] { home, abroad }.Where(p => p > 0))
+                foreach (var (tab, title) in TabTitles)
+                    ClickAll($"right/{(at == home ? "home" : "abroad")}/{title}", _info, () =>
+                    {
+                        _selUnits.Clear();
+                        _closed.Add("policies"); // so a link that opens it shows
+                        SelectProvince(at);
+                        OpenTab(tab);
+                    });
+            SelectProvince(home);
+
+            // the panel must follow the map: closed, then a click abroad, then P
+            _area = "diplomasi";
+            SetPanel("info", false);
+            if (abroad > 0)
             {
-                _tab = tab;
-                ShowSelection();
-                CheckText($"right/{title}", _info.Text, false);
+                SelectProvince(abroad);
+                if (!_infoPanel.Visible) found.Add("map: a click on a province leaves the right panel closed");
+                if (_dipTarget != World.Provinces.Owner(abroad)) found.Add("map: the diplomacy view keeps the old country");
             }
-            _tab = InfoTab.Province;
         }
-        ShowSelection();
-        CheckText("summary", _summary.Text, false);
-        CheckText("diplomacy bar", _dipInfo.Text, false);
-        CheckText("news", _news.Text, false);
+        CheckText("summary", _summary.Source, true);
+        CheckText("news", _news.Source, false);
         CheckText("legend", _legend.Text, false);
 
         // the main panel: each view of each menu group, and each button link in it
@@ -74,27 +107,13 @@ public partial class Main
         if (_player >= 0)
             foreach (var (group, _, _, _) in MenuGroups)
                 foreach (string view in ViewsOf(group, _player))
-                {
-                    _area = view;
-                    ShowPolicies();
-                    if (!_policyPanel.Visible) GD.Print($"link scan: main panel hidden at {view}");
-                    CheckText($"main/{view}", _policies.Text, true);
-                    var metas = UrlOpen.Matches(_policies.Text).Select(m => m.Groups[1].Value)
-                        .Where(x => x.Contains(':') && !x.StartsWith("policy:")).Distinct().ToList();
-                    foreach (string meta in metas)
+                    ClickAll($"main/{view}", _policies, () =>
                     {
+                        _closed.Remove("policies"); // a click may close it
                         _area = view;
                         ShowPolicies();
-                        if (!_policies.Text.Contains($"[url={meta}]")) continue; // an earlier click took it away
-                        string before = Fingerprint();
-                        TogglePolicy(meta);
-                        clicks++;
-                        if (Fingerprint() == before) found.Add($"main/{view}: clicking [url={meta}] changes nothing");
-                        if (_dialog.Visible) CloseDialog();
-                        _tip.Visible = false;
-                        _closed.Remove("policies"); // a click may close it
-                    }
-                }
+                        if (!_policyPanel.Visible) GD.Print($"link scan: main panel hidden at {view}");
+                    });
 
         GD.Print($"link scan: player {_player}, {links} links seen, {clicks} clicked, {found.Count} findings");
         foreach (string f in found) GD.Print("  " + f);

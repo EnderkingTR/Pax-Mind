@@ -6,6 +6,7 @@ using PaxMind.Core;
 using PaxMind.Core.Conflict;
 using PaxMind.Core.Diplomacy;
 using PaxMind.Core.Politics;
+using PaxMind.Ui;
 
 namespace PaxMind;
 
@@ -38,25 +39,18 @@ public partial class Main
 
     private void BuildDialog(CanvasLayer layer)
     {
-        _dialog = new PanelContainer { Visible = false, CustomMinimumSize = new Vector2(520, 0) };
-        var style = PanelStyle();
-        style.SetBorderWidthAll(2);
-        style.ContentMarginLeft = style.ContentMarginRight = 22;
-        style.ContentMarginTop = style.ContentMarginBottom = 18;
-        _dialog.AddThemeStyleboxOverride("panel", style);
+        var window = BuildWindow(layer, CloseDialog, 21);
+        _dialog = window.Panel;
+        _dialog.Visible = false;
+        _dialogTitle = window.Title;
+        _dialogTitle.CustomMinimumSize = new Vector2(500, 0);
         _dialog.AnchorLeft = _dialog.AnchorRight = 0.5f;
         _dialog.AnchorTop = _dialog.AnchorBottom = 0.38f;
         _dialog.GrowHorizontal = _dialog.GrowVertical = Control.GrowDirection.Both;
-        layer.AddChild(_dialog);
-        var column = new VBoxContainer();
+        var column = window.Body;
         column.AddThemeConstantOverride("separation", 12);
-        _dialog.AddChild(column);
-        _dialogTitle = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(476, 0) };
-        _dialogTitle.AddThemeColorOverride("font_color", Ink);
-        _dialogTitle.AddThemeFontSizeOverride("font_size", 21);
-        column.AddChild(_dialogTitle);
         _dialogBody = InfoLabel();
-        _dialogBody.CustomMinimumSize = new Vector2(476, 0);
+        _dialogBody.CustomMinimumSize = new Vector2(530, 0);
         column.AddChild(_dialogBody);
         _dialogChoices = new HFlowContainer();
         _dialogChoices.AddThemeConstantOverride("h_separation", 8);
@@ -69,23 +63,23 @@ public partial class Main
         _dialogCount = new Label { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _dialogCount.AddThemeColorOverride("font_color", InkFaint);
         foot.AddChild(_dialogCount);
-        _dialogNext = ClockButton("Sonraki", () => ShowAgendaItem(_agendaShown + 1));
-        _dialogNext.AddThemeColorOverride("font_color", Ink);
+        _dialogNext = SmallButton("Sonraki", true);
+        _dialogNext.Pressed += () => ShowAgendaItem(_agendaShown + 1);
         foot.AddChild(_dialogNext);
-        var later = ClockButton("Sonra", CloseDialog);
+        var later = SmallButton("Sonra", true);
+        later.Pressed += CloseDialog;
         later.TooltipText = "Pencereyi kapatır; karar gündemde kalır.";
-        later.AddThemeColorOverride("font_color", Ink);
         foot.AddChild(later);
     }
 
     private Button BuildAgendaButton()
     {
-        _agendaButton = ClockButton("Gündem", () =>
+        _agendaButton = Chrome.IconButton("agenda", 24, () =>
         {
             if (_dialog.Visible) CloseDialog();
             else ShowAgendaItem(0);
-        });
-        _agendaButton.TooltipText = "Senden yanıt bekleyenler";
+        }, "Gündem: senden yanıt bekleyenler");
+        _agendaButton.Visible = false;
         return _agendaButton;
     }
 
@@ -104,10 +98,8 @@ public partial class Main
         var agenda = Agenda();
         var fresh = agenda.FindIndex(a => !_agendaSeen.Contains(a.Key));
         foreach (var a in agenda) _agendaSeen.Add(a.Key);
-        int waiting = agenda.Count(a => !a.Note);
         _agendaButton.Visible = true;
-        _agendaButton.Text = waiting > 0 ? $"Gündem ({waiting})" : "Gündem";
-        _agendaButton.AddThemeColorOverride("font_color", waiting > 0 ? new Color("#9c3b28") : InkFaint);
+        UpdateAgendaButton(agenda);
         if (fresh >= 0 && !_dialog.Visible)
         {
             _clock.SetPaused(true);
@@ -127,7 +119,7 @@ public partial class Main
         var agenda = Agenda();
         if (agenda.Count == 0)
         {
-            _dialogTitle.Text = "Gündem boş";
+            _dialogTitle.Text = Look.Now.Title("Gündem boş");
             _dialogBody.Text = "Şu an yanıt bekleyen bir şey yok.";
             foreach (var child in _dialogChoices.GetChildren()) child.QueueFree();
             _dialogCount.Text = "";
@@ -141,7 +133,7 @@ public partial class Main
         bool same = item.Key == _agendaKey;
         _agendaShown = index;
         _agendaKey = item.Key;
-        _dialogTitle.Text = item.Title;
+        _dialogTitle.Text = Look.Now.Title(item.Title);
         _dialogBody.Text = item.Body;
         _dialogCount.Text = agenda.Count > 1 ? $"{index + 1} / {agenda.Count}" : "";
         _dialogNext.Visible = agenda.Count > 1;
@@ -174,8 +166,8 @@ public partial class Main
     private void UpdateAgendaButton(List<AgendaItem> agenda)
     {
         int waiting = agenda.Count(a => !a.Note);
-        _agendaButton.Text = waiting > 0 ? $"Gündem ({waiting})" : "Gündem";
-        _agendaButton.AddThemeColorOverride("font_color", waiting > 0 ? new Color("#9c3b28") : InkFaint);
+        _agendaButton.Text = waiting > 0 ? $"{waiting}" : "";
+        Chrome.Push(_agendaButton, main: waiting > 0, x: 7, y: 5);
     }
 
     private void CloseDialog()

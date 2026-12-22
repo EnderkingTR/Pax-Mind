@@ -21,23 +21,14 @@ public partial class Main
 
     private void BuildBugReport(CanvasLayer layer)
     {
-        _bugPanel = new PanelContainer { Visible = false, CustomMinimumSize = new Vector2(560, 0) };
-        var style = PanelStyle();
-        style.SetBorderWidthAll(2);
-        style.ContentMarginLeft = style.ContentMarginRight = 20;
-        style.ContentMarginTop = style.ContentMarginBottom = 16;
-        _bugPanel.AddThemeStyleboxOverride("panel", style);
+        var window = BuildWindow(layer, CloseBugReport, 21);
+        _bugPanel = window.Panel;
+        _bugPanel.Visible = false;
+        window.Title.Text = PaxMind.Ui.Look.Now.Title("Hata raporu");
         _bugPanel.AnchorLeft = _bugPanel.AnchorRight = 0.5f;
         _bugPanel.AnchorTop = _bugPanel.AnchorBottom = 0.3f;
         _bugPanel.GrowHorizontal = _bugPanel.GrowVertical = Control.GrowDirection.Both;
-        layer.AddChild(_bugPanel);
-        var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 10);
-        _bugPanel.AddChild(column);
-        var title = new Label { Text = "Hata raporu" };
-        title.AddThemeColorOverride("font_color", Ink);
-        title.AddThemeFontSizeOverride("font_size", 21);
-        column.AddChild(title);
+        var column = window.Body;
         var help = InfoLabel();
         help.CustomMinimumSize = new Vector2(520, 0);
         help.Text = "Ne bekliyordun, ne oldu? Bir cümle yeter. Oyunun bu ana kadarki kaydı ve ekran görüntüsü de saklanır.";
@@ -119,7 +110,7 @@ public partial class Main
         label.AddThemeColorOverride("font_color", Ink);
         label.AddThemeFontSizeOverride("font_size", 16);
         var panel = new PanelContainer();
-        panel.AddThemeStyleboxOverride("panel", PanelStyle());
+        panel.AddThemeStyleboxOverride("panel", PaxMind.Ui.Chrome.Plate(12, 6));
         panel.AddChild(label);
         panel.AnchorLeft = panel.AnchorRight = 0.5f;
         panel.AnchorTop = panel.AnchorBottom = 0.9f;

@@ -50,7 +50,7 @@ public sealed class MapData
         var countryImage = Image.CreateEmpty(256, 1, false, Image.Format.Rgba8);
         foreach (var c in definition.Countries)
         {
-            _countryColor[c.Index] = new Color(c.Color);
+            _countryColor[c.Index] = PaxMind.Ui.Look.Now.CountryInk(c.Color, c.Playable);
             countryImage.SetPixel(c.Index + 1, 0, _countryColor[c.Index]);
         }
         CountryColors = ImageTexture.CreateFromImage(countryImage);
@@ -70,6 +70,13 @@ public sealed class MapData
         if (width != definition.Width || height != definition.Height)
             throw new InvalidDataException("provinces.json does not match provinces.idmap");
         return new MapData(definition, width, height, raw);
+    }
+
+    /// <summary>The province map at a finer grid, only for drawing: shores and borders without steps.</summary>
+    public static ImageTexture LoadFine(string dir)
+    {
+        var (width, height, raw) = ReadIdMap($"{dir}/provinces_fine.idmap");
+        return ImageTexture.CreateFromImage(Image.CreateFromData(width, height, false, Image.Format.Rg8, raw));
     }
 
     private static (int Width, int Height, byte[] Raw) ReadIdMap(string path)

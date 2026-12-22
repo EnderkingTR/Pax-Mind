@@ -13,7 +13,7 @@
     {
       "key": "summary",
       "title": "3. Üst çubuk",
-      "text": "Ülkenin durumu burada tek satırda: lidere onay, büyüme, enflasyon, bütçe açığı, ordu gücü, savaş ve kriz. Altı çizili her terimin üzerine gelince ne demek olduğu açıklanır.",
+      "text": "Ülkenin durumu burada tek satırda: lidere onay, büyüme, enflasyon, bütçe açığı, ordu gücü, savaş ve kriz. Bir sayıya tıklayınca ilgili panel açılır, üzerine gelince ne demek olduğu yazar.",
       "next": true
     },
     {
@@ -35,7 +35,7 @@
     {
       "key": "foreign",
       "title": "7. Diplomasi",
-      "text": "Başka bir ülkenin iline tıkla. Sağ panelin üstünde o hükümetin sana bakışı ve atabileceğin adımlar çıkar: destek, kınama, anlaşma, yardım, yaptırım. Soluk düğmeler şu an kurala takılanlardır; nedeni yanında yazar."
+      "text": "Başka bir ülkenin iline tıkla, sağ panelde Diplomasi sekmesine geç. O hükümetin sana bakışı ve atabileceğin adımlar orada: açıklama, anlaşma, yardım, yaptırım, talep, savaş, gizli operasyon. Soluk düğmeler şu an kurala takılanlardır; nedeni yanında yazar."
     },
     {
       "key": "mapmode",
@@ -45,7 +45,7 @@
     {
       "key": "agenda",
       "title": "9. Gündem",
-      "text": "Biri sana anlaşma önerdiğinde, talepte bulunduğunda ya da meclis imzanı beklediğinde oyun durur ve bir pencere açılır. Sonraya bıraktıkların üst çubuktaki Gündem'de bekler. Rehber burada biter; üst çubuktaki «Rehber» ile yeniden açabilirsin.",
+      "text": "Biri sana anlaşma önerdiğinde, talepte bulunduğunda ya da meclis imzanı beklediğinde oyun durur ve bir pencere açılır. Sonraya bıraktıkların üst çubukta, tarihin solundaki not panosunda (Gündem) bekler. Rehber burada biter; üst çubuktaki kitap simgesiyle yeniden açabilirsin.",
       "next": true
     }
   ]

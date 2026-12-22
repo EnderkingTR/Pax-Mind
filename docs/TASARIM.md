@@ -1391,23 +1391,27 @@ Oyuncu arayüzdeki hiçbir sayıyı açıklamasız görmez. Kullanıcı "hüküm
 
 Ekranda her şeyin yeri sabit. Paneller üst üste binmez:
 
-- **Üst çubuk:** oyuncunun ülkesi bir bakışta: onay, büyüme, enflasyon, bütçe açığı, ordu gücü, savaş ve kriz sayısı. Sağında haberler düğmesi, tarih, hız ve tam ekran düğmesi var. Ülke seçilmeden önce ilk yapılacak şeyi söyler.
+- **Üst çubuk:** oyuncunun ülkesi bir bakışta: onay, büyüme, enflasyon, bütçe açığı, ordu gücü, savaş ve kriz sayısı. Her sayı tıklanınca ilgili paneli açar. Sağında gündem, haberler, tarih, hız, rehber ve tam ekran düğmeleri var. Ülke seçilmeden önce ilk yapılacak şeyi söyler.
 - **Sol menü:** Devlet, Ekonomi, Toplum, Diplomasi ve Ordu. Her biri yanında tek bir ana panel açar. Panelin içindeki sekmeler o grubun görünümleridir; Ekonomi'de örneğin genel durum, ekonomi, vergi, sosyal yardım ve çalışma hayatı. Ana panel her zaman oyuncunun kendi ülkesini gösterir; oyuncu yalnızca onu değiştirir.
-- **Sağ panel:** haritada seçilen il ve ülkesi. Sekmeleri İl, Yönetim, Halk, Kamuoyu, Ekonomi, Dış ve Politikalar. Başka ülkelerin seçtiği politikalar buradan okunur. Ülke seçilmeden önce burada «Bu ülkeyle oyna» düğmesi görünür.
+- **Sağ panel:** haritada seçilen il ve ülkesi. Sekmeleri sağ kenardaki dar, ikonlu şeritte durur; açık sekmenin düğmesi paneli şeride katlar, haritaya tıklamak yeniden açar. Sekmeler: İl, Diplomasi (yalnızca başka ülkelerde), Yönetim, Halk, Kamuoyu, Ekonomi, Dış ve Politikalar. Kendi birliği seçiliyken birlikleri gösterir. Başka ülkelerin seçtiği politikalar buradan okunur. Ülke seçilmeden önce burada «Bu ülkeyle oyna» düğmesi görünür.
 - **Sağ alt:** son kararlar. **Sol alt:** farenin üstündeki il.
 
 Görünümlerin hangi menü grubunda olduğu arayüz kodunda (`MainLayout.cs`) yazılı. Veride yeni bir politika alanı açılırsa Toplum grubuna düşer.
 
 ### 12.3 Tıklayınca Diplomasi (ilk sürüm, 2026-12-21)
 
-Oyuncu başka bir ülkenin iline tıklayınca sağ panelin en üstünde iki hükümetin birbirine bakışı ve güveni görünür. Hemen altında her adım için bir düğme var:
+Haritada bir ile tıklamak sağ paneli her zaman açar, panel daha önce kapatılmış olsa bile. Başka bir ülkenin ilinde panelin **Diplomasi** sekmesi, o ülkeyle yapılabilecek her şeyi toplar; İl sekmesinin başındaki düğme de oraya götürür. Sekmede iki hükümetin birbirine bakışı ve güveni, sonra her adım için bir düğme var:
 - destek, kınama, büyükelçiyi çağırma;
 - ticaret ve güvenlik anlaşması önerme ya da anlaşmadan çekilme;
 - yardım gönderme ya da kesme;
 - yaptırım uygulama ya da kaldırma;
-- bekleyen teklifi kabul etme ya da reddetme.
+- bekleyen teklifi kabul etme ya da reddetme;
+- talep, savaş ve askerî operasyon;
+- gizli propaganda.
 
-Kurallar bir adıma izin vermiyorsa düğme soluk görünür ve nedeni yanında yazar. Üzerine gelince adımın ne yaptığı ve bütçe yükü açıklanır. Talepler ve gizli operasyonlar ana paneldeki Diplomasi görünümünde, o ülke seçili olarak açılır.
+Ana paneldeki Diplomasi görünümü aynı içeriği gösterir ve haritayı izler: son tıklanan yabancı ülke neyse odur. Ülke, paneldeki düğmelerden de seçilir.
+
+Kurallar bir adıma izin vermiyorsa düğme soluk görünür ve nedeni yanında yazar. Üzerine gelince adımın ne yaptığı ve bütçe yükü açıklanır.
 
 Anlaşma teklifinin yanında kabul ihtimali yazar (`LeaderBrain.AcceptChance`):
 - **Büyük güç:** çizgisi bilinir; görüş ve güven eşiği geçilmişse kabul eder.
@@ -1468,6 +1472,76 @@ Yanıtı süre içinde verilmeyen madde kurallara göre kendiliğinden kapanır:
 
 Metinler `game/assets/text/guide_tr.json` dosyasında. Kod yalnızca bir adımın ne zaman bittiğini bilir. Rehberi bitirmek ya da kapatmak `user://settings.cfg` dosyasına yazılır, rehber bir daha kendiliğinden açılmaz. Üst çubuktaki «Rehber» düğmesi onu baştan açar.
 
+### 12.7 Stil Denemesi (2026-12-22, seçim bekliyor)
+
+Aynı ekran üç yönde kuruldu; sonra brifinge kâğıt panelli bir seçenek eklendi. Stil bir veri kaydıdır (`game/scripts/Ui/Look.cs`): kâğıt, mürekkepler, yazı tipleri, harita baskısı. `--style=` ile seçilir; seçim yapılana kadar oyun eski görünümle (`eski`) açılır.
+- **Baskı atlas (`atlas`):** Okul atlası. Ülke rengi yalnızca sınır boyunca, içi kâğıt; kıyı boyunca çizgiler; tırnaklı yazı.
+- **Soğuk Savaş brifingi (`brifing`):** Haki tonlar, daktilo başlıklar, dar gövde yazısı, taramalı deniz. Tek vurgu rengi kırmızı: oyuncunun sınırı, protesto, çarpışma.
+- **Açık dosya (`dosya`):** Brifingin haritası, ama paneller de haritanın kâğıdının biraz koyusu. Koyu renk yalnızca açık sekmede ve seçili seçenekte, bordo ana eylemde ve uyarıda.
+- **Karargâh (`karargah`):** Brifingin zeytin levhaları, haritası ve kırmızısı; üstüne kullanıcının Gemini'ye yaptırdığı denemeden beğendiği parçalar: kabartmalı ve basılınca çöken düğmeler, gömme sayı hücreleri, bayraklar, daktilo yerine kitap harfi (PT Serif başlık, Barlow Semi Condensed düğme ve sayı, Lato metin; dosyalar `game/assets/fonts/`, hepsi SIL OFL). Alınmayanlar: mavi çelik zemin, altın çift çerçeve ve perçinler, renkli ikonlar, pembe harita. Bayrağı aslına uygun çizilemeyen 8 ülke (SAU, IRQ, SNA, ALB, CYP, KOS, MNE, MDA) harita rengiyle gösterilir.
+- **Gazete haritası (`gazete`):** Gri tonlar, beyaz sınırlar, yalnızca oyuncunun ülkesi renkli. 
+
+Ekran görüntüleri: `docs/images/stil/`.
+
+**Üçünde ortak:** haritada ülke, deniz ve (yakınken) il adları (`LabelLayer.cs`, deniz adları ve harita dışı ülkelerin Türkçe adları `map_labels_tr.json`); yakında yuvarlatılmış sınırlar; elle çizilmiş menü ikonları (`game/assets/icons/ui.json`). Bant ve kıyı çizgileri en yakın sınıra uzaklıktan çizilir (`BorderField.cs`); toprak el değiştirince arka planda yeniden hesaplanır.
+
+**Durum:** kullanıcı brifinge yakın (daha sert, atmosferik); türü seven birkaç arkadaşına da soracak. O zamana kadar bütün yönler duruyor. Asıl soru artık brifingin panelleri koyu mu (`brifing`), kâğıt mı (`dosya`) olsun. Son aday `karargah`: kullanıcı brifing ile Gemini denemesinin birleşmesini istedi.
+
+**Seçimden sonra:** seçilen stil varsayılan olur, ötekiler silinir; yazı tipleri şimdilik Windows'tan geliyor, yerlerine oyunla dağıtılabilen açık lisanslılar konur.
+
+### 12.8 Paneller (ilk sürüm, 2026-12-22)
+
+Paneller açık zeminde düz yazı olmaktan çıktı. Örnek Age of History 3'ün panelleri. Renk ve yazı tipi stilden gelir; `dosya` dışındaki stillerde levha koyu.
+
+- **Çerçeve:** gölge yok, tek ince çizgi var; işlevi olmayan süs yok (köşe çentikleri, cetvel çizgileri ve levhadaki doku 2026-12-22'de silindi). Başlık, levhadan çıkan bir dosya kulakçığında yazar.
+
+- **Üst çubuk:** her gösterge ikonlu, tıklanabilir bir hücre.
+- **Sol menü ve harita modları:** ikonlu kareler; açık olanın kenarında kırmızı çizgi.
+- **Panel içeriği** birkaç parçadan kurulur: gösterge hücresi (ikon, ad, sayı), kart (ikon, başlık, fiyat ve süre, etkiler, düğmeler), oran çubuğu (düz) ve bölüm başlığı. Liderin kişiliği ve rejim gibi birbirine benzer çok sayıda oran, çubuk yerine küçük rozetlerden bir tabloda durur. İyi etki yeşil, kötü etki kırmızı.
+- **Düğmeler:** ana eylem kırmızı, seçili seçenek dolu, yapılamayan soluk ve nedeni yanında.
+- **İkonlar** elle çizilmiş 24×24 çizgi ikonlardır (`game/assets/icons/ui.json`). Birlik ikonları NATO işaretlerine benzer.
+- **Kırpılma yok:** kaydırılan panel satır ortasında değil, bir parçanın sonunda biter.
+- **Harita ile panel:** ülke ve deniz adları panelin altında yarım kalmaz; kendi çizgisi üzerinde açık alana kayar, sığmazsa yazılmaz. Tıklanan il açılan panelin altında kalacaksa harita gereken kadar kayar.
+- **Diplomasi listesi** önce büyük güçleri ve ilişkisi en belirgin dört ülkeyi gösterir, ötekiler tek düğmeyle açılır.
+
+Görünümler ne gösterileceğini bir `Sheet` kaydına yazar (`Ui/Sheet.cs`); `Ui/SheetView.cs` onu çizer ve parçaların biçimi değişmedikçe aynı denetimleri korur, böylece gün geçerken panel titremez. Bağlantı taraması aynı kaydı okur.
+
+### 12.9 Harita: Arazi, Şehirler, Adlar (ilk sürüm, 2026-12-22)
+
+Kullanıcı oyunun HOI4, AoH3 ve EU4 yanında yapay durduğunu söyledi. Tespit: her ekran aynı kart kalıbından çıkıyor, süsler ve dokular kodla üretiliyor, harita boş, ikonlar uygulama ikonu gibi, her şey aynı önemde. Kararlaştırılan sıra: **(1) harita, (2) işlevsiz süsleri silmek, (3) ekranları tek tek, kendi düzeniyle tasarlamak (önce Diplomasi), (4) gerçek malzeme** (taranmış doku, dolgulu ikon, portre; çizer ya da lisanslı paket). Bu bölüm birinci adım.
+
+- **Arazi:** kabartma, göller ve nehirler Natural Earth 10m verisinden (kamu malı). `tools/mapgen/terrain.py`, il haritasının ızgarasında dört kanallı `terrain.dat` üretir: kabartma, göl kıyısına uzaklık, nehre uzaklık, nehrin büyüklüğü. Uzaklık tutulduğu için kıyı ve nehir her yakınlıkta keskin kalır. Kabartmanın gücü stilden gelir (`Look.Relief`); veri gösteren harita modlarında yarıya iner, `eski` stilinde yoktur.
+- **Kahovka barajı** 2023'te yıkıldığı için gölü alınmadı.
+- **Şehirler:** `cities.json`, Türkçe adlarıyla. Önce başkentler, yaklaştıkça küçük şehirler. Adlar birbirinin ve birliklerin üstüne yazılmaz. Kudüs başkent işareti taşımaz: her ülke kendi tanıdığı başkenti görür (TARTISMALI_BOLGELER.md), harita taraf tutmaz.
+- **İl adları:** `game/assets/text/province_names_tr.json`. Natural Earth'ün Türkçe adlarından başladı, ekler ve hatalar elle düzeltildi (taslak, gözden geçirilecek). Oyuncunun okuduğu her yerde `ProvinceName` kullanılır; çekirdek kendi adlarını tutar.
+- **Ülke adları** ülkenin şekline göre hafifçe kıvrılır.
+- **Birlikler:** askerî harita işareti (piyade, mekanize, zırhlı, topçu, hava savunma), tümen sayısı ve mevcudu gösteren çubuk. Uzaktan bakınca küçülür.
+- **Deniz tabanı:** aynı kaynaktan (Natural Earth `OB_LR` ve derinlik basamakları, kamu malı). `terrain.dat` denizde kabartma ve derinlik tutar: sahanlık açık, çanaklar koyu (`Look.SeaDeep`). Kabartmalı stillerde denizin cetvel çizgileri kalktı.
+- **Işık (`Look.Light`):** HOI4, EU4 ve AoH3'teki derinlik tek efektten değil, birkaç katmandan gelir. Bizde: (1) ışık alan yamaç ısınıp açılır, gölgedeki soğuyup koyulaşır, renk grileşmez; (2) ülke rengi sınırda doygun ve koyu, içeride açık; (3) kara denize gölge düşürür; (4) haritanın üstünde sabit bir lamba var, kenarlar kararır, su lambanın altında hafif parlar. Brifing ailesinde (brifing, karargâh, dosya) açık; veri gösteren haritalarda %60.
+- **Kıyı ve sınırlar:** `build.py` il haritasını bir de iki kat ince ızgarada yazar (`provinces_fine.idmap`, yalnızca çizim için; oyun hâlâ düz ızgarayı kullanır). Gölgelendirici çevredeki 25 noktayı yumuşak ağırlıkla oylatır, sınır oyların eşit olduğu eğridir; çizgi o eğriye olan uzaklıktan çizilir, bu yüzden basamak yoktur ve kalınlık her yerde aynıdır. Karanın gölgesi `terrain.dat` içinde yumuşatılmış durur.
+- **Oyuncunun ülkesi:** kırmızı çerçeve kaldırıldı (kullanıcı kararı); yerine sınırın içinde ince, soluk ve eşit bir çizgi var (`Look.PlayerBorder`, saydamlığı gücüdür).
+- **Ülke renkleri:** brifing ailesinde on renk artık on ayrı ton (haki, hardal, çelik mavisi, çam, kahve, kiremit, zeytin, pas, kum, mor-gri), hepsi mat.
+- **Hız:** 1600x900'de saniyede 225 kare (yakın), 385 (uzak).
+
+### 12.10 Diplomasi Ekranı (ilk sürüm, 2026-12-22)
+
+Kendi düzeniyle tasarlanan ilk ekran. Diğer görünümlerden geniş; genişliği `ViewWidth` belirler.
+
+- **Solda ülkeler:** önce dört büyük güç, sonra bölge ve bağımız olan ülkeler; bize bakışlarına göre sıralı. Savaş ve kriz sayının yerine yazılır.
+- **Sağda iki ülke karşı karşıya:** bayrak, ad ve lider iki yanda; ortada ilişkinin adı ve tek bir ölçek. Üstteki ok onların bize, alttaki bizim onlara bakışımız. Altında anlaşmalar, güven ve iki tarafın nedenleri.
+- **Adımlar:** aynı genişlikte düğmeler, yanında sonucu ya da neden yapılamadığı. Talepler satır satır: talep, savaş, operasyon.
+- Sağ panelin Diplomasi sekmesi aynı parçaları dar hâliyle kullanır.
+- Yalnızca okunan sayılar tek bir zeminde toplanır; ayrı kutusu olan sayı tıklanır.
+- **Kod:** `Ui/SheetViewCountries.cs` (`RosterBlock`, `FacingBlock`, `StepsBlock`, `SplitBlock`), `MainForeign.cs`, `MainDiplomacyBar.cs`.
+
+### 12.11 Ordu Ekranı (ilk sürüm, 2026-12-22)
+
+- **Üstte dört sayı:** ordu gücü, silah altındakiler, tümen sayısı, ek maliyet.
+- **Solda tümenler:** önce çarpışanlar, sonra yoldakiler, sonra yerinde duranlar; her birinde harita işareti, yeri ve üç çubuk (donanım, eğitim, moral). Tıklayınca birlik seçilir ve harita, panellerin boş bıraktığı alanın ortasına onu getirir.
+- **Sağda türler:** tümen, asker ve depo tablosu. Seçilen türün gücü, "Tümen kur" ve donanım alınabilecek yerler altında yazar. Eskiden beş türün otuz düğmesi birden görünüyordu.
+- İki sütunlu ekranlarda kısa olan sütun, sonuna gelince görünürde kalır.
+- **Kod:** `Ui/SheetViewArmy.cs` (`UnitsBlock`, `KindsBlock`), `MainArmy.cs`.
+
 ## 13. Yol Haritası
 
 | Aşama | İçerik | Çıktı |
@@ -1494,6 +1568,14 @@ Metinler `game/assets/text/guide_tr.json` dosyasında. Kod yalnızca bir adımı
 
 ## 14. Açık Sorular
 
+Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`.
+
+- [ ] **Haberler gazete olacak** (kullanıcının fikri, 2026-12-22; ayrı bir oturumda tasarlanacak):
+  - Sağ alttaki Haberler kutusu kalkar. Üst çubuktaki düğmesi ve H kısayolu kalır; biri kullanılınca gazete açılır.
+  - Gazete kısa bir efektle, dönerek gelir ve gider; filmlerdeki dönerek yaklaşan gazete sahneleri gibi ("Kolonya Cumhuriyeti"ndeki örnek). Efekt hafif olmalı.
+  - Görünüşü için iki yön: Call of War'daki gazete ya da gerçek bir gazete sayfası. Karar o oturumda.
+- [ ] **Birliklere ve binalara görseller** (AoH3'teki gibi). AI ile üretilmiş görsel olmaz; kaynak seçilmeli: elle çizim, lisanslı paket, kamu malı fotoğraf ya da sanatçı.
+- [ ] **Bütün dünya:** haritayı ve verileri (toplum, siyaset, ekonomi, diplomasi, ordu, bina) dünyaya genişletmek (§13, Aşama 5). Önce kapsam ve sıra planlanmalı: açık veriden kendiliğinden gelenler ile elle yazılanlar ayrılmalı.
 - [ ] Oyun dönemi uzunluğu: 25 mi, 30 yıl mı? (Başlangıç tarihi kesinleşti: 1 Ocak 2027)
 - [ ] Prototip ülke listesinin onayı (§9.1)
 - [ ] Haritanın doğrulanabilen en son duruma göre kontrolü, Aşama 1'in başında: Güney Lübnan hattı, Yemen cephesi, Kuzey Suriye'deki Türk askerî varlığı, Süveyda, Rusya'nın Suriye'deki üsleri
@@ -1537,7 +1619,11 @@ Metinler `game/assets/text/guide_tr.json` dosyasında. Kod yalnızca bir adımı
 - [ ] Natural Earth'te bazı il sınırları gerçek idari sınırdan dar. Örneğin Bağdat'ın sınırı yalnızca şehri kapsıyor ve banliyöleri komşu illere düşüyor. Daha iyi sınır verisiyle düzeltilmeli (§9.3).
 - [ ] Oyunda kaynaklar (credits) ekranı: geoBoundaries ilçe verisi CC BY 3.0 IGO, atıf zorunlu (§9.3)
 - [ ] Suudi Arabistan, İran, Umman ve BAE'de il içi sınırlar yapay (merkezler arası çizgi). Lisansı uygun gerçek ilçe verisi bulunursa değiştirilmeli (§9.3)
-- [ ] Sanat stili kesinleşmesi
+- [ ] Sanat stili kesinleşmesi: yönler oyunda denenebiliyor; kullanıcı brifinge yakın (koyu `brifing` mi, kâğıt `dosya` mı), arkadaşlarına da soracak (§12.7)
+- [ ] Bayraklar: eldeki çizimler sade, 8 ülkeninki eksik; serbest lisanslı doğru bir bayrak setiyle değiştirilmeli (§12.7)
+- [ ] Oyunla gelen yazı tiplerinin OFL lisans metinleri `game/assets/fonts/` içine konmalı (§12.7)
+- [ ] Türkçe il adları taslak (§12.9): Arapça, Farsça ve Balkan adları gözden geçirilmeli; çekirdeğin yazdığı metinlerde ("Cephede ilerleme: …") hâlâ kaynak adı var
+- [ ] Yapaylığın kalan adımları (§12.9): ekranları tek tek tasarlamak (Diplomasi §12.10 ve Ordu §12.11 bitti; sırada Devlet), gerçek malzeme
 - [ ] Oyunun kalıcı adı
 - [ ] Liderin kişiliği ve hafızası (§6.12): ilk yıllardan sonra AI liderler pek karar değiştirmiyor; dersler ve kinler daha çok olayla anlam kazanacak (dış ilişkiler, yeni eylemler). Kişilik aralıkları ve yanılgı payı (±%60) taslak.
 - [ ] Karar süreci (§6.13): koalisyon hükümetleri yok; iktidar tek blok. İsrail, Balkanlar ve Irak için yetersiz.
@@ -1721,3 +1807,12 @@ Metinler `game/assets/text/guide_tr.json` dosyasında. Kod yalnızca bir adımı
 - **2026-12-22:** Barış masası eklendi (§6.16.4): şartlar madde madde ve iki yönlü, ek talepler, karşı teklif, barıştan sonra üç yıl savaş yasağı. AI savaştan elde edebileceğinden fazlasını beklemiyor; yeni başlayan savaşta bir süre direniyor.
 - **2026-12-22:** Arabuluculuk eklendi (§6.16.5); üç oturumluk savaş planı bitti. Sırada bina sistemi ve savaş sanayii var.
 - **2026-12-22:** Bina sistemi eklendi (§6.18). Kullanıcı il il kurulumu, ondan fazla türü (öneri altıydı), teknoloji ile üretimin ayrılmasını ve yatırımın iç siyaseti etkilemesini seçti. 12 tür var. Yıllık üretim artık savunma sanayii seviyesinden değil, işgal edilebilen silah fabrikalarından geliyor. Bütçenin 2027'de zaten karşıladığı inşaat (GSYH'nin %0,5'i) ayrı tutuldu, böylece AI ülkelerin bütçeleri kaymıyor. Rastgele oyuncu denemesi bir açık buldu: işgal edilen ildeki inşaat kapasiteden düşüyordu; düzeltildi. 162 test geçiyor, simülasyon deterministik.
+- **2026-12-22:** Stil denemesi başladı (§12.7): baskı atlas, Soğuk Savaş brifingi ve gazete haritası aynı ekranda, oyunun içinde kuruldu. Seçim kullanıcıda; o zamana kadar varsayılan görünüm değişmedi.
+- **2026-12-22:** Paneller yeniden tasarlandı (§12.8): koyu levha, ikonlar, kartlar. Haritada bir ile tıklamak bilgisini artık her zaman açıyor; o ülkeyle yapılabilecek her şey sağ paneldeki Diplomasi sekmesinde, ana paneldeki Diplomasi de haritayı izliyor (§12.3). Stil seçimi bekliyor: kullanıcı brifinge yakın, arkadaşlarına soracak.
+- **2026-12-22:** Panel eleştirisi uygulandı (§12.8): kâğıt panelli `dosya` stili ayrı seçenek olarak eklendi (koyu `brifing` duruyor), gölge yerine ince çerçeve ve dosya kulakçığı, kişilik ve rejimde rozet, sağda dar sekme şeridi, haritadaki adlar panellerden kaçıyor. Haberler kutusu bilerek değiştirilmedi: kullanıcının onun için ayrı bir fikri var.
+- **2026-12-22:** `karargah` stili eklendi (§12.7), kullanıcının isteğiyle: brifing ile Gemini denemesinin düğmeleri, yazı tipleri ve bayrakları birleşti. Diğer stiller karşılaştırma için duruyor.
+- **2026-12-22:** Harita yenilendi (§12.9): kabartma, nehirler, göller, şehirler, Türkçe il adları, kıvrılan ülke adları, askerî işaretli birlikler. Kullanıcı arayüzün yapay durduğunu söyledi; dört adımlık sıra kararlaştırıldı, bu ilki.
+- **2026-12-22:** Haritaya deniz tabanı kabartması, derinlik ve ışık eklendi, brifing ailesinin ülke renkleri ayrıştırıldı (§12.9). Kullanıcı kabartmayı beğendi; sırada panellerin yapaylığı var.
+- **2026-12-22:** Kıyı ve sınırlar basamaksız ve eşit kalınlıkta çiziliyor; oyuncunun ülkesindeki kırmızı çerçeve kaldırıldı, yerine çok hafif bir kontür geldi (§12.9).
+- **2026-12-22:** Panellerdeki işlevsiz süsler silindi (§12.8), Diplomasi ekranı iki ülkenin karşı karşıya durduğu kendi düzeniyle yeniden kuruldu (§12.10). Bilinen kusurlar `docs/BILINEN_HATALAR.md` dosyasında tutuluyor.
+- **2026-12-22:** Ordu ekranı kendi düzeniyle kuruldu (§12.11). Haberler'in dönerek gelen bir gazeteye dönüşmesi, birlik ve bina görselleri ve bütün dünyaya genişleme sonraki işler olarak not edildi (§14).

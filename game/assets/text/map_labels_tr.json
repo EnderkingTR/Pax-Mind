@@ -1,0 +1,115 @@
+{
+ "_note": "Haritadaki adlar. seas: deniz adları, harita pikseli olarak yer, yazı boyu ve açı (derece, saat yönü). countries: verisinde Türkçe adı olmayan harita dışı ülkeler. Elle yazılır.",
+ "seas": [
+  {
+   "text": "Akdeniz",
+   "x": 1127,
+   "y": 1284,
+   "size": 62,
+   "angle": 0
+  },
+  {
+   "text": "Karadeniz",
+   "x": 1861,
+   "y": 699,
+   "size": 50,
+   "angle": 0
+  },
+  {
+   "text": "Ege Denizi",
+   "x": 1311,
+   "y": 1019,
+   "size": 16,
+   "angle": -62
+  },
+  {
+   "text": "Kızıldeniz",
+   "x": 2021,
+   "y": 2299,
+   "size": 30,
+   "angle": 58
+  },
+  {
+   "text": "Basra Körfezi",
+   "x": 2896,
+   "y": 1802,
+   "size": 18,
+   "angle": 38
+  },
+  {
+   "text": "Hazar Denizi",
+   "x": 2734,
+   "y": 785,
+   "size": 30,
+   "angle": 72
+  },
+  {
+   "text": "Adriya Denizi",
+   "x": 888,
+   "y": 603,
+   "size": 18,
+   "angle": 38
+  },
+  {
+   "text": "Umman Denizi",
+   "x": 3499,
+   "y": 1912,
+   "size": 24,
+   "angle": 4
+  },
+  {
+   "text": "Aden Körfezi",
+   "x": 2795,
+   "y": 2904,
+   "size": 24,
+   "angle": -10
+  },
+  {
+   "text": "İyon Denizi",
+   "x": 964,
+   "y": 987,
+   "size": 20,
+   "angle": 50
+  }
+ ],
+ "countries": {
+  "AFG": "Afganistan",
+  "ARM": "Ermenistan",
+  "AUT": "Avusturya",
+  "AZE": "Azerbaycan",
+  "BRT": "Bir Tavil",
+  "CAF": "Orta Afrika Cumhuriyeti",
+  "CMR": "Kamerun",
+  "CNM": "BM Ara Bölgesi",
+  "CZE": "Çekya",
+  "DEU": "Almanya",
+  "DJI": "Cibuti",
+  "DZA": "Cezayir",
+  "ERI": "Eritre",
+  "ETH": "Etiyopya",
+  "GBR": "Birleşik Krallık",
+  "GEO": "Gürcistan",
+  "HUN": "Macaristan",
+  "ITA": "İtalya",
+  "KAB": "Baykonur",
+  "KAZ": "Kazakistan",
+  "LBY": "Libya",
+  "MLT": "Malta",
+  "NER": "Nijer",
+  "NGA": "Nijerya",
+  "PAK": "Pakistan",
+  "POL": "Polonya",
+  "SDN": "Sudan",
+  "SDS": "Güney Sudan",
+  "SMR": "San Marino",
+  "SOL": "Somaliland",
+  "SOM": "Somali",
+  "SVK": "Slovakya",
+  "TCD": "Çad",
+  "TKM": "Türkmenistan",
+  "TUN": "Tunus",
+  "UKR": "Ukrayna",
+  "UZB": "Özbekistan",
+  "VAT": "Vatikan"
+ }
+}

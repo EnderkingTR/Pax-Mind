@@ -529,6 +529,30 @@
       "title": "Üniversite",
       "text": "45 yaş altının onayını artırır ve büyümeye biraz katkı yapar. Her yıl işletme gideri vardır."
     },
+    "unit_state": {
+      "title": "Birliğin durumu",
+      "text": "Her tümenin yanındaki üç çubuk yukarıdan aşağıya donanım, eğitim ve moraldir. Üçte birin altına yaklaşan kırmızı görünür. Sayılar satırın üzerine gelince yazar; tıklayınca birlik haritada seçilir."
+    },
+    "unit_attack": {
+      "title": "Saldırı",
+      "text": "Tam ve eğitimli bir tümenin saldırırken getirdiği güç. Piyade tümeni 1,0 sayılır. Asker, donanım, eğitim ya da moral eksikse bu güç de azalır."
+    },
+    "unit_defence": {
+      "title": "Savunma",
+      "text": "Tam ve eğitimli bir tümenin bulunduğu ili tutarken getirdiği güç. Piyadenin saldırısı 1,0 sayılır."
+    },
+    "unit_urban": {
+      "title": "Şehirde saldırı",
+      "text": "Yoğun nüfuslu bir ile saldırırken getirdiği güç. Piyade şehirde daha iyi, zırhlı daha kötü savaşır."
+    },
+    "unit_cover": {
+      "title": "Hava örtüsü",
+      "text": "Karşı tarafa dışarıdan gelen askerî desteğin bir bölümünü boşa çıkarır. En çok %60 olabilir."
+    },
+    "unit_support": {
+      "title": "Destek birliği",
+      "text": "Topçu ve hava savunma, yanlarındaki piyade, mekanize ve zırhlı tümenleri güçlendirir. Katkıları bu tümenlerin gücünün yarısını geçemez; yalnız kalırlarsa hiç güçleri olmaz."
+    },
     "b_housing": {
       "title": "Toplu konut",
       "text": "Düşük ve orta eğitimlilerin onayını artırır; kısa sürede biter."
