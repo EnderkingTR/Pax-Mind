@@ -11,6 +11,8 @@
 #   spending   all spending except the policies of the game (interest included)
 #   debt       gross government debt
 #
+# Countries without a line here take their budget from tools/world/countries_2027.txt.
+#
 # [override.TAG] replaces World Bank numbers that are missing, too old, or describe another
 # territory (Yemen's World Bank figures cover the whole country before the split). Fields:
 # gdp (billion US$), growth, trend, inflation, unemployment, youth_unemployment (all %).
@@ -105,3 +107,150 @@ trend = 1.0  # the 2023-2024 collapse drags the average below zero
 
 [override.CYP]  # Cyprus: 2022-2025 boom lifts the average; long-run trend.
 trend = 3.5
+
+# ---- drafts for the rest of the world: rough figures where the World Bank has none or an old one ----
+
+[override.ABH]
+gdp = 0.6
+growth = 1
+trend = 2
+inflation = 9
+unemployment = 12
+youth_unemployment = 25
+
+[override.OST]
+gdp = 0.1
+growth = 1
+trend = 1
+inflation = 9
+unemployment = 10
+youth_unemployment = 22
+
+[override.TWN]
+gdp = 880
+growth = 7
+trend = 3.2
+inflation = 1.7
+unemployment = 3.4
+youth_unemployment = 11.5
+
+[override.PRK]
+gdp = 28
+growth = 3
+trend = 0.5
+inflation = 10
+
+[override.CUB]
+gdp = 50
+growth = -1.5
+trend = -1
+inflation = 15
+
+[override.TKM]
+inflation = 8
+
+[override.LBY]
+gdp = 32
+growth = 3
+trend = 2
+
+[override.LBE]
+gdp = 14
+growth = 3
+trend = 2
+inflation = 3
+unemployment = 19
+youth_unemployment = 49
+
+[override.SAH]
+gdp = 0.05
+growth = 1
+trend = 1
+inflation = 3
+unemployment = 40
+youth_unemployment = 55
+
+[override.SDN]
+gdp = 30
+growth = 0
+trend = 0.5
+inflation = 80
+unemployment = 40
+youth_unemployment = 55
+
+[override.RSF]
+gdp = 8
+growth = -3
+trend = 0
+inflation = 90
+unemployment = 45
+youth_unemployment = 60
+
+[override.SDS]
+gdp = 6
+growth = -3
+trend = 1
+inflation = 80
+unemployment = 13
+youth_unemployment = 19
+
+[override.ERI]
+gdp = 2.5
+growth = 3
+trend = 3
+inflation = 5
+
+[override.SOM]
+inflation = 4
+
+[override.SOL]
+gdp = 4
+growth = 3
+trend = 3
+inflation = 6
+unemployment = 20
+youth_unemployment = 35
+
+[override.NPL]
+inflation = 4.5
+
+[override.MMR]
+inflation = 27
+
+[override.COD]
+inflation = 9
+
+[override.ZWE]
+inflation = 20
+
+[override.SWZ]
+inflation = 3.5
+
+[override.FSM]
+inflation = 2.5
+unemployment = 7
+youth_unemployment = 18
+
+[override.GRD]
+unemployment = 11
+youth_unemployment = 25
+
+[override.ATG]
+unemployment = 10
+youth_unemployment = 22
+
+[override.SYC]
+unemployment = 3.5
+youth_unemployment = 9
+
+[override.KIR]
+unemployment = 9
+youth_unemployment = 20
+
+[override.UKR]
+unemployment = 12
+youth_unemployment = 20
+trend = 2
+
+[override.ARG]
+inflation = 32

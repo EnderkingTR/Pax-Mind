@@ -59,7 +59,7 @@ public partial class CityLayer : Node2D
         var paper = new Color(look.LandPaper, 0.75f);
         foreach (var t in _towns) // the file lists capitals first, then by size
         {
-            if (_zoom < From(t) || !seen.HasPoint(t.At)) continue;
+            if (_zoom / MapData.Detail < From(t) || !seen.HasPoint(t.At)) continue;
             DrawSetTransform(t.At, 0, new Vector2(px, px));
             float r = t.Capital ? 3.6f : t.Pop >= 700_000 ? 2.8f : 2;
             if (t.Capital)
@@ -73,19 +73,19 @@ public partial class CityLayer : Node2D
                 DrawCircle(Vector2.Zero, r + 1, ink, true, -1, true);
                 DrawCircle(Vector2.Zero, r - 0.4f, paper with { A = 1 }, true, -1, true);
             }
-            if (t.Capital && _zoom < 1.3f) continue; // the country's own name comes first
+            if (t.Capital && _zoom / MapData.Detail < 1.3f) continue; // the country's own name comes first
             int size = t.Capital ? 14 : t.Pop >= 700_000 ? 13 : 12;
             var font = t.Capital ? look.Bold : look.Body;
             float wide = font.GetStringSize(t.Name, HorizontalAlignment.Left, -1, size).X;
             Vector2[] places = [new(r + 5, size * 0.36f), new(-r - 5 - wide, size * 0.36f), new(-wide / 2, -r - 5), new(-wide / 2, r + 4 + size * 0.8f)];
             if (places.Any(by => Write(t.Name, t.At, by, size, font, 0.95f))) names.Add(t.Name);
         }
-        if (_zoom >= 2.2f)
+        if (_zoom >= 2.2f * MapData.Detail)
             foreach (var p in _provinces)
             {
                 if (!seen.HasPoint(p.At) || names.Contains(p.Text)) continue;
                 float wide = look.Label.GetStringSize(p.Text, HorizontalAlignment.Left, -1, 13).X;
-                if (wide > 1.5f * MathF.Sqrt(p.Area / 2.3f) * _zoom) continue; // no room
+                if (wide > 1.5f * MathF.Sqrt(p.Area / 15f) * _zoom) continue; // no room
                 Write(p.Text, p.At, new Vector2(-wide / 2, 24), 13, look.Label, 0.88f);
             }
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);

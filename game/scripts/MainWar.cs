@@ -26,7 +26,6 @@ public partial class Main
     private static string WarReject(string why) => why switch
     {
         "no war in the data" => "savaş yok",
-        "no border or sea crossing between the sides" => "kara sınırı ya da deniz geçişi yok",
         "not at war with them" => "savaşta değiliz",
         "no front with them" => "cephe yok",
         "they do not hold that province" => "onlarda değil",
@@ -108,10 +107,13 @@ public partial class Main
                 var (theirs, _) = Wr.Order(w.Id, foe, country);
                 // the enemy-held provinces along this front, claimed ones first
                 int mySide = w.SideOf(country);
-                var line = Def.Provinces.Where(p => World.Provinces.Controller(p.Id) == foe && p.Links.Any(q => w.SideOf(World.Provinces.Controller(q)) == mySide))
-                    .OrderBy(p => Wars.ClaimOn(World, side, p.Id) is null).ThenBy(p => ProvinceName(p.Id), StringComparer.Ordinal).Take(6).ToList();
+                var held = World.Contacts.Held(foe).Select(Def.Province).Where(p => p.Playable).ToList();
+                var line = held.Where(p => p.Neighbors.Any(q => w.SideOf(World.Provinces.Controller(q)) == mySide)).ToList();
+                // no land between us: the shores to land on, the nearest to home first
+                if (line.Count == 0) line = [.. held.Where(p => p.Seas.Length > 0).OrderBy(p => Def.Km(p.Id, border[0])).Take(6)];
+                line = line.OrderBy(p => Wars.ClaimOn(World, side, p.Id) is null).ThenBy(p => ProvinceName(p.Id), StringComparer.Ordinal).Take(6).ToList();
                 Sheet left = new(), right = new();
-                left.Head($"Cephe: {CountryName(foe)}", Tip("front"), $"{border.Count} sınır ili");
+                left.Head($"Cephe: {CountryName(foe)}", Tip("front"), World.Contacts.ByLand(country, foe) ? $"{border.Count} sınır ili" : "denizaşırı");
                 left.Stats(2, new Figure("ordu", "Bizden", $"{mine.Count} tümen", Tip("front"), $"{mine.Count(u => u.InBattle)} çarpışmada"),
                     new Figure("b_fort", "Onların tutumu", PostureNames[(int)theirs], Tip("posture")));
                 left.Append($"{T("posture", "Tutumumuz")}");
@@ -130,7 +132,7 @@ public partial class Main
                     .. line.Select(p => Row(p.Id, Wars.ClaimOn(World, side, p.Id) is null ? "city" : "claim", ProvinceName(p.Id)))]));
                 sb.Add(new SplitBlock(left, right, HalfText, HalfText));
             }
-            if (fronts == 0) sb.Append($"[color=#{faint}]Düşmanla sınırımız ya da deniz geçişimiz yok; büyük güçler savaşa dışarıdan destek verir.[/color]");
+            if (fronts == 0) sb.Append($"[color=#{faint}]Düşmanın kıyısına da sınırına da yol yok; büyük güçler savaşa dışarıdan destek verir.[/color]");
         }
     }
 

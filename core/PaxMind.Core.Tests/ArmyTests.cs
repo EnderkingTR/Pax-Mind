@@ -36,7 +36,8 @@ public class ArmyTests
             Assert.Equal(w.Diplomacy.Definition.Strength(c.Index), Armies.Weight(w, c.Index), 9);
             Assert.True(a.Men(c.Index) <= Armies.Manpower(w, c.Index) * 1.5, $"{c.Tag}: the army is far beyond its manpower");
         }
-        Assert.False(a.Has(C("USA")));
+        Assert.False(a.Has(C("EUU")));
+        Assert.True(a.Has(C("USA")));
         Assert.True(a.Of(C("TUR")).Count > a.Of(C("GRC")).Count);
     }
 

@@ -87,6 +87,8 @@ Neden Husiler Hamas gibi "yarı bağlı" değil de ayrı ülke? Çünkü iki yö
 
 ## 4. Kapsam
 
+> 2026-12-23: kapsam bütün dünya oldu (§7).
+
 **Dahil:** Balkanlar, Orta Doğu, Mısır, Moldova. Önerilen ülke listesi `TASARIM.md` §9.1'de.
 
 **Dışarıda (şimdilik):** Kafkasya, Sudan, Libya. Bunların büyük dış bağlantıları var (Rusya, Afrika).
@@ -115,7 +117,29 @@ Rusya'yı kapsam dışında tutmak doğru, ama Rusya'nın bu bölgede etkisi bü
 
 Böylece prototip, gerçek dünyanın dengelerini kaybetmeden küçük kalabilir.
 
+## 7. Dünyanın geri kalanı (2026-12-23, taslak)
+
+Yukarıdaki kurallar (K1–K10) aynen uygulandı. Aşağıdakiler kullanıcı onayı bekleyen taslaktır; hepsi `tools/mapgen/scenario_2027.toml` dosyasında birer satır.
+
+| # | Bölge | Uygulanan |
+|---|---|---|
+| D1 | **Ukrayna'nın doğusu** | Ukrayna toprağı, kısmen Rus işgali altında: Luhansk %99, Donetsk %80, Zaporijya %76, Herson %72 (Aralık 2026). |
+| D2 | **Kırım** | Ukrayna toprağı, tamamı Rusya'nın kontrolünde (K4). |
+| D3 | **Libya** | İki ülke: Trablus ve Doğu Libya Yönetimi. Yemen'deki kural (K3). |
+| D4 | **Sudan** | Darfur, Hızlı Destek Kuvvetleri'nin (HDK) elinde ayrı yönetim; Kuzey Kordofan %40, Güney Kordofan %35 işgal altında. |
+| D5 | **Abhazya, Güney Osetya** | Ayrı fiilî devlet (K3). |
+| D6 | **Tayvan, Somaliland** | Ayrı fiilî devletler (K3). |
+| D7 | **Batı Sahra** | Fas'ın tuttuğu kesim Fas'ta, doğusu Sahra Cumhuriyeti. |
+| D8 | **Keşmir** | Fiilî kontrol hattı; iki ülkenin de birbirinden talebi veride. |
+
+**Başlangıçta süren savaşlar:** Ukrayna ve Sudan savaşları yalnızca donmuş işgal payı olarak var; oyun savaşla başlamıyor. Bu iki savaş için ateşkes haberi bulunmadı (Aralık 2026).
+
 ## Kaynaklar
+
+**Dünya haritası (Aralık 2026):**
+- Ukrayna: [ISW / Critical Threats, 18 Aralık 2026](https://www.criticalthreats.org/analysis/russian-offensive-campaign-assessment-december-18-2026), [visua.no DeepState](https://visua.no/en/charts/deepstate-occupied-oblasts/), [Orbis](https://learnorbis.com/world/disputed-territories/russian-occupied-ukraine)
+- Sudan: [Sudans Post, 17 Kasım 2026](https://www.sudanspost.com/territorial-control-map-sudan-conflict-as-of-november-17-2026/), [Arabic Post](https://story360.arabicpost.net/sudan-map/index-en.html)
+- Libya: [Asharq Al-Awsat](https://english.aawsat.com/features/5151154-haftar-dbeibah-map-control-and-influence-libya), [Al Jazeera, 26 Kasım 2026](https://www.aljazeera.com/news/2026/11/26/haftar-meets-erdogan-can-turkiye-reunify-libya-as-it-courts-rival-sides)
 
 **İlk kontrol:**
 - Suriye: [EUAA](https://www.euaa.europa.eu/syria-security-situation/212-territorial-control-and-main-armed-actors), [Atlynx](https://atlynxmaps.com/defacto/country/syria), [PolGeoNow](https://www.polgeonow.com/search/label/syria)

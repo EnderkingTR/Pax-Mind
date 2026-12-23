@@ -25,6 +25,7 @@ public static class Battles
                 if (!at.TryGetValue(u.Location, out var list)) at[u.Location] = list = [];
                 list.Add(u);
             }
+        army.SetManned(at.Where(x => prov.Controller(x.Key) is >= 0 and var c && x.Value.Exists(u => !Moves.Hostile(world, u.Country, c))).Select(x => x.Key));
         if (wars.All.Count == 0)
         {
             wars.ClearSieges([]);
@@ -42,6 +43,11 @@ public static class Battles
         var fights = new List<(int Province, int Holder, List<Unit> Hostile, List<Unit> Friendly)>();
         foreach (var (p, list) in at)
         {
+            if (world.Map.IsSea(p))
+            {
+                AtSea(world, p, list, lost);
+                continue;
+            }
             int holder = prov.Controller(p);
             if (holder < 0) continue;
             var hostile = list.Where(u => Moves.Hostile(world, u.Country, holder)).ToList();
@@ -75,6 +81,27 @@ public static class Battles
         wars.ClearSieges(sieged);
         if (moved)
             foreach (var w in wars.All) wars.SetFronts(w.Id, Wars.BuildFronts(world, w));
+    }
+
+    /// <summary>
+    /// Units at sea cannot fight back (§6.16.6): off a coast the enemy holds they lose men and
+    /// heart every day, the more of that coast is the enemy's.
+    /// </summary>
+    private static void AtSea(WorldState world, int zone, List<Unit> list, SortedDictionary<int, double> lost)
+    {
+        var s = world.Army!.Definition.Army;
+        var coast = world.Map.Sea(zone).Coast;
+        if (coast.Length == 0) return;
+        foreach (var u in list)
+        {
+            if (!world.Wars.AtWar(u.Country)) continue;
+            int hostile = coast.Count(q => Moves.Hostile(world, u.Country, world.Provinces.Controller(q)));
+            if (hostile == 0) continue;
+            double loss = u.Men * s.SeaLoss * hostile / coast.Length;
+            u.Men -= loss;
+            u.Morale = Math.Max(0, u.Morale - s.SeaLoss * hostile / coast.Length);
+            lost[u.Country] = lost.GetValueOrDefault(u.Country) + loss;
+        }
     }
 
     /// <summary>The war in which <paramref name="x"/> fights <paramref name="y"/>, the oldest first.</summary>

@@ -33,6 +33,9 @@ public partial class Main
     private PanelContainer _menuPlate = null!, _pickPlate = null!, _filePlate = null!;
     private VBoxContainer _menuList = null!;
     private readonly Dictionary<int, (Button Row, Label Name)> _pickButtons = [];
+    private readonly List<(Control Head, GridContainer Grid)> _pickGroups = [];
+    private LineEdit _search = null!;
+    private int _firstFound = -1;
     private readonly Dictionary<PlayMode, Button> _roleButtons = [];
     private CountryMark _fileFlag = null!;
     private Label _fileName = null!, _fileLeader = null!, _modeText = null!;
@@ -92,6 +95,10 @@ public partial class Main
         column.AddThemeConstantOverride("separation", 5);
         column.AddChild(Chrome.Label(Look.Now.Title("Yeni oyun"), 28, Ink, head: true));
         column.AddChild(Chrome.Label("Ülkeni listeden ya da haritadan seç.", 15, InkFaint));
+        _search = new LineEdit { PlaceholderText = "Ülke ara", ClearButtonEnabled = true, CustomMinimumSize = new Vector2(0, 36) };
+        _search.TextChanged += FindCountries;
+        _search.TextSubmitted += _ => { if (_firstFound >= 0) Pick(_firstFound); };
+        column.AddChild(_search);
         var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         column.AddChild(scroll);
         var lists = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -100,7 +107,10 @@ public partial class Main
         var alphabet = StringComparer.Create(new CultureInfo("tr-TR"), false);
         var all = Def.Countries.Where(c => c.Playable).OrderBy(c => CountryName(c.Index), alphabet).ToList();
         AddCountries(lists, "Ayrıntılı işlenmiş, ilk oyun için uygun", all.Where(c => Detailed.Contains(c.Tag)));
-        AddCountries(lists, "Öteki ülkeler", all.Where(c => !Detailed.Contains(c.Tag)));
+        var regions = World.Diplomacy.Definition;
+        var rest = all.Where(c => !Detailed.Contains(c.Tag)).ToLookup(c => regions.Region(c.Index) is >= 0 and var r ? regions.Regions[r] : "");
+        foreach (var (key, name) in RegionNames)
+            if (rest[key].Any()) AddCountries(lists, name, rest[key]);
         var back = SmallButton("Geri", true);
         back.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
         back.Pressed += () => ShowMenu();
@@ -120,6 +130,28 @@ public partial class Main
         return (plate, column);
     }
 
+    /// <summary>The regions of the diplomacy data, in the order the list shows them; "" = in none.</summary>
+    private static readonly (string Key, string Name)[] RegionNames =
+    [
+        ("east_med", "Doğu Akdeniz"), ("balkans", "Balkanlar"), ("gulf", "Körfez ve İran"), ("west_europe", "Batı ve Kuzey Avrupa"), ("central_europe", "Orta Avrupa ve Baltık"),
+        ("ex_soviet", "Doğu Avrupa ve Kafkasya"), ("central_asia", "Orta Asya"), ("south_asia", "Güney Asya"), ("east_asia", "Doğu Asya"), ("southeast_asia", "Güneydoğu Asya"),
+        ("anglo", "Kuzey Amerika, Avustralya, Yeni Zelanda"), ("latin_america", "Latin Amerika"), ("caribbean", "Karayipler"), ("north_africa", "Kuzey Afrika"), ("west_africa", "Batı Afrika"),
+        ("central_africa", "Orta Afrika"), ("east_africa", "Doğu Afrika"), ("southern_africa", "Güney Afrika"), ("oceania", "Okyanusya"), ("", "Öteki ülkeler"),
+    ];
+
+    /// <summary>Shows the countries whose name holds what is typed, and the heads that still have some.</summary>
+    private void FindCountries(string text)
+    {
+        var turkish = new CultureInfo("tr-TR").CompareInfo;
+        _firstFound = -1;
+        foreach (var (c, (row, _)) in _pickButtons)
+        {
+            row.Visible = text.Trim() == "" || turkish.IndexOf(CountryName(c), text.Trim(), CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
+            if (row.Visible && _firstFound < 0 && text.Trim() != "") _firstFound = c;
+        }
+        foreach (var (head, grid) in _pickGroups) head.Visible = grid.Visible = grid.GetChildren().OfType<Button>().Any(b => b.Visible);
+    }
+
     private void AddCountries(VBoxContainer lists, string title, IEnumerable<CountryDef> countries)
     {
         var head = Chrome.Label(title, 14, InkFaint, font: Look.Now.Section);
@@ -130,6 +162,7 @@ public partial class Main
         grid.AddThemeConstantOverride("h_separation", 4);
         grid.AddThemeConstantOverride("v_separation", 2);
         lists.AddChild(grid);
+        _pickGroups.Add((head, grid));
         foreach (var c in countries)
         {
             int country = c.Index;
@@ -300,8 +333,8 @@ public partial class Main
         if (land.Count == 0) return;
         var box = new Rect2(land[0], Vector2.Zero);
         foreach (var at in land) box = box.Expand(at);
-        box = box.Grow(30); // the centres of provinces stop short of the borders
-        float zoom = Mathf.Clamp(Mathf.Min((right - left) * 0.62f / box.Size.X, view.Y * 0.5f / box.Size.Y), camera.MinZoom * 2.4f, camera.MinZoom * 7);
+        box = box.Grow(12); // the centres of provinces stop short of the borders
+        float zoom = Mathf.Clamp(Mathf.Min((right - left) * 0.62f / box.Size.X, view.Y * 0.5f / box.Size.Y), camera.MinZoom * 1.6f, camera.MinZoom * 22);
         camera.GlideTo(box.GetCenter() - new Vector2(((left + right) / 2 - view.X / 2) / zoom, 0), zoom);
     }
 

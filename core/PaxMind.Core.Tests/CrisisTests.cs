@@ -242,7 +242,7 @@ public class CrisisTests
             var sim = new Simulation(world, 11, new SimulationOptions { Parallel = true });
             foreach (var c in world.Map.Countries)
                 if (world.Politics.Has(c.Index)) sim.SetBrain(c.Index, new Ai.LeaderBrain());
-                else if (world.Diplomacy.Definition.IsPower(c.Index)) sim.SetBrain(c.Index, new Ai.PowerBrain());
+                else if (world.Diplomacy.Definition.IsBloc(c.Index)) sim.SetBrain(c.Index, new Ai.PowerBrain());
             Run(sim, 900);
             return world.ComputeHash();
         }

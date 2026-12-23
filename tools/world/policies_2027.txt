@@ -1,0 +1,61 @@
+# Policies in force on 1 January 2027 in the drafted countries, where they differ from the start level in
+# tools/politics/policies_2027.toml. DRAFT, to be reviewed. One line: policy level: who...
+#   who   a tag, @region (countries_2027.txt), or a test on the regime: elections<0.3, press<0.3, courts>0.7
+# Several items add up; a later line wins; "-TAG" leaves a country out of its line.
+fuel_subsidy 1: @north_africa -MAR -TUN VEN ECU BOL KWT IDN MYS NGA AGO TKM KAZ AZE RUS BRN COG GAB
+bread_subsidy 1: @north_africa SDN SDS CUB VEN PRK TJK UZB TKM IND BGD
+price_controls 1: VEN CUB PRK BLR HUN DZA LAO TKM ETH ERI ZWE BOL
+central_bank_independence 0: elections<0.2 VEN CUB ARG BOL ETH SDN RSF LBE SAH OST ABH HTI AFG
+investment_incentives 1: SGP IRL LUX EST LTU HUN POL VNM IND IDN MYS THA PHL KHM GEO PAN DOM CRI MUS RWA KAZ UZB MAR EGY CHN
+income_tax 0: BRN BHS KWT
+income_tax 2: DNK SWE BEL FIN NOR DEU AUT FRA NLD
+vat 0: USA BRN AFG PRK CUB SOM SOL LBY LBE SAH ERI
+vat 2: HUN DNK NOR SWE FIN ISL POL PRT IRL ITA
+corporate_tax 0: IRL HUN BHS TKM UZB SGP LTU EST LVA CHE
+corporate_tax 2: BRA IND COL ARG MLT AUS DEU PRT JPN CMR TCD GNQ SDS
+wealth_tax 1: NOR ESP CHE COL ARG URY
+pensions 2: ITA FRA AUT GRC ESP LUX BRA FIN DNK PRT
+pensions 0: @west_africa @central_africa @east_africa AFG PAK BGD HTI PNG MMR KHM LAO -SYC -MUS
+cash_transfers 1: BRA MEX COL PER ECU URY PAN DOM PRY IDN PHL IND PAK BGD ZAF KEN GHA ETH MAR
+family_allowance 1: @west_europe @central_europe RUS BLR JPN CAN AUS NZL ARG MNG GEO
+housing_support 1: SGP AUT NLD SWE FRA FIN DNK CHN
+minimum_wage 0: @west_africa @central_africa @east_africa SOM AFG BRN SGP LKA BGD MMR
+minimum_wage 2: AUS NZL LUX FRA DEU GBR NLD BEL IRL
+union_restrictions 1: elections<0.5 KOR SGP MYS IND COL GTM HND PHL BGD
+union_restrictions 2: elections<0.15 CHN PRK VNM LAO CUB ERI BLR TKM
+labour_flexibility 1: USA GBR DNK CHE NZL SGP GEO EST NLD
+public_hiring 1: @north_africa BRN CUB PRK VEN BLR TKM ERI KIR FSM TON
+free_university 0: USA GBR CAN AUS NZL JPN KOR CHN IND IDN PHL VNM THA CHL COL PER ZAF NGA KEN UGA GHA ITA ESP NLD CHE IRL SGP HUN UKR GEO ARM KAZ KGZ MNG PAK BGD NPL
+health_coverage 0: @west_africa @central_africa @east_africa AFG PAK BGD MMR KHM LAO HTI PNG YEM AGO MOZ MWI ZMB ZWE GTM HND NIC VEN -RWA -SYC -MUS -CPV
+health_coverage 2: @west_europe @central_europe CAN AUS NZL JPN KOR TWN SGP CUB BRA CRI THA BRN URY MUS SYC
+religious_affairs_funding 0: FRA USA CHN PRK VNM CUB LAO URY MEX JPN KOR NLD
+religious_affairs_funding 2: AFG BRN MRT PAK MDV MAR DZA MYS IND
+alcohol_restrictions 1: DZA MAR TUN MYS IND PAK IDN SWE NOR FIN ISL SOL TCD NER MLI MRT
+alcohol_restrictions 2: AFG LBY LBE SDN RSF SOM SOL BRN MDV MRT BGD PAK
+dress_code 1: AFG
+blasphemy_law 1: AFG PAK BGD BRN MYS IDN MRT MDV DZA MAR TUN LBY LBE SDN RSF SOM SOL NGA RUS KAZ NPL LKA
+social_media_limits 1: press<0.2 RUS CHN PRK IRN VNM TKM ERI PAK ETH UGA AUS VEN
+press_licensing 1: press<0.3 SGP MYS BRN KHM RWA ETH ZWE
+state_media_funding 2: elections<0.15 CHN RUS PRK BLR VEN CUB VNM TKM GBR HUN
+state_media_funding 0: USA NZL BRA CHL PRY
+internet_shutdowns 1: AFG PAK IND MMR ETH UGA TZA GAB COG TCD GIN SEN VEN BLR RUS KAZ TKM SDN RSF GNQ CUB ERI
+police_powers 2: elections<0.2 SLV HUN PHL ECU HND ETH PAK BGD
+police_powers 0: ISL NOR FIN DNK SWE NZL IRL URY CRI PRT
+conscription 1: AUT CHE DNK SWE EST LVA LTU FIN NOR HRV GEO ARM KAZ KGZ TJK UZB MNG RUS BLR UKR AZE BRA COL GTM PRY BOL MEX MAR DZA TUN THA CPV SEN GNB MLI NER BEN TWN MOZ
+conscription 2: PRK KOR SGP ERI TKM AFG VNM CUB AGO LAO MMR KHM SDN RSF SAH ABH OST SDS
+defence_spending 2: RUS UKR POL EST LVA LTU USA PRK DZA MAR ARM AZE ERI PAK SDN RSF LBE TWN BLR SGP TCD MLI BFA NER MMR ABH OST SAH
+defence_spending 0: IRL ISL CRI PAN MUS AUT MLT HTI LUX CHE NZL GTM JAM BHS TTO BRB GRD LCA VCT ATG MDG GHA NGA KEN LAO PNG SLB FJI VUT WSM TON KIR FSM
+state_of_emergency 1: MLI BFA NER MMR SDN RSF ECU SLV UKR HND TCD AFG HTI SDS TTO
+surveillance 1: press<0.2 CHN RUS SGP IND HUN GBR USA VNM KAZ
+death_penalty 1: CHN PRK VNM SGP IDN MYS THA TWN JPN USA IND PAK BGD AFG BLR ETH SOM SOL SDN RSF SDS LBY LBE CUB NGA BWA LKA TTO JAM BHS BRB GRD LCA VCT ATG BLZ GUY MMR LAO BRN MDV MRT TJK UGA KEN TZA ERI COM DZA MAR TUN GMB COD TON MLI BFA NER
+refugee_returns 1: PAK TUN DZA LBY LBE USA IND TJK
+border_wall 1: USA POL HUN LTU LVA EST FIN IND ESP MAR DZA TUN UKR DOM CHN PRK KOR UZB TKM BWA PAK
+refugee_work_permits 1: UGA ETH COL DEU SWE POL CZE CAN BRA PER ECU KEN RWA
+naturalisation 0: BRN BTN MMR JPN PRK SAH MDV CHE LVA EST
+naturalisation 2: CAN AUS ARG PRT IRL BRA NZL SWE BEL URY
+minority_language_education 1: @west_europe @central_europe IND CHN RUS CAN NZL PER BOL ECU MEX ZAF ETH KAZ UZB KGZ GEO PHL MNG VNM SGP PRY GTM NIC -FRA -PRT -ISL -IRL
+decentralisation 1: FRA ITA POL NLD JPN KOR IDN PHL COL PER UKR CHN KEN GHA CZE SWE DNK FIN NOR CHL BOL ECU VEN MEX UZB TZA PNG COM NPL PAK MYS ZAF GBR
+decentralisation 2: USA CAN DEU CHE BEL ESP AUT AUS BRA ARG IND RUS NGA ETH SOM SDS FSM
+national_curriculum 1: RUS CHN PRK HUN IND TKM AZE BLR ERI CUB VEN TUR
+judicial_independence 1: DEU SWE NOR DNK FIN NLD NZL CAN IRL
+party_bans 1: elections<0.12 RUS CHN PRK VEN NIC KHM BLR TJK TKM MLI BFA NER AFG RWA TUN CUB ERI

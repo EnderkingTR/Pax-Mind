@@ -27,6 +27,7 @@ NE_LAYERS = [
     "raster/SR_HR",
     "raster/OB_LR",
     "physical/ne_10m_bathymetry_all",
+    "physical/ne_10m_geography_marine_polys",
 ]
 
 # Only datasets with a licence that allows a commercial game (checked 2026-12-17).

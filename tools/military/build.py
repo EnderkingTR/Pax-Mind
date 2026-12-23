@@ -10,20 +10,25 @@ import sys
 import tomllib
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "world"))
+import world  # noqa: E402  (tools/world: drafts for countries not written by hand)
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 OUT = ROOT / "game" / "assets" / "military" / "military.json"
 COUNTRIES = ROOT / "game" / "assets" / "map" / "countries.json"
-PROVINCES = ROOT / "game" / "assets" / "map" / "provinces.json"
+ECONOMY = ROOT / "game" / "assets" / "economy" / "economy.json"
+SOCIETY = ROOT / "game" / "assets" / "society" / "society.json"
+DIPLOMACY = ROOT / "tools" / "diplomacy" / "diplomacy_2027.toml"
 POLITICS = ROOT / "game" / "assets" / "politics" / "politics.json"
 RAW = HERE / "data" / "raw" / "wdi_military.json"
 
-WB_CODE = {"KOS": "XKX"}
+WB_CODE = {"KOS": "XKX", "SDS": "SSD"}
 KINDS = ["infantry", "mechanized", "armour", "artillery", "air_defence"]
 UNIT_KEYS = {"name_tr", "men", "attack", "defence", "urban", "support", "air_cover", "price", "tech"}
 OVERRIDE_KEYS = {"personnel", "training", "equipment", "mix"}
 LISTS = {"manpower", "training_cap"}
-INTS = {"speed_km", "min_days", "delivery_days", "sea_days", "landing_days"}
+INTS = {"speed_km", "min_days", "delivery_days", "sea_days", "sea_speed_km", "landing_days"}
 
 
 class BuildError(Exception):
@@ -61,8 +66,11 @@ def main() -> int:
     wdi = json.loads(RAW.read_text(encoding="utf-8"))["MS.MIL.TOTL.P1"]["rows"]
     cfg = tomllib.loads((HERE / "military_2027.toml").read_text(encoding="utf-8"))
     playable = [c["tag"] for c in json.loads(COUNTRIES.read_text(encoding="utf-8"))["countries"] if c["playable"]]
-    powers = [c["tag"] for c in json.loads(COUNTRIES.read_text(encoding="utf-8"))["countries"] if c.get("kind") == "power"]
-    km_per_pixel = json.loads(PROVINCES.read_text(encoding="utf-8"))["meta"]["transform"][0] / 1000.0
+    powers = list(tomllib.loads(DIPLOMACY.read_text(encoding="utf-8"))["powers"])
+    income = {c["tag"]: c["gdp"] * 1e9 for c in json.loads(ECONOMY.read_text(encoding="utf-8"))["countries"]}
+    for c in json.loads(SOCIETY.read_text(encoding="utf-8"))["countries"]:
+        income[c["tag"]] /= c["population"]
+    drafts = world.drafts()
     politics = json.loads(POLITICS.read_text(encoding="utf-8"))
     conscription = next((p for p in politics["policies"] if p["key"] == "conscription"), None)
     if conscription is None:
@@ -95,7 +103,9 @@ def main() -> int:
             raise BuildError(f"army.{key}: must be a number")
         if key in INTS and not isinstance(v, int):
             raise BuildError(f"army.{key}: must be a whole number")
-    army["km_per_pixel"] = km_per_pixel
+    classes = cfg["draft"]
+    for i, k in enumerate(classes):
+        k["mix"] = check_mix(f"draft[{i}]", k["mix"])
 
     industry = cfg.get("industry_level", {})
     overrides = cfg.get("override", {})
@@ -121,12 +131,16 @@ def main() -> int:
             personnel, year = float(o["personnel"]), "override"
         else:
             wb = latest.get(WB_CODE.get(tag, tag))
+            if wb is not None and wb[1] <= 0 and tag in drafts:
+                wb = (wb[0], 300)  # no army: a few hundred armed police
             if wb is None or wb[1] <= 0:
                 raise BuildError(f"{tag}: no World Bank personnel; add override.{tag}.personnel")
             year, personnel = wb
-        mix = check_mix(f"override.{tag}", o["mix"]) if "mix" in o else army["mix"]
-        training = float(o.get("training", army["training"]))
-        equipment = float(o.get("equipment", army["equipment"]))
+        # a drafted country's army is as good as its income allows; the hand-written ones keep the defaults
+        plain = next(k for k in classes if income[tag] < k["below"]) if tag in drafts else army
+        mix = check_mix(f"override.{tag}", o["mix"]) if "mix" in o else plain["mix"]
+        training = float(o.get("training", plain["training"]))
+        equipment = float(o.get("equipment", plain["equipment"]))
         if not (0 < training <= 1 and 0 < equipment <= 1):
             raise BuildError(f"{tag}: training and equipment must be in 0..1")
         oob = order_of_battle(personnel * army["ground_share"], mix, units, army["min_unit"])
@@ -154,7 +168,7 @@ def main() -> int:
         "countries": out,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+    OUT.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     print(f"{'tag':4} {'person.':>8} {'year':>8} {'ind':>3} {'train':>5} {'equip':>5}  units (inf/mech/arm/art/ad)  men")
     for c in out:

@@ -363,7 +363,7 @@
     },
     "front": {
       "title": "Cephe",
-      "text": "Bizim tarafın tuttuğu illerle bir düşman ülkenin tuttuğu illerin komşu olduğu hat. İller birliklerle alınır: düşman ilinde düşman birliği varsa çarpışma olur, yoksa il kuşatılır ve bir süre sonra el değiştirir. Kalabalık illerde kuşatma iki kat uzun sürer."
+      "text": "Bizim tarafın tuttuğu illerle bir düşman ülkenin tuttuğu illerin komşu olduğu hat; arada kara sınırı yoksa karşı kıyı. Uzak bir ülkeye de savaş açılabilir, uzaklık yalnızca yolu uzatır. İller birliklerle alınır: düşman ilinde düşman birliği varsa çarpışma olur, yoksa il kuşatılır ve bir süre sonra el değiştirir. Kalabalık illerde kuşatma iki kat uzun sürer."
     },
     "posture": {
       "title": "Tutum",
@@ -387,7 +387,7 @@
     },
     "supply": {
       "title": "İkmal",
-      "text": "Birliğin bulunduğu il, tarafımızın tuttuğu topraklar üzerinden başkente bağlıysa ya da böyle bir ile komşuysa ikmal alır. İkmali kesilen birlik yarı gücüyle savaşır, her hafta moral kaybeder ve tamamlanamaz."
+      "text": "Birliğin bulunduğu il, tarafımızın tuttuğu topraklar ve düşmanın kapatmadığı denizler üzerinden başkente bağlıysa ya da böyle bir ile komşuysa ikmal alır. İkmali kesilen birlik yarı gücüyle savaşır, her hafta moral kaybeder ve tamamlanamaz."
     },
     "peace": {
       "title": "Barış",
@@ -455,11 +455,15 @@
     },
     "units_here": {
       "title": "Birlikler",
-      "text": "Tümenler haritada bir ilde durur ve komşu illere yol boyunca yürür; yol uzunluğu illerin arasındaki mesafeden gelir, düşman topraklarına girmek iki kat sürer. Kendi topraklarımıza, savaştaki dost ve düşmanların ve güvenlik ortaklarımızın topraklarına girebiliriz. Düşmanın tuttuğu bir ilden il alınmadan ileri geçilmez. Boğazlar ve yakın adalar deniz geçişiyle aşılır."
+      "text": "Tümenler haritada bir ilde durur ve komşu illere yol boyunca yürür; yol uzunluğu illerin arasındaki mesafeden gelir, düşman topraklarına girmek iki kat sürer. Kendi topraklarımıza, savaştaki dost ve düşmanların ve güvenlik ortaklarımızın topraklarına girebiliriz. Düşmanın tuttuğu bir ilden il alınmadan ileri geçilmez. Savaş yolunda savaşa katılmayan ülkelerden de geçilebilir; iki kat uzun sürer ve o ülke bize kızar. Denizler bölge bölge aşılır."
     },
-    "sea_crossing": {
-      "title": "Deniz geçişi",
-      "text": "Boğazlardan ve yakın adalara birlik geçirilebilen yerler; haritada kesik çizgiyle görünür. Yükleme ve boşaltma yola üç gün ekler. Karşı kıyı düşmandaysa bu bir çıkarmadır ve yol iki kat sürer. İkmal, geçişin iki ucu bizim tarafımızdaysa ya da birlik bizim kıyımızın karşısındaysa sürer."
+    "sea_zone": {
+      "title": "Deniz bölgesi",
+      "text": "Denizler bölgelere ayrılmıştır. Birlikler kıyıdan denize açılır, bölgeden bölgeye günde 600 km ilerler; yükleme ve boşaltma üç gün sürer, liman bunu kısaltır. Boğazlar ve kanallar iki denizi bağlar. Buzla kaplı denizlerden geçilmez."
+    },
+    "at_sea": {
+      "title": "Denizde",
+      "text": "Denizdeki birlik savaşamaz. Bölgenin kıyıları ne kadar düşmandaysa her gün o kadar kayıp verir. Kıyıların dörtte üçünden fazlası düşmandaysa oradan ikmal de geçmez."
     },
     "landing": {
       "title": "Çıkarma",

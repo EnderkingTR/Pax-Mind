@@ -5,9 +5,16 @@ Usage (from tools/diplomacy):  ../mapgen/.venv/Scripts/python.exe build.py
 Run after the map and society data: it checks country tags and identity group keys against them.
 """
 import json
+import struct
 import sys
 import tomllib
+import zlib
 from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "world"))
+import world  # noqa: E402  (tools/world: drafts for countries not written by hand)
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -16,6 +23,10 @@ COUNTRIES = ROOT / "game" / "assets" / "map" / "countries.json"
 SOCIETY = ROOT / "game" / "assets" / "society" / "society.json"
 PROVINCES = ROOT / "game" / "assets" / "map" / "provinces.json"
 POLICIES = ROOT / "tools" / "politics" / "policies_2027.toml"
+ECONOMY = ROOT / "game" / "assets" / "economy" / "economy.json"
+MILITARY = ROOT / "game" / "assets" / "military" / "military.json"
+CITIES = ROOT / "game" / "assets" / "map" / "cities.json"
+IDMAP = ROOT / "game" / "assets" / "map" / "provinces.idmap"
 TREATY_KINDS = ("trade", "security")
 
 
@@ -53,22 +64,35 @@ def build() -> dict:
             if t in regions:
                 raise BuildError(f"regions: {t} is in two regions")
             regions[actor(t, f"regions.{region}")] = region
+    for region, tags in world.regions().items():
+        for t in tags:
+            regions.setdefault(actor(t, f"countries_2027.txt {region}"), region)
 
     powers = []
-    if set(cfg["powers"]) != powers_on_map:
+    if powers_on_map - set(cfg["powers"]):
         raise BuildError(f"powers: the map has {sorted(powers_on_map)}, the file {sorted(cfg['powers'])}")
     for tag, p in cfg["powers"].items():
         where = f"powers.{tag}"
         if len(p["ideology"]) != 3:
             raise BuildError(f"{where}.ideology: needs three axes")
+        interests = {t: w for r, w in p.get("regions", {}).items() for t in regions if regions[t] == r and t != tag}
+        if set(p.get("regions", {})) - set(regions.values()):
+            raise BuildError(f"{where}.regions: unknown region")
+        interests |= p["interests"]
         powers.append({
             "tag": tag, "gdp": unit(p["gdp"], f"{where}.gdp", 1, 1e6), "strength": unit(p["strength"], f"{where}.strength", 0, 1),
             "will": unit(p["will"], f"{where}.will", 0, 1), "budget": unit(p["budget"], f"{where}.budget", 0, 1000),
             "ideology": [unit(v, f"{where}.ideology") for v in p["ideology"]],
-            "interests": {actor(t, f"{where}.interests"): unit(w, f"{where}.interests.{t}", 0, 1) for t, w in p["interests"].items()},
+            "interests": {actor(t, f"{where}.interests"): unit(w, f"{where}.interests.{t}", 0, 1) for t, w in interests.items()},
         })
 
     strength = {actor(t, "strength"): unit(v, f"strength.{t}", 0, 1) for t, v in cfg["strength"].items()}
+    # the rest by rule: an army weighs as much as the money behind it
+    gdp = {c["tag"]: c["gdp"] for c in json.loads(ECONOMY.read_text(encoding="utf-8"))["countries"]}
+    men = {c["tag"]: c["personnel"] / 1000 for c in json.loads(MILITARY.read_text(encoding="utf-8"))["countries"]}
+    for t in world.drafts():
+        if t not in strength and t not in cfg["powers"]:
+            strength[t] = round(min(0.5, max(0.02, 0.0215 * gdp[t] ** 0.2 * men[t] ** 0.25)), 3)
 
     eu = cfg["eu"]
     for t in eu["members"] + eu["candidates"]:
@@ -78,7 +102,11 @@ def build() -> dict:
     eu_out = {"members": eu["members"], "candidates": eu["candidates"], "veto_below": unit(eu["veto_below"], "eu.veto_below")}
 
     # two-way lines first, then one-way lines override their direction
+    drafts = world.diplomacy()
     relations: dict[tuple[str, str], dict] = {}
+    for (a, b), (opinion, trust) in drafts["relations"].items():
+        where = f"diplomacy_2027.txt {a} {b}"
+        relations[actor(a, where), actor(b, where)] = {"opinion": unit(opinion, where), "trust": unit(trust, where, 0, 1)}
     for one_way in (False, True):
         written = set()
         for key, r in cfg["relations"].items():
@@ -105,6 +133,11 @@ def build() -> dict:
             raise BuildError(f"treaties[{i}]: {key} twice or with itself")
         seen.add(key)
         treaties.append({"kind": t["kind"], "a": a, "b": b})
+    for key in drafts["treaties"]:
+        actor(key[1], str(key)), actor(key[2], str(key))
+        if key not in seen:
+            seen.add(key)
+            treaties.append({"kind": key[0], "a": key[1], "b": key[2]})
 
     aid = []
     for i, x in enumerate(cfg["start"]["aid"]):
@@ -112,6 +145,12 @@ def build() -> dict:
                     "amount": unit(x["amount"], f"aid[{i}].amount", 0.001, 100)})
     sanctions = [{"from": actor(x["from"], f"sanctions[{i}]"), "to": actor(x["to"], f"sanctions[{i}]")}
                  for i, x in enumerate(cfg["start"]["sanctions"])]
+    for a, b, amount in drafts["aid"]:
+        if not any(x["from"] == a and x["to"] == b for x in aid):
+            aid.append({"from": actor(a, "aid"), "to": actor(b, "aid"), "amount": unit(amount, "aid", 0.001, 100)})
+    for a, b in drafts["sanctions"]:
+        if {"from": a, "to": b} not in sanctions:
+            sanctions.append({"from": actor(a, "sanction"), "to": actor(b, "sanction")})
     if any(s["from"] == a["from"] and s["to"] == a["to"] for s in sanctions for a in aid):
         raise BuildError("a country both sanctions and aids the same country")
 
@@ -131,6 +170,12 @@ def build() -> dict:
                 public.append({"country": country, "group": None, "actor": actor(key, f"public.{country}"),
                                "value": unit(v, f"public.{country}.{key}")})
 
+    written = set(cfg.get("public", {}))
+    for a, b, value in drafts["public"]:
+        if a in written:
+            raise BuildError(f"diplomacy_2027.txt public {a}: written in diplomacy_2027.toml too")
+        public.append({"country": actor(a, "public"), "group": None, "actor": actor(b, "public"), "value": unit(value, f"public {a} {b}")})
+
     crisis = build_crisis(actor, {c["tag"] for c in countries if c["playable"]})
 
     return {
@@ -139,6 +184,31 @@ def build() -> dict:
         "relations": [{"from": a, "to": b, "opinion": r["opinion"], "trust": r["trust"]} for (a, b), r in sorted(relations.items())],
         "treaties": treaties, "aid": aid, "sanctions": sanctions, "public": public, "crisis": crisis,
     }
+
+
+def capital_provinces(tags: set, provinces: dict) -> dict[str, str]:
+    """The province holding the capital city; for a country without one on the map, its biggest city."""
+    raw = IDMAP.read_bytes()
+    _, w, h, _ = struct.unpack("<4I", raw[4:20])
+    ids = np.frombuffer(zlib.decompress(raw[20:]), dtype="<u2").reshape(h, w)
+    by_id = {p["id"]: p for p in provinces.values()}
+    best = {}
+    for c in json.loads(CITIES.read_text(encoding="utf-8")):
+        x, y = int(c["x"]), int(c["y"])
+        for r in range(0, 9):  # a town on the shore may fall just into the sea
+            box = ids[max(0, y - r):y + r + 1, max(0, x - r):x + r + 1]
+            found = [by_id[i] for i in np.unique(box) if i in by_id and by_id[i]["owner"] in tags]
+            if found:
+                p = found[0]
+                score = (bool(c.get("capital")), c["pop"], c["name"])
+                if score > best.get(p["owner"], ((False, -1, ""), ""))[0]:
+                    best[p["owner"]] = (score, p["key"])
+                break
+    for t in tags - set(best):
+        own = [p for p in provinces.values() if p["owner"] == t]
+        best[t] = ((False, 0, "no city"), max(own, key=lambda p: p["pixels"])["key"])
+    print("capitals: " + ", ".join(f"{k}{'' if s[0] else '?'} ({s[2]})" for t, (s, k) in sorted(best.items())))
+    return {t: k for t, (_, k) in best.items()}
 
 
 def build_crisis(actor, playable: set) -> dict:
@@ -220,6 +290,8 @@ def build_crisis(actor, playable: set) -> dict:
         if p not in provinces or provinces[p]["owner"] != t:
             raise BuildError(f"war.capitals.{tag}: {p} is not a province of {t}")
         capitals[t] = p
+    for t, p in capital_provinces(playable - set(capitals), provinces).items():
+        capitals[t] = p
     missing = playable - set(capitals)
     if missing:
         raise BuildError(f"war.capitals: no capital for {sorted(missing)}")
@@ -245,7 +317,7 @@ def main() -> None:
     except (BuildError, KeyError) as e:
         sys.exit(f"diplomacy: {e}")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    OUT.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"{len(doc['powers'])} powers, {len(doc['relations'])} directed relations, {len(doc['treaties'])} treaties, "
           f"{len(doc['aid'])} aid lines, {len(doc['sanctions'])} sanctions, {len(doc['public'])} public views, "
           f"{len(doc['crisis']['claims'])} claims")

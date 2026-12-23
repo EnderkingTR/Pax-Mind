@@ -58,7 +58,7 @@ public partial class Main
             {
                 double chance = LeaderBrain.AcceptChance(World, me, t, kind);
                 string word = chance >= 0.7 ? "yüksek" : chance >= 0.4 ? "orta" : "düşük";
-                string because = Dip.Trust(t, me) <= (Dip.Definition.IsPower(t) ? PowerBrain.AcceptTrust : LeaderBrain.AcceptTrust)
+                string because = Dip.Trust(t, me) <= (Dip.Definition.IsBloc(t) ? PowerBrain.AcceptTrust : LeaderBrain.AcceptTrust)
                     ? "bize yeterince güvenmiyorlar" : $"bize bakışları {Signed(theirs)}";
                 treaties.Add(new(Step($"{name} anlaşması öner", $"{what} Karşı taraf bir ay içinde yanıt verir.\nKabul ihtimali {word}: {because}.",
                     new Move(kind == TreatyKind.Trade ? MoveKind.ProposeTrade : MoveKind.ProposeSecurity, t)), $"kabul ihtimali {word}", Level(chance, 0.4, 0.7)));

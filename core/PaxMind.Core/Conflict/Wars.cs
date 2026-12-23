@@ -31,8 +31,6 @@ public static class Wars
         if (Settings(world) is null) return "no war in the data";
         if (Crises.CheckStrike(world, c, country, day) is { } why) return why;
         if (day < world.Wars.TruceUntil(c.Challenger, c.Target)) return "the peace still binds us";
-        var (a, b) = SidesOf(c);
-        if (!Touch(world, a, b)) return "no border or sea crossing between the sides";
         return null;
     }
 
@@ -45,7 +43,7 @@ public static class Wars
     {
         if (!w.Opposed(country, enemy)) return "not at war with them";
         bool front = world.Army is not null
-            ? Military.Moves.Border(world, w, country, enemy, -1).Count > 0
+            ? true // units reach any enemy, however far (§6.16.6)
             : world.Wars.FrontsOf(w.Id, country).Any(f => f.Enemy(country) == enemy);
         if (!front) return "no front with them";
         if (target > 0 && (target > world.Map.ProvinceCount || world.Provinces.Controller(target) != enemy)) return "they do not hold that province";
@@ -64,9 +62,9 @@ public static class Wars
         int loser = w.Enemy(winner);
         var prov = world.Provinces;
         var list = new List<int>();
-        foreach (var p in world.Map.Provinces)
+        foreach (var p in world.Contacts.Owned(loser).Select(world.Map.Province))
         {
-            if (!p.Playable || prov.Owner(p.Id) != loser || p.Id == world.Crises.Definition.Capital(loser)) continue;
+            if (!p.Playable || p.Id == world.Crises.Definition.Capital(loser)) continue;
             if (w.SideOf(prov.Controller(p.Id)) != winner) continue;
             if (ClaimOn(world, winner, p.Id) is { Cede: true }) list.Add(p.Id);
         }
@@ -97,40 +95,25 @@ public static class Wars
 
     private static int[] Sides(WorldState world, War w) => Sides(world, w.SideA, w.SideB);
 
-    /// <summary>True if land held by one side touches land held by the other, or faces it across a sea crossing (§6.16.3).</summary>
-    public static bool Touch(WorldState world, IEnumerable<int> a, IEnumerable<int> b)
-    {
-        var side = Sides(world, a, b);
-        var prov = world.Provinces;
-        foreach (var p in world.Map.Provinces)
-        {
-            int x = prov.Controller(p.Id);
-            if (x < 0 || side[x] != 1) continue;
-            foreach (int q in p.Links)
-            {
-                int y = prov.Controller(q);
-                if (y >= 0 && side[y] == 2) return true;
-            }
-        }
-        return false;
-    }
-
     /// <summary>The fronts as the map stands, keeping each push's progress while it aims at the same province.</summary>
     internal static List<Front> BuildFronts(WorldState world, War w)
     {
         var side = Sides(world, w);
         var prov = world.Provinces;
         var contacts = new SortedDictionary<(int A, int B), int>();
-        foreach (var p in world.Map.Provinces)
+        foreach (var p in w.Members(w.Attacker).SelectMany(world.Contacts.Held).Select(world.Map.Province))
         {
             int x = prov.Controller(p.Id);
-            if (x < 0 || side[x] != 1) continue;
-            foreach (int q in p.Links)
+            foreach (int q in p.Neighbors)
             {
                 int y = prov.Controller(q);
                 if (y >= 0 && side[y] == 2) contacts[(x, y)] = contacts.GetValueOrDefault((x, y)) + 1;
             }
         }
+        // sides that only face each other across the sea, and the two main sides wherever they are
+        foreach (int a in w.Members(w.Attacker))
+            foreach (int b in w.Members(w.Defender))
+                if (!contacts.ContainsKey((a, b)) && (world.Contacts.Near(a, b) || (a == w.Attacker && b == w.Defender))) contacts[(a, b)] = 0;
         var old = world.Wars.Fronts(w.Id);
         var list = new List<Front>(contacts.Count);
         foreach (var ((a, b), n) in contacts)
@@ -157,22 +140,18 @@ public static class Wars
         if (target > 0 && prov.Controller(target) != enemy) target = -1;
         int aim = target > 0 ? target : world.Crises.Definition.Capital(enemy);
         int mySide = w.SideOf(me), best = -1;
+        bool overseas = !world.Contacts.ByLand(me, enemy);
         (int Rank, double Dist) bestKey = (int.MaxValue, double.MaxValue);
-        foreach (var p in map.Provinces)
+        foreach (var p in world.Contacts.Held(enemy).Select(map.Province))
         {
-            if (prov.Controller(p.Id) != enemy) continue;
             bool touches = false;
-            foreach (int q in p.Links)
+            foreach (int q in p.Neighbors)
                 if (prov.Controller(q) == me) { touches = true; break; }
+            touches |= overseas && p.Seas.Length > 0;
             if (!touches) continue;
             int owner = prov.Owner(p.Id);
             int rank = target > 0 ? 0 : w.SideOf(owner) == mySide ? 0 : ClaimOn(world, mySide, p.Id) is not null ? 1 : 2;
-            double dist = 0;
-            if (aim > 0)
-            {
-                var t = map.Province(aim);
-                dist = (p.CenterX - t.CenterX) * (p.CenterX - t.CenterX) + (p.CenterY - t.CenterY) * (p.CenterY - t.CenterY);
-            }
+            double dist = aim > 0 ? map.Km(p.Id, aim) : 0;
             if (rank < bestKey.Rank || (rank == bestKey.Rank && dist < bestKey.Dist)) (best, bestKey) = (p.Id, (rank, dist));
         }
         return best;
@@ -200,34 +179,20 @@ public static class Wars
     }
 
     /// <summary>
-    /// Share of a country's front line still joined to its capital over land its side holds;
+    /// Share of a country's front line still in supply (<see cref="Military.Armies.Supplied"/>);
     /// 1 for a country with no capital on the map.
     /// </summary>
     public static double Supply(WorldState world, War w, int x)
     {
-        int cap = world.Crises.Definition.Capital(x);
-        if (cap < 0) return 1;
+        if (world.Crises.Definition.Capital(x) < 0) return 1;
         var side = Sides(world, w);
         var prov = world.Provinces;
-        var map = world.Map;
-        int mine = side[x];
-        bool Ours(int p) { int c = prov.Controller(p); return c >= 0 && side[c] == mine; }
-        var reached = new bool[map.ProvinceCount + 1];
-        if (Ours(cap))
+        var reached = Military.Armies.Supplied(world, x, near: false);
+        int mine = side[x], line = 0, fed = 0;
+        foreach (var p in world.Contacts.Held(x).Select(world.Map.Province))
         {
-            var queue = new Queue<int>();
-            queue.Enqueue(cap);
-            reached[cap] = true;
-            while (queue.Count > 0)
-                foreach (int q in map.Province(queue.Dequeue()).Links)
-                    if (!reached[q] && Ours(q)) { reached[q] = true; queue.Enqueue(q); }
-        }
-        int line = 0, fed = 0;
-        foreach (var p in map.Provinces)
-        {
-            if (prov.Controller(p.Id) != x) continue;
             bool front = false;
-            foreach (int q in p.Links)
+            foreach (int q in p.Neighbors)
             {
                 int c = prov.Controller(q);
                 if (c >= 0 && side[c] != 0 && side[c] != mine) { front = true; break; }
@@ -413,9 +378,8 @@ public static class Wars
     {
         var prov = world.Provinces;
         double total = 0, held = 0;
-        foreach (var p in world.Map.Provinces)
+        foreach (var p in world.Contacts.Owned(country).Select(world.Map.Province))
         {
-            if (prov.Owner(p.Id) != country) continue;
             double pop = world.Society.ProvincePopulation(p.Id);
             total += pop;
             if (prov.Controller(p.Id) != country && world.Wars.TakenInWar(p.Id)) held += pop;

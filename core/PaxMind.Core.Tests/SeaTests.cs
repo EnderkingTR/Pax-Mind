@@ -23,53 +23,117 @@ public class SeaTests
     }
 
     [Fact]
-    public void Every_playable_province_can_be_reached_and_crossings_link_both_shores()
+    public void Zones_and_shores_link_both_ways_and_nearly_every_province_can_be_reached()
     {
         var map = TestMap.Get();
-        Assert.NotEmpty(map.Crossings);
-        foreach (var c in map.Crossings)
-        {
-            Assert.Contains(c.B, map.Province(c.A).Links);
-            Assert.Contains(c.A, map.Province(c.B).Links);
-            Assert.DoesNotContain(c.B, map.Province(c.A).Neighbors);
-            Assert.Same(c, map.Crossing(c.B, c.A));
-        }
+        Assert.True(map.Seas.Count > 300);
+        for (int p = 1; p <= map.PlaceCount; p++)
+            foreach (int q in map.Links(p))
+                if (map.IsSea(p) || map.IsSea(q) || map.Province(p).Playable) Assert.Contains(p, map.Links(q));
+        foreach (var c in map.Canals) Assert.Contains(c.B, map.Links(c.A));
         var seen = new HashSet<int> { P("TUR:Ankara") };
         var queue = new Queue<int>(seen);
         while (queue.Count > 0)
-            foreach (int q in map.Province(queue.Dequeue()).Links)
-                if (map.Province(q).Playable && seen.Add(q)) queue.Enqueue(q);
+            foreach (int q in map.Links(queue.Dequeue()))
+                if ((map.IsSea(q) || map.Province(q).Playable) && seen.Add(q)) queue.Enqueue(q);
         Assert.All(map.Provinces.Where(p => p.Playable), p => Assert.True(seen.Contains(p.Id), p.Key));
     }
 
     [Fact]
-    public void Countries_facing_each_other_across_a_crossing_can_go_to_war()
+    public void Distances_follow_the_globe()
     {
-        var w = TestMap.NewWorld();
-        Assert.True(Wars.Touch(w, [C("IRN")], [C("ARE")]));
-        Assert.True(Wars.Touch(w, [C("TUR")], [C("CYP")]));
-        Assert.False(Wars.Touch(w, [C("IRN")], [C("EGY")]));
+        var map = TestMap.Get();
+        Assert.InRange(map.Km(P("TUR:Istanbul"), P("TUR:Ankara")), 280, 420); // 350 km from city to city
+        Assert.InRange(map.Km(P("TUR:Istanbul"), P("JPN:Tokyo")), 8500, 9500);
     }
 
     [Fact]
-    public void A_unit_lands_on_an_enemy_island_fights_from_the_beach_and_takes_it()
+    public void Contacts_know_who_meets_by_land_by_sea_or_not_at_all()
+    {
+        var k = TestMap.NewWorld().Contacts;
+        Assert.True(k.ByLand(C("TUR"), C("IRN")));
+        Assert.True(k.Near(C("TUR"), C("CYP")) && !k.ByLand(C("TUR"), C("CYP")));
+        Assert.False(k.Near(C("TUR"), C("BRA")));
+        Assert.Equal(1, k.Reach(C("TUR"), C("IRN")));
+        Assert.InRange(k.Reach(C("TUR"), C("BRA")), 0.49, 0.8);
+    }
+
+    [Fact]
+    public void A_unit_sails_zone_by_zone_lands_on_an_enemy_island_and_takes_it()
     {
         var sim = War("TUR", "GRC");
         var w = sim.World;
         var a = w.Army!;
-        var s = a.Definition.Army;
-        int tur = C("TUR"), island = P("GRC:Notio Aigaio"), shore = P("TUR:Mugla");
-        Assert.True(Moves.HopDays(w, tur, shore, island) >= (1 + s.SeaDays * (1 - Buildings.Construction.Local(w, shore, t => t.Sea))) * s.EnemySlowdown); // less what the port saves
-        var group = a.Of(tur).Where(u => u.Kind == UnitKind.Infantry).Take(4).ToList();
+        int tur = C("TUR"), island = P("GRC:Notio Aigaio");
+        sim.Commands.Submit(C("GRC"), new SetArmyCommand(true)); // nobody comes to its help
+        var group = a.Of(tur).Where(u => u.Kind == UnitKind.Infantry).Take(5).ToList();
         foreach (var u in group) sim.Commands.Submit(tur, new MoveUnit(u.Id, island));
         sim.Tick();
         Assert.All(sim.Journal.Where(r => r.Command is MoveUnit), r => Assert.True(r.Result.Accepted, r.Result.Reason));
-        for (int d = 0; d < 60 && !group.Exists(u => u.Location == island); d++) sim.Tick();
+        Assert.All(group, u => Assert.True(u.Path.Count < 2 ? w.Map.IsSea(u.Location) : w.Map.IsSea(u.Path[^2]))); // the last step to an island is from the sea
+        bool sailed = false;
+        for (int d = 0; d < 60 && !group.Exists(u => u.Location == island); d++)
+        {
+            sim.Tick();
+            sailed |= group.Exists(u => w.Map.IsSea(u.Location));
+        }
+        Assert.True(sailed);
         var landed = group.First(u => u.Location == island);
         Assert.True(landed.BeachUntil > w.Day);
         Assert.True(Armies.Supplied(w, tur)[island]); // fed across the water from its own shore
         for (int d = 0; d < 60 && w.Provinces.Controller(island) != tur && w.Wars.All.Count > 0; d++) sim.Tick();
         Assert.Equal(tur, w.Provinces.Controller(island));
+    }
+
+    [Fact]
+    public void Units_lose_men_at_sea_off_an_enemy_coast()
+    {
+        var sim = War("TUR", "GRC");
+        var w = sim.World;
+        int tur = C("TUR"), grc = C("GRC");
+        var zone = w.Map.Seas.OrderByDescending(z => z.Coast.Count(p => w.Provinces.Controller(p) == grc)).First();
+        var u = w.Army!.Of(tur).First(x => x.Kind == UnitKind.Infantry);
+        sim.Commands.Submit(tur, new SetArmyCommand(true));
+        u.Location = zone.Id;
+        u.SetPath([], w.Day);
+        double men = u.Men;
+        sim.Tick();
+        Assert.True(u.Men < men);
+        Assert.False(u.InBattle);
+    }
+
+    [Fact]
+    public void A_war_can_be_fought_across_the_world()
+    {
+        var sim = War("TUR", "BRA");
+        var w = sim.World;
+        int tur = C("TUR"), bra = C("BRA");
+        int aim = Moves.Aim(w, w.Wars.All[0], tur, bra);
+        Assert.NotEmpty(w.Map.Province(aim).Seas);
+        var u = w.Army!.Of(tur)[0];
+        sim.Commands.Submit(tur, new MoveUnit(u.Id, aim));
+        sim.Tick();
+        Assert.True(u.Path.Count(w.Map.IsSea) > 5);
+        for (int d = 0; d < 120 && u.Location != aim; d++) sim.Tick();
+        Assert.Equal(aim, u.Location);
+    }
+
+    [Fact]
+    public void A_landlocked_country_crosses_neutral_land_and_is_resented_for_it()
+    {
+        var sim = War("BOL", "URY");
+        var w = sim.World;
+        int bol = C("BOL"), ury = C("URY");
+        var u = w.Army!.Of(bol)[0];
+        sim.Commands.Submit(bol, new SetArmyCommand(true));
+        var path = Moves.FindPath(w, bol, u.Location, p => w.Provinces.Controller(p) == ury)!;
+        int crossed = path.Select(w.Provinces.Controller).First(c => c >= 0 && c != bol);
+        double before = w.Diplomacy.Opinion(crossed, bol);
+        sim.Commands.Submit(bol, new MoveUnit(u.Id, path[^1]));
+        for (int d = 0; d < 90 && w.Provinces.Controller(u.Location) != crossed; d++) sim.Tick();
+        sim.Tick();
+        Assert.True(w.Diplomacy.Opinion(crossed, bol) < before - 0.1);
+        Assert.NotNull(Moves.CheckMove(w, u, w.Map.Provinces.First(p => p.StartController == crossed && p.Id != u.Location).Id)); // passing through is all it may do
     }
 
     [Fact]

@@ -39,7 +39,7 @@ public sealed class Audit
         int day = w.Day;
         var map = w.Map;
         string Tag(int c) => c >= 0 && c < map.CountryCount ? map.Countries[c].Tag : c.ToString();
-        string P(int p) => p > 0 && p <= map.ProvinceCount ? $"{map.Province(p).Name} ({p})" : p.ToString();
+        string P(int p) => p > 0 && p <= map.ProvinceCount ? $"{map.Province(p).Name} ({p})" : p > 0 && p <= map.PlaceCount ? $"{map.Sea(p).Name} ({p})" : p.ToString();
 
         if (w.Army is { } army)
         {
@@ -52,7 +52,7 @@ public sealed class Audit
                 foreach (var u in units)
                 {
                     string who = $"{Tag(c)} unit {u.Id} at {P(u.Location)}";
-                    if (u.Location <= 0 || u.Location > map.ProvinceCount || !map.Province(u.Location).Playable)
+                    if (u.Location <= 0 || u.Location > map.PlaceCount || (!map.IsSea(u.Location) && !map.Province(u.Location).Playable))
                     {
                         Report("unit-bad-place", $"{u.Id}", day, who);
                         continue;
@@ -60,7 +60,7 @@ public sealed class Audit
                     if (!Ok(u.Men, 0, u.Full * 1.0001) || !Ok(u.Morale, 0, 1) || !Ok(u.Equipment, 0, 1) || !Ok(u.Training, 0, 1))
                         Report("unit-numbers", $"{u.Id}", day, $"{who}: men {u.Men:F0}/{u.Full:F0} morale {u.Morale:F2} kit {u.Equipment:F2} training {u.Training:F2}");
                     int holder = w.Provinces.Controller(u.Location);
-                    bool foreign = !entry[holder];
+                    bool foreign = holder >= 0 && !entry[holder];
                     if (Lasts($"stranded|{u.Id}", foreign && !u.Moving, day, StrandedDays))
                         Report("unit-stranded", $"{u.Id}", day, $"{who}, held by {Tag(holder)}, has stood {StrandedDays}+ days on land it may not enter");
                     if (Lasts($"homeless|{u.Id}", foreign && !u.Moving && Moves.FindPath(w, c, u.Location, p => w.Provinces.Controller(p) == c) is null, day, 2))

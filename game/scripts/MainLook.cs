@@ -13,7 +13,7 @@ public partial class Main
     private BorderField _borders = null!;
     private LabelLayer? _labels;
     private CityLayer? _cities;
-    private Godot.Collections.Dictionary? _provinceNames;
+    private Godot.Collections.Dictionary? _provinceNames, _provinceDrafts;
     private int[] _ownersSeen = [];
     private bool _drawingBorders;
     private System.Collections.Generic.Dictionary<string, string>? _offMapNames; // read beside the game too (RefreshBorders), so none of the engine's own
@@ -27,13 +27,15 @@ public partial class Main
         return _offMapNames.TryGetValue(c.Tag, out var name) ? name : c.Name;
     }
 
-    /// <summary>The Turkish name of a province, for everything the player reads.</summary>
+    /// <summary>The Turkish name of a province or sea zone, for everything the player reads; by hand first, then the draft (§9.4).</summary>
     private string ProvinceName(int id)
     {
         if (id <= 0) return "—";
+        if (Def.IsSea(id)) return Def.Sea(id).Name;
         _provinceNames ??= Json.ParseString(FileAccess.GetFileAsString("res://assets/text/province_names_tr.json")).AsGodotDictionary();
+        _provinceDrafts ??= Json.ParseString(FileAccess.GetFileAsString("res://assets/text/province_names_draft_tr.json")).AsGodotDictionary();
         var p = Def.Province(id);
-        return _provinceNames.TryGetValue(p.Key, out var name) ? name.AsString() : p.Name;
+        return _provinceNames.TryGetValue(p.Key, out var name) || _provinceDrafts.TryGetValue(p.Key, out name) ? name.AsString() : p.Name;
     }
 
     /// <summary>Relief, lakes and rivers: a PNG under a name Godot does not import.</summary>
@@ -62,6 +64,8 @@ public partial class Main
         _material.SetShaderParameter("land_paper", look.LandPaper);
         if (look.Smooth) _material.SetShaderParameter("id_map", MapData.LoadFine("res://assets/map"));
         _material.SetShaderParameter("smooth_borders", look.Smooth);
+        _material.SetShaderParameter("detail", MapData.Detail);
+        _material.SetShaderParameter("sea_map", _data.SeaTexture);
         _material.SetShaderParameter("sea_lines", look.SeaLines);
         _material.SetShaderParameter("country_width", look.CountryWidth);
         _material.SetShaderParameter("province_strength", look.ProvinceStrength);

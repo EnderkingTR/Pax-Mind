@@ -271,32 +271,50 @@ public static class Armies
     }
 
     /// <summary>
-    /// Provinces where the country's units are in supply: joined to its capital over land its
-    /// side holds, or next to such land. A country with no capital on the map is supplied everywhere.
+    /// Places where the country's units are in supply, by place id: joined to its capital over land
+    /// its side holds and over sea (§6.16.6), or next to such land. No supply passes a sea zone whose
+    /// coast is mostly the enemy's. A country with no capital on the map is supplied everywhere, and
+    /// so is one at peace: nobody is there to cut its roads.
     /// </summary>
-    public static bool[] Supplied(WorldState world, int country)
+    /// <param name="near">Count the places next to supplied ones too.</param>
+    public static bool[] Supplied(WorldState world, int country, bool near = true)
     {
         var map = world.Map;
         var prov = world.Provinces;
-        var reached = new bool[map.ProvinceCount + 1];
+        var reached = new bool[map.PlaceCount + 1];
         int cap = world.Crises.Definition.Capital(country);
-        if (cap <= 0) { Array.Fill(reached, true); return reached; }
-        if (Moves.Friendly(world, country, prov.Controller(cap)))
+        if (cap <= 0 || !world.Wars.AtWar(country)) { Array.Fill(reached, true); return reached; }
+        double control = world.Army?.Definition.Army.SeaControl ?? 1;
+        var stand = Moves.Standings(world, country);
+        bool Friend(int p) { int c = prov.Controller(p); return c >= 0 && stand[c] == Standing.Friend; }
+        bool Pass(int p)
+        {
+            if (!map.IsSea(p)) return Friend(p);
+            var coast = map.Sea(p).Coast;
+            int hostile = 0;
+            foreach (int q in coast)
+                if (prov.Controller(q) is var c and >= 0 && stand[c] == Standing.Enemy) hostile++;
+            return hostile <= control * coast.Length;
+        }
+        if (Friend(cap))
         {
             var queue = new Queue<int>();
             queue.Enqueue(cap);
             reached[cap] = true;
             while (queue.Count > 0)
-                foreach (int q in map.Province(queue.Dequeue()).Links)
-                    if (!reached[q] && Moves.Friendly(world, country, prov.Controller(q))) { reached[q] = true; queue.Enqueue(q); }
+                foreach (int q in map.Links(queue.Dequeue()))
+                    if (!reached[q] && Pass(q)) { reached[q] = true; queue.Enqueue(q); }
         }
         // airports keep the land around them in supply by air (§6.18)
-        foreach (var p in map.Provinces)
-            if (!reached[p.Id] && p.Playable && Moves.Friendly(world, country, prov.Controller(p.Id)) && Construction.Airlift(world, p.Id)) reached[p.Id] = true;
+        for (int c = 0; c < stand.Length; c++)
+            if (stand[c] == Standing.Friend)
+                foreach (int p in world.Contacts.Held(c))
+                    if (!reached[p] && map.Province(p).Playable && Construction.Airlift(world, p)) reached[p] = true;
+        if (!near) return reached;
         var fed = (bool[])reached.Clone();
-        foreach (var p in map.Provinces)
-            if (reached[p.Id])
-                foreach (int q in p.Links) fed[q] = true;
+        for (int p = 1; p <= map.PlaceCount; p++)
+            if (reached[p])
+                foreach (int q in map.Links(p)) fed[q] = true;
         return fed;
     }
 

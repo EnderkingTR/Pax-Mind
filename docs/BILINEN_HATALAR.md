@@ -12,15 +12,20 @@ Görülüp sonraya bırakılan kusurlar. Tasarım kararı bekleyen konular burad
 - [ ] **Nehirlerde çıkıntılar.** En yakın görünümde bazı nehirlerde küçük kalınlaşmalar var (ör. Kızılırmak'ın Çorum–Samsun arası). *Neden:* veride birkaç piksellik yan kollar. *Çözüm:* çok kısa parçaları atmak.
 - [ ] **Karanlık köşelerde küçük adlar zor okunuyor.** Lambanın dışında kalan şehir ve il adları koyu zeminde koyu kalıyor. *Çözüm:* adların zeminini oradaki ışığa göre açmak (`CityLayer`).
 - [ ] **Kısa kıyı parçalarında ülke adı kalabalığı.** Küçük Balkan ülkelerinde başkent işareti ülke adının üstüne gelebiliyor (Karadağ, Kosova).
+- [ ] **Harita kenarda dolanmıyor.** Kamera Bering Boğazı'nda durur; Pasifik'i aşan birliklerin yolu iki kenarda ayrı görünür.
+- [ ] **Düz il sınırları.** Rusya, Kanada, Brezilya gibi yerlerde büyük iller kasabaların arasından düz çizgilerle bölündü; gerçek idari sınır değil.
+- [ ] **Issız ada illeri ve "MEX:Mexico" lekesi.** Bazı ıssız adalar ayrı il; Meksika'da 20 piksellik adsız bir parça var (`tools/mapgen/world.py`).
+- [ ] **Uzaktan bakınca küçük adlar üst üste gelebiliyor** (Arap Denizi, Bengal Körfezi).
+- [ ] **Kıyı haritası yaklaşık 256 MB ekran belleği kullanıyor.** Zayıf ekran kartında denenmeli.
 
 ## Metin
 
 - [ ] **Bazı savaş metinlerinde il adları Türkçe değil.** Çekirdeğin yazdığı "Cephede ilerleme: …" gibi metinler kaynak adı kullanıyor (`Conflict/Wars.cs`).
-- [ ] **Türkçe il adları taslak.** Arapça, Farsça ve Balkan adları gözden geçirilmeli (`province_names_tr.json`).
+- [ ] **Türkçe il adları taslak.** Arapça, Farsça ve Balkan adları gözden geçirilmeli (`province_names_tr.json`). Dünyanın geri kalanındaki 2.425 ad kurallarla temizlendi, okunmadı (`province_names_draft_tr.json`); bazıları iki kez geçiyor (Uruzgan, Mbarara, Üsküp).
 
 ## Arayüz
 
-- [ ] **Sekiz ülkenin bayrağı yok** (SAU, IRQ, SNA, ALB, CYP, KOS, MNE, MDA); yerine harita rengi görünüyor. Doğru ve serbest lisanslı bir set gerekiyor.
+- [ ] **Çoğu ülkenin bayrağı yok.** Eski bölgeden sekiz ülke (SAU, IRQ, SNA, ALB, CYP, KOS, MNE, MDA) ve dünyanın geri kalanı harita rengiyle görünüyor. Doğru ve serbest lisanslı bir set gerekiyor.
 - [ ] **İlişkinin nedenleri toplamı vermiyor.** Diplomasi ekranı yalnızca sonradan olanları listeliyor; başlangıçtaki ilişki ayrı satır olarak yok.
 - [ ] **P kısayolu** elle denenmedi.
 - [ ] **Yazı tipi klasöründe eksik ve fazlalık.** OFL lisans metinleri yok; IBMPlexSans ve Spectral dosyaları kullanılmıyor.

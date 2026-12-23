@@ -10,7 +10,7 @@ public partial class MapCamera : Camera2D
 {
     public Vector2 MapSize { get; set; }
     public float MinZoom { get; set; } = 0.2f;
-    public float MaxZoom { get; set; } = 12f;
+    public float MaxZoom { get; set; } = 24f;
 
     private const float WheelStep = 1.15f;
     private const float KeyPanSpeed = 900f; // screen pixels per second

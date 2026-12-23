@@ -87,7 +87,7 @@ public sealed class InformationTable
 
     /// <summary>Yearly cost of a map country's operations, % of GDP; great powers pay from their own means.</summary>
     public double CostOf(int country)
-        => _world.Diplomacy.Definition.IsPower(country) ? 0 : OperationsBy(country).Count() * Definition.Operations.Cost;
+        => _world.Diplomacy.Definition.IsBloc(country) ? 0 : OperationsBy(country).Count() * Definition.Operations.Cost;
 
     // ---- the information space (§7.1) -----------------------------------------------------
 

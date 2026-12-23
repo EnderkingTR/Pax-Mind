@@ -156,7 +156,7 @@ public static class Foreign
                 double sign = Math.Sign(amount - now);
                 Approval(world, plan, issuer, t, sign * 0.02, $"{src}:{day}", amount > now ? $"{them} için yardım" : $"{them} için yardım kesintisi", day, 180, 0);
                 React(world, plan, issuer, t, sign * 0.05, $"{src}:{day}", $"Yardım: {us}", day);
-                if (!def.IsPower(issuer)) plan.Cost = (amount - now) / dip.Gdp(issuer) * 100;
+                if (!def.IsBloc(issuer)) plan.Cost = (amount - now) / dip.Gdp(issuer) * 100;
                 break;
             }
             case MoveKind.Sanction:
@@ -183,7 +183,7 @@ public static class Foreign
                 if (!on) Rel(plan, t, issuer, RelationStat.Opinion, -1, $"{src}:{day}", $"Yaptırım kaldırıldı: {us}", 0.1, day, 365, 0);
                 Approval(world, plan, issuer, t, on ? -0.04 : 0.02, $"{src}:{day}", on ? $"{them} için yaptırım" : $"{them} için yaptırım kaldırıldı", day, 180, 0);
                 React(world, plan, issuer, t, on ? -0.12 : 0.05, $"{src}:{day}", on ? $"Yaptırım: {us}" : $"Yaptırım kaldırıldı: {us}", day);
-                if (!def.IsPower(issuer)) plan.Growth = (on ? -1 : 1) * DiplomacyTable.SanctionSelfGrowth * dip.Weight(issuer, t);
+                if (!def.IsBloc(issuer)) plan.Growth = (on ? -1 : 1) * DiplomacyTable.SanctionSelfGrowth * dip.Weight(issuer, t);
                 break;
             }
             case MoveKind.ProposeTrade:
@@ -234,7 +234,7 @@ public static class Foreign
                         if (def.IsPower(partner))
                             Elites(world, plan, side, $"left:{tr.Id}", $"{Name(world, partner)} ile güvenlik anlaşması sona erdi", -0.03, day, 730, 0.5, EliteKind.Army);
                 Approval(world, plan, issuer, t, security ? -0.04 : -0.02, $"left:{tr.Id}", $"{them} ile antlaşma bozuldu", day, 365, 0);
-                if (tr.Kind == TreatyKind.Trade && !def.IsPower(issuer)) plan.Growth = -DiplomacyTable.TradeGrowth * dip.Weight(issuer, t);
+                if (tr.Kind == TreatyKind.Trade && !def.IsBloc(issuer)) plan.Growth = -DiplomacyTable.TradeGrowth * dip.Weight(issuer, t);
                 break;
             }
         }
@@ -261,7 +261,7 @@ public static class Foreign
         }
         // the issuer's growth: the one who offers (a) when weighing an offer, the one who accepts (b) otherwise
         int me = id < 0 ? a : b;
-        if (kind == TreatyKind.Trade && !dip.Definition.IsPower(me)) plan.Growth = DiplomacyTable.TradeGrowth * dip.Weight(me, me == a ? b : a);
+        if (kind == TreatyKind.Trade && !dip.Definition.IsBloc(me)) plan.Growth = DiplomacyTable.TradeGrowth * dip.Weight(me, me == a ? b : a);
     }
 
     /// <summary>True (and the plan rejected) when the EU acts on a country an EU member's government cannot stand (§6.14).</summary>

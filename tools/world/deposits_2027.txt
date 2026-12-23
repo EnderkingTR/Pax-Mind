@@ -1,0 +1,107 @@
+# Mines, oil and gas fields of the drafted countries (tools/buildings). DRAFT, to be reviewed.
+# tag lon lat level-in-2027 most-it-can-carry size name; the province is the one under the point.
+USA -102 32 3 4 10 Permian
+USA -103 48 2 3 3 Bakken
+USA -80.2 40.3 3 4 5 Appalachia
+USA -91.5 30.2 2 3 5 Louisiana
+USA -97.5 35.4 2 3 3 Oklahoma
+USA -106 43.5 2 3 3 Wyoming
+USA -112 40.6 1 2 1.5 Utah
+CAN -112 56.8 3 4 8 Alberta
+CAN -106.5 51.5 2 3 2 Saskatchewan
+CAN -79 48.3 2 3 2 Quebec
+MEX -93 18 2 3 4 Tabasco
+MEX -110.5 30.5 2 3 2 Sonora
+VEN -71.6 10 1 4 5 Zulia
+VEN -64.5 8.8 1 4 7 Orinoco
+BRA -42.5 -22.2 3 4 6 Rio de Janeiro
+BRA -43.8 -19.9 2 3 4 Minas Gerais
+BRA -50 -6.2 2 3 4 Carajás
+COL -72 5.2 1 3 2 Casanare
+ECU -76.5 -0.5 1 3 1.5 Amazon
+PER -72.3 -14.3 2 3 3 Apurímac
+CHL -69 -23 3 4 5 Antofagasta
+ARG -69 -38.5 1 4 4 Neuquén
+BOL -63.8 -21 1 3 0.7 Tarija
+GUY -58.16 6.78 2 3 3 offshore
+NOR 6 59 3 4 6 Rogaland
+GBR -2.8 57.3 2 2 3 Aberdeen
+POL 18.9 50.2 2 3 1.5 Silesia
+DEU 7 51.4 1 2 1.5 Ruhr
+SWE 20.5 67.6 2 3 1 Kiruna
+UKR 37.6 48 0 3 2 Donbas
+UKR 33.6 48 1 3 1.5 Kryvyi Rih
+RUS 72 61 3 4 10 Khanty-Mansi
+RUS 75 66 3 4 8 Yamal
+RUS 52 55.3 2 3 3 Tatarstan
+RUS 87 54.5 2 3 3 Kuzbass
+RUS 142.9 50.7 1 3 2 Sakhalin
+RUS 117 62 1 3 2 Yakutia
+RUS 89 68.8 2 3 2 Norilsk
+KAZ 53 46.8 2 4 5 Atyrau
+KAZ 73 49.5 2 3 1 Karagandy
+TKM 62 37.3 2 4 3 Galkynysh
+UZB 64.5 41.7 1 3 1.5 Navoi
+AZE 49.8 40.4 2 3 2.5 Baku
+MNG 106.8 43.2 1 4 1.2 Oyu Tolgoi
+KGZ 78 41.8 1 2 0.3 Kumtor
+CHN 112.5 37.6 3 4 5 Shanxi
+CHN 109.9 39.6 3 4 5 Ordos
+CHN 125 46.5 2 3 3 Daqing
+CHN 85 45 2 4 4 Xinjiang
+CHN 115 27.5 2 3 1.5 Jiangxi
+PRK 127.5 40.3 1 3 0.3 Hamgyong
+IND 86.2 23.6 2 4 3 Jharkhand
+IND 85 21 2 3 2 Odisha
+IND 71.6 22.7 1 2 1.5 Gujarat
+PAK 65 28.5 1 3 0.6 Baluchistan
+BGD 91.8 24.8 1 2 0.4 Sylhet
+MMR 93.8 20.2 1 3 0.6 Rakhine
+AFG 69.2 34.1 0 3 0.4 Logar
+IDN 116.8 0 2 4 3 Kalimantan
+IDN 101.6 0.8 2 3 2 Riau
+IDN 137.2 -4 2 3 2 Papua
+MYS 113 3 2 3 2.5 Sarawak
+BRN 114.4 4.5 2 3 1 Belait
+PNG 143.3 -6 1 3 0.8 Highlands
+VNM 107 10.6 1 2 1 Vung Tau
+AUS 118.6 -22.6 3 4 8 Pilbara
+AUS 147.8 -22.5 2 3 4 Bowen
+FRA 165.5 -21.3 1 2 0.4 New Caledonia
+DZA 6 31.8 2 4 5 Hassi Messaoud
+LBY 10.5 31 1 3 1.5 Ghadames
+LBE 20.5 29.3 2 4 3.5 Sirte
+NGA 6.2 5 2 4 5 Delta
+AGO 12.4 -5.1 2 3 3 Cabinda
+GNQ 8.8 3.5 1 2 0.5 Bioko
+GAB 9.3 -1.3 1 3 0.8 Port-Gentil
+COG 12.1 -4.5 1 3 0.8 Pointe-Noire
+TCD 16.6 8.6 1 2 0.4 Doba
+SDS 29.7 9.2 1 3 0.5 Unity
+COD 26 -10.8 2 4 2 Katanga
+COD 28.4 -2.4 1 3 0.7 Kivu
+ZMB 28 -12.6 2 4 1.2 Copperbelt
+ZAF 29.3 -26.2 2 3 3 Mpumalanga
+ZAF 26.5 -26 2 3 2 North West
+BWA 24.7 -24.5 2 3 0.6 Jwaneng
+ZWE 30 -18.9 1 3 0.5 Great Dyke
+NAM 15 -22.5 1 3 0.4 Erongo
+GHA -1.8 6.4 2 3 0.8 Ashanti
+MLI -11 14 2 3 0.5 Kayes
+BFA -1.5 13.3 1 3 0.4 Essakane
+GIN -14 11.2 2 4 0.6 Boké
+MRT -12.4 22.7 1 3 0.4 Zouerat
+NER 7.6 18.6 1 3 0.3 Arlit
+SEN -16.8 14.7 1 3 0.4 offshore
+SLE -11 8.6 1 2 0.2 Kono
+MOZ 40.3 -12.6 1 4 1 Cabo Delgado
+MAR -6.8 32.8 2 3 1 Khouribga
+MDG 48.3 -18.8 1 2 0.3 Ambatovy
+TZA 32.9 -3.4 1 3 0.4 Geita
+ETH 38.9 6 1 2 0.2 Lega Dembi
+SDN 33.8 19.5 1 3 0.4 Red Sea gold
+RSF 24.2 13.7 1 3 0.3 Jebel Amir
+
+# Arms made at home, billion US$ a year, one factory level each: shared out over the country's biggest provinces.
+arms USA 45 CHN 40 RUS 26 FRA 9 DEU 9 GBR 8 KOR 8 IND 8 UKR 7 ITA 5 JPN 5 PRK 4 POL 3 ESP 3 SWE 3 TWN 3 CZE 2 PAK 2 BRA 2 NOR 2 NLD 1 CHE 1 FIN 1 SGP 1 ZAF 1
+arms CAN 2 AUS 2 BEL 1 AUT 1 SVK 1 HUN 1 BLR 1 KAZ 1 VNM 1 IDN 1 SDN 1 ARM 1 AZE 1 MMR 1 CUB 1 ETH 1 DZA 1

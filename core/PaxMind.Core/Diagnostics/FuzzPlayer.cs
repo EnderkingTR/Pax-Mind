@@ -35,11 +35,11 @@ public sealed class FuzzPlayer(float chance = 0.5f, bool moveUnits = true) : ICo
             int to = u.Location;
             for (int hops = 1 + rng.Next(4); hops > 0 && to > 0; hops--)
             {
-                var n = map.Province(to).Links;
+                var n = map.Links(to);
                 if (n.Length == 0) break;
                 to = n[rng.Next(n.Length)];
             }
-            if (rng.Chance(0.15f)) to = 1 + rng.Next(map.ProvinceCount);
+            if (rng.Chance(0.15f)) to = 1 + rng.Next(map.PlaceCount);
             output.Add(new MoveUnit(u.Id, to));
             return;
         }
@@ -149,20 +149,14 @@ public sealed class FuzzPlayer(float chance = 0.5f, bool moveUnits = true) : ICo
         }
     }
 
-    /// <summary>A country on the map next to ours by land or across a sea crossing, or -1.</summary>
+    /// <summary>A country next to ours by land or sea, now and then any country at all; -1 if there is none.</summary>
     private static int Neighbour(WorldState world, int me, Rng rng)
     {
-        var near = new SortedSet<int>();
-        for (int p = 1; p <= world.Map.ProvinceCount; p++)
-        {
-            if (world.Provinces.Controller(p) != me) continue;
-            foreach (int q in world.Map.Province(p).Links)
-            {
-                int c = world.Provinces.Controller(q);
-                if (c >= 0 && c != me && world.Politics.Has(c)) near.Add(c);
-            }
-        }
-        return near.Count == 0 ? -1 : near.ElementAt(rng.Next(near.Count));
+        bool far = rng.Chance(0.2f); // wars reach across the world (§6.16.6)
+        var near = new List<int>();
+        for (int c = 0; c < world.Map.CountryCount; c++)
+            if (c != me && world.Politics.Has(c) && (far || world.Contacts.Near(me, c))) near.Add(c);
+        return near.Count == 0 ? -1 : near[rng.Next(near.Count)];
     }
 
     /// <summary>The demands a country could make of another.</summary>

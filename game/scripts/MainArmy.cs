@@ -72,7 +72,7 @@ public partial class Main
         {
             int holder = World.Provinces.Controller(u.Location);
             string place = ProvinceName(u.Location) + (u.Moving ? $" → {ProvinceName(u.Goal)}" : "")
-                + (holder != country && Wr.Siege(u.Location) > 0 ? $", kuşatma %{Percent(Wr.Siege(u.Location))}" : holder != country ? $" ({CountryName(holder)})" : "");
+                + (holder >= 0 && holder != country && Wr.Siege(u.Location) > 0 ? $", kuşatma %{Percent(Wr.Siege(u.Location))}" : holder >= 0 && holder != country ? $" ({CountryName(holder)})" : "");
             return new UnitRow(UnitIcon(a.Definition.Kind(u.Kind)), Armies.Name(World, u), place, u.InBattle ? -1 : 0, u.Equipment, u.Training, u.Morale,
                 $"un:sel:{u.Id}", _selUnits.Contains(u.Id),
                 $"{Thousands(u.Men)} asker\nDonanım %{Percent(u.Equipment)}\nEğitim %{Percent(u.Training)}\nMoral %{Percent(u.Morale)}");

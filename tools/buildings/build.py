@@ -13,6 +13,9 @@ from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "mapgen"))
+from world import Miller  # noqa: E402  (tools/mapgen: the map's projection)
+
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parent.parent / "game" / "assets"
 OUT = ASSETS / "buildings" / "buildings.json"
@@ -27,7 +30,6 @@ AXES = {
     "settlement": ["urban", "rural"],
 }
 MAX_LEVEL = 3
-COAST_PIXELS = 12  # sea pixels along a province's shore before it counts as coastal
 
 
 class BuildError(Exception):
@@ -38,18 +40,43 @@ def load(*parts: str) -> dict:
     return json.loads(ASSETS.joinpath(*parts).read_text(encoding="utf-8"))
 
 
-def coast() -> dict[int, int]:
-    """Sea pixels touching each province in the map's id grid."""
+def rest_of_world(provinces: dict, people: dict) -> tuple[dict, dict]:
+    """Deposits and arms factories of the countries not written by hand (tools/world/deposits_2027.txt)."""
     raw = (ASSETS / "map" / "provinces.idmap").read_bytes()
-    magic, _, w, h, _ = struct.unpack("<4s4I", raw[:20])
-    if magic != b"PXID":
-        raise BuildError("provinces.idmap: bad header")
-    grid = np.frombuffer(zlib.decompress(raw[20:]), dtype="<u2").reshape(h, w)
-    count = np.zeros(int(grid.max()) + 1, dtype=np.int64)
-    for a, b in ((grid[:, :-1], grid[:, 1:]), (grid[:-1], grid[1:])):
-        for land, sea in ((a, b), (b, a)):
-            count += np.bincount(land[(sea == 0) & (land != 0)], minlength=len(count))
-    return {i: int(n) for i, n in enumerate(count)}
+    _, w, h, _ = struct.unpack("<4I", raw[4:20])
+    ids = np.frombuffer(zlib.decompress(raw[20:]), dtype="<u2").reshape(h, w)
+    meta = load("map", "provinces.json")["meta"]
+    a, _, x0, _, e, y0 = meta["transform"]
+    proj = Miller(tomllib.loads((HERE.parent / "mapgen" / "scenario_2027.toml").read_text(encoding="utf-8"))["map"]["lon_0"])
+    by_id = {p["id"]: k for k, p in provinces.items()}
+    deposits, arms = {}, {}
+    for line in (HERE.parent / "world" / "deposits_2027.txt").read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        f = line.split()
+        if f[0] == "arms":
+            for tag, n in zip(f[1::2], map(int, f[2::2])):
+                own = sorted((k for k, p in provinces.items() if p["owner"] == tag), key=lambda k: -sum(people.get(provinces[k]["id"], (0, 0))))
+                for k in own:  # three in each of the biggest, until they run out
+                    arms[k] = min(MAX_LEVEL, n)
+                    n -= arms[k]
+                    if n <= 0:
+                        break
+            continue
+        tag, lon, lat, level, most, size = f[0], *map(float, f[1:6])
+        x, y = proj.xy(lon, lat)
+        cx, cy = int((x - x0) / a), int((y - y0) / e)
+        for r in range(0, 40, 2):
+            box = ids[cy - r:cy + r + 1, cx - r:cx + r + 1]
+            own = [by_id[i] for i in np.unique(box) if by_id.get(i, "").startswith(tag + ":")]
+            if own:
+                break
+        else:
+            raise BuildError(f"deposits_2027.txt: nothing of {tag} near {lon}, {lat}")
+        if own[0] in deposits:
+            raise BuildError(f"deposits_2027.txt: two deposits in {own[0]}")
+        deposits[own[0]] = [int(level), int(most), size]
+    return deposits, arms
 
 
 def mask(axis: str, names: list[str] | None, where: str) -> int:
@@ -100,7 +127,10 @@ def main() -> int:
             people[pid] = (urban, rural)
         total[c["tag"]] = c["population"]
     capitals = set(load("diplomacy", "diplomacy.json")["crisis"]["war"]["capitals"].values())
-    shore = coast()
+    coastal_ids = {p for z in load("map", "provinces.json")["seas"] for p in z["coast"]}
+    deposits, arms = rest_of_world(provinces, people)
+    cfg["deposits"] = deposits | cfg["deposits"]
+    cfg["start"]["arms"] = arms | cfg["start"]["arms"]
 
     start = cfg["start"]
     named = {k: v for k, v in start.items() if isinstance(v, dict) and k != "people"}
@@ -120,7 +150,7 @@ def main() -> int:
     for key, p in provinces.items():
         tag, pid = p["owner"], p["id"]
         urban, rural = people.get(pid, (0, 0))
-        coastal = shore.get(pid, 0) >= COAST_PIXELS
+        coastal = pid in coastal_ids
         income = gdp[tag] * 1e9 / total[tag]
         shift = 1 if income >= start["wealth"] else -1 if income < start["poor"] else 0
         levels = [0] * len(types)
@@ -138,7 +168,7 @@ def main() -> int:
                 levels[index[t]] = max(levels[index[t]], rows[key])
         if not coastal:
             if key in named.get("port", {}):
-                raise BuildError(f"start.port {key}: not on the coast ({shore.get(pid, 0)} px)")
+                raise BuildError(f"start.port {key}: not on the coast")
             levels[index["port"]] = 0
         most, size = 0, 0.0
         if key in cfg["deposits"]:
@@ -157,7 +187,7 @@ def main() -> int:
         "provinces": sorted(out, key=lambda x: x["id"]),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    OUT.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     print("     " + " ".join(f"{t['key'][:6]:>6}" for t in types))
     for tag, s in sorted(summary.items()):
         print(f"{tag:4} " + " ".join(f"{v:6}" for v in s))

@@ -153,7 +153,8 @@ public sealed record WorldEvent(int Day, int Country, EventKind Kind, string Sub
 /// </summary>
 public sealed class EventLog
 {
-    public const int Capacity = 1000;
+    /// <summary>The log keeps at least this many events, a few years of a world of 195 countries.</summary>
+    public const int Capacity = 10000;
 
     private readonly List<WorldEvent> _events = [];
     private readonly List<WorldEvent>[] _pending; // per country, from the parallel phases
@@ -183,7 +184,7 @@ public sealed class EventLog
 
     internal void Add(WorldEvent e)
     {
-        if (_events.Count == Capacity) _events.RemoveAt(0);
+        if (_events.Count == Capacity + Capacity / 10) _events.RemoveRange(0, Capacity / 10);
         _events.Add(e);
         Total++;
         _byKind[(int)e.Kind]++;

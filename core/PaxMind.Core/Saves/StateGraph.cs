@@ -19,7 +19,7 @@ internal static class StateLayout
 
     /// <summary>Data files, back references and helpers that live for one tick only.</summary>
     public static bool Skipped(Type t)
-        => t == typeof(WorldState) || t.Name.EndsWith("Definition", StringComparison.Ordinal) || typeof(Delegate).IsAssignableFrom(t);
+        => t == typeof(WorldState) || t.IsDefined(typeof(DerivedAttribute), false) || t.Name.EndsWith("Definition", StringComparison.Ordinal) || typeof(Delegate).IsAssignableFrom(t);
 
     /// <summary>Every instance field, in a fixed order, that belongs to the state.</summary>
     public static FieldInfo[] Fields(Type t)
@@ -285,3 +285,7 @@ internal sealed class StateReader(BinaryReader r)
             : t == typeof(ulong) ? (object)r.ReadUInt64() : t == typeof(float) ? (object)r.ReadSingle() : t == typeof(double) ? (object)r.ReadDouble()
             : throw new NotSupportedException($"saves do not know how to read a {t}");
 }
+
+/// <summary>On a class that holds only what can be worked out again from the state: saves leave it out.</summary>
+[AttributeUsage(AttributeTargets.Class)]
+internal sealed class DerivedAttribute : Attribute;

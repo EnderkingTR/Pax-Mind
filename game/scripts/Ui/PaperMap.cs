@@ -46,6 +46,7 @@ public partial class PaperMap : Control
         Give("light", 0f);
         Give("bands", false);
         Give("sea_lines", 0);
+        Give("sea_zones", 0f);
         Give("grain", 0.05f);
         Give("country_width", 1.6f);
         Give("province_strength", 0.35f);
@@ -80,8 +81,8 @@ public partial class PaperMap : Control
         var box = new Rect2(Center(focus[0]), Vector2.Zero);
         foreach (int p in focus) box = box.Expand(Center(p));
         float aspect = place.Size.X / place.Size.Y;
-        var size = box.Size * 1.35f + new Vector2(40, 40);
-        size = new Vector2(Mathf.Max(size.X, 150), Mathf.Max(size.Y, 150 / aspect));
+        var size = box.Size * 1.35f + new Vector2(16, 16);
+        size = new Vector2(Mathf.Max(size.X, 60), Mathf.Max(size.Y, 60 / aspect));
         size = size.X / size.Y < aspect ? new Vector2(size.Y * aspect, size.Y) : new Vector2(size.X, size.X / aspect);
         float shrink = Mathf.Min(1, Mathf.Min(_data.Width / size.X, _data.Height / size.Y));
         size *= shrink;

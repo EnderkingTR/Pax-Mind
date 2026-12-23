@@ -117,7 +117,7 @@ static class Testing
                 string at = inner.StackTrace?.Split('\n').FirstOrDefault()?.Trim() ?? "";
                 var bad = sim.World.Army is { } ar
                     ? string.Join(", ", map.Countries.SelectMany(c => ar.Of(c.Index))
-                        .Where(u => u.Location <= 0 || u.Location > map.ProvinceCount || sim.World.Provinces.Controller(u.Location) < 0)
+                        .Where(u => u.Location <= 0 || u.Location > map.PlaceCount || (!map.IsSea(u.Location) && sim.World.Provinces.Controller(u.Location) < 0))
                         .Select(u => $"{map.Countries[u.Country].Tag} unit {u.Id} at {u.Location} (raised day {u.Raised}, path {string.Join(",", u.Path)})"))
                     : "";
                 audit.Findings.Add(new Finding("crash", sim.World.Day, $"{inner.GetType().Name}: {inner.Message} {at}{(bad == "" ? "" : $"; units in bad places: {bad}")}"));
@@ -215,10 +215,10 @@ static class Testing
             foreach (var a in map.Countries.Where(c => c.Playable && PaxMind.Core.Military.Armies.Has(w0, c.Index)))
                 foreach (var b in map.Countries.Where(c => c.Index > a.Index && c.Playable && PaxMind.Core.Military.Armies.Has(w0, c.Index)))
                 {
-                    if (!PaxMind.Core.Conflict.Wars.Touch(w0, [a.Index], [b.Index])) continue;
-                    // land: they share a border; sea: they only face each other across a crossing
-                    bool land = map.Provinces.Any(p => p.StartController == a.Index && p.Neighbors.Any(q => map.Province(q).StartController == b.Index));
-                    if (kind is not null && land != (kind == "land")) continue;
+                    if (!w0.Contacts.Near(a.Index, b.Index) && kind != "far") continue;
+                    // land: they share a border; sea: they only share a sea; far: neither
+                    bool land = w0.Contacts.ByLand(a.Index, b.Index);
+                    if (kind == "far" ? w0.Contacts.Near(a.Index, b.Index) : kind is not null && land != (kind == "land")) continue;
                     var d = FuzzPlayer.Demands(w0, a.Index, b.Index).FirstOrDefault(x => x.Kind == PaxMind.Core.Conflict.DemandKind.Policy);
                     if (d is not null || FuzzPlayer.Demands(w0, a.Index, b.Index).Count > 0)
                         pairs.Add((a.Index, b.Index, ""));

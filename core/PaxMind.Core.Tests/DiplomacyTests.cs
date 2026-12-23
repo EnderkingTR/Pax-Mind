@@ -171,10 +171,15 @@ public class DiplomacyTests
 
         // a power sanctions a country it cares about once relations collapse
         var w2 = TestMap.NewWorld();
-        int rus = C("RUS"), mda = C("MDA");
-        w2.Diplomacy.Add(rus, new RelationModifier(mda, RelationStat.Opinion, -1, "test", "test", -1, 0, 0, 1));
-        var moves = PowerBrain.Decide(w2, rus, w2.Day);
-        Assert.Contains(moves, m => m is ForeignMove { Kind: MoveKind.Sanction, Target: "MDA" });
+        int eu = C("EUU");
+        var def = w2.Diplomacy.Definition;
+        int most = def.Power(eu)!.Interests.Where(kv => def.IsActor(kv.Key) && !def.InEu(kv.Key) && !w2.Diplomacy.Sanctions(eu, kv.Key))
+            .OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key).First().Key;
+        foreach (int m in def.EuMembers.Append(eu))
+            w2.Diplomacy.Add(m, new RelationModifier(most, RelationStat.Opinion, -1, "test", "test", -2, 0, 0, 1));
+        foreach (int a in def.Actors.Where(a => w2.Diplomacy.Aid(eu, a) > 0)) w2.Diplomacy.SetAid(eu, a, 0, 0);
+        var moves = PowerBrain.Decide(w2, eu, w2.Day);
+        Assert.Contains(moves, m => m is ForeignMove { Kind: MoveKind.Sanction });
     }
 
     [Fact]

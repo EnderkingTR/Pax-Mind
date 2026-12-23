@@ -75,8 +75,7 @@ public partial class Main
         if (_player >= 0)
         {
             int home = World.Crises.Definition.Capital(_player);
-            int abroad = Enumerable.Range(1, Def.ProvinceCount).FirstOrDefault(p => CanDealWith(World.Provinces.Owner(p))
-                && Def.Province(p).Links.Any(q => World.Provinces.Owner(q) == _player));
+            int abroad = Enumerable.Range(1, Def.ProvinceCount).FirstOrDefault(p => CanDealWith(World.Provinces.Owner(p)) && World.Contacts.Near(World.Provinces.Owner(p), _player));
             foreach (int at in new[] { home, abroad }.Where(p => p > 0))
                 foreach (var (tab, title) in TabTitles)
                     ClickAll($"right/{(at == home ? "home" : "abroad")}/{title}", _info, () =>

@@ -1,0 +1,423 @@
+# Relations of the rest of the world on 1 January 2027 (tools/diplomacy reads it after diplomacy_2027.toml, which
+# wins where both speak). DRAFT, to be reviewed. Opinion -1..1, trust 0..1.
+#
+#   near OPINION TRUST: A B C ...     every pair of them; a later "near" or "rel" line wins
+#   rel A B OPINION TRUST             both ways; "A>B" only A's view
+#   rels A OPINION TRUST: B C ...     A with each of them
+#   security A: B C ...               a security treaty of A with each; "pact security: A B C" between all
+#   trade A: B C ...                  the same for trade; "pact trade: A B C"
+#   aid A AMOUNT: B C ...             billion US$ a year, to each
+#   sanction A: B C ...
+#   public A: B=V C=V ...             how A's people see others
+near 0.3 0.45: AUT BEL BGR HRV CZE DNK EST FIN FRA DEU GRC IRL ITA LVA LTU LUX NLD POL PRT ROU SVK SVN ESP SWE CYP MLT HUN NOR ISL CHE GBR
+near 0.55 0.6: DNK NOR SWE FIN ISL
+near 0.6 0.6: EST LVA LTU POL
+near 0.6 0.65: USA GBR CAN AUS NZL
+near 0.45 0.5: FRA DEU BEL NLD LUX ITA ESP PRT IRL AUT
+near 0.3 0.4: BRN KHM IDN LAO MYS PHL SGP THA VNM TLS
+near 0.25 0.4: ARG BRA URY PRY CHL
+near 0.2 0.35: MEX GTM HND SLV CRI PAN DOM COL ECU PER BOL
+near 0.5 0.55: ATG BHS BRB BLZ GRD GUY JAM LCA VCT TTO SUR
+near 0.6 0.5: MLI BFA NER
+near 0.3 0.4: SEN GMB CIV GHA BEN TGO NGA SLE LBR GIN GNB CPV
+near 0.3 0.4: KEN UGA TZA RWA BDI SDS
+near 0.35 0.45: ZAF BWA NAM LSO SWZ ZMB MWI MOZ AGO ZWE TZA
+near 0.35 0.4: KAZ KGZ UZB TJK TKM
+near 0.45 0.5: FJI WSM TON VUT SLB KIR FSM PNG
+near 0.2 0.3: RUS BLR KAZ KGZ TJK UZB
+near 0.45 0.4: CUB VEN NIC
+# ---- the United States
+rels USA 0.45 0.55: DEU FRA ITA ESP PRT BEL NLD LUX CZE SVK HUN AUT CHE NOR SWE FIN IRL EST LVA LTU
+rels USA 0.55 0.6: POL JPN KOR ARG SLV
+rel USA GBR 0.6 0.7
+rel USA CAN 0.2 0.4
+rel CAN USA 0.1 0.35
+rel USA DNK 0.15 0.35
+rel USA MEX 0.1 0.35
+rel USA TWN 0.55 0.5
+rel USA PHL 0.55 0.55
+rel USA IND 0.25 0.4
+rel USA PAK 0.2 0.3
+rel USA VNM 0.25 0.35
+rel USA UKR 0.2 0.35
+rel USA BRA 0.0 0.3
+rel USA COL 0.1 0.35
+rel USA ZAF -0.25 0.25
+rel USA PRK -0.75 0.05
+rel USA CUB -0.75 0.05
+rel USA VEN -0.2 0.15
+rel USA NIC -0.6 0.05
+rel USA AFG -0.5 0.05
+rel USA BLR -0.35 0.1
+rel USA MMR -0.35 0.15
+rel USA ERI -0.3 0.15
+rel USA NGA 0.1 0.3
+rel USA KEN 0.4 0.45
+rel USA MAR 0.5 0.5
+rel USA KAZ 0.25 0.4
+rel USA UZB 0.25 0.35
+rel USA AZE 0.3 0.35
+rel USA ARM 0.35 0.4
+rel USA GEO 0.0 0.3
+rel USA ECU 0.45 0.45
+rel USA PRY 0.5 0.5
+rel USA CHL 0.4 0.5
+rel USA PER 0.35 0.45
+rel USA PAN 0.35 0.4
+rel USA SGP 0.45 0.55
+rel USA THA 0.35 0.45
+rel USA ETH 0.15 0.3
+rel USA DZA 0.05 0.3
+rel USA SOM 0.1 0.25
+security USA: GBR CAN FRA DEU ITA ESP PRT BEL NLD LUX DNK NOR SWE FIN ISL POL CZE SVK HUN EST LVA LTU JPN KOR PHL AUS NZL THA
+trade USA: CAN MEX KOR AUS CHL COL PER PAN CRI GTM HND SLV DOM SGP MAR JPN
+sanction USA: PRK CUB BLR NIC MMR AFG RSF
+aid USA 0.15: UKR KEN ETH NGA PHL COL MOZ UGA COD TZA ZMB
+public USA: RUS=-0.55 CHN=-0.45 PRK=-0.6 GBR=0.5 CAN=0.45 ISR=0.05 UKR=0.25 MEX=0.0
+# ---- the European Union
+rels EUU 0.65 0.65: AUT BEL CZE DNK EST FIN FRA DEU IRL ITA LVA LTU LUX MLT NLD POL PRT ESP SWE
+rel EUU HUN 0.4 0.45
+rel EUU SVK 0.3 0.4
+rels EUU 0.5 0.6: NOR ISL CHE JPN CAN AUS NZL KOR
+rel EUU GBR 0.4 0.5
+rel EUU UKR 0.65 0.5
+rel EUU GEO -0.15 0.25
+rel EUU ARM 0.45 0.45
+rel EUU AZE 0.1 0.3
+rel EUU BLR -0.65 0.05
+rel EUU PRK -0.6 0.05
+rel EUU VEN -0.25 0.15
+rel EUU MMR -0.4 0.1
+rel EUU AFG -0.45 0.1
+rel EUU IND 0.35 0.45
+rel EUU BRA 0.35 0.45
+rel EUU MAR 0.35 0.45
+rel EUU TUN 0.15 0.3
+trade EUU: UKR GEO NOR ISL CHE GBR JPN KOR CAN NZL SGP VNM CHL MEX COL PER ECU MAR TUN DZA ZAF ARM ARG BRA URY PRY IND IDN KEN GHA CIV CMR
+sanction EUU: BLR PRK MMR NIC RSF
+aid EUU 25: UKR
+aid EUU 0.2: MAR TUN GEO ARM ETH NGA SOM KEN UGA MOZ SEN NER AFG BGD
+# ---- Russia
+rels RUS -0.7 0.05: GBR POL EST LVA LTU
+rels RUS -0.6 0.08: DEU FRA FIN SWE NOR DNK NLD CZE CAN
+rels RUS -0.45 0.12: ITA ESP PRT BEL AUT AUS JPN IRL LUX NZL
+rel RUS UKR -0.95 0.0
+rel RUS HUN 0.0 0.25
+rel RUS SVK 0.15 0.3
+rel RUS BLR 0.85 0.7
+rel RUS PRK 0.75 0.55
+rel RUS IND 0.5 0.5
+rel RUS KAZ 0.35 0.4
+rel RUS UZB 0.3 0.35
+rel RUS KGZ 0.45 0.45
+rel RUS TJK 0.45 0.45
+rel RUS ARM -0.05 0.2
+rel RUS AZE -0.1 0.2
+rel RUS GEO 0.0 0.2
+rels RUS 0.8 0.65: ABH OST
+rels RUS 0.5 0.45: MLI BFA NER CAF VEN CUB NIC ERI
+rel RUS LBE 0.6 0.5
+rel RUS SDN 0.25 0.3
+rel RUS DZA 0.45 0.45
+rel RUS KOR -0.25 0.2
+rel RUS VNM 0.45 0.45
+rel RUS LAO 0.4 0.45
+rel RUS MMR 0.5 0.45
+rel RUS AFG 0.3 0.3
+rel RUS BRA 0.2 0.35
+rel RUS ZAF 0.3 0.4
+security RUS: BLR KAZ KGZ TJK PRK ABH OST MLI CAF
+trade RUS: BLR KAZ KGZ ARM VNM UZB TJK
+aid RUS 0.15: ABH OST BLR KGZ
+public RUS: UKR=-0.6 USA=-0.45 EUU=-0.5 POL=-0.6 CHN=0.5 BLR=0.65 GBR=-0.6 DEU=-0.4 KAZ=0.3
+# ---- China
+rel CHN TWN -0.7 0.05
+rel CHN JPN -0.45 0.15
+rel CHN IND -0.1 0.2
+rel CHN PAK 0.7 0.65
+rel CHN PRK 0.5 0.45
+rel CHN KOR 0.1 0.3
+rel CHN PHL -0.4 0.15
+rel CHN VNM 0.15 0.25
+rel CHN AUS -0.05 0.25
+rel CHN GBR -0.05 0.25
+rel CHN CAN 0.0 0.25
+rels CHN 0.5 0.45: KHM LAO MMR LKA KAZ UZB KGZ TJK TKM BLR CUB VEN
+rels CHN 0.35 0.4: MYS IDN THA BRN BGD NPL MNG SGP BRA ZAF ETH TZA AGO ZMB ZWE NGA KEN UGA DZA COD COG GNQ GAB SEN GIN ERI DJI SDN PER CHL BOL SLB HUN AFG MDV
+rel CHN BTN -0.15 0.2
+rel CHN UKR 0.0 0.25
+security CHN: PRK PAK
+trade CHN: PAK SGP NZL AUS CHL PER CRI ECU KOR KHM LAO MMR THA MYS IDN VNM BRN GEO MUS MDV NIC HND
+aid CHN 0.3: PAK LAO KHM ETH LKA
+public CHN: JPN=-0.6 USA=-0.45 RUS=0.4 TWN=0.0 IND=-0.3 PAK=0.5
+# ---- Ukraine and its neighbours
+rel UKR BLR -0.7 0.05
+rel UKR POL 0.4 0.45
+rels UKR 0.7 0.6: EST LVA LTU GBR
+rels UKR 0.6 0.55: DEU FRA FIN SWE NOR DNK NLD CZE CAN
+rel UKR HUN -0.15 0.2
+rel UKR SVK -0.2 0.2
+rel UKR ROU 0.45 0.5
+rel UKR MDA 0.5 0.5
+rel UKR TRN -0.5 0.1
+rel UKR TUR 0.3 0.4
+rel UKR IRN -0.6 0.05
+rel UKR PRK -0.8 0.0
+rel BLR POL -0.5 0.1
+rel BLR LTU -0.5 0.1
+rel BLR LVA -0.4 0.15
+rel HUN SRB 0.35 0.45
+rel HUN SVK 0.25 0.4
+rel HUN ROU 0.15 0.35
+trade UKR: GBR TUR CAN GEO MDA
+public UKR: RUS=-0.95 BLR=-0.7 USA=0.2 EUU=0.6 POL=0.3 GBR=0.6 HUN=-0.4 TUR=0.3 CHN=-0.4
+public POL: RUS=-0.85 USA=0.45 UKR=0.1 DEU=-0.05 EUU=0.35
+public EST: RUS=-0.8 UKR=0.6 USA=0.35
+public LVA: RUS=-0.65 UKR=0.5
+public LTU: RUS=-0.85 UKR=0.65
+public FIN: RUS=-0.8 UKR=0.6 SWE=0.7
+public DEU: RUS=-0.6 USA=-0.15 UKR=0.35 FRA=0.5 EUU=0.3
+public FRA: RUS=-0.5 USA=-0.2 UKR=0.3 DEU=0.4 DZA=-0.3 EUU=0.1
+public GBR: RUS=-0.7 USA=0.05 UKR=0.5 EUU=0.2 ARG=-0.1
+security GBR: FRA DEU POL NOR EST LVA LTU FIN SWE NLD UKR AUS
+security POL: LTU LVA EST ROU FRA DEU
+security FRA: DEU ITA BEL GRC
+security FIN: SWE NOR EST
+trade GBR: AUS NZL CAN JPN SGP IND NOR ISL CHE TUR UKR VNM KOR
+# ---- the Caucasus and central Asia
+rel ARM AZE -0.2 0.2
+rel TUR AZE 0.85 0.75
+rel TUR ARM 0.0 0.2
+rel TUR GEO 0.35 0.45
+rel GEO ABH -0.5 0.05
+rel GEO OST -0.6 0.05
+rel GEO UKR 0.0 0.25
+rel GEO AZE 0.35 0.45
+rel GEO ARM 0.25 0.4
+rel ARM IRN 0.35 0.4
+rel ARM FRA 0.6 0.55
+rel AZE IRN -0.2 0.2
+rel AZE ISR 0.5 0.5
+rel AZE UKR 0.25 0.4
+rels TUR 0.4 0.45: KAZ UZB KGZ TKM
+rel TUR TJK 0.1 0.3
+rel KGZ TJK 0.1 0.25
+rel TJK AFG -0.3 0.15
+rel UZB AFG 0.1 0.3
+security TUR: AZE LBY SOM
+trade TUR: GEO AZE MYS KOR SGP CHL MAR TUN VEN UZB
+public ARM: AZE=-0.75 TUR=-0.6 RUS=-0.1 FRA=0.7 USA=0.3
+public AZE: ARM=-0.7 TUR=0.8 IRN=-0.3 RUS=-0.2
+public GEO: RUS=-0.65 EUU=0.5 USA=0.35 UKR=0.35
+# ---- south Asia
+rel IND PAK -0.8 0.03
+rel IND BGD -0.15 0.25
+rel IND LKA 0.35 0.4
+rel IND NPL 0.2 0.35
+rel IND BTN 0.75 0.7
+rel IND MDV 0.2 0.35
+rel IND AFG 0.15 0.3
+rel IND JPN 0.5 0.5
+rel IND AUS 0.4 0.45
+rel IND FRA 0.5 0.55
+rel IND ISR 0.5 0.5
+rel IND ARE 0.5 0.5
+rel IND SAU 0.35 0.45
+rel IND TUR -0.35 0.2
+rel IND CAN 0.0 0.25
+rel IND GBR 0.35 0.45
+rel PAK AFG -0.55 0.05
+rel PAK SAU 0.65 0.6
+rel PAK TUR 0.6 0.6
+rel PAK IRN 0.1 0.25
+rel PAK BGD 0.25 0.35
+rel PAK ARE 0.35 0.4
+rel IRN AFG 0.0 0.2
+rel IRN IND 0.25 0.35
+security PAK: SAU TUR
+security IND: BTN
+trade IND: BTN NPL LKA ARE AUS SGP MUS KOR JPN MYS THA
+public IND: PAK=-0.85 CHN=-0.45 RUS=0.4 USA=0.1 JPN=0.4 BGD=-0.3
+public PAK: IND=-0.8 CHN=0.7 USA=-0.3 SAU=0.6 TUR=0.6 AFG=-0.4 ISR=-0.85
+public AFG: PAK=-0.6 USA=-0.5 IRN=-0.1
+public BGD: IND=-0.3 CHN=0.25 PAK=0.1 USA=0.15
+# ---- east and south-east Asia
+rel KOR PRK -0.4 0.05
+rel PRK KOR -0.75 0.02
+rel PRK JPN -0.75 0.03
+rel KOR JPN 0.25 0.35
+rel JPN TWN 0.55 0.55
+rel JPN AUS 0.6 0.6
+rel JPN PHL 0.55 0.55
+rel JPN GBR 0.5 0.55
+rel JPN DEU 0.4 0.5
+rel JPN FRA 0.4 0.5
+rel KOR POL 0.45 0.5
+rel KOR AUS 0.45 0.5
+rel PHL AUS 0.45 0.5
+rel PHL VNM 0.35 0.45
+rel PHL TWN 0.3 0.4
+rel THA KHM -0.6 0.05
+rel VNM KHM 0.35 0.4
+rel VNM LAO 0.7 0.65
+rel MMR BGD -0.35 0.15
+rel MMR THA 0.2 0.3
+rel IDN AUS 0.35 0.45
+rel IDN PNG 0.2 0.35
+rel IDN TLS 0.35 0.45
+rel AUS PNG 0.55 0.6
+rel AUS SLB 0.2 0.35
+rel MNG RUS 0.35 0.4
+security JPN: AUS PHL
+security AUS: PNG NZL
+security VNM: LAO
+pact trade: BRN KHM IDN LAO MYS PHL SGP THA VNM MMR
+pact trade: JPN AUS CAN MEX CHL PER NZL SGP MYS VNM
+trade KOR: AUS CAN VNM SGP CHL PER IDN
+aid JPN 0.4: IND BGD PHL IDN VNM
+aid AUS 0.2: PNG SLB FJI VUT TLS
+sanction JPN: PRK RUS
+sanction GBR: RUS BLR PRK MMR IRN
+sanction CAN: RUS BLR PRK MMR IRN
+sanction AUS: RUS PRK
+sanction KOR: PRK
+public JPN: CHN=-0.7 KOR=-0.1 USA=0.35 RUS=-0.7 PRK=-0.8 TWN=0.6
+public KOR: PRK=-0.45 CHN=-0.55 JPN=-0.15 USA=0.45 RUS=-0.5
+public TWN: CHN=-0.5 USA=0.35 JPN=0.7
+public PHL: CHN=-0.55 USA=0.65 JPN=0.6
+public VNM: CHN=-0.45 USA=0.45 RUS=0.4 JPN=0.5
+public THA: KHM=-0.6 CHN=0.1 USA=0.1
+public KHM: THA=-0.7 CHN=0.35 VNM=-0.2
+# ---- the Americas
+rel ARG BRA 0.0 0.3
+rel ARG GBR -0.05 0.25
+rel ARG ISR 0.65 0.6
+rel ARG CHN 0.0 0.3
+rel VEN COL 0.0 0.25
+rel VEN GUY -0.6 0.05
+rel VEN BRA 0.05 0.3
+rel VEN TTO -0.4 0.15
+rel COL ECU -0.2 0.25
+rel MEX ECU -0.4 0.15
+rel MEX PER -0.4 0.2
+rel BOL CHL 0.05 0.25
+rel GTM BLZ 0.0 0.3
+rel HTI DOM -0.25 0.2
+rel CUB MEX 0.4 0.45
+rel BRA ZAF 0.35 0.45
+rel BRA PRT 0.5 0.55
+rel ESP MEX 0.1 0.35
+rels ESP 0.35 0.45: COL PER CHL URY ARG DOM CRI
+pact trade: ARG BRA URY PRY
+pact trade: CHL COL PER MEX
+pact trade: GTM HND SLV NIC CRI
+pact trade: ATG BHS BRB BLZ GRD GUY JAM LCA VCT TTO SUR
+security BRA: GUY
+security GBR: GUY BLZ
+public MEX: USA=-0.2
+public CAN: USA=-0.35 GBR=0.5 CHN=-0.4 RUS=-0.6 UKR=0.4
+public CUB: USA=-0.1 RUS=0.3 CHN=0.3
+public ARG: GBR=-0.4 USA=0.05 BRA=0.2
+public GUY: VEN=-0.75 USA=0.4
+public BOL: CHL=-0.45
+# ---- Africa
+rel MAR DZA -0.7 0.05
+rel MAR SAH -0.9 0.0
+rel DZA SAH 0.75 0.65
+rel MAR FRA 0.55 0.5
+rel MAR ESP 0.4 0.4
+rel DZA FRA -0.35 0.15
+rel DZA ESP 0.05 0.3
+rel DZA TUN 0.55 0.5
+rel DZA MLI -0.45 0.1
+rel DZA NER -0.1 0.2
+rel MAR ISR 0.15 0.3
+rel MAR SAU 0.5 0.5
+rel MAR ARE 0.6 0.55
+rel LBY LBE -0.4 0.1
+rel LBY TUR 0.65 0.6
+rel LBE TUR 0.05 0.25
+rel LBE EGY 0.65 0.6
+rel LBE ARE 0.65 0.6
+rel LBY ITA 0.45 0.45
+rel LBY EGY 0.0 0.25
+rel LBY TUN 0.25 0.35
+rel SDN RSF -0.95 0.0
+rel SDN EGY 0.6 0.55
+rel SDN ARE -0.75 0.02
+rel RSF ARE 0.6 0.5
+rel RSF EGY -0.6 0.05
+rel SDN SAU 0.4 0.4
+rel SDN TUR 0.45 0.45
+rel SDN ERI 0.4 0.4
+rel SDN ETH -0.2 0.2
+rel SDN TCD -0.5 0.05
+rel SDN SDS -0.05 0.2
+rel SDN KEN -0.4 0.1
+rel RSF TCD 0.3 0.3
+rel RSF LBE 0.35 0.35
+rel EGY ETH -0.6 0.08
+rel EGY ERI 0.45 0.45
+rel EGY SOM 0.45 0.45
+rel ETH ERI -0.65 0.03
+rel ETH SOM 0.0 0.2
+rel ETH SOL 0.5 0.45
+rel ETH KEN 0.35 0.45
+rel ETH DJI 0.3 0.4
+rel ETH ARE 0.55 0.5
+rel SOM SOL -0.6 0.05
+rel SOM KEN 0.1 0.3
+rel SOL ARE 0.55 0.5
+rel SOL ISR 0.45 0.4
+rel SOL TWN 0.5 0.5
+rel COD RWA -0.7 0.03
+rel COD UGA 0.0 0.2
+rel COD BDI 0.45 0.45
+rel RWA BDI -0.65 0.05
+rel RWA UGA 0.1 0.3
+rels FRA -0.5 0.1: MLI BFA NER
+rels FRA 0.4 0.45: CIV SEN BEN TGO CMR GAB COG DJI TCD
+rel NER BEN -0.4 0.15
+rel MLI CIV -0.2 0.25
+rel BFA CIV -0.4 0.15
+rel NGA NER -0.15 0.25
+rel ZAF ISR -0.65 0.1
+rel ZAF RWA -0.4 0.15
+rel ZAF IND 0.35 0.45
+rel ZAF NGA 0.15 0.35
+rel MDG FRA 0.1 0.3
+rel COM FRA 0.1 0.3
+rel MUS GBR 0.3 0.45
+rel MUS IND 0.6 0.6
+pact security: MLI BFA NER
+security FRA: CIV DJI GAB
+security EGY: SOM SDN
+security ARE: LBE
+security DZA: SAH
+security ETH: SOL
+pact trade: KEN UGA TZA RWA BDI SDS SOM
+pact trade: ZAF BWA NAM LSO SWZ
+pact trade: SEN CIV BEN TGO GHA NGA
+aid DZA 0.03: SAH
+aid ARE 0.5: RSF ETH
+aid SAU 0.5: PAK SDN
+aid GBR 0.2: UKR ETH NGA KEN BGD PAK SOM AFG
+aid DEU 0.5: UKR EGY IND SYR ETH
+aid FRA 0.2: UKR CIV SEN MAR CMR
+aid CAN 0.3: UKR ETH
+public MAR: DZA=-0.4 FRA=0.1 ESP=0.0 USA=0.1 ISR=-0.7
+public DZA: MAR=-0.5 FRA=-0.6 ISR=-0.95 RUS=0.35 USA=-0.3 PSE=0.8
+public TUN: FRA=-0.1 DZA=0.5 ISR=-0.95 USA=-0.3
+public LBY: TUR=0.3 ITA=0.0 EGY=0.0 LBE=0.1
+public LBE: EGY=0.4 TUR=-0.2 LBY=0.1
+public SDN: ARE=-0.8 RSF=-0.85 EGY=0.4 SAU=0.3
+public ETH: EGY=-0.6 ERI=-0.5 SOM=0.0 USA=0.1
+public ERI: ETH=-0.6
+public SOM: ETH=-0.45 TUR=0.65 KEN=-0.1 SOL=-0.1
+public SOL: SOM=-0.6 ETH=0.2 ISR=-0.2
+public COD: RWA=-0.9 UGA=-0.4
+public RWA: COD=-0.5 BDI=-0.3
+public MLI: FRA=-0.6 RUS=0.5
+public BFA: FRA=-0.6 RUS=0.5
+public NER: FRA=-0.65 RUS=0.4 NGA=0.0
+public ZAF: ISR=-0.4 USA=-0.1 CHN=0.2 RUS=0.1

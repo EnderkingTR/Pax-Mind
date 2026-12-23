@@ -109,7 +109,6 @@ public sealed class DiplomacyDefinition
         foreach (var p in f.Powers)
         {
             int c = Actor(p.Tag, "powers");
-            if (map.Countries[c].Kind != CountryKind.Power) throw new InvalidDataException($"powers: {p.Tag} is not a great power on the map");
             _powers[c] = new PowerDef(c, p.Gdp, p.Strength, p.Will, p.Budget, p.Ideology,
                 p.Interests.ToDictionary(kv => Actor(kv.Key, $"powers.{p.Tag}"), kv => kv.Value));
             _strength[c] = p.Strength;
@@ -122,6 +121,7 @@ public sealed class DiplomacyDefinition
         _region = new int[n];
         Array.Fill(_region, -1);
         var regionKeys = f.Regions.Values.Distinct().Order(StringComparer.Ordinal).ToList();
+        Regions = regionKeys;
         foreach (var (tag, region) in f.Regions) _region[Actor(tag, "regions")] = regionKeys.IndexOf(region);
 
         _opinion = new double[n * n];
@@ -165,13 +165,19 @@ public sealed class DiplomacyDefinition
 
     public bool IsActor(int country) => (uint)country < (uint)_actor.Length && _actor[country];
 
-    /// <summary>The great power's data, or null for a map country.</summary>
+    /// <summary>The great power's data (the USA, Russia, China, the EU), or null.</summary>
     public PowerDef? Power(int country) => _powers[country];
 
     public bool IsPower(int country) => _powers[country] is not null;
 
+    /// <summary>A power that is no country on the map (the EU): no people, economy or army of its own; a <c>PowerBrain</c> runs it.</summary>
+    public bool IsBloc(int country) => Map.Countries[country].Kind == CountryKind.Power;
+
     /// <summary>Military and political weight, 0..1.</summary>
     public double Strength(int country) => _strength[country];
+
+    /// <summary>Keys of the regions; <see cref="Region"/> gives an index into them.</summary>
+    public IReadOnlyList<string> Regions { get; }
 
     /// <summary>Index of the country's region (Balkans, eastern Mediterranean, Gulf), or -1.</summary>
     public int Region(int country) => _region[country];

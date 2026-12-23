@@ -149,6 +149,7 @@ public static class Crises
         double s = Military.Armies.Weight(world, side) * (c.Mobilised(side) ? def.MobilisationStrength : 1);
         if (world.Politics.HasElite(side, EliteKind.Army)) s *= 0.5 + 0.5 * world.Politics.EliteLoyalty(side, EliteKind.Army);
         if (side == c.Target) s *= def.Clash.Defender;
+        else s *= world.Contacts.Reach(side, c.Target); // far from home (§6.16.6)
         return s;
     }
 
@@ -391,7 +392,7 @@ public static class Crises
             Foreign.Rel(plan, side, other, RelationStat.Opinion, -1, src, label, s.Opinion, day, 1825, 1.0 / 3);
             Foreign.Rel(plan, side, other, RelationStat.Trust, -1, src, label, s.Trust, day, 1825, 1.0 / 3);
             Foreign.Rel(plan, side, other, RelationStat.Public, -1, src, label, s.Public, day, 1825, 1.0 / 3);
-            if (!world.Diplomacy.Definition.IsPower(side))
+            if (!world.Diplomacy.Definition.IsBloc(side))
                 cr.AddShock(side, s.Growth + (win ? 0 : s.LoserGrowth), day + 365);
             cr.ChangeResolve(side, def.ResolveFought);
         }

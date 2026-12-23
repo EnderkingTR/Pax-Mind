@@ -31,19 +31,24 @@ public sealed record PowerCenterDef(int Index, string Key, string Name, int Coun
 /// <param name="Id">Province id, as stored in the id map (1..N; 0 is sea).</param>
 public sealed record ProvinceDef(
     int Id, string Key, string Name, bool Playable, float AreaKm2,
-    float CenterX, float CenterY, int[] Neighbors,
+    float CenterX, float CenterY, float Lon, float Lat, int[] Neighbors,
     int StartOwner, int StartController, int StartOccupier, float StartOccupiedShare,
     string? OccupationNote, int PowerCenter)
 {
-    /// <summary>Provinces across a strait or a narrow sea units can cross (§6.16.3).</summary>
-    public int[] SeaNeighbors { get; internal set; } = [];
-
-    /// <summary>Everywhere a unit can go next: the neighbours by land, then those by sea.</summary>
-    public int[] Links { get; internal set; } = Neighbors;
+    /// <summary>The sea zones the province has a coast on, as place ids (§6.16.6).</summary>
+    public int[] Seas { get; internal set; } = [];
 }
 
-/// <summary>A sea crossing between two provinces (§6.16.3), with the shortest water gap and its two shores in map pixels.</summary>
-public sealed record SeaCrossing(int A, int B, string Name, float Km, float FromX, float FromY, float ToX, float ToY);
+/// <summary>
+/// A stretch of sea units cross on their way (§6.16.6). Its <paramref name="Id"/> is a place id:
+/// places are the provinces, then the sea zones, numbered on from the last province.
+/// </summary>
+/// <param name="Neighbors">The zones next to it, as place ids; a canal or strait links two like any others.</param>
+/// <param name="Coast">The provinces on its shores.</param>
+public sealed record SeaZoneDef(int Id, string Name, float CenterX, float CenterY, float Lon, float Lat, float AreaKm2, int[] Neighbors, int[] Coast);
+
+/// <summary>A canal or narrow strait between two zones (place ids).</summary>
+public sealed record CanalDef(int A, int B, string Name);
 
 /// <summary>
 /// Static map data produced by tools/mapgen: provinces, countries and power centres.
@@ -59,17 +64,21 @@ public sealed class MapDefinition
     public IReadOnlyList<CountryDef> Countries { get; }
     public IReadOnlyList<PowerCenterDef> PowerCenters { get; }
     public IReadOnlyList<string> Attribution { get; }
-    public IReadOnlyList<SeaCrossing> Crossings { get; }
+    /// <summary>The sea zones, in id order: the first has the id <see cref="ProvinceCount"/> + 1.</summary>
+    public IReadOnlyList<SeaZoneDef> Seas { get; }
+    public IReadOnlyList<CanalDef> Canals { get; }
 
     private readonly ProvinceDef[] _provinces;   // index = id - 1
     private readonly Dictionary<string, int> _countryByTag;
+    private readonly int[][] _links;             // by place id
+    private readonly double[] _x, _y, _z;        // where each place lies on the globe, by place id
 
     public int CountryCount => Countries.Count;
     public int ProvinceCount => _provinces.Length;
     public IReadOnlyList<ProvinceDef> Provinces => _provinces;
 
     private MapDefinition(DateOnly start, int width, int height, List<CountryDef> countries,
-                          List<PowerCenterDef> powerCenters, ProvinceDef[] provinces, List<string> attribution, List<SeaCrossing> crossings)
+                          List<PowerCenterDef> powerCenters, ProvinceDef[] provinces, List<string> attribution, List<SeaZoneDef> seas, List<CanalDef> canals)
     {
         StartDate = start;
         Width = width;
@@ -77,21 +86,51 @@ public sealed class MapDefinition
         Countries = countries;
         PowerCenters = powerCenters;
         Attribution = attribution;
-        Crossings = crossings;
+        Seas = seas;
+        Canals = canals;
         _provinces = provinces;
         _countryByTag = countries.ToDictionary(c => c.Tag, c => c.Index);
+        _links = new int[PlaceCount + 1][];
+        _links[0] = [];
+        (_x, _y, _z) = (new double[PlaceCount + 1], new double[PlaceCount + 1], new double[PlaceCount + 1]);
+        void Put(int place, double lon, double lat)
+        {
+            (lon, lat) = (lon * Math.PI / 180, lat * Math.PI / 180);
+            _x[place] = Math.Cos(lat) * Math.Cos(lon);
+            _y[place] = Math.Cos(lat) * Math.Sin(lon);
+            _z[place] = Math.Sin(lat);
+        }
+        foreach (var p in provinces)
+        {
+            _links[p.Id] = [.. p.Neighbors, .. p.Seas];
+            Put(p.Id, p.Lon, p.Lat);
+        }
+        foreach (var z in seas)
+        {
+            _links[z.Id] = [.. z.Neighbors, .. z.Coast];
+            Put(z.Id, z.Lon, z.Lat);
+        }
     }
 
     /// <summary>Province by id (1..ProvinceCount).</summary>
     public ProvinceDef Province(int id) => _provinces[id - 1];
 
-    /// <summary>The sea crossing between two provinces, or null if they touch by land or not at all.</summary>
-    public SeaCrossing? Crossing(int from, int to)
+    /// <summary>Provinces and sea zones together: everywhere a unit can be has an id from 1 to this.</summary>
+    public int PlaceCount => _provinces.Length + Seas.Count;
+
+    public bool IsSea(int place) => place > _provinces.Length;
+
+    /// <summary>The sea zone with this place id.</summary>
+    public SeaZoneDef Sea(int place) => Seas[place - _provinces.Length - 1];
+
+    /// <summary>Everywhere a unit can go next from a place: the neighbours by land and the seas, or the seas and the coast.</summary>
+    public int[] Links(int place) => _links[place];
+
+    /// <summary>Kilometres between the centres of two places, over the globe.</summary>
+    public double Km(int a, int b)
     {
-        if (Array.IndexOf(Province(from).SeaNeighbors, to) < 0) return null;
-        foreach (var c in Crossings)
-            if ((c.A == from && c.B == to) || (c.A == to && c.B == from)) return c;
-        return null;
+        double dx = _x[a] - _x[b], dy = _y[a] - _y[b], dz = _z[a] - _z[b];
+        return 12742 * Math.Asin(Math.Min(1, 0.5 * Math.Sqrt(dx * dx + dy * dy + dz * dz)));
     }
 
     public int CountryIndex(string tag)
@@ -112,14 +151,16 @@ public sealed class MapDefinition
         PropertyNameCaseInsensitive = true,
     };
 
-    private sealed record ProvinceFile(MetaJson Meta, List<ProvinceJson> Provinces, List<CrossingJson>? Crossings);
-    private sealed record CrossingJson(int A, int B, string Name, float Km, float[] From, float[] To);
+    private sealed record ProvinceFile(MetaJson Meta, List<ProvinceJson> Provinces, List<SeaJson>? Seas, List<CanalJson>? Canals);
+    private sealed record SeaJson(int Id, string Name, float[] Center, float Lon, float Lat,
+        [property: JsonPropertyName("area_km2")] float AreaKm2, int[] Neighbors, int[] Coast);
+    private sealed record CanalJson(int A, int B, string Name);
     private sealed record MetaJson(string Scenario, int Width, int Height, List<PowerCenterJson>? PowerCenters, List<string>? Attribution);
     private sealed record PowerCenterJson(string Key, string Name, string Country, string Level);
     private sealed record ProvinceJson(
         int Id, string Key, string Name, string Owner, string Controller, string? Occupier,
         float OccupiedShare, string? OccupationNote, string? PowerCenter, bool Playable,
-        [property: JsonPropertyName("area_km2")] float AreaKm2, float[] Center, int[] Neighbors);
+        [property: JsonPropertyName("area_km2")] float AreaKm2, float[] Center, float Lon, float Lat, int[] Neighbors);
     private sealed record CountryFile(List<CountryJson> Countries);
     private sealed record CountryJson(string Tag, string Name, string? NameTr, string Kind, bool Playable, string Color);
 
@@ -167,7 +208,7 @@ public sealed class MapDefinition
                 throw new InvalidDataException($"province ids must be 1..{provinces.Length} without gaps (bad id {p.Id})");
             provinces[p.Id - 1] = new ProvinceDef(
                 p.Id, p.Key, p.Name, p.Playable, p.AreaKm2,
-                p.Center.Length == 2 ? p.Center[0] : 0, p.Center.Length == 2 ? p.Center[1] : 0, p.Neighbors,
+                p.Center.Length == 2 ? p.Center[0] : 0, p.Center.Length == 2 ? p.Center[1] : 0, p.Lon, p.Lat, p.Neighbors,
                 Country(p.Owner, p.Key), Country(p.Controller, p.Key),
                 p.Occupier is null ? None : Country(p.Occupier, p.Key), p.OccupiedShare, p.OccupationNote,
                 p.PowerCenter is null ? None : pcIndex.TryGetValue(p.PowerCenter, out int pci) ? pci
@@ -178,23 +219,26 @@ public sealed class MapDefinition
                 if (n < 1 || n > provinces.Length || Array.IndexOf(provinces[n - 1].Neighbors, p.Id) < 0)
                     throw new InvalidDataException($"{p.Key}: neighbour {n} is missing or not mutual");
 
-        var crossings = new List<SeaCrossing>();
-        foreach (var c in pf.Crossings ?? [])
+        int land = provinces.Length;
+        var seas = new List<SeaZoneDef>();
+        var zones = pf.Seas ?? [];
+        foreach (var z in zones)
         {
-            if (c.A < 1 || c.B < 1 || c.A > provinces.Length || c.B > provinces.Length || c.A == c.B || c.From.Length != 2 || c.To.Length != 2)
-                throw new InvalidDataException($"sea crossing {c.Name}: bad provinces or shores");
-            var (a, b) = (provinces[c.A - 1], provinces[c.B - 1]);
-            if (Array.IndexOf(a.Links, b.Id) >= 0 || !a.Playable || !b.Playable)
-                throw new InvalidDataException($"sea crossing {c.Name}: {a.Key} and {b.Key} are linked already or not playable");
-            a.SeaNeighbors = [.. a.SeaNeighbors, b.Id];
-            b.SeaNeighbors = [.. b.SeaNeighbors, a.Id];
-            a.Links = [.. a.Links, b.Id];
-            b.Links = [.. b.Links, a.Id];
-            crossings.Add(new SeaCrossing(c.A, c.B, c.Name, c.Km, c.From[0], c.From[1], c.To[0], c.To[1]));
+            if (z.Id != seas.Count + 1 || z.Center.Length != 2) throw new InvalidDataException($"sea zone {z.Name}: ids must be 1..{zones.Count} in order");
+            foreach (int n in z.Neighbors)
+                if (n < 1 || n > zones.Count || Array.IndexOf(zones[n - 1].Neighbors, z.Id) < 0)
+                    throw new InvalidDataException($"sea zone {z.Name}: neighbour {n} is missing or not mutual");
+            foreach (int p in z.Coast)
+                if (p < 1 || p > land) throw new InvalidDataException($"sea zone {z.Name}: no province {p}");
+            // nobody lands on the coast of a country the game does not run
+            var coast = z.Coast.Where(p => provinces[p - 1].Playable).ToArray();
+            seas.Add(new SeaZoneDef(land + z.Id, z.Name, z.Center[0], z.Center[1], z.Lon, z.Lat, z.AreaKm2, z.Neighbors.Select(n => land + n).ToArray(), coast));
+            foreach (int p in coast) provinces[p - 1].Seas = [.. provinces[p - 1].Seas, land + z.Id];
         }
+        var canals = (pf.Canals ?? []).Select(c => new CanalDef(land + c.A, land + c.B, c.Name)).ToList();
 
         var start = DateOnly.ParseExact(pf.Meta.Scenario, "yyyy-MM-dd", CultureInfo.InvariantCulture);
-        return new MapDefinition(start, pf.Meta.Width, pf.Meta.Height, countries, powerCenters, provinces, pf.Meta.Attribution ?? [], crossings);
+        return new MapDefinition(start, pf.Meta.Width, pf.Meta.Height, countries, powerCenters, provinces, pf.Meta.Attribution ?? [], seas, canals);
     }
 
     /// <summary>Loads from a folder containing provinces.json and countries.json.</summary>

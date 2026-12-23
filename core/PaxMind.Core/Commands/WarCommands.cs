@@ -163,8 +163,6 @@ public sealed record DebugStartWar(string Target, Conflict.DemandKind Kind, stri
         Crises.Start(world, ctx.Issuer, t.Index, d, ctx.Day, Motive.None);
         var c = world.Crises.LedBy(ctx.Issuer)[^1];
         if (Wars.Settings(world) is null) return CommandResult.Rejected("no war in the data");
-        var (a, b) = Wars.SidesOf(c);
-        if (!Wars.Touch(world, a, b)) return CommandResult.Rejected("no border or sea crossing between the sides");
         Wars.Declare(world, c, ctx.Day, Motive.None);
         return CommandResult.Ok;
     }

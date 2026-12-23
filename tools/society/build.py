@@ -29,13 +29,17 @@ import struct
 import sys
 import tomllib
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import rasterio
 from pyproj import Transformer
-from rasterio.windows import from_bounds
+from rasterio.windows import Window
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "world"))
+import world  # noqa: E402  (tools/world: drafts for countries not written by hand)
 
 HERE = Path(__file__).parent
 ROOT = HERE.parent.parent
@@ -49,8 +53,10 @@ WPP_IND = RAW / "wpp" / "WPP2024_Demographic_Indicators_Medium.csv.gz"
 WDI = RAW / "wb" / "wdi.json"
 
 AGE_BANDS = [(18, 29), (30, 44), (45, 64), (65, 200)]
-SEA_FILL_STEPS = 6  # coastal grid cells up to ~9 km out at sea go to the nearest land province
+SEA_FILL_STEPS = 2  # coastal grid cells up to ~10 km out at sea go to the nearest land province
+STRIP_ROWS = 1500    # the world grid is read in strips of this many rows (1 km each)
 
+ATTAINMENT = ("SE.SEC.CUAT.LO.ZS", "SE.TER.CUAT.ST.ZS")
 WPP_DEMOGRAPHY = {
     "PopGrowthRate": "population growth, % per year",
     "CBR": "births per 1000",
@@ -142,37 +148,53 @@ def province_population(meta: dict, neighbourhood: int):
     a, _, c, _, e, f = meta["transform"]
 
     to_map = Transformer.from_crs("ESRI:54009", meta["projection"], always_xy=True)
-    to_grid = Transformer.from_crs(meta["projection"], "ESRI:54009", always_xy=True)
 
-    # the map frame in the grid's projection (edges densified; the projections bend differently)
-    t = np.linspace(0, 1, 200)
-    fx = np.concatenate([c + t * a * width, c + t * a * width, np.full_like(t, c), np.full_like(t, c + a * width)])
-    fy = np.concatenate([np.full_like(t, f), np.full_like(t, f + e * height), f + t * e * height, f + t * e * height])
-    gx, gy = to_grid.transform(fx, fy)
-    bounds = (gx.min() - 5000, gy.min() - 5000, gx.max() + 5000, gy.max() + 5000)
+    r = neighbourhood // 2
+
+    def strip(top: int):
+        with rasterio.open(GHS_POP) as src:
+            first, last = max(0, top - r), min(src.height, top + STRIP_ROWS + r)
+            win = Window(0, first, src.width, last - first)
+            pop = src.read(1, window=win).astype(np.float32)
+            wt = src.window_transform(win)
+        pop[~(pop > 0)] = 0  # nodata and empty
+        if not pop.any():
+            return None
+        dense = box_sum(pop, neighbourhood)
+        skip = top - first
+        rows, cols = np.nonzero(pop[skip:skip + STRIP_ROWS] > 0)
+        rows += skip
+        v, d = pop[rows, cols], dense[rows, cols]
+        mx, my = to_map.transform(wt.c + (cols + 0.5) * wt.a, wt.f + (rows + 0.5) * wt.e)
+        ok = np.isfinite(mx) & np.isfinite(my)
+        px = np.floor((np.where(ok, mx, c - 1) - c) / a).astype(np.int64)
+        py = np.floor((np.where(ok, my, f + 1) - f) / e).astype(np.int64)
+        inside = (px >= 0) & (px < width) & (py >= 0) & (py < height)
+        pid = np.zeros(len(v), dtype=np.int32)
+        pid[inside] = land[py[inside], px[inside]]
+        raw = np.zeros(len(v), dtype=np.int32)
+        raw[inside] = ids[py[inside], px[inside]]
+        keep = pid > 0
+        return v[keep], d[keep], pid[keep], raw[keep]
 
     with rasterio.open(GHS_POP) as src:
-        win = from_bounds(*bounds, transform=src.transform).round_offsets().round_lengths()
-        pop = src.read(1, window=win).astype(np.float32)
-        wt = src.window_transform(win)
-    pop[pop < 0] = 0  # nodata
-    dense = box_sum(pop, neighbourhood)
-
-    rows, cols = np.nonzero(pop > 0)
-    values = pop[rows, cols].astype(np.float64)
-    density = dense[rows, cols]
-    x = wt.c + (cols + 0.5) * wt.a
-    y = wt.f + (rows + 0.5) * wt.e
-    mx, my = to_map.transform(x, y)
-    px = np.floor((mx - c) / a).astype(np.int64)
-    py = np.floor((my - f) / e).astype(np.int64)
-    inside = (px >= 0) & (px < width) & (py >= 0) & (py < height)
-    pid = np.zeros(len(values), dtype=np.int64)
-    pid[inside] = land[py[inside], px[inside]]
-    raw = np.zeros(len(values), dtype=np.int64)
-    raw[inside] = ids[py[inside], px[inside]]
+        tops = range(0, src.height, STRIP_ROWS)
+    with ThreadPoolExecutor(4) as pool:  # each strip needs about 1 GB
+        out = [x for x in pool.map(strip, tops) if x is not None]
+    values, density, pid, raw = (np.concatenate(x) for x in zip(*out))
+    values = values.astype(np.float64)
     coastal = values[(raw == 0) & (pid > 0)].sum() / max(values[pid > 0].sum(), 1)
     return values, density, pid, coastal
+
+
+class _Owner:
+    """Compares like an array of country tags, but keeps one small number per cell."""
+
+    def __init__(self, numbers: np.ndarray, number: dict[str, int]):
+        self.numbers, self.number = numbers, number
+
+    def __eq__(self, tag: str) -> np.ndarray:
+        return self.numbers == self.number[tag]
 
 
 def urban_cells(values: np.ndarray, density: np.ndarray, target: float) -> np.ndarray:
@@ -211,8 +233,12 @@ def load_wdi(min_year: int) -> dict[str, dict[str, tuple[float, int]]]:
     raw = json.loads(WDI.read_text(encoding="utf-8"))
     out: dict[str, dict[str, tuple[float, int]]] = {}
     for ind, block in raw.items():
+        if ind.startswith("_"):
+            continue
         best: dict[str, tuple[float, int]] = {}
         for r in block["rows"]:
+            if ind in ATTAINMENT and r["value"] < 1:
+                continue  # a zero here is a gap in the source, not a country without schools
             if r["year"] >= min_year and (r["country"] not in best or r["year"] > best[r["country"]][1]):
                 best[r["country"]] = (float(r["value"]), r["year"])
         out[ind] = best
@@ -399,6 +425,8 @@ def main() -> int:
     sc = tomllib.loads((HERE / "society_2027.toml").read_text(encoding="utf-8"))
     identity_cfg = tomllib.loads((HERE / "identity_2027.toml").read_text(encoding="utf-8"))
     opinion_cfg = tomllib.loads((HERE / "opinion_2027.toml").read_text(encoding="utf-8"))
+    for region, tags in world.regions().items():
+        opinion_cfg["region"][region].setdefault("countries", []).extend(tags)
     year = int(sc["year"])
     edu_cfg = sc["education"]
     overrides = edu_cfg.get("override", {})
@@ -429,20 +457,34 @@ def main() -> int:
     owner_of = np.full(n, "", dtype=object)
     for p in provinces:
         owner_of[p["id"]] = p["owner"]
-    cell_owner = owner_of[pid]
+    number = {t: i for i, t in enumerate(playable)}
+    owner_no = np.array([number.get(t, -1) for t in owner_of])
+    cell_no = owner_no[pid]
+    by_owner = np.argsort(cell_no, kind="stable")
+    edges = np.searchsorted(cell_no[by_owner], np.arange(len(playable) + 1))
+    cells_of = {t: by_owner[edges[i]:edges[i + 1]] for t, i in number.items()}
+    owner_no = None
+    cell_owner = _Owner(cell_no, number)
     empty = [p["key"] for p in provinces if p["playable"] and g_total[p["id"]] == 0]
     if empty:
         print(f"note: {len(empty)} playable provinces have no GHSL population: {empty[:8]}")
 
     # 2. WPP totals; a location shared by several game countries is split by GHSL share
     codes = set(source.values())
-    ages_by_code, demography = load_wpp(year, codes)
+    combined = sc.get("combined", {})
+    fixed_total = {t: float(o["population"]) for t, o in sc.get("population", {}).get("override", {}).items()}
+    ages_by_code, demography = load_wpp(year, codes | {x for more in combined.values() for x in more})
+    for code, more in combined.items():
+        for x in more:
+            ages_by_code[code] = ages_by_code[code] + ages_by_code[x]
     group_total = {code: sum(g_total[owned.get(t, [])].sum() for t in playable if source[t] == code)
                    for code in codes}
     share_of = {t: g_total[owned.get(t, [])].sum() / group_total[source[t]] for t in playable}
     for t in playable:
         if share_of[t] <= 0:
             raise BuildError(f"{t}: no GHSL population in its provinces")
+    for t, people in fixed_total.items():
+        share_of[t] = people / ages_by_code[source[t]].sum()
     population_of = {t: ages_by_code[source[t]].sum() * share_of[t] for t in playable}
     raw_ghs_of = {t: g_total[owned[t]].sum() for t in playable}
 
@@ -462,8 +504,10 @@ def main() -> int:
             raise BuildError(f"[province.override] '{key}' needs a note")
     calibrated = {}
     for tag in playable:
+        values[cells_of[tag]] *= population_of[tag] / raw_ghs_of[tag]
+        if tag not in calibration and not any(k.startswith(tag + ":") for k in prov_override):
+            continue
         sel = cell_owner == tag
-        values[sel] *= population_of[tag] / raw_ghs_of[tag]
 
         if tag in calibration:
             cal = calibration[tag]
@@ -505,16 +549,20 @@ def main() -> int:
 
     # 4. urban: the national share, placed on the densest cells
     g_urban = np.zeros(n)
+    urban_hand = sc["urban"].get("override", {})
     urban_src = {}
     for tag in playable:
         code = source[tag]
-        if code not in wdi["SP.URB.TOTL.IN.ZS"]:
-            raise BuildError(f"{tag}: no national urban share for {code}")
-        share, yr = wdi["SP.URB.TOTL.IN.ZS"][code]
-        sel = np.nonzero(cell_owner == tag)[0]
+        if tag in urban_hand:
+            share, yr = float(urban_hand[tag]), "hand"
+        elif code in wdi["SP.URB.TOTL.IN.ZS"]:
+            share, yr = wdi["SP.URB.TOTL.IN.ZS"][code]
+        else:
+            raise BuildError(f"{tag}: no national urban share for {code}; add [urban.override] {tag}")
+        sel = cells_of[tag]
         mask = urban_cells(values[sel], density[sel], share / 100)
         g_urban += np.bincount(pid[sel][mask], weights=values[sel][mask], minlength=n)
-        urban_src[tag] = f"WDI {yr} national definition ({share:.1f}%)"
+        urban_src[tag] = f"{'hand estimate' if yr == 'hand' else f'WDI {yr} national definition'} ({share:.1f}%)"
 
     # suspicious spots for a human to check: the densest single grid cells
     top = np.argsort(-values)[:8]
@@ -524,6 +572,25 @@ def main() -> int:
     unknown_tags = set(identity_cfg) - set(playable)
     if unknown_tags:
         raise BuildError(f"identity_2027.toml: unknown countries {sorted(unknown_tags)}")
+
+    # where the World Bank has no attainment: a line through the countries that have it, by income
+    income_hand = edu_cfg.get("income", {})
+    pcap = wdi["NY.GDP.PCAP.PP.CD"]
+
+    def income_of(tag: str) -> float:
+        code = source[tag]
+        if tag in income_hand:
+            return float(np.log(income_hand[tag]))
+        if code in pcap:
+            return float(np.log(pcap[code][0]))
+        raise BuildError(f"{tag}: no income for the education estimate; add [education.income] {tag}")
+
+    def by_income(ind: str, flip: bool):
+        have = [c for c in wdi[ind] if c in pcap]
+        ys = [wdi[ind][c][0] / 100 for c in have]
+        return world.logit_line([float(np.log(pcap[c][0])) for c in have], [1 - y if flip else y for y in ys])
+
+    guess_low, guess_high = by_income("SE.SEC.CUAT.LO.ZS", True), by_income("SE.TER.CUAT.ST.ZS", False)
     out_countries = []
     rows = []
     id_lines = []
@@ -560,8 +627,12 @@ def main() -> int:
                 high25 = o["high"] / 100
             notes = [n for n in notes if n.split(":")[0] not in o]
             notes.append(f"{'/'.join(k for k in ('low', 'high') if k in o)}: hand estimate ({o['note']})")
-        if low25 is None or high25 is None:
-            raise BuildError(f"{tag}: no education attainment for {code}; add [education.override] {code} = ...")
+        if low25 is None:
+            low25 = float(guess_low(income_of(tag)))
+            notes.append("low: estimated from income")
+        if high25 is None:
+            high25 = min(float(guess_high(income_of(tag))), 0.95 - low25)
+            notes.append("high: estimated from income")
         edu_src = "; ".join(notes)
         edu = education_by_age(ages, low25, high25, edu_cfg)
         cells = cell_table(age_pop, edu, urban_share, sc["urban"])
@@ -647,12 +718,13 @@ def main() -> int:
             },
             "province_row": "[id, urban, rural] or, with identities, [id, urban, rural, share of each identity]",
             "attribution": ATTRIBUTION,
-            "economy_labels": {k: v["label"] for k, v in json.loads(WDI.read_text(encoding="utf-8")).items()},
+            "economy_labels": {k: v["label"] for k, v in json.loads(WDI.read_text(encoding="utf-8")).items()
+                               if not k.startswith("_")},
             "demography_labels": WPP_DEMOGRAPHY,
         },
         "countries": out_countries,
     }
-    (OUT / "society.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+    (OUT / "society.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     print(f"{'tag':4} {'pop M':>7} {'urb%':>5} {'WB%':>5} {'low25':>6} {'hi25':>5} {'hi18':>5} {'hi65':>5} {'ghs/wpp':>7}")
     for t, pm, u, wbu, l25, h25, h18, h65, ratio in rows:

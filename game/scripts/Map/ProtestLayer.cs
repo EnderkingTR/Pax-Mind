@@ -26,7 +26,7 @@ public partial class ProtestLayer : Node2D
     private List<(Vector2 At, int Level)> _shown = [];
     private float _zoom = 1;
 
-    private float Shrink => Mathf.Clamp(_zoom * 0.95f, 0.7f, 1);
+    private float Shrink => Mathf.Clamp(_zoom / MapData.Detail * 0.95f, 0.7f, 1);
 
     public static double ShareOf(WorldState world, int province)
     {
@@ -59,7 +59,7 @@ public partial class ProtestLayer : Node2D
     private void Choose()
     {
         // from afar a few signs say that a country is in the streets; from near every province has its own
-        float apart = Mathf.Lerp(FarRoom, Room, Mathf.Clamp((_zoom - 0.8f) / 1.2f, 0, 1)) / _zoom;
+        float apart = Mathf.Lerp(FarRoom, Room, Mathf.Clamp((_zoom / MapData.Detail - 0.8f) / 1.2f, 0, 1)) / _zoom;
         var shown = new List<(Vector2 At, int Level)>();
         foreach (var s in _signs)
             if (shown.All(o => o.At.DistanceSquaredTo(s.At) >= apart * apart)) shown.Add((s.At, s.Level));

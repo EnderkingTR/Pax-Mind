@@ -876,7 +876,9 @@ Veri `tools/military/` klasöründe: `download.py` Dünya Bankası'ndan asker sa
 - İsrail iki savaştan sonra ordusunu büyüttü.
 - Savaş sayısı değişmedi: 2.
 
-### 6.16.3 Deniz geçişleri ve çıkarma (ilk sürümü uygulandı, 2026-12-22; sayılar taslak)
+### 6.16.3 Deniz geçişleri ve çıkarma (2026-12-22; 2026-12-23'te §6.16.6 yerini aldı)
+
+> Elle yazılan geçişler kalktı. Deniz artık bölgelere ayrılır ve savaş mesafeyle sınırlı değildir: §6.16.6. Çıkarmanın zayıflığı (10 gün, %60 güç) sürüyor.
 
 Kullanıcı adalara çıkarma yapamadığını bildirdi ("yol yok diyor"). Deniz geçişi önerisini onayladı.
 
@@ -990,6 +992,32 @@ Veri `tools/buildings/buildings_2027.toml`, çekirdekte `Buildings/`, `WorldStat
 
 **Ölçüm** (10 yıl, 32 AI lider): 1.215 inşaat başladı, 1.062 bina açıldı. Büyümeye etkisi çoğu ülkede 0,2–0,5 puan. Savaş süreleri değişmedi (ortanca karadan 83, denizden 73 gün).
 
+### 6.16.6 Deniz bölgeleri ve uzak savaş (ilk sürümü uygulandı, 2026-12-23; sayılar taslak)
+
+Kullanıcı sınır aşırı ülkelere savaş ve operasyon açmak, deniz yollarını da Age of History gibi bölümlere ayırmak istedi. Kararları: birlikler denizden bölge bölge geçer, donanma ayrı bir sonraki adımdır; savaş açmak için mesafe şartı yoktur ve kural AI için de aynıdır.
+
+**Deniz bölgeleri:** `tools/mapgen/seas.py` denizleri 457 bölgeye ayırır: kıyıda küçük, okyanusta büyük. Her bölge komşu bölgeleri ve kıyısındaki illeri bilir. Buzla kaplı denizlerden geçilmez. Haritanın çözünürlüğünde kapanan boğaz ve kanallar (İstanbul, Çanakkale, Kerç, Süveyş, Panama, Öresund) `scenario_2027.toml` `[[seas.link]]` ile bağlanır. Çekirdekte yer numaraları önce iller, sonra deniz bölgeleridir.
+
+**Yolculuk:**
+- Yükleme ve boşaltma 3 gün, liman varsa daha az; bölgeden bölgeye günde 600 km.
+- Denizdeki birlik savaşamaz. Düşman kıyısına yakın bölgede her gün, düşmanın o kıyıdaki payı ölçüsünde asker kaybeder (en çok %3).
+- Düşman bir bölgenin kıyısının %75'inden fazlasını tutuyorsa oradan ikmal geçmez.
+- Savaşa giden birlik tarafsız ülkeden karadan geçebilir: iki kat yavaş, o ülkenin bakışı düşer.
+
+**Uzak savaş:** Herkes herkese savaş ya da operasyon açabilir (§6.16.2'deki yetki kuralları aynı). Mesafe yalnızca yolu uzatır.
+
+**Genelkurmay:**
+- Karadan saldıracak yer yoksa kıyıya çıkar; dün gece asker olmayan kıyıyı seçer.
+- Çıkan birlik bulunduğu ili almadan ilerlemez; çıkılan yer hedefte öne geçer.
+- Yola çıkan birlikler, yolda kayıp verdikleri için geri çağrılmaz.
+- Bir ülke günde en çok 12 yol arar; büyük ordunun emirleri birkaç güne yayılır.
+
+**Arayüz:** Bölge çizgileri haritada ince görünür, birlik seçilince belirginleşir. Seçili birlik sağ tıkla bir ile ya da deniz bölgesine gönderilir. Uzaktan bakınca birlik işaretleri birleşir.
+
+**Ölçüm** (`--warlab --pairs land|sea|far`, 10–20 savaş, 200 gün): bütün savaşlar bitiyor. Kara savaşlarında 10 savaşta 20 il alındı; denizden komşularda 9, uzak ülkelerde 20 savaşta 15. Uzak savaş pahalı ve çoğu zaman sonuçsuz: Türkiye–Brezilya denemesinde birlikler üç haftada varıyor, tutunamıyor.
+
+**Bilinen eksikler:** Donanma, abluka ve deniz savaşı yok. Boğazlar düşmana kapanmıyor: Brezilya birlikleri Çanakkale'den geçip Düzce'ye çıkabiliyor. Donanma adımında çözülecek.
+
 ## 7. Bilgi Savaşı ve Dış Müdahale (ilk sürümü uygulandı, 2026-12-19; sayılar taslak)
 
 Ülkeler birbirinin iç işlerine karışabilir. Modern çağın ana aracı bilgidir.
@@ -1097,6 +1125,8 @@ Etki, konunun kesim için önemiyle ve kanala erişimiyle çarpılan bir onay mo
 
 ### 9.1 Prototip Ülke Listesi (öneri)
 
+> 2026-12-23'ten beri oyun bütün dünyada geçiyor (§9.4). Bu liste ilk prototipin kapsamıdır.
+
 - **Balkanlar ve Doğu Avrupa:** Slovenya, Hırvatistan, Bosna-Hersek, Sırbistan, Karadağ, Kosova, Arnavutluk, Kuzey Makedonya, Bulgaristan, Romanya, Yunanistan, Moldova, Transdinyester
 - **Anadolu ve Doğu Akdeniz:** Türkiye, Kıbrıs, KKTC
 - **Levant:** Suriye, Lübnan, İsrail, Filistin, Ürdün
@@ -1107,6 +1137,8 @@ Etki, konunun kesim için önemiyle ve kanala erişimiyle çarpılan bir onay mo
 Toplam 33 ülke. Macaristan ve Ukrayna gibi sınır komşuları harita kenarında kalır.
 
 ### 9.2 Harita Dışı Güçler
+
+> 2026-12-23: ABD, Rusya ve Çin artık haritada, oynanabilir ülkelerdir ve öteki AI liderler gibi düşünürler; büyük güç özellikleri (çıkar ağırlığı, silah satışı) sürer. Yalnızca AB harita dışı örgüt olarak kaldı ve `PowerBrain` ile yönetilir.
 
 **ABD, Rusya, Avrupa Birliği ve Çin** haritada toprağı olmayan, oynanamayan güçler olarak yer alır. Bölgedeki gerçek dengeler bunlar olmadan kurulamaz:
 - İsrail ve Körfez, ABD olmadan
@@ -1139,6 +1171,8 @@ Toplam 33 ülke. Macaristan ve Ukrayna gibi sınır komşuları harita kenarınd
 **Birleşik Krallık:** Kıbrıs'taki üslerin (Ağrotur ve Dikelya) sahibi olarak **pasif bir veri varlığı.** AI'ı yok, ileride gerekirse beşinci harita dışı güç olur.
 
 ### 9.3 Harita Prototipi: İlk Sürüm (2026-12-17)
+
+> Bölgesel harita 2026-12-23'te dünya haritasıyla değişti (§9.4). Bölünen iller ve ilçe verisiyle ilgili kısımlar geçerli.
 
 **Pipeline:** `tools/mapgen/`
 - `download.py` Natural Earth verisini indirir.
@@ -1184,6 +1218,29 @@ Toplam 33 ülke. Macaristan ve Ukrayna gibi sınır komşuları harita kenarınd
   - Shader'da kimlik haritası yumuşatılır: işaretli mesafe alanı ya da daha yüksek çözünürlüklü kimlik haritası kullanılır.
   - Tıklama ve il kimliği raster olarak kalabilir; değişen yalnızca görüntü.
 - **Dışa aktarım ayarı eksik.** `.idmap` ve `.json` dosyaları için Godot dışa aktarım filtresi eklenmeli.
+
+### 9.4 Dünya Haritası (2026-12-23)
+
+Kullanıcının kararı: bütün ülkeler baştan oynanabilir; veri kademeli ayrıntılanır.
+
+**Harita:** Miller izdüşümü, 8192×3900 piksel (kıyı ve sınır için 16384×7800). Ekvatorda piksel başına 4,9 km, Türkiye'de 3,9 km; eski bölgesel harita 1,5 km idi. İşaretler ve sınır kalınlıkları bu yüzden `MapData.Detail` (2,5) ile ölçeklenir. 3.053 il, 209 ülke (195'i oynanabilir), 457 deniz bölgesi. Harita Bering Boğazı'nda kesilir; denizden iki kenar arasında geçilir ama kamera dolanmaz.
+
+**İller:** Balkanlar ve Orta Doğu'nun elle yazılmış illeri duruyor. Dünyanın geri kalanında Natural Earth illeri kendiliğinden birleşir ve çok büyükleri kasabaların arasından bölünür (`world.py`; istisnalar `scenario_2027.toml` `[world]`).
+
+**Veri iki düzeyde:**
+
+| Düzey | Ülkeler | Kaynak |
+|---|---|---|
+| Ayrıntılı | Türkiye, Yunanistan, İran, Mısır, İsrail; kısmen eski bölgenin öteki ülkeleri | elle yazılmış dosyalar |
+| Taslak | yeni ülkeler | nüfus, yaş, ekonomi, asker açık veriden; rejim, seçim tarihi, meclis, bütçe `tools/world/*.txt` içinde birer satır; kesimler, bloklar, görüşler kurallarla türetilir (`tools/world/world.py`) |
+
+Taslak satırlar tahmindir ve gözden geçirilmedi. Bir ülke ilgili dosyaya elle yazılınca taslağın yerini alır.
+
+**İl adları:** 474 ad elle yazılı (`province_names_tr.json`), 2.425 ad kaynak yazımdan kurallarla temizlendi (`names_tr.py` → `province_names_draft_tr.json`); elle yazılan kazanır.
+
+**Tartışmalı yerler:** `TARTISMALI_BOLGELER.md` §7.
+
+**Sıra:** `tools/mapgen` içinde `build.py` → `terrain.py` → `names_tr.py`, sonra kökten `tools/build_data.py`.
 
 ## 10. Teknik Mimari
 
@@ -1251,6 +1308,11 @@ Dünya: 200 ülke, ~8.600 kesim (stres: 19.200), ~4.500 il, ~2.900 ilişki, 1.20
 - Görüntüleme (Godot) ölçülmedi; simülasyondan ayrı iş parçacığında çalışacak.
 - **Farklı bilgisayarlar arası determinizm test edilmedi.** Kayan noktalı sayılar farklı işlemcilerde farklı sonuç verebilir. Çok oyunculu mod veya bilgisayarlar arası paylaşılan tekrar (replay) gerekirse sabit noktalı sayılara geçilmesi gerekebilir.
 - Şu anki iş yükünde paralel çalışmanın kazancı küçük, çünkü iş parçacığı yönetim maliyeti işin kendisine yakın. AI ağırlaştıkça kazanç artacak.
+
+**Dünya haritasıyla ölçüm (2026-12-23):** 195 ülke, 3.053 il, bütün AI liderler, 730 gün, 6 iş parçacığı: ortalama tick 7,6 ms, p99 31 ms, en kötü 128 ms; bir oyun yılı 2,8 sn. Hash 1 ve 5 iş parçacığında aynı.
+- Ortalama, 5 ms'lik hedefin üstünde. Saniyede 40 günlük en yüksek hızda bile yetiyor, ama ağır günler bir karede hissedilebilir.
+- Kazanılanlar: iller ve komşuluklar ülke başına bir anlık görüntüde (`Contacts`), anlaşmalar dizinde (`TreatyIndex`; türetilmiş alanlar `[Saves.Derived]` ile işaretlenir ve kaydedilmez), genelkurmayın yol araması günlük sınırlı.
+- Runner sistem başına süreyi de yazar; sıradaki iyileştirme oradan seçilir.
 
 ### 10.5 Simülasyon Çekirdeği: İskelet (Aşama 2, 2026-12-17)
 
@@ -1645,6 +1707,7 @@ Oyun menüyle açılır: solda dar bir levha, yanında haritanın kendisi. Ayrı
 
 - **Girişler:** Devam et (son kayıt; altında ülke ve tarih), Yeni oyun, Kayıtlı oyunlar, Tam ekran, Çık. Oyun içinde Esc ya da üst çubuktaki düğme aynı menüyü açar; ilk giriş «Oyuna dön» olur ve saat durur. Yeni oyuna geçerken ve çıkarken süren oyun kendiliğinden kaydedilir.
 - **Yeni oyun:** ülke listeden ya da haritadan seçilir. Harita ona yaklaşır, öteki ülkeler solar. Kesimleri ve blokları elle yazılmış beş ülke (Türkiye, Yunanistan, İran, Mısır, İsrail) listenin başındadır. Sağdaki dosyada ülkenin rakamları ve iktidarı neyin değiştirebileceği yazar: seçim tarihi, darbe ve devrim riski.
+- **195 ülke:** listenin üstünde arama kutusu var; ülkeler bölgelere ayrılır (2026-12-23).
 - **Kimi yöneteceksin:** Lideri ya da Devleti (§5).
 - **Seed:** her yeni oyun rastgele bir seed ile kurulur, liderler değişir. Test seçenekleriyle açılınca seed 1'dir ve menü çıkmaz.
 - **Kod:** `MainMenu.cs`. Menü, kayıtlar ve sonuç ekranı ayrı bir katmandadır (`_top`); menü açıkken oyunun panelleri gizlenir.
@@ -1695,7 +1758,10 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
   - Aday: Wikimedia Commons'taki kamu malı ve CC0 fotoğraflar, tek bir iki mürekkepli baskı işleminden geçirilerek. Kullanıcı bunu seçti (§12.19).
   - Kurallar: yalnızca kamu malı ya da CC0; her fotoğrafın kaynağı, yazarı ve lisansı kaydedilir; tanınabilir yüz, bayrak, arma ve yazı olmaz ya da kırpılır; ABD ordusu fotoğrafları için "onay anlamına gelmez" notu künyeye girer.
 - [x] **Haritadaki kırmızı noktalar:** yerine pankart işareti geldi (§6.11, 2026-12-22).
-- [ ] **Bütün dünya:** haritayı ve verileri (toplum, siyaset, ekonomi, diplomasi, ordu, bina) dünyaya genişletmek (§13, Aşama 5). Önce kapsam ve sıra planlanmalı: açık veriden kendiliğinden gelenler ile elle yazılanlar ayrılmalı.
+- [x] **Bütün dünya:** yapıldı (2026-12-23, §9.4).
+- [ ] **Büyük ülkeleri elle yazmak:** ABD, Rusya, Çin, Hindistan, AB'nin büyükleri, Pakistan, Brezilya… taslaktan ayrıntılıya geçecek. Sıra kararlaştırılmalı.
+- [ ] **Donanma:** filo, abluka, deniz savaşı, boğazların kapanması (§6.16.6).
+- [ ] **Bayraklar:** yeni ülkelerin bayrağı yok, haritadaki renkleri görünüyor. Serbest lisanslı bir set seçilmeli.
 - [ ] **Kazanan için son:** iktidarını koruyan oyuncunun oyunu şimdilik bitmiyor. Dönem sınırı, ulusal hedefler ve "tarihin değerlendirmesi" (§5) kararlaştırılmalı.
 - [ ] Oyun dönemi uzunluğu: 25 mi, 30 yıl mı? (Başlangıç tarihi kesinleşti: 1 Ocak 2027)
 - [ ] Prototip ülke listesinin onayı (§9.1)
@@ -1952,3 +2018,6 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-22:** Haberler kutusu kalktı, yerine haftalık gazete geldi (§12.20). Kullanıcı üç taslaktan ciddi gazeteyi, büyük olaylarda dev manşetli özel baskıyı seçti.
 - **2026-12-22:** Kayıt ve yükleme eklendi (§10.7): kayıt penceresi (F6), hızlı kayıt (F5), otomatik kayıt. Durum olduğu gibi yazılır; baştan oynatma uzun oyunlarda yavaş ve kod değişince kırılgan olurdu. Arkadaşlarla denemeye giden yol: ana menü ve oyun sonu, sonra Godot'suz paket.
 - **2026-12-22:** Ana menü ve oyunun sonu eklendi (§12.21, §12.22). İki mod ilk kez ayrıldı: Lider Modunda iktidarı kaybetmek oyunu bitirir, Devlet Modunda bitirmez. Biten oyun Devlet Modunda sürdürülebilir. Menünün arka planı görsel değil, haritanın kendisi.
+- **2026-12-23:** Oyun bütün dünyaya genişledi (§9.4). Kullanıcı bütün ülkelerin baştan oynanabilir olmasını, verinin kademeli ayrıntılanmasını seçti. ABD, Rusya ve Çin gerçek ülke oldu, AB örgüt kaldı.
+- **2026-12-23:** Deniz 457 bölgeye ayrıldı ve savaş açmak için mesafe şartı kalktı (§6.16.6). Birlikler denizden bölge bölge geçer ve orada savunmasızdır. Donanma ayrı adım.
+- **2026-12-23:** Ukrayna'da ve Sudan'da süren savaşlar başlangıçta savaş olarak değil, işgal payı olarak yer alıyor (TARTISMALI_BOLGELER §7).

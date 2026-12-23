@@ -1,0 +1,192 @@
+# Drafts for the countries nobody has written by hand yet (TASARIM.md §9.4). DRAFT, to be reviewed.
+# Hand estimates, 1 January 2027. The pipelines in tools/ read this through tools/world/world.py and derive
+# the rest by rule. A country written out in a pipeline's own file does not need to be here.
+#
+# system   par parliamentary | pres presidential | mon ruling monarch | party one-party state | junta military or armed rule
+# e p c w  regime 0..1: elections, press, courts, width of the winning coalition (politics_2027.toml)
+# eco val aut  the leader's views -1..1 (economy, values, authority)
+# names    a name set of tools/world/names_2027.toml or politics_2027.toml
+# next     next national election after 1 January 2027 that matters ("-" none); most are due dates or estimates
+# term     years; "0" after the term (4,0) means it does not decide who leads
+# seats    of the lower chamber
+# rev spend debt  general government, % of GDP, rounded, about 2025
+#
+# tag region system    e    p    c    w    eco  val  aut  names        next        term  seats rev spend debt
+# ---- western and northern Europe
+GBR west_europe par   0.90 0.70 0.80 0.80  0.0  0.3  0.1 english      2029-08-15  5     650   40 44 101
+IRL west_europe par   0.95 0.80 0.80 0.85  0.2  0.4  0.3 irish        2029-11-23  5     174   25 24 38
+FRA west_europe pres  0.90 0.70 0.75 0.80  0.3  0.4  0.1 french       2027-04-11  5     577   51 57 116
+ESP west_europe par   0.90 0.70 0.70 0.80 -0.3  0.5  0.3 spanish      2027-08-22  4     350   42 45 101
+PRT west_europe par   0.95 0.80 0.70 0.85  0.2  0.2  0.2 portuguese   2029-09-30  4     230   43 43 92
+ITA west_europe par   0.90 0.60 0.65 0.75  0.2 -0.3 -0.2 italian      2027-10-17  5     400   47 50 136
+DEU west_europe par   0.95 0.80 0.85 0.85  0.3  0.2  0.1 german       2029-03-25  4     630   47 50 64
+AUT west_europe par   0.90 0.70 0.80 0.80  0.2  0.1  0.1 german       2029-09-30  5     183   50 55 82
+CHE west_europe par   0.95 0.80 0.85 0.90  0.4  0.2  0.2 german       2027-10-24  4     200   32 32 38
+BEL west_europe par   0.90 0.75 0.80 0.80  0.3  0.1  0.0 dutch        2029-06-10  5     150   50 55 107
+NLD west_europe par   0.95 0.80 0.85 0.85  0.3  0.5  0.3 dutch        2029-10-24  4     150   43 45 45
+LUX west_europe par   0.95 0.80 0.85 0.85  0.3  0.4  0.3 french       2028-10-08  5     60    47 48 27
+MLT west_europe par   0.80 0.50 0.60 0.75  0.0  0.3  0.1 italian      2027-06-05  5     79    34 37 47
+DNK west_europe par   0.97 0.90 0.90 0.90 -0.1  0.5  0.3 nordic       2030-03-24  4     179   51 49 30
+NOR west_europe par   0.97 0.92 0.90 0.90 -0.2  0.6  0.4 nordic       2029-09-10  4     169   62 49 43
+SWE west_europe par   0.95 0.88 0.90 0.90  0.1  0.5  0.2 nordic       2030-09-08  4     349   48 50 35
+FIN west_europe par   0.97 0.88 0.90 0.90  0.3  0.3  0.2 finnish      2027-04-18  4     200   53 57 87
+ISL west_europe par   0.97 0.85 0.85 0.90 -0.1  0.6  0.4 nordic       2028-11-25  4     63    43 45 57
+# ---- central Europe and the Baltic
+POL central_europe par 0.85 0.60 0.55 0.80  0.2  0.1  0.1 polish      2027-10-10  4     460   43 50 60
+CZE central_europe par 0.90 0.70 0.75 0.80  0.0  0.1 -0.1 czech       2029-10-06  4     200   40 42 44
+SVK central_europe par 0.80 0.50 0.50 0.75 -0.3 -0.3 -0.3 czech       2027-09-25  4     150   42 47 62
+HUN central_europe par 0.70 0.45 0.45 0.65  0.2 -0.1  0.0 hungarian   2030-04-07  4     199   42 47 74
+EST central_europe par 0.95 0.88 0.85 0.85  0.4  0.4  0.3 finnish     2027-03-07  4     101   42 44 24
+LVA central_europe par 0.90 0.75 0.75 0.80  0.2  0.2  0.1 baltic      2030-10-05  4     100   43 46 48
+LTU central_europe par 0.90 0.75 0.75 0.80 -0.1  0.2  0.1 baltic      2028-10-08  4     141   39 42 40
+# ---- the former Soviet west and the Caucasus
+RUS ex_soviet pres    0.10 0.08 0.10 0.12 -0.2 -0.5 -0.8 russian      2030-03-17  6     450   36 38 20
+UKR ex_soviet pres    0.55 0.45 0.40 0.60  0.1  0.2  0.0 ukrainian    2028-03-26  5     450   58 66 100
+BLR ex_soviet pres    0.05 0.05 0.05 0.12 -0.6 -0.4 -0.8 russian      2030-01-27  5     110   37 38 42
+GEO ex_soviet par     0.45 0.30 0.30 0.40  0.1 -0.4 -0.5 georgian     2028-10-28  4     150   28 31 36
+ARM ex_soviet par     0.75 0.55 0.50 0.65  0.2  0.2  0.1 armenian     2031-06-07  5     107   25 30 50
+AZE ex_soviet pres    0.05 0.05 0.08 0.10  0.0  0.0 -0.8 azeri        2031-02-07  7     125   36 35 22
+ABH ex_soviet pres    0.40 0.30 0.25 0.35 -0.1 -0.3 -0.4 russian      2030-02-15  5     35    30 32 20
+OST ex_soviet pres    0.25 0.20 0.15 0.25 -0.3 -0.4 -0.6 russian      2027-04-11  5     34    40 42 10
+# ---- central Asia
+KAZ central_asia pres 0.15 0.18 0.18 0.18  0.2  0.2 -0.6 turkic       2029-11-20  7     98    19 22 25
+UZB central_asia pres 0.10 0.12 0.15 0.15  0.2 -0.1 -0.7 turkic       2030-07-09  7     150   27 31 33
+TKM central_asia pres 0.02 0.02 0.03 0.06 -0.6 -0.3 -0.9 turkic       2029-03-12  7     125   12 13 5
+KGZ central_asia pres 0.35 0.25 0.25 0.30  0.0 -0.3 -0.6 turkic       2027-01-24  6     90    36 36 40
+TJK central_asia pres 0.05 0.05 0.05 0.08 -0.2 -0.2 -0.8 turkic       2027-11-07  7     63    28 30 27
+MNG central_asia par  0.75 0.55 0.50 0.65  0.0  0.1  0.0 mongolian    2028-06-25  4     126   36 36 42
+# ---- south Asia
+AFG south_asia junta  0.00 0.03 0.03 0.05 -0.2 -1.0 -1.0 pashto       -           0     100   16 17 8
+PAK south_asia par    0.40 0.25 0.30 0.30  0.1 -0.4 -0.4 urdu         2029-02-08  5     336   16 22 73
+IND south_asia par    0.70 0.35 0.50 0.65  0.2 -0.4 -0.3 hindi        2029-05-05  5     543   20 28 81
+BGD south_asia par    0.60 0.40 0.35 0.45  0.1 -0.3 -0.2 bengali      2031-02-12  5     350   9  14 40
+LKA south_asia pres   0.75 0.50 0.55 0.70 -0.4  0.1  0.0 sinhala      2029-09-21  5     225   15 20 100
+NPL south_asia par    0.70 0.55 0.45 0.60 -0.1  0.1  0.1 nepali       2031-03-05  5     275   20 23 47
+BTN south_asia par    0.80 0.50 0.60 0.55 -0.1 -0.1  0.0 nepali       2028-11-30  5     47    27 30 110
+MDV south_asia pres   0.60 0.45 0.35 0.50 -0.1 -0.4 -0.3 arabic       2028-09-09  5     93    30 42 125
+# ---- east Asia
+CHN east_asia party   0.00 0.03 0.10 0.08 -0.4  0.1 -0.9 chinese      -           0     2980  26 34 90
+TWN east_asia pres    0.93 0.75 0.75 0.80  0.1  0.5  0.3 chinese      2028-01-08  4     113   16 16 25
+JPN east_asia par     0.90 0.65 0.80 0.80  0.1 -0.3 -0.2 japanese     2030-02-08  4     465   37 39 230
+KOR east_asia pres    0.90 0.60 0.70 0.80 -0.1  0.2  0.1 korean       2030-06-03  5     300   23 25 54
+PRK east_asia party   0.00 0.01 0.01 0.03 -1.0 -0.2 -1.0 korean       -           0     687   50 52 10
+# ---- south-east Asia
+MMR southeast_asia junta 0.10 0.08 0.05 0.10 -0.1 -0.5 -0.9 burmese   2030-12-15  5     440   14 21 65
+THA southeast_asia par 0.60 0.40 0.40 0.45  0.1 -0.2 -0.2 thai        2030-02-08  4     500   20 24 64
+LAO southeast_asia party 0.00 0.05 0.08 0.08 -0.5 0.0 -0.8 thai       -           0     170   17 17 90
+KHM southeast_asia par 0.10 0.12 0.10 0.12  0.1 -0.2 -0.7 khmer       2028-07-30  5     125   20 23 27
+VNM southeast_asia party 0.02 0.06 0.12 0.12 -0.2 0.1 -0.8 vietnamese -           0     500   19 21 34
+MYS southeast_asia par 0.65 0.45 0.50 0.55  0.0 -0.3 -0.1 malay       2027-11-20  5     222   17 21 70
+SGP southeast_asia par 0.50 0.30 0.65 0.50  0.4  0.0 -0.4 chinese     2030-05-03  5     97    18 17 170
+IDN southeast_asia pres 0.65 0.45 0.40 0.55 -0.2 -0.3 -0.4 malay      2029-02-14  5     580   13 16 41
+PHL southeast_asia pres 0.65 0.45 0.40 0.55  0.2 -0.1 -0.1 filipino   2028-05-08  6     317   20 25 62
+BRN southeast_asia mon 0.02 0.10 0.15 0.04 -0.2 -0.8 -0.8 malay       -           0     36    22 30 2
+TLS southeast_asia par 0.80 0.70 0.45 0.70 -0.3 -0.1  0.1 portuguese  2028-05-21  5     65    50 55 15
+# ---- North America, Australia and New Zealand
+USA anglo pres        0.80 0.55 0.65 0.75  0.4 -0.5 -0.4 english      2028-11-07  4     435   31 38 124
+CAN anglo par         0.93 0.75 0.85 0.85  0.2  0.4  0.2 english      2029-10-15  4     343   42 44 111
+AUS anglo par         0.95 0.75 0.85 0.85 -0.1  0.4  0.2 english      2028-05-20  3     150   36 38 50
+NZL anglo par         0.95 0.80 0.88 0.88  0.3  0.3  0.2 english      2029-11-03  3     120   38 42 53
+# ---- Latin America
+MEX latin_america pres 0.70 0.45 0.35 0.60 -0.4  0.3 -0.1 spanish     2030-06-02  6     500   25 30 58
+GTM latin_america pres 0.65 0.40 0.30 0.50 -0.1  0.1  0.2 spanish     2027-06-20  4     160   13 15 27
+HND latin_america pres 0.60 0.35 0.30 0.45  0.3 -0.4 -0.2 spanish     2029-11-25  4     128   25 26 43
+SLV latin_america pres 0.45 0.25 0.12 0.35  0.3 -0.3 -0.9 spanish     2027-02-28  6     60    27 30 88
+NIC latin_america pres 0.03 0.04 0.03 0.08 -0.4 -0.3 -0.9 spanish     2027-11-07  6     91    31 28 40
+CRI latin_america pres 0.92 0.70 0.75 0.80  0.3 -0.3 -0.2 spanish     2030-02-03  4     57    15 18 60
+PAN latin_america pres 0.80 0.50 0.45 0.65  0.4 -0.1  0.0 spanish     2029-05-06  5     71    18 23 62
+BLZ caribbean par     0.85 0.65 0.60 0.75 -0.1  0.1  0.2 english      2030-03-12  5     31    24 25 60
+CUB latin_america party 0.02 0.04 0.05 0.08 -0.9 0.3 -0.8 spanish     -           0     470   38 48 120
+HTI caribbean junta   0.20 0.35 0.08 0.20 -0.1 -0.1 -0.2 french       2028-02-06  5     119   6  8  15
+DOM caribbean pres    0.80 0.60 0.50 0.70  0.3 -0.1  0.0 spanish      2028-05-21  4     190   16 19 58
+JAM caribbean par     0.88 0.78 0.65 0.80  0.3 -0.1  0.0 english      2030-09-03  5     63    30 30 62
+BHS caribbean par     0.88 0.70 0.70 0.80  0.1  0.0  0.1 english      2031-05-12  5     41    21 21 75
+TTO caribbean par     0.85 0.65 0.60 0.75 -0.2  0.0  0.0 english      2030-04-28  5     41    26 31 80
+BRB caribbean par     0.90 0.75 0.75 0.80 -0.2  0.2  0.2 english      2031-02-11  5     30    30 31 100
+GRD caribbean par     0.88 0.70 0.70 0.80 -0.2  0.1  0.1 english      2027-06-23  5     15    33 32 72
+LCA caribbean par     0.90 0.72 0.70 0.80 -0.2  0.1  0.1 english      2030-12-01  5     17    22 24 74
+VCT caribbean par     0.90 0.72 0.70 0.80  0.1  0.0  0.1 english      2030-11-27  5     23    30 38 95
+ATG caribbean par     0.82 0.60 0.65 0.75  0.0  0.0  0.0 english      2028-01-18  5     17    21 23 68
+COL latin_america pres 0.75 0.45 0.50 0.65  0.2 -0.2 -0.3 spanish     2030-05-26  4     183   28 34 62
+VEN latin_america pres 0.12 0.12 0.08 0.15 -0.3  0.0 -0.6 spanish     2028-07-30  6     277   16 20 150
+ECU latin_america pres 0.70 0.45 0.35 0.55  0.4 -0.2 -0.5 spanish     2029-02-11  4     151   37 39 54
+PER latin_america pres 0.70 0.45 0.35 0.50  0.3 -0.4 -0.4 spanish     2031-04-13  5     130   20 23 33
+BOL latin_america pres 0.75 0.45 0.35 0.60  0.3 -0.1  0.0 spanish     2030-08-18  5     130   25 35 95
+BRA latin_america pres 0.82 0.60 0.60 0.72 -0.3  0.2  0.2 portuguese  2030-10-06  4     513   39 47 92
+PRY latin_america pres 0.70 0.40 0.35 0.55  0.4 -0.5 -0.3 spanish     2028-04-30  5     80    19 21 41
+URY latin_america pres 0.96 0.80 0.80 0.88 -0.3  0.5  0.4 spanish     2029-10-28  5     99    28 32 66
+ARG latin_america pres 0.85 0.60 0.50 0.72  0.9 -0.2  0.0 spanish     2027-10-24  4     257   32 32 78
+CHL latin_america pres 0.93 0.70 0.72 0.80  0.6 -0.5 -0.4 spanish     2029-11-18  4     155   24 26 43
+GUY latin_america pres 0.70 0.50 0.50 0.60  0.1  0.0 -0.1 english     2030-09-01  5     65    18 24 28
+SUR latin_america pres 0.80 0.65 0.55 0.72 -0.1  0.1  0.1 dutch       2030-05-25  5     51    27 28 86
+# ---- north Africa
+MAR north_africa mon  0.35 0.22 0.35 0.20  0.1 -0.2 -0.5 arabic       2031-09-08  5,0   395   30 34 69
+DZA north_africa pres 0.18 0.18 0.18 0.15 -0.5 -0.3 -0.7 arabic       2029-09-07  5     407   27 39 50
+TUN north_africa pres 0.18 0.18 0.12 0.18 -0.5 -0.3 -0.8 arabic       2029-10-06  5     161   28 34 82
+LBY north_africa par  0.15 0.30 0.15 0.20  0.1 -0.2 -0.3 arabic       -           0     200   60 62 80
+LBE north_africa junta 0.08 0.10 0.10 0.10 0.0 -0.3 -0.8 arabic       -           0     200   50 55 60
+SAH north_africa party 0.05 0.12 0.10 0.12 -0.4 0.0 -0.4 arabic       -           0     51    25 26 0
+# ---- the Sahel and west Africa
+MRT west_africa pres  0.45 0.45 0.30 0.35  0.1 -0.6 -0.3 arabic       2029-06-29  5     176   23 24 44
+MLI west_africa junta 0.02 0.15 0.12 0.10 -0.3 -0.2 -0.8 sahel        -           0     147   22 25 53
+BFA west_africa junta 0.02 0.10 0.10 0.10 -0.5 -0.1 -0.8 sahel        -           0     71    22 27 57
+NER west_africa junta 0.02 0.12 0.12 0.10 -0.4 -0.4 -0.8 sahel        -           0     166   10 14 48
+SEN west_africa pres  0.85 0.60 0.60 0.72 -0.3 -0.2  0.1 sahel        2029-02-25  5     165   21 30 130
+GMB west_africa pres  0.70 0.60 0.50 0.60  0.1 -0.2  0.1 sahel        2031-12-06  5     58    20 24 72
+GNB west_africa junta 0.20 0.25 0.12 0.18  0.0 -0.1 -0.5 portuguese   2031-11-23  5     102   14 21 82
+GIN west_africa pres  0.12 0.15 0.12 0.12  0.0 -0.2 -0.7 sahel        2032-12-28  7     147   15 18 48
+SLE west_africa pres  0.60 0.50 0.40 0.50 -0.1 -0.1  0.0 guinea       2028-06-24  5     149   10 15 45
+LBR west_africa pres  0.75 0.55 0.40 0.62  0.1 -0.2  0.1 guinea       2029-10-10  6     73    19 22 56
+CIV west_africa pres  0.40 0.45 0.35 0.35  0.5 -0.1 -0.3 guinea       2030-10-25  5     255   17 20 59
+GHA west_africa pres  0.85 0.65 0.60 0.78 -0.2 -0.2  0.2 guinea       2028-12-07  4     276   16 19 60
+TGO west_africa par   0.18 0.25 0.18 0.12  0.2 -0.1 -0.6 guinea       2030-04-29  6     113   17 21 70
+BEN west_africa pres  0.35 0.35 0.25 0.35  0.4 -0.1 -0.4 guinea       2033-04-10  7     109   15 18 53
+NGA west_africa pres  0.55 0.40 0.35 0.50  0.4 -0.2 -0.1 nigerian     2027-01-16  4     360   14 18 39
+CPV west_africa par   0.92 0.75 0.70 0.82 -0.1  0.3  0.3 portuguese   2031-05-17  5     72    25 27 105
+# ---- central Africa
+TCD central_africa pres 0.10 0.15 0.10 0.10 0.0 -0.3 -0.7 sahel       2029-05-06  5     188   16 18 33
+CMR central_africa pres 0.10 0.20 0.12 0.10 0.0 -0.2 -0.7 congo       2032-10-10  7     180   16 17 43
+CAF central_africa pres 0.18 0.30 0.10 0.18 0.0 -0.1 -0.5 congo       2030-12-28  5     140   14 18 60
+GAB central_africa pres 0.35 0.45 0.25 0.25 -0.2 -0.1 -0.4 congo      2032-04-11  7     145   24 29 75
+GNQ central_africa pres 0.02 0.04 0.03 0.03 0.0 -0.3 -0.9 spanish     2029-11-25  7     100   17 17 36
+COG central_africa pres 0.08 0.25 0.08 0.08 -0.1 -0.1 -0.7 congo      2031-03-23  5     151   25 22 93
+COD central_africa pres 0.35 0.35 0.18 0.30 0.0 -0.1 -0.3 congo       2028-12-20  5     500   15 17 20
+STP central_africa par 0.85 0.65 0.50 0.72  0.1  0.0  0.2 portuguese  2030-09-29  4     55    18 21 50
+# ---- east Africa
+SDN east_africa junta 0.00 0.10 0.10 0.08 -0.1 -0.5 -0.8 arabic       -           0     300   7  12 220
+RSF east_africa junta 0.00 0.03 0.02 0.04  0.0 -0.4 -0.9 arabic       -           0     100   10 14 0
+SDS east_africa junta 0.03 0.15 0.05 0.08  0.0 -0.4 -0.6 nilotic      2028-12-20  4     550   30 33 50
+ETH east_africa par   0.20 0.18 0.18 0.22  0.3 -0.1 -0.5 ethiopian    2031-06-21  5     547   9  11 40
+ERI east_africa party 0.00 0.01 0.02 0.03 -0.8 -0.1 -0.9 ethiopian    -           0     150   24 25 160
+DJI east_africa pres  0.12 0.12 0.12 0.12  0.3 -0.3 -0.6 somali       2031-04-09  5     65    18 20 68
+SOM east_africa pres  0.20 0.30 0.15 0.22  0.1 -0.6 -0.2 somali       2027-05-15  4     275   8  8  6
+SOL east_africa pres  0.65 0.40 0.35 0.50  0.2 -0.6  0.0 somali       2029-11-13  5     82    10 11 5
+KEN east_africa pres  0.65 0.50 0.50 0.58  0.2 -0.2  0.0 swahili      2027-08-10  5     349   17 23 68
+UGA east_africa pres  0.18 0.25 0.22 0.18  0.2 -0.6 -0.7 swahili      2031-01-14  5     556   15 21 52
+TZA east_africa pres  0.18 0.25 0.25 0.20 -0.1 -0.3 -0.6 swahili      2030-10-28  5     393   16 19 49
+RWA east_africa pres  0.10 0.15 0.20 0.18  0.4  0.1 -0.8 swahili      2029-07-15  5     80    22 28 73
+BDI east_africa pres  0.12 0.15 0.10 0.12 -0.1 -0.4 -0.6 swahili      2027-05-20  7     123   20 25 50
+COM east_africa pres  0.20 0.30 0.15 0.20  0.0 -0.5 -0.5 arabic       2029-01-14  5     33    16 19 37
+MUS east_africa par   0.82 0.60 0.65 0.75 -0.1  0.1  0.1 hindi        2029-11-10  5     70    25 32 88
+SYC east_africa pres  0.82 0.60 0.60 0.72 -0.2  0.2  0.2 french       2030-09-27  5     35    34 36 58
+MDG east_africa junta 0.25 0.35 0.18 0.25  0.0 -0.1 -0.3 malagasy     2027-10-17  5     163   13 17 53
+# ---- southern Africa
+AGO southern_africa pres 0.30 0.30 0.25 0.25 0.1 -0.1 -0.5 portuguese 2027-08-24  5     220   17 19 60
+ZMB southern_africa pres 0.68 0.50 0.45 0.60 0.3 -0.2 0.0 southern    2031-08-13  5     226   22 26 95
+MWI southern_africa pres 0.75 0.55 0.60 0.65 -0.1 -0.3 0.0 southern   2030-09-16  5     229   17 27 88
+MOZ southern_africa pres 0.25 0.35 0.25 0.25 0.0 -0.1 -0.4 portuguese 2029-10-09  5     250   27 32 97
+ZWE southern_africa pres 0.18 0.22 0.15 0.15 -0.1 -0.4 -0.7 southern  2028-07-31  5     280   17 18 60
+NAM southern_africa pres 0.82 0.72 0.65 0.72 -0.1 0.0  0.1 southern   2029-11-27  5     104   33 38 66
+BWA southern_africa pres 0.90 0.65 0.70 0.80 0.2  0.1  0.3 southern   2029-10-30  5     69    26 35 40
+ZAF southern_africa pres 0.88 0.68 0.70 0.75 0.0  0.3  0.2 southern   2029-05-30  5     400   27 33 77
+LSO southern_africa par 0.72 0.45 0.45 0.60 0.2 -0.1  0.0 southern    2027-10-07  5     120   52 48 58
+SWZ southern_africa mon 0.03 0.10 0.12 0.05 0.1 -0.6 -0.8 southern    2028-09-29  5,0   74    27 30 40
+# ---- the Pacific
+PNG oceania par       0.60 0.55 0.50 0.50  0.0 -0.4  0.0 melanesian   2027-06-12  5     118   18 21 52
+SLB oceania par       0.72 0.62 0.55 0.60 -0.2 -0.3  0.0 melanesian   2028-04-17  4     50    30 33 24
+FJI oceania par       0.72 0.55 0.50 0.65  0.1 -0.2  0.0 polynesian   2030-12-12  4     55    26 30 78
+VUT oceania par       0.82 0.72 0.60 0.65 -0.1 -0.3  0.1 melanesian   2029-01-16  4     52    36 40 45
+WSM oceania par       0.80 0.72 0.60 0.62  0.0 -0.4  0.0 polynesian   2030-08-29  5     51    38 36 25
+TON oceania par       0.72 0.65 0.60 0.50 -0.1 -0.5 -0.1 polynesian   2029-11-20  4     26    45 44 42
+KIR oceania pres      0.85 0.65 0.55 0.70 -0.3 -0.2  0.0 polynesian   2028-10-25  4     45    58 64 15
+FSM oceania pres      0.85 0.70 0.60 0.65  0.0 -0.1  0.1 polynesian   2027-03-02  4     14    60 58 12

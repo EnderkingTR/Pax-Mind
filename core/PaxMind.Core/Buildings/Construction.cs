@@ -115,9 +115,8 @@ public static class Construction
     {
         if (world.Buildings is not { } b || !world.Society.Has(country)) return 0;
         double sum = 0;
-        for (int p = 1; p <= world.Map.ProvinceCount; p++)
+        foreach (int p in world.Contacts.Owned(country))
         {
-            if (world.Provinces.Owner(p) != country) continue;
             double people = world.Society.ProvincePopulation(p);
             if (people <= 0) continue;
             foreach (var t in b.Definition.Types)
@@ -145,7 +144,7 @@ public static class Construction
         double gdp = Math.Max(1e-6, world.Economy.Of(country).Gdp);
         double cost = Math.Max(0, Spending(world, country) - def.Settings.Routine) + National(world, country, t => t.Upkeep * t.PriceShare);
         double bn = 0;
-        for (int p = 1; p <= world.Map.ProvinceCount; p++)
+        foreach (int p in world.Contacts.Owned(country).Union(world.Contacts.OwnedAtStart(country)))
         {
             bool ours = world.Provinces.Owner(p) == country, before = b.StartOwner(p) == country;
             if (!ours && !before) continue;
@@ -164,8 +163,8 @@ public static class Construction
     {
         if (world.Buildings is not { } b) return 0;
         double sum = 0;
-        for (int p = 1; p <= world.Map.ProvinceCount; p++)
-            if (world.Provinces.Owner(p) == country) sum += Local(world, p, t => t.Kit);
+        foreach (int p in world.Contacts.Owned(country))
+            sum += Local(world, p, t => t.Kit);
         return sum;
     }
 
@@ -184,9 +183,8 @@ public static class Construction
         var invested = new double[groups * 2];
         var people = new double[groups * 2];
         double all = 0, sum = 0;
-        for (int p = 1; p <= world.Map.ProvinceCount; p++)
+        foreach (int p in world.Contacts.Owned(country))
         {
-            if (world.Provinces.Owner(p) != country) continue;
             double inv = world.Buildings!.Invested(p, day);
             for (int g = 0; g < groups; g++)
             {

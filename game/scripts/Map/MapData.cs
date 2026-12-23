@@ -21,6 +21,12 @@ namespace PaxMind.Map;
 public sealed class MapData
 {
     public MapDefinition Definition { get; }
+    /// <summary>
+    /// How much smaller the world is drawn than the regional map the marks were designed on (§9.4): a
+    /// place there took this many times the pixels. Zoom divided by it says how near the reader is.
+    /// </summary>
+    public const float Detail = 2.5f;
+
     public int Width { get; }
     public int Height { get; }
     public ImageTexture IdTexture { get; }
@@ -31,12 +37,17 @@ public sealed class MapData
     /// <summary>Fill colour of a province in the current map mode; null, or a null answer, means the owner's colour.</summary>
     public Func<int, Color?>? Paint { get; set; }
 
+    /// <summary>The sea zones (§6.16.6) as a raster like the provinces, numbered from 1 in id order; 0 = land or ice.</summary>
+    public ImageTexture SeaTexture { get; }
+
     private readonly ushort[] _ids;
+    private readonly ushort[] _seas;
+    private readonly int _seaWidth, _seaHeight;
     private readonly Image _colorImage;
     private readonly Image _infoImage;
     private readonly Color[] _countryColor;
 
-    private MapData(MapDefinition definition, int width, int height, byte[] raw)
+    private MapData(MapDefinition definition, int width, int height, byte[] raw, (int Width, int Height, byte[] Raw) seas)
     {
         if (definition.ProvinceCount > 65535 || definition.CountryCount > 254)
             throw new InvalidDataException("lookup textures hold at most 65535 provinces and 254 countries");
@@ -44,6 +55,9 @@ public sealed class MapData
         Width = width;
         Height = height;
         _ids = MemoryMarshal.Cast<byte, ushort>(raw).ToArray();
+        (_seaWidth, _seaHeight) = (seas.Width, seas.Height);
+        _seas = MemoryMarshal.Cast<byte, ushort>(seas.Raw).ToArray();
+        SeaTexture = ImageTexture.CreateFromImage(Image.CreateFromData(_seaWidth, _seaHeight, false, Image.Format.Rg8, seas.Raw));
         IdTexture = ImageTexture.CreateFromImage(Image.CreateFromData(width, height, false, Image.Format.Rg8, raw));
 
         _countryColor = new Color[definition.CountryCount];
@@ -69,7 +83,7 @@ public sealed class MapData
         var (width, height, raw) = ReadIdMap($"{dir}/provinces.idmap");
         if (width != definition.Width || height != definition.Height)
             throw new InvalidDataException("provinces.json does not match provinces.idmap");
-        return new MapData(definition, width, height, raw);
+        return new MapData(definition, width, height, raw, ReadIdMap($"{dir}/seas.idmap"));
     }
 
     /// <summary>The province map at a finer grid, only for drawing: shores and borders without steps.</summary>
@@ -100,6 +114,15 @@ public sealed class MapData
     /// <summary>Province id at a map pixel, or 0 for sea and outside the map.</summary>
     public int IdAt(int x, int y)
         => x < 0 || y < 0 || x >= Width || y >= Height ? 0 : _ids[y * Width + x];
+
+    /// <summary>The place (province or sea zone) at a map pixel, or 0 where no unit can be.</summary>
+    public int PlaceAt(int x, int y)
+    {
+        if (IdAt(x, y) is > 0 and var province) return province;
+        if (x < 0 || y < 0 || x >= Width || y >= Height) return 0;
+        int zone = _seas[Math.Min(_seaHeight - 1, y * _seaHeight / Height) * _seaWidth + Math.Min(_seaWidth - 1, x * _seaWidth / Width)];
+        return zone == 0 ? 0 : Definition.ProvinceCount + zone;
+    }
 
     /// <summary>Rewrites the lookup entries of every province.</summary>
     public void RefreshAll(WorldState world)

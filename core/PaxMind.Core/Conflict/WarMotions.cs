@@ -47,7 +47,6 @@ public static class WarMotions
             if (Crises.CheckStrike(world, c, country, world.Day) is { } why) return why;
         }
         else if (Crises.CheckDemandKind(world, country, target, d) is { } why) return why;
-        if (!Wars.Touch(world, [country], [target])) return "no border or sea crossing between the sides";
         return null;
     }
 

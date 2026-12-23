@@ -11,13 +11,13 @@ Sources (licences checked 2026-12-17; all allow a commercial game with attributi
   official province figures (Turkey: mean error 14% vs 9%). Only the spread inside countries is
   used; country totals come from WPP.
 """
-import csv
-import io
-import json
 import sys
 import urllib.request
 import zipfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "world"))
+import wdi  # noqa: E402  (tools/world)
 
 HERE = Path(__file__).parent
 RAW = HERE / "data" / "raw"
@@ -34,10 +34,6 @@ GHSL_FILES = [
     "GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_1000/V1-0/GHS_POP_E2020_GLOBE_R2023A_54009_1000_V1_0.zip",
 ]
 
-# World Bank country codes differ from ours for Kosovo; de facto states have no data of their own.
-WB_COUNTRIES = ["ALB", "ARE", "BGR", "BHR", "BIH", "CYP", "EGY", "GRC", "HRV", "IRN", "IRQ", "ISR", "JOR",
-                "XKX", "KWT", "LBN", "MDA", "MKD", "MNE", "OMN", "PSE", "QAT", "ROU", "SAU", "SRB", "SVN",
-                "SYR", "TUR", "YEM"]
 WB_INDICATORS = {
     "SE.SEC.CUAT.LO.ZS": "completed lower secondary, % of 25+",
     "SE.TER.CUAT.ST.ZS": "completed short-cycle tertiary or more, % of 25+",
@@ -51,9 +47,6 @@ WB_INDICATORS = {
     "IT.NET.USER.ZS": "internet users, % of population",
     "SP.URB.TOTL.IN.ZS": "urban population, % (national definitions)",
 }
-# The JSON API often answers 502 or hangs (seen 2026-12-17); the per-indicator CSV download is reliable.
-# It is a zip holding API_<indicator>_DS2_*.csv: 4 header lines, then one row per country, a column per year.
-WB_URL = "https://api.worldbank.org/v2/en/indicator/{i}?downloadformat=csv"
 
 
 def fetch(url: str, timeout: int = 300) -> bytes:
@@ -103,39 +96,7 @@ def main() -> int:
                     dst.write(chunk)
         zip_path.unlink()
 
-    return download_wb()
-
-
-def download_wb() -> int:
-    (RAW / "wb").mkdir(parents=True, exist_ok=True)
-    target = RAW / "wb" / "wdi.json"
-    if target.exists():
-        print("skip World Bank indicators")
-        return 0
-    out = {}
-    wanted = set(WB_COUNTRIES)
-    for ind, label in WB_INDICATORS.items():
-        print(f"World Bank {ind} ({label})")
-        with zipfile.ZipFile(io.BytesIO(fetch(WB_URL.format(i=ind), timeout=120))) as z:
-            member = next(m for m in z.namelist() if m.startswith(f"API_{ind}_"))
-            lines = z.read(member).decode("utf-8-sig").splitlines()
-        reader = csv.reader(lines[4:])
-        header = next(reader)
-        years = {i: int(h) for i, h in enumerate(header) if h.isdigit()}
-        code_col = header.index("Country Code")
-        rows = []
-        for r in reader:
-            if len(r) <= code_col or r[code_col] not in wanted:
-                continue
-            for i, y in years.items():
-                if i < len(r) and r[i].strip():
-                    rows.append({"country": r[code_col], "year": y, "value": float(r[i])})
-        if not rows:
-            print(f"  no rows for our countries", file=sys.stderr)
-            return 1
-        out[ind] = {"label": label, "rows": rows}
-    target.write_text(json.dumps(out, indent=0), encoding="utf-8")
-    return 0
+    return wdi.download(WB_INDICATORS, RAW / "wb" / "wdi.json")
 
 
 if __name__ == "__main__":

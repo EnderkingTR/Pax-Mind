@@ -38,7 +38,7 @@ public class SocietyTests
     public void Off_map_countries_have_no_society()
     {
         var society = TestMap.NewWorld().Society;
-        int russia = Country("RUS");
+        int russia = Country("EUU");
         Assert.False(society.Has(russia));
         Assert.Equal(0, society.Population(russia));
     }

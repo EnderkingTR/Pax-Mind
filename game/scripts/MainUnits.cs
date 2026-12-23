@@ -24,10 +24,7 @@ public partial class Main
 
     private void BuildUnitLayer()
     {
-        _unitLayer = new UnitLayer
-        {
-            Crossings = Def.Crossings.Select(c => (new Vector2(c.FromX + 0.5f, c.FromY + 0.5f), new Vector2(c.ToX + 0.5f, c.ToY + 0.5f))).ToList(),
-        };
+        _unitLayer = new UnitLayer { MapWidth = _data.Width };
         AddChild(_unitLayer);
     }
 
@@ -53,47 +50,35 @@ public partial class Main
         var stacks = new List<UnitStack>();
         foreach (var (p, list) in groups)
         {
-            var prov = Def.Province(p);
             float siege = (float)Wr.Siege(p);
             for (int i = 0; i < list.Count; i++)
             {
                 var (c, units) = list[i];
                 // side by side in screen space: the layer scales the offset with the zoom
-                var at = new Vector2(prov.CenterX, prov.CenterY);
+                var at = Center(p);
                 var fill = UnitFill(c);
                 bool battle = units.Any(u => u.InBattle);
                 bool selected = c == _player && units.Any(u => _selUnits.Contains(u.Id));
                 bool sieging = siege > 0 && World.Provinces.Controller(p) != c;
                 stacks.Add(new UnitStack(p, c, at, fill, units.Count.ToString(CultureInfo.InvariantCulture), c == _player, selected,
                     battle, sieging ? siege : 0) {
+                    Divisions = units.Count,
                     Slot = i - (list.Count - 1) / 2f,
                     Kind = units.GroupBy(u => u.Kind).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).First().Key,
                     Strength = (float)(units.Sum(u => u.Men) / System.Math.Max(1, units.Sum(u => u.Full))),
                 });
             }
         }
-        _unitLayer.Stacks = stacks;
+        _unitLayer.Show(stacks);
         var roads = new List<Vector2[]>();
         if (_player >= 0)
             foreach (int id in _selUnits)
                 if (a.Find(_player, id) is { Moving: true } u)
                 {
-                    var road = new List<Vector2> { Center(u.Location) };
-                    int at = u.Location;
-                    foreach (int p in u.Path)
-                    {
-                        if (Def.Crossing(at, p) is { } sea) // by way of the two shores
-                        {
-                            Vector2 a1 = new(sea.FromX, sea.FromY), b1 = new(sea.ToX, sea.ToY);
-                            road.Add(sea.A == at ? a1 : b1);
-                            road.Add(sea.A == at ? b1 : a1);
-                        }
-                        road.Add(Center(p));
-                        at = p;
-                    }
-                    roads.Add([.. road]);
+                    roads.Add([Center(u.Location), .. u.Path.Select(Center)]);
                 }
         _unitLayer.Roads = roads;
+        _material.SetShaderParameter("sea_zones", _selUnits.Count > 0 ? 1f : 0.4f); // plainer to see when there is somewhere to send
         _unitLayer.QueueRedraw();
         _cities?.QueueRedraw();
     }
@@ -110,7 +95,8 @@ public partial class Main
         return new Color(Def.Countries[country].Color).Darkened(0.35f);
     }
 
-    private Vector2 Center(int province) => new(Def.Province(province).CenterX, Def.Province(province).CenterY);
+    /// <summary>The middle of a province or sea zone, in map pixels.</summary>
+    private Vector2 Center(int place) => Def.IsSea(place) ? new(Def.Sea(place).CenterX, Def.Sea(place).CenterY) : new(Def.Province(place).CenterX, Def.Province(place).CenterY);
 
     /// <summary>A point of the screen, as an input event gives it, on the map under the camera.</summary>
     private Vector2 OnMap(Vector2 screen) => GetViewport().GetCanvasTransform().AffineInverse() * screen;
@@ -125,7 +111,7 @@ public partial class Main
             if (_selUnits.Count > 0 && !add) { _selUnits.Clear(); RefreshUnits(); }
             return false;
         }
-        var here = a.Of(_player).Where(u => u.Location == hit.Province).Select(u => u.Id).ToList();
+        var here = a.Of(_player).Where(u => hit.Places.Contains(u.Location)).Select(u => u.Id).ToList();
         if (!add) _selUnits.Clear();
         foreach (int id in here)
             if (!_selUnits.Contains(id)) _selUnits.Add(id);
@@ -146,11 +132,11 @@ public partial class Main
         if (_area == "ordu") ShowPolicies(); // the list there marks them
     }
 
-    /// <summary>A right click (not a drag) sends the selected units to the province under the mouse.</summary>
+    /// <summary>A right click (not a drag) sends the selected units to the province or sea zone under the mouse.</summary>
     private void OrderUnits(Vector2 screen)
     {
         if (_player < 0 || _selUnits.Count == 0 || World.Army is not { } a) return;
-        int target = ProvinceAt(screen);
+        int target = PlaceAt(screen);
         if (target == 0) return;
         string? why = null;
         int sent = 0;
@@ -170,9 +156,9 @@ public partial class Main
 
     private static string MoveReject(string why) => why switch
     {
-        "may not enter" => "o ülkenin topraklarına giremeyiz (savaşta ya da müttefik değiliz)",
+        "may not enter" => "o ülkenin topraklarına giremeyiz (savaşta ya da müttefik değiliz; savaş yolunda geçiş dışında)",
         "no way there" => "yol yok",
-        "no such province" => "il yok",
+        "no such place" => "oraya birlik gönderilemez",
         _ => why,
     };
 
@@ -197,7 +183,7 @@ public partial class Main
         string faint = InkFaint.ToHtml(false);
         var def = a.Definition;
         _infoTitle.Text = Look.Now.Title(_selUnits.Count == 1 ? "Seçili tümen" : $"Seçili {_selUnits.Count} tümen");
-        _infoSub.Text = "Sağ tık: bir ile gönder";
+        _infoSub.Text = "Sağ tık: bir ile ya da denize gönder";
         _infoSwatch.Visible = true;
         _infoSwatch.Set(Def.Countries[_player].Tag, Look.Now.CountryInk(Def.Countries[_player].Color, true));
         foreach (int id in _selUnits)
@@ -205,10 +191,12 @@ public partial class Main
             if (a.Find(_player, id) is not { } u) continue;
             int holder = World.Provinces.Controller(u.Location);
             var body = new StringBuilder(Esc(ProvinceName(u.Location)));
-            if (holder != _player) body.Append($" ({Esc(CountryName(holder))})");
+            bool atSea = Def.IsSea(u.Location);
+            if (!atSea && holder != _player) body.Append($" ({Esc(CountryName(holder))})");
             if (Wr.Siege(u.Location) > 0 && holder != _player) body.Append($" · kuşatma %{Percent(Wr.Siege(u.Location))}");
             if (u.BeachUntil > World.Day && holder != _player)
                 body.Append($"\n{T("landing", "Çıkarma")}: {u.BeachUntil - World.Day} gün daha %{Percent(def.Army.LandingForce)} güçle saldırır");
+            if (atSea) body.Append($"\n{T("at_sea", "Denizde")}: savunmasız");
             if (u.Moving)
             {
                 int days = Math.Max(0, u.NextHop - World.Day);
@@ -263,7 +251,8 @@ public partial class Main
     {
         if (GetViewport().GetCamera2D() is MapCamera cam)
         {
-            if (cam.Zoom.X < 1.5f) cam.Zoom = new Vector2(1.5f, 1.5f);
+            const float near = 1.5f * MapData.Detail;
+            if (cam.Zoom.X < near) cam.Zoom = new Vector2(near, near);
             // to the middle of what the panels leave free, not of the window
             float width = GetViewport().GetVisibleRect().Size.X;
             float left = _policyPanel.Visible ? _policyPanel.GetGlobalRect().End.X : 0, right = _infoPanel.Visible ? _infoPanel.GlobalPosition.X : width;
@@ -284,8 +273,8 @@ public partial class Main
             string state = here.Any(u => u.InBattle) ? " (çarpışmada)" : here.Any(u => u.Moving) ? " (yolda)" : "";
             lines.Add($"{Esc(CountryName(c))} {here.Count} tümen{state}");
         }
-        if (Def.Province(province).SeaNeighbors.Length > 0)
-            sb.Append($"{T("sea_crossing", "Deniz geçişi")}: {string.Join(", ", Def.Province(province).SeaNeighbors.Select(q => Esc(ProvinceName(q))))}\n");
+        if (Def.Province(province).Seas is { Length: > 0 } seas)
+            sb.Append($"{T("sea_zone", "Kıyısı olduğu deniz")}: {string.Join("; ", seas.Select(q => Esc(ProvinceName(q))))}\n");
         if (lines.Count > 0) sb.Append($"{T("units_here", "Birlikler")}: {string.Join(", ", lines)}\n");
         if (Wr.Siege(province) > 0) sb.Append($"{T("siege", "Kuşatma")}: %{Percent(Wr.Siege(province))}\n");
     }

@@ -62,7 +62,16 @@ public sealed record ArmySettings
     public double ArmsOpinion { get; init; }
     public double RaiseLoyalty { get; init; }
     public double DisbandLoyalty { get; init; }
-    public double KmPerPixel { get; init; }
+    /// <summary>Kilometres a day at sea (§6.16.6).</summary>
+    public int SeaSpeedKm { get; init; }
+    /// <summary>Share of its men a unit loses a day at sea off a coast the enemy holds all of.</summary>
+    public double SeaLoss { get; init; }
+    /// <summary>No supply passes a sea zone where the enemy holds more than this share of the coast.</summary>
+    public double SeaControl { get; init; }
+    /// <summary>How much longer the march through a country that is not in the war takes.</summary>
+    public double TransitSlowdown { get; init; }
+    /// <summary>What such a country thinks of having foreign soldiers cross its land.</summary>
+    public double TransitOpinion { get; init; }
 }
 
 /// <summary>A unit of the starting army.</summary>
@@ -123,7 +132,7 @@ public sealed class MilitaryDefinition
         var kinds = file.Kinds.Select((k, i) => new KindDef((UnitKind)i, k.Key, k.NameTr, k.Men, k.Attack, k.Defence, k.Urban,
             k.Support, k.AirCover, k.Price, k.Tech)).ToArray();
         var a = file.Army;
-        if (a.Manpower.Count == 0 || a.Manpower.Count != a.TrainingCap.Count || a.KmPerPixel <= 0 || a.SpeedKm <= 0 || a.SiegeDays <= 0 || a.EnemySlowdown < 1
+        if (a.Manpower.Count == 0 || a.Manpower.Count != a.TrainingCap.Count || a.SeaSpeedKm <= 0 || a.TransitSlowdown < 1 || a.SeaControl is <= 0 or > 1 || a.SeaLoss is < 0 or >= 1 || a.SpeedKm <= 0 || a.SiegeDays <= 0 || a.EnemySlowdown < 1
             || a.SeaDays < 0 || a.LandingDays < 0 || a.LandingForce is <= 0 or > 1)
             throw new InvalidDataException("military: army settings are incomplete");
         UnitKind KindOf(string key, string tag)

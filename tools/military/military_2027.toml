@@ -120,12 +120,21 @@ broken = 0.25           # a unit falls back below this share of its men or this 
 speed_km = 150
 min_days = 1
 enemy_slowdown = 2.0
-# Sea crossings (tools/mapgen/scenario_2027.toml, [[crossing]]): sea_days to load and unload on
-# top of the way. A unit that lands on enemy land attacks with landing_force of its strength for
+# By sea (§6.16.6): sea_days to load and unload, half each, less with a port; sea_speed_km a day
+# from zone to zone. Units at sea cannot fight: each day they lose sea_loss of their men times the
+# enemy's share of that zone's coast, and no supply passes a zone where that share is above
+# sea_control. A unit that lands on enemy land attacks with landing_force of its strength for
 # landing_days, so it also loses more men.
 sea_days = 3
+sea_speed_km = 600
+sea_loss = 0.03
+sea_control = 0.75
 landing_force = 0.6
 landing_days = 10
+# On the way to a war a unit may cross a country that is not in it: transit_slowdown times longer,
+# and that country's opinion falls by transit_opinion.
+transit_slowdown = 2.0
+transit_opinion = -0.15
 reserve_share = 0.15    # auto command keeps this share of the army's strength in reserve at war
 
 # Economy, all against the start of 2027 (the starting army is in the budget already).
@@ -156,6 +165,65 @@ ARE = 1
 SAU = 1
 JOR = 1
 SNA = 1
+USA = 3
+RUS = 3
+CHN = 3
+FRA = 3
+DEU = 3
+GBR = 3
+ITA = 3
+KOR = 3
+JPN = 3
+SWE = 3
+IND = 2
+UKR = 2
+PRK = 2
+TWN = 2
+POL = 2
+ESP = 2
+NOR = 2
+CZE = 2
+PAK = 2
+BRA = 2
+CHE = 2
+FIN = 2
+SGP = 2
+NLD = 2
+ZAF = 2
+CAN = 1
+AUS = 1
+AUT = 1
+BEL = 1
+SVK = 1
+HUN = 1
+BLR = 1
+KAZ = 1
+AZE = 1
+ARM = 1
+VNM = 1
+IDN = 1
+THA = 1
+MYS = 1
+PHL = 1
+MMR = 1
+ARG = 1
+CHL = 1
+MEX = 1
+COL = 1
+SDN = 1
+DZA = 1
+MAR = 1
+NGA = 1
+DNK = 1
+PRT = 1
+LTU = 1
+EST = 1
+BGD = 1
+LKA = 1
+UZB = 1
+GEO = 1
+ETH = 1
+CUB = 1
 
 # Hand-written personnel where the World Bank has none or it no longer fits (it stops at 2020).
 # Other fields: training, equipment, mix (replaces the default mix).
@@ -256,3 +324,225 @@ mix = { infantry = 0.35, mechanized = 0.3, armour = 0.1, artillery = 0.1, air_de
 [override.GRC]
 training = 0.7
 equipment = 0.85
+
+# ---- the rest of the world -------------------------------------------------------------------
+# Countries that come from tools/world/countries_2027.txt: the first class whose GDP per person (US$)
+# the country is below gives its mix, training and equipment.
+[[draft]]
+below = 2500
+training = 0.45
+equipment = 0.5
+mix = { infantry = 0.75, mechanized = 0.1, armour = 0.05, artillery = 0.1, air_defence = 0.0 }
+
+[[draft]]
+below = 12000
+training = 0.55
+equipment = 0.7
+mix = { infantry = 0.6, mechanized = 0.18, armour = 0.08, artillery = 0.1, air_defence = 0.04 }
+
+[[draft]]
+below = 30000
+training = 0.6
+equipment = 0.8
+mix = { infantry = 0.45, mechanized = 0.25, armour = 0.12, artillery = 0.12, air_defence = 0.06 }
+
+[[draft]]
+below = 1000000
+training = 0.72
+equipment = 0.9
+mix = { infantry = 0.38, mechanized = 0.3, armour = 0.12, artillery = 0.12, air_defence = 0.08 }
+
+[override.USA]
+training = 0.88
+equipment = 0.97
+mix = { infantry = 0.3, mechanized = 0.32, armour = 0.15, artillery = 0.13, air_defence = 0.1 }
+
+[override.CHN]
+personnel = 2100000
+training = 0.68
+equipment = 0.88
+mix = { infantry = 0.36, mechanized = 0.28, armour = 0.14, artillery = 0.12, air_defence = 0.1 }
+
+[override.RUS]
+personnel = 1450000
+training = 0.6
+equipment = 0.75
+mix = { infantry = 0.42, mechanized = 0.22, armour = 0.14, artillery = 0.16, air_defence = 0.06 }
+
+[override.UKR]
+personnel = 850000
+training = 0.65
+equipment = 0.75
+mix = { infantry = 0.5, mechanized = 0.2, armour = 0.08, artillery = 0.16, air_defence = 0.06 }
+
+[override.IND]
+personnel = 1470000
+training = 0.62
+equipment = 0.78
+
+[override.PAK]
+personnel = 660000
+training = 0.6
+equipment = 0.72
+
+[override.PRK]
+personnel = 1280000
+training = 0.55
+equipment = 0.5
+mix = { infantry = 0.55, mechanized = 0.12, armour = 0.12, artillery = 0.18, air_defence = 0.03 }
+
+[override.KOR]
+personnel = 500000
+training = 0.7
+equipment = 0.92
+mix = { infantry = 0.3, mechanized = 0.27, armour = 0.18, artillery = 0.17, air_defence = 0.08 }
+
+[override.JPN]
+training = 0.75
+equipment = 0.92
+
+[override.TWN]
+personnel = 215000
+training = 0.62
+equipment = 0.85
+mix = { infantry = 0.4, mechanized = 0.22, armour = 0.12, artillery = 0.13, air_defence = 0.13 }
+
+[override.GBR]
+training = 0.85
+equipment = 0.9
+
+[override.FRA]
+training = 0.83
+equipment = 0.9
+
+[override.DEU]
+training = 0.75
+equipment = 0.82
+
+[override.POL]
+personnel = 216000
+training = 0.72
+equipment = 0.85
+
+[override.FIN]
+training = 0.75
+
+[override.SGP]
+training = 0.75
+equipment = 0.95
+
+[override.AFG]
+personnel = 170000
+training = 0.45
+equipment = 0.5
+
+[override.LBE]
+personnel = 80000
+training = 0.45
+equipment = 0.6
+
+[override.SDN]
+personnel = 200000
+training = 0.45
+equipment = 0.5
+
+[override.RSF]
+personnel = 100000
+training = 0.5
+equipment = 0.5
+mix = { infantry = 0.7, mechanized = 0.25, armour = 0.0, artillery = 0.05, air_defence = 0.0 }
+
+[override.SAH]
+personnel = 5000
+training = 0.5
+equipment = 0.4
+
+[override.SOL]
+personnel = 12000
+
+[override.ABH]
+personnel = 3000
+
+[override.OST]
+personnel = 2000
+
+[override.STP]
+personnel = 300
+
+[override.SWZ]
+personnel = 3000
+
+[override.COM]
+personnel = 1200
+
+[override.SLB]
+personnel = 300
+
+[override.VUT]
+personnel = 300
+
+[override.WSM]
+personnel = 300
+
+[override.TON]
+personnel = 600
+
+[override.KIR]
+personnel = 300
+
+[override.FSM]
+personnel = 300
+
+[override.LCA]
+personnel = 400
+
+[override.VCT]
+personnel = 300
+
+[override.GRD]
+personnel = 300
+
+[override.LBY]
+personnel = 40000
+
+[override.BRA]
+personnel = 370000
+
+[override.THA]
+personnel = 360000
+
+[override.BOL]
+personnel = 40000
+
+[override.VNM]
+personnel = 480000
+
+[override.COL]
+personnel = 290000
+
+[override.VEN]
+personnel = 150000
+
+[override.IDN]
+personnel = 400000
+
+[override.SWE]
+personnel = 25000
+
+[override.CUB]
+personnel = 50000
+
+[override.ETH]
+personnel = 350000
+
+[override.LKA]
+personnel = 200000
+
+[override.SDS]
+personnel = 90000
+
+[override.COD]
+personnel = 170000
+
+[override.MMR]
+personnel = 250000

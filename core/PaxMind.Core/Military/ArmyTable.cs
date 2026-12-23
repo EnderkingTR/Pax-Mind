@@ -96,7 +96,17 @@ public sealed class ArmyTable
     private readonly bool[] _manual;
     private readonly int[] _startLevel;
     private readonly double[] _startMen, _startPower;
+    private readonly bool[] _manned;      // by place id
     private int _nextUnit = 1, _nextOrder = 1;
+
+    /// <summary>True if soldiers of the side that holds the place stood there last night: what a staff knows of the others while all move at once.</summary>
+    public bool Manned(int place) => _manned[place];
+
+    internal void SetManned(IEnumerable<int> places)
+    {
+        Array.Clear(_manned);
+        foreach (int p in places) _manned[p] = true;
+    }
 
     internal ArmyTable(MilitaryDefinition def, WorldState world)
     {
@@ -107,6 +117,7 @@ public sealed class ArmyTable
         _stock = new double[n * MilitaryDefinition.KindCount];
         _numbers = new int[n * MilitaryDefinition.KindCount];
         _manual = new bool[n];
+        _manned = new bool[world.Map.PlaceCount + 1];
         _startLevel = new int[n];
         _startMen = new double[n];
         _startPower = new double[n];

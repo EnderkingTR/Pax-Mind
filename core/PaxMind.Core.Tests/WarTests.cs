@@ -47,7 +47,7 @@ public class WarTests
     }
 
     [Fact]
-    public void War_comes_only_after_the_ultimatum_and_across_a_border_or_a_sea_crossing()
+    public void War_comes_only_after_the_ultimatum_and_at_any_distance()
     {
         var sim = NewSim();
         var w = sim.World;
@@ -88,12 +88,13 @@ public class WarTests
         Run(sim2, 1);
         Assert.Single(sim2.World.Wars.All);
 
-        // Iran and Egypt share neither: no war, only a clash
+        // Iran and Egypt share neither, and Turkey and Brazil not even a continent: distance forbids nothing (§6.16.6)
         var sim3 = NewSim();
         sim3.Commands.Submit(C("IRN"), new DebugStartWar("EGY", DemandKind.Policy, "defence_spending", 0));
         Run(sim3, 1);
-        Assert.Empty(sim3.World.Wars.All);
-        Assert.Equal("no border or sea crossing between the sides", Assert.Single(sim3.Journal).Result.Reason);
+        sim3.Commands.Submit(C("TUR"), new DebugStartWar("BRA", DemandKind.Policy, "defence_spending", 0));
+        Run(sim3, 1);
+        Assert.Equal(2, sim3.World.Wars.All.Count);
     }
 
     [Fact]
@@ -196,7 +197,7 @@ public class WarTests
         var (sim, war) = KosovoWar();
         var w = sim.World;
         int kos = C("KOS");
-        var call = w.Wars.Find(war.Id)!.Calls.FirstOrDefault(c => c.Side == kos && !w.Diplomacy.Definition.IsPower(c.Country));
+        var call = w.Wars.Find(war.Id)!.Calls.FirstOrDefault(c => c.Side == kos && !w.Diplomacy.Definition.IsBloc(c.Country));
         if (call is null)
         {
             // Kosovo's partners are great powers here: take any call
@@ -261,7 +262,7 @@ public class WarTests
             var (sim, _) = KosovoWar(parallel);
             foreach (var c in sim.World.Map.Countries)
                 if (sim.World.Politics.Has(c.Index)) sim.SetBrain(c.Index, new Ai.LeaderBrain());
-                else if (sim.World.Diplomacy.Definition.IsPower(c.Index)) sim.SetBrain(c.Index, new Ai.PowerBrain());
+                else if (sim.World.Diplomacy.Definition.IsBloc(c.Index)) sim.SetBrain(c.Index, new Ai.PowerBrain());
             Run(sim, 400);
             return sim.World.ComputeHash();
         }

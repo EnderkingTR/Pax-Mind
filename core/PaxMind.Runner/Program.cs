@@ -1,4 +1,4 @@
-﻿// Headless runner: runs the simulation without any UI, measures tick times and checks determinism.
+// Headless runner: runs the simulation without any UI, measures tick times and checks determinism.
 //
 //   dotnet run --project core/PaxMind.Runner -c Release -- [options]
 //     --days N       days to simulate (default 3650)
@@ -92,6 +92,8 @@ Console.WriteLine($"tick: avg {s.AverageMs:F3} ms, p99 {s.Percentile(0.99):F3} m
 Console.WriteLine($"one game year: {s.AverageMs * 365 / 1000:F2} s");
 Console.WriteLine($"commands: {s.CommandsAccepted} accepted, {s.CommandsRejected} rejected");
 Console.WriteLine($"memory: {GC.GetTotalMemory(false) / 1e6:F1} MB");
+if (s.Profile is { } prof)
+    Console.WriteLine("work per tick over all threads: " + string.Join(", ", prof.OrderByDescending(x => x.Value).Select(x => $"{x.Key} {x.Value / s.Ticks:F3}")));
 Console.WriteLine($"state hash: {hash:X16}");
 
 if (report)
@@ -244,6 +246,7 @@ static (ulong Hash, Simulation Sim) Run(MapDefinition map, SocietyDefinition soc
     DiplomacyDefinition diplomacy, PaxMind.Core.Military.MilitaryDefinition military, PaxMind.Core.Buildings.BuildingDefinition buildings, ulong seed, int days, int threads, bool chaos, bool ai, string? war = null)
 {
     var sim = new Simulation(new WorldState(map, society, politics, economy, diplomacy, seed, military, buildings), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads });
+    sim.Stats.StartProfile();
     if (chaos)
         foreach (var c in map.Countries)
             if (c.Playable) sim.SetBrain(c.Index, new ChaosBrain());

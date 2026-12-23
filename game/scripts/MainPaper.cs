@@ -223,7 +223,7 @@ public partial class Main
         => s with { Weight = s.Weight * (_player < 0 ? 1 : s.Countries.Contains(_player) ? 1.8 : s.Countries.Any(IsNeighbour) ? 1.2 : 1) };
 
     private bool IsNeighbour(int country)
-        => _player >= 0 && Def.Provinces.Any(p => World.Provinces.Owner(p.Id) == country && p.Links.Any(q => World.Provinces.Owner(q) == _player));
+        => _player >= 0 && country >= 0 && country != _player && World.Contacts.Near(country, _player);
 
     private Story Conquest(WorldEvent e, Story one, List<WorldEvent> news)
     {

@@ -140,13 +140,13 @@ public partial class Main : Node2D
 
         var mapSize = new Vector2(_data.Width, _data.Height);
         var viewport = GetViewportRect().Size;
-        float fit = Mathf.Min(viewport.X / mapSize.X, viewport.Y / mapSize.Y);
+        float fit = Mathf.Min(viewport.X / mapSize.X, viewport.Y / mapSize.Y), cover = Mathf.Max(viewport.X / mapSize.X, viewport.Y / mapSize.Y);
         var camera = new MapCamera
         {
             MapSize = mapSize,
             Position = mapSize / 2f,
-            Zoom = new Vector2(fit, fit),
-            MinZoom = fit * 0.8f,
+            Zoom = new Vector2(cover, cover),
+            MinZoom = fit * 0.95f,
         };
         AddChild(camera);
         camera.MakeCurrent();
@@ -812,16 +812,25 @@ public partial class Main : Node2D
                 CallDeferred(MethodName.UncoverSelected); // once the panel has its size
                 break;
             case InputEventMouseMotion motion:
-                int id = ProvinceAt(motion.Position);
+                int id = PlaceAt(motion.Position);
                 if (id != _hovered)
                 {
                     _hovered = id;
-                    _material.SetShaderParameter("hover_id", id);
-                    _hover.Text = id == 0 ? "Deniz" : $"{ProvinceName(id)} — {CountryName(World.Provinces.Owner(id))}{ProtestNote(id)}";
+                    bool sea = Def.IsSea(id);
+                    _material.SetShaderParameter("hover_id", sea ? 0 : id);
+                    _material.SetShaderParameter("hover_sea", sea ? id - Def.ProvinceCount : 0);
+                    _hover.Text = id == 0 ? "Deniz" : sea ? ProvinceName(id) : $"{ProvinceName(id)} — {CountryName(World.Provinces.Owner(id))}{ProtestNote(id)}";
                     ((Control)_hover.GetParent()).Visible = true;
                 }
                 break;
         }
+    }
+
+    /// <summary>The province or sea zone under a point of the screen.</summary>
+    private int PlaceAt(Vector2 screen)
+    {
+        Vector2 local = _map.ToLocal(OnMap(screen));
+        return _data.PlaceAt(Mathf.FloorToInt(local.X), Mathf.FloorToInt(local.Y));
     }
 
     private int ProvinceAt(Vector2 screen)

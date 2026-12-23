@@ -149,6 +149,10 @@ public class BuildingTests
 
         // an airport keeps a province in supply when the capital is lost
         int ant = P("TUR:Antalya");
+        var sim = new Simulation(w, 7, new SimulationOptions { Parallel = false });
+        sim.Commands.Submit(C("GRC"), new DebugStartWar("TUR", DemandKind.Recognise, "aegean_gr"));
+        sim.Tick();
+        Assert.Single(w.Wars.All);
         Assert.True(Armies.Supplied(w, tur)[ant]);
         w.Provinces.SetControl(w.Crises.Definition.Capital(tur), C("GRC"));
         var fed = Armies.Supplied(w, tur);

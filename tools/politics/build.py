@@ -10,6 +10,9 @@ import sys
 import tomllib
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "world"))
+import world  # noqa: E402  (tools/world: drafts for countries not written by hand)
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 OUT = ROOT / "game" / "assets" / "politics" / "politics.json"
@@ -117,8 +120,8 @@ def election(tag: str, e: dict | None) -> dict | None:
         day = datetime.date.fromisoformat(e["next"])
     except (TypeError, ValueError):
         raise BuildError(f"elections.{tag}: next must be YYYY-MM-DD")
-    if not datetime.date(2027, 1, 1) <= day <= datetime.date(2035, 12, 31):
-        raise BuildError(f"elections.{tag}: {day} is outside 2027-2035")
+    if not datetime.date(2027, 1, 1) <= day <= datetime.date(2036, 12, 31):
+        raise BuildError(f"elections.{tag}: {day} is outside 2027-2036")
     if not isinstance(e["term"], int) or not 2 <= e["term"] <= 7:
         raise BuildError(f"elections.{tag}: term must be 2..7 years")
     return {"next": day.isoformat(), "term": e["term"], "decides": bool(e["decides"])}
@@ -416,8 +419,13 @@ def institutions(cfg: dict, tags: list[str]) -> dict:
 
 def main() -> int:
     cfg = tomllib.loads((HERE / "politics_2027.toml").read_text(encoding="utf-8"))
-    name_sets = cfg.pop("names")
+    name_sets = {**world.name_sets(), **cfg.pop("names")}
     elections = cfg.pop("elections", {})
+    drafts = {t: d for t, d in world.drafts().items() if t not in cfg}
+    for t, d in drafts.items():
+        cfg[t] = world.politics(t, d)
+        if d["next"] and t not in elections:
+            elections[t] = {"next": d["next"], "term": d["term"], "decides": d["decides"]}
     for key, s in name_sets.items():
         for part in ("male", "last"):
             if not s.get(part):
@@ -434,7 +442,11 @@ def main() -> int:
     if set(elections) - set(playable):
         raise BuildError(f"elections: unknown countries {sorted(set(elections) - set(playable))}")
     out = [country(tag, cfg[tag], name_sets, society.get(tag, [])) for tag in playable]
-    inst = institutions(tomllib.loads((HERE / "institutions_2027.toml").read_text(encoding="utf-8")), playable)
+    inst_cfg = tomllib.loads((HERE / "institutions_2027.toml").read_text(encoding="utf-8"))
+    chambers = world.chambers()
+    for t, d in drafts.items():
+        inst_cfg.setdefault(t, world.institutions(t, d, chambers))
+    inst = institutions(inst_cfg, playable)
     for c in out:
         c["institutions"] = inst[c["tag"]]
         c["election"] = election(c["tag"], elections.get(c["tag"]))
@@ -445,6 +457,11 @@ def main() -> int:
     common = set.intersection(*({i["key"] for i in c["opinion"]["issues"]} for c in society_doc["countries"]))
     pol_cfg = tomllib.loads((HERE / "policies_2027.toml").read_text(encoding="utf-8"))
     areas = pol_cfg.pop("areas")
+    for key, levels in world.policy_starts(drafts).items():
+        table = pol_cfg[key].setdefault("start_in", {})
+        for t, lv in sorted(levels.items()):
+            if lv != pol_cfg[key].get("start", 0):
+                table.setdefault(str(lv), []).append(t)
     pols = policies(pol_cfg, areas, common, {k for keys in society.values() for k in keys}, set(playable))
     acts = actions(tomllib.loads((HERE / "actions_2027.toml").read_text(encoding="utf-8")),
                    common, {k for keys in society.values() for k in keys})
@@ -467,7 +484,7 @@ def main() -> int:
         "leader_traits": leader_traits(tomllib.loads((HERE / "leaders_2027.toml").read_text(encoding="utf-8"))),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+    OUT.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     print(f"{'tag':4} {'elec':>4} {'pres':>4} {'cour':>4} {'coal':>4}  strongest elites                  blocs")
     for c in out:

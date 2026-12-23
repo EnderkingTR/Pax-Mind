@@ -6,3 +6,4 @@ pyproj
 numpy
 pillow
 rasterio
+scipy

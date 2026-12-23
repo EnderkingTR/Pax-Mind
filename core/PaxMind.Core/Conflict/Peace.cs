@@ -111,8 +111,7 @@ public static class Peace
             case ArticleKind.Cede:
             {
                 double pop = 0;
-                foreach (var p in world.Map.Provinces)
-                    if (world.Provinces.Owner(p.Id) == a.Giver) pop += world.Society.ProvincePopulation(p.Id);
+                foreach (int p in world.Contacts.Owned(a.Giver)) pop += world.Society.ProvincePopulation(p);
                 return 0.1 + 3 * world.Society.ProvincePopulation(a.Value) / Math.Max(1, pop);
             }
             case ArticleKind.Pay:
@@ -151,9 +150,8 @@ public static class Peace
         {
             double pop = 0, claimed = 0;
             int count = 0;
-            foreach (var p in world.Map.Provinces)
+            foreach (var p in world.Contacts.Owned(giver).Select(world.Map.Province))
             {
-                if (world.Provinces.Owner(p.Id) != giver) continue;
                 double people = world.Society.ProvincePopulation(p.Id);
                 pop += people;
                 if (!p.Playable || p.Id == world.Crises.Definition.Capital(giver) || Wars.ClaimOn(world, side, p.Id) is not { Cede: true }) continue;

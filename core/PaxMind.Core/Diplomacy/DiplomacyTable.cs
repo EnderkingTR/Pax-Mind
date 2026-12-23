@@ -287,9 +287,22 @@ public sealed class DiplomacyTable
 
     public IReadOnlyList<Treaty> Treaties => _treaties;
 
-    public IEnumerable<Treaty> TreatiesOf(int country) => _treaties.Where(t => t.Has(country));
+    /// <summary>The treaties by country, in the order they were signed; worked out again when one is signed or ends.</summary>
+    [Saves.Derived]
+    private sealed class TreatyIndex(List<Treaty> all, int countries)
+    {
+        private readonly ILookup<int, Treaty> _by = all.SelectMany(t => new[] { (t.A, t), (t.B, t) }).Where(x => x.Item1 < countries).ToLookup(x => x.Item1, x => x.t);
 
-    public Treaty? TreatyBetween(TreatyKind kind, int a, int b) => _treaties.FirstOrDefault(t => t.Kind == kind && t.Has(a) && t.Has(b));
+        public IEnumerable<Treaty> Of(int country) => _by[country];
+    }
+
+    private TreatyIndex? _treatyIndex;
+
+    internal void Reindex() => _treatyIndex = null;
+
+    public IEnumerable<Treaty> TreatiesOf(int country) => (_treatyIndex ??= new TreatyIndex(_treaties, _n)).Of(country);
+
+    public Treaty? TreatyBetween(TreatyKind kind, int a, int b) => TreatiesOf(a).FirstOrDefault(t => t.Kind == kind && t.Other(a) == b);
 
     public Treaty? FindTreaty(int id) => _treaties.FirstOrDefault(t => t.Id == id);
 
@@ -337,7 +350,7 @@ public sealed class DiplomacyTable
 
     /// <summary>Economic size, billion US$: the great power's data or the country's GDP at the start.</summary>
     public double Gdp(int country)
-        => Definition.Power(country) is { } p ? p.Gdp : _world.Economy.Has(country) ? _world.Economy.Start(country).Gdp : 10;
+        => _world.Economy.Has(country) ? _world.Economy.Start(country).Gdp : Definition.Power(country)?.Gdp ?? 10;
 
     /// <summary>How much of the economic tie between two countries is the other's: 0..1.</summary>
     public double Weight(int country, int other) => Gdp(other) / (Gdp(other) + Gdp(country));
@@ -363,12 +376,12 @@ public sealed class DiplomacyTable
 
     private (double Cost, double Growth) EconomyNow(int c)
     {
-        if (!Definition.IsActor(c) || Definition.IsPower(c)) return (0, 0);
+        if (!Definition.IsActor(c) || Definition.IsBloc(c)) return (0, 0);
         double gdp = Gdp(c);
         double cost = (AidGiven(c) - AidReceived(c)) / gdp * 100;
         double growth = 0;
-        foreach (var t in _treaties)
-            if (t.Kind == TreatyKind.Trade && t.Has(c)) growth += TradeGrowth * Weight(c, t.Other(c));
+        foreach (var t in TreatiesOf(c))
+            if (t.Kind == TreatyKind.Trade) growth += TradeGrowth * Weight(c, t.Other(c));
         foreach (int x in Definition.Actors)
         {
             if (_sanction[x * _n + c]) growth -= SanctionGrowth * Weight(c, x) * (Definition.IsPower(x) ? 1 : 0.5);
@@ -401,10 +414,15 @@ public sealed class DiplomacyTable
     {
         var t = new Treaty(id, kind, a, b, day);
         _treaties.Add(t);
+        Reindex();
         return t;
     }
 
-    internal void RemoveTreaty(Treaty t) => _treaties.Remove(t);
+    internal void RemoveTreaty(Treaty t)
+    {
+        _treaties.Remove(t);
+        Reindex();
+    }
 
     internal Proposal AddProposal(TreatyKind kind, int from, int to, int day)
     {

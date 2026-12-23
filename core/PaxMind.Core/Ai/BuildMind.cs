@@ -92,11 +92,12 @@ public static class BuildMind
 
         Site? best = null;
         double bestRatio = 1;
-        for (int p = 1; p <= world.Map.ProvinceCount; p++)
+        foreach (int p in world.Contacts.Owned(me))
         {
-            if (world.Provinces.Owner(p) != me || !Construction.Works(world, p)) continue;
+            if (!Construction.Works(world, p)) continue;
             double here = soc.ProvincePopulation(p) / people;
-            bool border = threats.Count > 0 && world.Map.Province(p).Links.Any(q => threats.Contains(world.Provinces.Controller(q)));
+            bool border = threats.Count > 0 && (world.Map.Province(p).Neighbors.Any(q => threats.Contains(world.Provinces.Controller(q)))
+                || world.Map.Province(p).Seas.Any(z => world.Map.Sea(z).Coast.Any(q => threats.Contains(world.Provinces.Controller(q)))));
             // approval per 1% of the province's output invested there
             double pleased = 0;
             for (int i = 0; i < weight.Length; i++)

@@ -127,6 +127,88 @@ base = { economy = -0.2, values = -0.45, authority = -0.35, trust = 0.65, activi
 media = { tv = 0.3, social = 0.5, print = 0.05, word = 0.15 }
 demands = { economy = 0.35, security = 0.15, religion_values = 0.1, corruption = 0.05, freedoms = 0.05, migration = 0.1, identity_rights = 0.05, foreign_policy = 0.15 }
 
+# The rest of the world. Their countries come from tools/world/countries_2027.txt.
+
+[region.west_europe]
+base = { economy = 0.0, values = 0.35, authority = 0.2, trust = 0.4, activism = 0.5 }
+media = { tv = 0.42, social = 0.33, print = 0.12, word = 0.13 }
+demands = { economy = 0.35, security = 0.1, freedoms = 0.09, religion_values = 0.02, migration = 0.18, corruption = 0.06, identity_rights = 0.07, foreign_policy = 0.13 }
+
+[region.central_europe]
+base = { economy = 0.05, values = 0.15, authority = 0.1, trust = 0.35, activism = 0.48 }
+media = { tv = 0.45, social = 0.35, print = 0.08, word = 0.12 }
+demands = { economy = 0.38, security = 0.12, freedoms = 0.07, religion_values = 0.04, migration = 0.12, corruption = 0.14, identity_rights = 0.02, foreign_policy = 0.11 }
+
+[region.ex_soviet]
+base = { economy = -0.25, values = -0.05, authority = -0.15, trust = 0.45, activism = 0.35 }
+media = { tv = 0.5, social = 0.33, print = 0.03, word = 0.14 }
+demands = { economy = 0.45, security = 0.17, freedoms = 0.05, religion_values = 0.04, migration = 0.05, corruption = 0.12, identity_rights = 0.04, foreign_policy = 0.08 }
+
+[region.central_asia]
+base = { economy = -0.2, values = -0.2, authority = -0.25, trust = 0.6, activism = 0.25 }
+media = { tv = 0.48, social = 0.35, print = 0.03, word = 0.14 }
+demands = { economy = 0.5, security = 0.1, freedoms = 0.04, religion_values = 0.08, migration = 0.05, corruption = 0.14, identity_rights = 0.04, foreign_policy = 0.05 }
+
+[region.south_asia]
+base = { economy = -0.15, values = -0.4, authority = -0.25, trust = 0.5, activism = 0.5 }
+media = { tv = 0.45, social = 0.33, print = 0.07, word = 0.15 }
+demands = { economy = 0.48, security = 0.13, freedoms = 0.04, religion_values = 0.12, migration = 0.03, corruption = 0.12, identity_rights = 0.05, foreign_policy = 0.03 }
+
+[region.east_asia]
+base = { economy = 0.0, values = 0.2, authority = -0.05, trust = 0.45, activism = 0.35 }
+media = { tv = 0.42, social = 0.42, print = 0.08, word = 0.08 }
+demands = { economy = 0.45, security = 0.14, freedoms = 0.08, religion_values = 0.02, migration = 0.03, corruption = 0.08, identity_rights = 0.03, foreign_policy = 0.17 }
+
+[region.southeast_asia]
+base = { economy = -0.05, values = -0.25, authority = -0.2, trust = 0.55, activism = 0.4 }
+media = { tv = 0.4, social = 0.43, print = 0.04, word = 0.13 }
+demands = { economy = 0.48, security = 0.1, freedoms = 0.06, religion_values = 0.09, migration = 0.03, corruption = 0.15, identity_rights = 0.05, foreign_policy = 0.04 }
+
+[region.anglo]
+base = { economy = 0.15, values = 0.25, authority = 0.2, trust = 0.33, activism = 0.52 }
+media = { tv = 0.38, social = 0.42, print = 0.08, word = 0.12 }
+demands = { economy = 0.38, security = 0.09, freedoms = 0.1, religion_values = 0.05, migration = 0.15, corruption = 0.06, identity_rights = 0.08, foreign_policy = 0.09 }
+
+[region.latin_america]
+base = { economy = -0.1, values = 0.05, authority = 0.0, trust = 0.28, activism = 0.5 }
+media = { tv = 0.42, social = 0.41, print = 0.04, word = 0.13 }
+demands = { economy = 0.4, security = 0.24, freedoms = 0.06, religion_values = 0.04, migration = 0.05, corruption = 0.16, identity_rights = 0.03, foreign_policy = 0.02 }
+
+[region.caribbean]
+base = { economy = -0.05, values = -0.05, authority = 0.05, trust = 0.33, activism = 0.45 }
+media = { tv = 0.42, social = 0.36, print = 0.07, word = 0.15 }
+demands = { economy = 0.44, security = 0.24, freedoms = 0.05, religion_values = 0.05, migration = 0.04, corruption = 0.13, identity_rights = 0.02, foreign_policy = 0.03 }
+
+[region.north_africa]
+base = { economy = -0.25, values = -0.35, authority = -0.1, trust = 0.35, activism = 0.35 }
+media = { tv = 0.42, social = 0.4, print = 0.03, word = 0.15 }
+demands = { economy = 0.5, security = 0.12, freedoms = 0.06, religion_values = 0.07, migration = 0.05, corruption = 0.13, identity_rights = 0.03, foreign_policy = 0.04 }
+
+[region.west_africa]
+base = { economy = -0.1, values = -0.45, authority = -0.05, trust = 0.42, activism = 0.48 }
+media = { tv = 0.33, social = 0.27, print = 0.03, word = 0.37 }
+demands = { economy = 0.48, security = 0.2, freedoms = 0.05, religion_values = 0.06, migration = 0.02, corruption = 0.14, identity_rights = 0.04, foreign_policy = 0.01 }
+
+[region.central_africa]
+base = { economy = -0.15, values = -0.4, authority = -0.05, trust = 0.38, activism = 0.38 }
+media = { tv = 0.32, social = 0.22, print = 0.03, word = 0.43 }
+demands = { economy = 0.48, security = 0.22, freedoms = 0.05, religion_values = 0.05, migration = 0.02, corruption = 0.13, identity_rights = 0.04, foreign_policy = 0.01 }
+
+[region.east_africa]
+base = { economy = -0.1, values = -0.4, authority = -0.1, trust = 0.45, activism = 0.45 }
+media = { tv = 0.3, social = 0.25, print = 0.04, word = 0.41 }
+demands = { economy = 0.47, security = 0.2, freedoms = 0.05, religion_values = 0.06, migration = 0.02, corruption = 0.13, identity_rights = 0.06, foreign_policy = 0.01 }
+
+[region.southern_africa]
+base = { economy = -0.15, values = -0.2, authority = 0.05, trust = 0.38, activism = 0.48 }
+media = { tv = 0.38, social = 0.3, print = 0.05, word = 0.27 }
+demands = { economy = 0.52, security = 0.14, freedoms = 0.05, religion_values = 0.03, migration = 0.06, corruption = 0.15, identity_rights = 0.04, foreign_policy = 0.01 }
+
+[region.oceania]
+base = { economy = -0.1, values = -0.4, authority = 0.0, trust = 0.45, activism = 0.45 }
+media = { tv = 0.3, social = 0.32, print = 0.06, word = 0.32 }
+demands = { economy = 0.46, security = 0.12, freedoms = 0.05, religion_values = 0.1, migration = 0.02, corruption = 0.15, identity_rights = 0.07, foreign_policy = 0.03 }
+
 # ---- countries --------------------------------------------------------------------------------
 
 [TUR]

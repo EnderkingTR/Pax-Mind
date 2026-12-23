@@ -47,18 +47,155 @@ countries = [
   { tag = "OMN", name = "Oman",                   name_tr = "Umman",                  ne = ["OMN"], merge = "none",   kind = "state" },
   { tag = "YEM", name = "Yemen",                  name_tr = "Yemen",                  ne = ["YEM"], merge = "none",   kind = "state" },
   { tag = "SNA", name = "Sanaa Authority",        name_tr = "Sana Yönetimi",          ne = [],      merge = "none",   kind = "defacto" },
+  { tag = "ABH", name = "Abkhazia",               name_tr = "Abhazya",                ne = [],      merge = "none",   kind = "defacto" },
+  { tag = "OST", name = "South Ossetia",          name_tr = "Güney Osetya",           ne = [],      merge = "none",   kind = "defacto" },
+  { tag = "LBE", name = "Eastern Libya",          name_tr = "Doğu Libya Yönetimi",    ne = [],      merge = "auto",   kind = "defacto" },
+  { tag = "RSF", name = "RSF Administration",     name_tr = "HDK Yönetimi",           ne = [],      merge = "auto",   kind = "defacto" },
   { tag = "EGY", name = "Egypt",                  name_tr = "Mısır",                  ne = ["EGY"], merge = "none",   kind = "state" },
 ]
 
 [map]
-max_crossing_km = 400   # bundan uzun deniz geçişi yazılamaz
-lon_min = 11.0
-lon_max = 65.0
-lat_min = 10.0
-lat_max = 50.5
-width = 4096
-# Lambert Conformal Conic: bölge için az bozulmalı, düz bir 2D harita
-projection = "+proj=lcc +lat_1=22 +lat_2=44 +lat_0=30 +lon_0=38 +datum=WGS84 +units=m +no_defs"
+lon_0 = 11.0            # haritanın ortası; harita Bering Boğazı'nda (169° B) kesilir
+lat_min = -57.0
+lat_max = 81.0
+width = 8192            # Miller silindirik izdüşüm: orta enlemlerde yaklaşık 3,5 km/piksel
+# Elle bölünen illerin parçaları bu düzlemde kesilir (bölgesel haritanın eski izdüşümü)
+split_projection = "+proj=lcc +lat_1=22 +lat_2=44 +lat_0=30 +lon_0=38 +datum=WGS84 +units=m +no_defs"
+
+# ---------------------------------------------------------------------------
+# Dünyanın geri kalanı: yukarıda yazılmayan her devlet Natural Earth'ten gelir (world.py).
+# İlleri kendiliğinden birleşir ve bölünür; buradaki listeler yalnızca istisnalardır.
+# ---------------------------------------------------------------------------
+[world]
+min_population = 90_000     # daha küçük devlet oynanmaz; aşağıda "context" listesindedir
+min_provinces = 1
+per_area = 1.15             # il sayısı üst sınırı = per_area * kök(bin km²) + per_people * kök(milyon kişi)
+per_people = 1.0
+island_km = 250             # bundan uzak ada ayrı il kalır
+split_over_km2 = 200_000    # daha büyük il kasabalarının arasından bölünür
+split_target_km2 = 130_000
+split_min_km = 150
+min_pixels = 14             # daha küçük il ve ada, tıklanabilsin diye denize doğru büyütülür
+# Natural Earth'ün "ülke" ya da "belirsiz" saydığı ama burada devlet olanlar
+states = ["USA", "CHN", "FRA", "GBR", "NLD", "DNK", "FIN", "AUS", "NZL", "KAZ", "CUB", "ISR", "KOS", "SAH"]
+defacto = ["TWN", "SOL", "SAH"]
+# Haritada görünen ama oynanmayan mikro devletler ve kimsenin olmayan yerler
+context = ["VAT", "MCO", "SMR", "LIE", "AND", "NRU", "TUV", "PLW", "MHL", "KNA", "DMA", "CNM", "BRT"]
+# Yerleşik nüfusu olmayan ya da haritada görünmeyecek yerler
+drop = ["ATA", "ATF", "HMD", "SGS", "UMI", "CLP", "PGA", "SCR", "BJN", "SER", "ATC", "CSI", "PCN", "IOA", "NFK", "NIU", "WLF", "SPM", "BLM", "MAF", "SXM", "AIA", "MSR", "SHN", "USG", "COK"]
+by_region = ["GBR", "FRA", "ITA", "ESP", "LVA", "BFA"]   # Natural Earth'ün bölge alanı kullanılır
+no_split = ["GRL"]
+
+[world.join]                # başka bir ülkenin illerine katılanlar (fiili kontrol)
+KAS = "IND"                 # Siachen
+SPI = "CHL"
+BRI = "BRA"
+KAB = "KAZ"
+
+[world.caps]
+GRL = 3
+
+[world.rename.GUY]          # Natural Earth bu ülkede il adlarını kaydırmış (yüzölçümlerinden ve Georgetown'dan belli)
+"Pomeroon-Supenaam" = "Cuyuni-Mazaruni"
+"Cuyuni-Mazaruni" = "Pomeroon-Supenaam"
+"Demerara-Mahaica" = "Essequibo Islands-West Demerara"
+"East Berbice-Corentyne" = "Demerara-Mahaica"
+"Essequibo Islands-West Demerara" = "Mahaica-Berbice"
+"Mahaica-Berbice" = "East Berbice-Corentyne"
+"Upper Demerara-Berbice" = "Upper Takutu-Upper Essequibo"
+"Upper Takutu-Upper Essequibo" = "Upper Demerara-Berbice"
+
+[world.names]
+CZE = "Czechia"
+TWN = "Taiwan"
+CHN = "China"
+SAH = "Sahrawi Republic"
+USA = "United States"
+CIV = "Ivory Coast"
+COG = "Congo"
+COD = "DR Congo"
+
+[world.names_tr]
+CHN = "Çin"
+USA = "ABD"
+TWN = "Tayvan"
+CZE = "Çekya"
+BLR = "Belarus"
+COG = "Kongo"
+COD = "Demokratik Kongo"
+ZAF = "Güney Afrika"
+SAH = "Sahra Cumhuriyeti"
+GBR = "Birleşik Krallık"
+MDV = "Maldivler"
+WSB = "Ağrotur"
+ESB = "Dikelya"
+
+# ---------------------------------------------------------------------------
+# Deniz bölgeleri (seas.py, TASARIM §6.16.6). Adlandırılmış denizler eşit büyüklükte bölgelere
+# ayrılır: kıyıda küçük, okyanusta büyük.
+# ---------------------------------------------------------------------------
+[seas]
+step = 2                    # bölge ızgarası harita ızgarasının yarısı
+coast_km2 = 260_000
+ocean_km2 = 2_800_000
+coast_reach_km = 200
+ocean_reach_km = 900
+min_named_km2 = 60_000      # daha küçük denizler büyüğüne katılır
+min_water_km2 = 5_000
+max_directions = 14          # daha çok bölgeli deniz (okyanus) yönle değil numarayla adlandırılır
+skip = ["Sargasso Sea"]     # kıyısı olmayan, sınırı gelişigüzel denizler
+keep = ["Sea of Marmara", "Sea of Azov", "Gulf of Suez", "Gulf of Aqaba", "Strait of Gibraltar", "Bab el Mandeb", "Strait of Malacca", "Kattegat"]
+# Buzla kaplı denizlerden asker geçmez
+ice = ["Arctic Ocean", "SOUTHERN OCEAN", "Kara Sea", "Laptev Sea", "East Siberian Sea", "Beaufort Sea", "Chukchi Sea", "Lincoln Sea", "The North Western Passages", "Weddell Sea", "Ross Sea", "Viscount Melville Sound", "Kane Basin", "Gulf of Boothia", "Foxe Basin", "Amundsen Gulf", "Gulf of Ob", "Gulf of Yana"]
+
+[seas.names_tr]
+"Bo Hai" = "Bohay Denizi"
+"North Atlantic Ocean" = "Kuzey Atlantik"
+"South Atlantic Ocean" = "Güney Atlantik"
+"North Pacific Ocean" = "Kuzey Pasifik"
+"South Pacific Ocean" = "Güney Pasifik"
+"Ionian Sea" = "İyon Denizi"
+"Adriatic Sea" = "Adriya Denizi"
+"Laccadive Sea" = "Lakşadvip Denizi"
+"Molucca Sea" = "Moluk Denizi"
+"Golfo de Panamá" = "Panama Körfezi"
+"Bay of Biscay" = "Biskay Körfezi"
+"Celebes Sea" = "Selebes Denizi"
+"Bahía de Campeche" = "Campeche Körfezi"
+"White Sea" = "Beyaz Deniz"
+"Inner Seas" = "Hebrid Denizi"
+"Arabian Sea" = "Arap Denizi"
+
+# Haritanın çözünürlüğünde kapanan boğazlar ve kanallar: [boylam, enlem]
+[[seas.link]]
+name = "İstanbul Boğazı"
+from = [29.3, 41.5]
+to = [28.8, 40.8]
+
+[[seas.link]]
+name = "Çanakkale Boğazı"
+from = [27.3, 40.5]
+to = [25.8, 39.9]
+
+[[seas.link]]
+name = "Kerç Boğazı"
+from = [36.6, 45.6]
+to = [36.6, 44.6]
+
+[[seas.link]]
+name = "Süveyş Kanalı"
+from = [32.5, 31.6]
+to = [32.6, 29.5]
+
+[[seas.link]]
+name = "Panama Kanalı"
+from = [-79.9, 9.7]
+to = [-79.5, 8.5]
+
+[[seas.link]]
+name = "Öresund"
+from = [12.4, 56.3]
+to = [12.9, 55.2]
 
 # Elle gruplamalar (çok küçük birimleri birleştirmek için)
 [groups.MNE]
@@ -109,6 +246,31 @@ from = "YEM"
 to = "SNA"
 provinces = ["Amanat Al Asimah", "Sana'a", "Sa`dah", "Amran", "Hajjah", "Al Hudaydah", "Al Mahwit", "Raymah", "Dhamar", "Ibb", "Al Bayda'", "Al Jawf"]
 
+[[breakaway]]
+from = "GEO"
+disputed = { adm0 = "B35", type = "Breakaway" }
+to = "ABH"
+
+# Libya: Bingazi merkezli yönetim ve Hafter güçleri doğuyu, Sirte'yi, Cufra'yı ve güneyi tutuyor
+# (Aralık 2026). Yemen'deki kuralın aynısı (K1).
+[[reassign]]
+from = "LBY"
+to = "LBE"
+provinces = ["Al Kufrah", "Murzuq", "Al Butnan", "Ajdabiya", "Ash Shati'", "Surt", "Al Qubbah", "Al Jabal al Akhdar", "Al Marj", "Benghazi", "Al Jufrah", "Sabha", "Wadi al Hayaa", "Ghat"]
+
+# Sudan: Darfur Hızlı Destek Kuvvetleri'nin elinde (Kasım 2026 haritaları).
+[[reassign]]
+from = "SDN"
+to = "RSF"
+provinces = ["Central Darfur", "Southern Darfur", "North Darfur", "Western Darfur", "Eastern Darfur"]
+
+# Kırım: Ukrayna'nın, Rusya'nın kontrolünde (K4)
+[[reassign]]
+from = "RUS"
+to = "UKR"
+provinces = ["Crimea", "Sevastopol"]
+controller = "RUS"
+
 # ---------------------------------------------------------------------------
 # Kesip ayrı il yapılan alanlar (NE disputed katmanından).
 # Kesilen alan diğer illerden çıkarılır, yeni bir il olur.
@@ -119,6 +281,13 @@ disputed_names = ["Golan Heights", "Shebaa Farms"]
 owner = "SYR"
 controller = "ISR"
 occupied_share = 1.0
+
+[[carve]]
+name = "South Ossetia"
+disputed_adm0 = ["B37"]
+owner = "OST"
+controller = "OST"
+occupied_share = 0.0
 
 [[carve]]
 name = "East Jerusalem"
@@ -164,6 +333,48 @@ province = "An Nabatiyah"
 occupier = "ISR"
 share = 0.30
 note = "2026 güvenlik bölgesi. VERIFY"
+
+[[occupation]]
+country = "UKR"
+province = "Luhans'k"
+occupier = "RUS"
+share = 0.99
+note = "Rusya'nın elinde; batısında küçük Ukrayna mevzileri var. Aralık 2026"
+
+[[occupation]]
+country = "UKR"
+province = "Donets'k"
+occupier = "RUS"
+share = 0.80
+note = "ISW, 18 Aralık 2026: %79,8."
+
+[[occupation]]
+country = "UKR"
+province = "Zaporizhzhya"
+occupier = "RUS"
+share = 0.76
+note = "ISW, 18 Aralık 2026: %75,7."
+
+[[occupation]]
+country = "UKR"
+province = "Kherson"
+occupier = "RUS"
+share = 0.72
+note = "Aralık 2026 tahmini %72."
+
+[[occupation]]
+country = "SDN"
+province = "North Kordufan"
+occupier = "RSF"
+share = 0.40
+note = "Veri Batı Kordofan'ı ayırmıyor; orası HDK'da, kuzeyi orduda. VERIFY"
+
+[[occupation]]
+country = "SDN"
+province = "South Kordufan"
+occupier = "RSF"
+share = 0.35
+note = "HDK ve SPLM-N birlikte tutuyor. VERIFY"
 
 # ---------------------------------------------------------------------------
 # Güç merkezleri (TASARIM.md §6.5). Harita aşamasında yalnızca il etiketi.
@@ -485,122 +696,10 @@ parts = [
 ]
 
 # ---------------------------------------------------------------------------
-# Harita dışı ama haritada görünen küçük birimler
+# Haritada toprağı olmayan aktör (TASARIM §9.2): Avrupa Birliği. ABD, Rusya ve Çin artık
+# haritada oynanan devletler; büyük güç özellikleri diplomasi verisinde.
 # ---------------------------------------------------------------------------
-[dependencies]
-WSB = { owner = "GBR", name = "Akrotiri" }
-ESB = { owner = "GBR", name = "Dhekelia" }
-
-# ---------------------------------------------------------------------------
-# Büyük güçler (TASARIM §9.2): oynanamaz, kendi yapay zekâları var.
-# Haritada toprağı olan (Rusya) illerini korur; ABD, AB ve Çin toprağı olmayan aktörlerdir.
-# ---------------------------------------------------------------------------
-[[powers]]
-tag = "USA"
-name = "United States"
-name_tr = "ABD"
-
-[[powers]]
-tag = "RUS"
-name = "Russia"
-name_tr = "Rusya"
-
 [[powers]]
 tag = "EUU"
 name = "European Union"
 name_tr = "Avrupa Birliği"
-
-[[powers]]
-tag = "CHN"
-name = "China"
-name_tr = "Çin"
-
-# ---------------------------------------------------------------------------
-# Deniz geçişleri (TASARIM §6.16.3): boğazlar ve yakın adalar. Birlikler buradan karşıya
-# geçebilir, savaşta çıkarma yapabilir. İki uç da oynanabilir il olmalı ve karada komşu
-# olmamalı. En kısa su mesafesini ve haritadaki uç noktaları build.py hesaplar;
-# max_crossing_km üstündeki geçiş hata verir.
-# ---------------------------------------------------------------------------
-[[crossing]]
-between = ["GRC:Kriti", "GRC:Peloponnisos"]
-name = "Kithira Boğazı"
-
-[[crossing]]
-between = ["GRC:Kriti", "GRC:Notio Aigaio"]
-name = "Girit Denizi"
-
-[[crossing]]
-between = ["GRC:Attiki", "GRC:Notio Aigaio"]
-name = "Kiklad geçişi"
-
-[[crossing]]
-between = ["GRC:Attiki", "GRC:Voreio Aigaio"]
-name = "Orta Ege"
-
-[[crossing]]
-between = ["GRC:Voreio Aigaio", "GRC:Notio Aigaio"]
-name = "Doğu Ege"
-
-[[crossing]]
-between = ["GRC:Voreio Aigaio", "TUR:Balikesir"]
-name = "Midilli Boğazı"
-
-[[crossing]]
-between = ["GRC:Voreio Aigaio", "TUR:Izmir"]
-name = "Sakız Boğazı"
-
-[[crossing]]
-between = ["GRC:Notio Aigaio", "TUR:Aydin"]
-name = "Güneydoğu Ege"
-
-[[crossing]]
-between = ["GRC:Notio Aigaio", "TUR:Mugla"]
-name = "Rodos ve İstanköy"
-
-[[crossing]]
-between = ["GRC:Ionioi Nisoi", "GRC:Dytiki Ellada"]
-name = "İyon Denizi"
-
-[[crossing]]
-between = ["GRC:Ionioi Nisoi", "GRC:Ipeiros"]
-name = "Güney Korfu Boğazı"
-
-[[crossing]]
-between = ["GRC:Ionioi Nisoi", "ALB:Vlorë"]
-name = "Korfu Boğazı"
-
-[[crossing]]
-between = ["CYN:Northern Cyprus", "TUR:Mersin"]
-name = "Kıbrıs geçişi"
-
-[[crossing]]
-between = ["CYP:Paphos", "TUR:Mersin"]
-name = "Batı Kıbrıs geçişi"
-
-[[crossing]]
-between = ["BHR:Bahrain", "SAU:Ash Sharqiyah"]
-name = "Bahreyn Körfezi"
-
-[[crossing]]
-between = ["BHR:Bahrain", "QAT:Qatar"]
-name = "Katar geçişi"
-
-[[crossing]]
-between = ["IRN:Hormozgan", "OMN:Musandam"]
-name = "Hürmüz Boğazı"
-
-[[crossing]]
-between = ["IRN:Hormozgan", "ARE:Ras Al Khaymah"]
-name = "Hürmüz Boğazı, batı"
-
-[[crossing]]
-between = ["OMN:Musandam", "OMN:Al Batnah North"]
-name = "Umman Denizi kıyısı"
-
-[[crossing]]
-between = ["EGY:Janub Sina'", "SAU:Tabuk"]
-name = "Tiran Boğazı"
-
-[[crossing]]
-between = ["YEM:Suqutra", "YEM:Al Mahrah"]
-name = "Sokotra geçişi"

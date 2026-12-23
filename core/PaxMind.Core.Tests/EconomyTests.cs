@@ -26,8 +26,8 @@ public class EconomyTests
             Assert.Equal(c.Playable, w.Economy.Has(c.Index));
             if (!c.Playable) continue;
             var e = w.Economy.Of(c.Index);
-            Assert.InRange(e.Gdp, 0.5, 3000);
-            Assert.InRange(e.Inflation, -5, 80);
+            Assert.InRange(e.Gdp, 0.03, 35000);
+            Assert.InRange(e.Inflation, -7, 300); // Venezuela
             Assert.InRange(e.Unemployment, 0, 60);
             Assert.Equal(-w.Economy.Start(c.Index).Balance, e.Deficit, 9);
         }

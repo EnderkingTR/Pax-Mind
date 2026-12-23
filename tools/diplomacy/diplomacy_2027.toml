@@ -23,12 +23,14 @@ east_med = ["TUR", "CYP", "CYN", "SYR", "LBN", "ISR", "PSE", "JOR", "EGY"]
 gulf = ["SAU", "KWT", "BHR", "QAT", "ARE", "OMN", "YEM", "SNA", "IRQ", "IRN"]
 
 # ---------------------------------------------------------------------------
-# Büyük güçler (§9.2)
+# Büyük güçler (§9.2). ABD, Rusya ve Çin haritada ülkedir (gdp ve budget onlar için kullanılmaz);
+# AB haritada ülke değildir.
 #   gdp       milyar dolar
 #   strength  0..1 askerî ve siyasi ağırlık
 #   will      0..1 dış meselelerle ilgilenme isteği
 #   budget    yıllık dış yardım bütçesi, milyar dolar (bu haritaya ayrılan)
 #   ideology  [ekonomi (+piyasa), değerler (+ilerici), otorite (+özgürlükçü)]
+#   regions   bölge başına 0..1, bölgedeki her ülke için; interests bunu geçer
 #   interests ülke başına 0..1: o ülkenin hangi tarafta durması ne kadar önemli
 # ---------------------------------------------------------------------------
 [powers.USA]
@@ -37,6 +39,7 @@ strength = 1.0
 will = 0.55
 budget = 9.0
 ideology = [0.5, 0.0, 0.4]
+regions = { west_europe = 0.6, central_europe = 0.6, latin_america = 0.6, caribbean = 0.4, anglo = 0.6, east_asia = 0.9, southeast_asia = 0.5, south_asia = 0.4, ex_soviet = 0.4, north_africa = 0.3, central_asia = 0.3, east_africa = 0.25, oceania = 0.3 }
 interests = { ISR = 1.0, SAU = 0.8, EGY = 0.7, JOR = 0.7, TUR = 0.7, IRN = 0.9, QAT = 0.6, ARE = 0.6, BHR = 0.5, KWT = 0.5, IRQ = 0.6, SYR = 0.5, GRC = 0.5, ROU = 0.5, KOS = 0.5, LBN = 0.4, CYP = 0.3, OMN = 0.4, BGR = 0.4, SRB = 0.4 }
 
 [powers.RUS]
@@ -45,6 +48,7 @@ strength = 0.7
 will = 0.6
 budget = 1.0
 ideology = [-0.2, -0.5, -0.7]
+regions = { ex_soviet = 1.0, central_asia = 0.9, central_europe = 0.7, west_europe = 0.6, east_asia = 0.4, south_asia = 0.4, north_africa = 0.3, west_africa = 0.3, central_africa = 0.3, latin_america = 0.2 }
 interests = { TRN = 1.0, MDA = 0.8, SRB = 0.8, SYR = 0.6, IRN = 0.7, TUR = 0.7, BIH = 0.5, BGR = 0.5, EGY = 0.4, ARE = 0.4, SAU = 0.4, GRC = 0.3, MNE = 0.3, ISR = 0.3, CYP = 0.3, MKD = 0.3, ROU = 0.3 }
 
 [powers.EUU]
@@ -53,6 +57,7 @@ strength = 0.6
 will = 0.5
 budget = 6.0
 ideology = [0.2, 0.5, 0.5]
+regions = { west_europe = 0.7, central_europe = 0.8, ex_soviet = 0.7, north_africa = 0.6, west_africa = 0.4, east_africa = 0.3, central_africa = 0.3, latin_america = 0.3, east_asia = 0.3, south_asia = 0.3, southern_africa = 0.3 }
 interests = { MDA = 0.8, SRB = 0.8, TUR = 0.8, BIH = 0.6, MNE = 0.6, ALB = 0.6, MKD = 0.6, KOS = 0.5, EGY = 0.5, ISR = 0.4, PSE = 0.4, LBN = 0.4, JOR = 0.4, SYR = 0.4, IRN = 0.4, CYN = 0.3, TRN = 0.3 }
 
 [powers.CHN]
@@ -61,10 +66,20 @@ strength = 0.6
 will = 0.35
 budget = 2.0
 ideology = [-0.3, -0.2, -0.8]
+regions = { east_asia = 1.0, southeast_asia = 0.8, south_asia = 0.7, central_asia = 0.7, ex_soviet = 0.4, oceania = 0.4, east_africa = 0.4, southern_africa = 0.4, central_africa = 0.4, west_africa = 0.3, latin_america = 0.4, west_europe = 0.3 }
 interests = { IRN = 0.7, SAU = 0.7, ARE = 0.6, EGY = 0.5, SRB = 0.5, IRQ = 0.5, TUR = 0.4, QAT = 0.4, OMN = 0.3, HRV = 0.2, GRC = 0.3 }
 
-# Haritadaki ülkelerin askerî ve siyasi ağırlığı (0..1); yazılmayanlar 0,1
+# Haritadaki ülkelerin askerî ve siyasi ağırlığı (0..1); yazılmayanlar GSYH ve asker sayısından hesaplanır
 [strength]
+IND = 0.55
+GBR = 0.5
+FRA = 0.52
+DEU = 0.45
+JPN = 0.45
+KOR = 0.45
+PAK = 0.4
+UKR = 0.42
+PRK = 0.35
 TUR = 0.45
 IRN = 0.4
 ISR = 0.45
@@ -82,8 +97,8 @@ SNA = 0.1
 # Avrupa Birliği: üyeler ve adaylar. AB'nin bir ülkeyle anlaşması ya da ona yaptırımı oybirliği
 # ister: o ülkeye bakışı çok kötü olan bir üye engeller.
 [eu]
-members = ["SVN", "HRV", "ROU", "BGR", "GRC", "CYP"]
-candidates = ["SRB", "MNE", "ALB", "MKD", "BIH", "MDA", "TUR"]
+members = ["SVN", "HRV", "ROU", "BGR", "GRC", "CYP", "AUT", "BEL", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "HUN", "IRL", "ITA", "LVA", "LTU", "LUX", "MLT", "NLD", "POL", "PRT", "SVK", "ESP", "SWE"]
+candidates = ["SRB", "MNE", "ALB", "MKD", "BIH", "MDA", "TUR", "UKR", "GEO"]
 veto_below = -0.35
 
 # ---------------------------------------------------------------------------

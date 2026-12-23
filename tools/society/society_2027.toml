@@ -12,6 +12,28 @@ KOS = "XKX"   # Kosovo: WPP and World Bank both use XKX
 CYN = "CYP"   # Northern Cyprus: WPP's Cyprus covers the whole island
 TRN = "MDA"   # Transnistria: WPP's Moldova includes the left bank
 SNA = "YEM"   # Sanaa Authority: WPP's Yemen covers the whole country
+ABH = "GEO"
+OST = "GEO"
+LBE = "LBY"
+RSF = "SDN"
+SOL = "SOM"
+SDS = "SSD"   # South Sudan: the map's tag comes from Natural Earth
+SAH = "ESH"   # age structure only; see population.override
+
+# Territories WPP counts apart but the map gives to their country.
+[combined]
+CHN = ["HKG", "MAC"]
+FRA = ["GUF", "GLP", "MTQ", "REU", "MYT", "NCL", "PYF"]
+USA = ["PRI", "GUM", "VIR", "ASM", "MNP"]
+GBR = ["GIB", "BMU", "CYM", "FLK", "JEY", "GGY", "IMN", "TCA", "VGB"]
+NLD = ["ABW", "CUW"]
+DNK = ["GRL", "FRO"]
+NZL = ["TKL"]
+MAR = ["ESH"]   # nearly everyone in Western Sahara lives west of the berm
+
+# Totals the sources cannot give.
+[population.override]
+SAH = { population = 175_000, note = "Sahrawi refugees around Tindouf and the land east of the berm; hand estimate" }
 
 [axes]
 age = ["18-29", "30-44", "45-64", "65+"]
@@ -32,6 +54,10 @@ neighbourhood_km = 5   # side of that square, in grid cells (1 km)
 education_offset = [-0.5, 0.0, 0.9]   # low, mid, high
 age_offset = [0.15, 0.1, 0.0, -0.2]   # 18-29, 30-44, 45-64, 65+
 
+[urban.override]   # percent, where the World Bank has none; hand estimates
+TWN = 80
+SAH = 50
+
 [education]
 # The World Bank gives attainment for the whole 25+ population only. Younger cohorts are more educated;
 # these log-odds offsets per age band spread the total over ages, and a per-country shift is solved so
@@ -39,6 +65,19 @@ age_offset = [0.15, 0.1, 0.0, -0.2]   # 18-29, 30-44, 45-64, 65+
 high_age_offset = [0.45, 0.55, 0.0, -0.9]
 low_age_offset = [-1.0, -0.6, 0.0, 0.9]
 min_year = 2010   # older World Bank values are not used
+
+# Without World Bank attainment and without an override below, the shares are estimated from income: a line
+# through every country that has both. Income per person (PPP, $) where the World Bank has none:
+[education.income]
+TWN = 80000
+PRK = 2000
+CUB = 12000
+SAH = 2500
+RSF = 1500
+SDS = 900
+ERI = 2000
+VEN = 9000
+YEM = 2000
 
 # Countries without usable World Bank attainment data. Shares of the 25+ population, in percent.
 # Each value needs a note saying where it comes from.
@@ -48,6 +87,9 @@ min_year = 2010   # older World Bank values are not used
 XKX = { low = 20, high = 18, note = "no World Bank data; hand estimate between Albania and North Macedonia" }
 QAT = { high = 28, note = "no World Bank tertiary figure; hand estimate, 25+ includes a large low-skilled migrant workforce" }
 OMN = { high = 22, note = "World Bank tertiary figure is from 2008 (14%); raised for the cohorts enrolled since (gross enrolment ~42%)" }
+TWN = { low = 14, high = 48, note = "ministry of the interior figures, rounded" }
+PRK = { low = 20, high = 15, note = "2008 census, rounded; income would say far less" }
+UKR = { high = 45, note = "World Bank figure is from 2001 (38%); raised for the cohorts since" }
 SYR = { low = 60, high = 10, note = "World Bank figures are pre-war 2009 (low 66%, high 6%); adjusted for younger cohorts entering 25+" }
 
 [calibration.IRN]

@@ -16,6 +16,7 @@ Distances instead of drawn lines, so the shader keeps shores and rivers sharp at
 """
 import json
 import sys
+import tomllib
 import zlib
 from pathlib import Path
 
@@ -27,6 +28,8 @@ from rasterio import features
 from rasterio.transform import Affine
 from rasterio.warp import Resampling, reproject
 from shapely import STRtree, points
+
+import world
 
 HERE = Path(__file__).parent
 RAW = HERE / "data" / "raw"
@@ -40,12 +43,18 @@ DISPUTED_CAPITALS = {"Jerusalem"}
 NAMES = {"Elâzığ": "Elazığ", "Hakkâri": "Hakkari", "San'a": "Sana", "N'Djamena": "Encemine"}
 # how dark each depth in metres is drawn, 0-100; the shelf edge is what the eye looks for
 DEPTHS = {200: 30, 1000: 52, 2000: 70, 3000: 86, 4000: 100}
-RIVER_REACH = 14    # pixels around a river that know its distance
+RIVER_REACH = 8    # pixels around a river that know its distance
 SHORE_REACH = 4
 
 
-def load(layer: str, bbox) -> gpd.GeoDataFrame:
-    return gpd.read_file(RAW / layer / f"{layer}.shp", bbox=bbox)
+def load(layer: str) -> gpd.GeoDataFrame:
+    return gpd.read_file(RAW / layer / f"{layer}.shp")
+
+
+def placed(proj: "world.Miller", frame: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """The layer on the plane of the map."""
+    frame = frame.set_geometry(gpd.GeoSeries(proj.project(frame.geometry), index=frame.index))
+    return frame[~frame.geometry.is_empty]
 
 
 def near(geoms, reach: float, shape, transform, px: float):
@@ -74,13 +83,13 @@ def blur(a: np.ndarray, radius: float) -> np.ndarray:
     return np.asarray(Image.fromarray(x.astype(np.float32)).resize(im.size, Image.Resampling.BICUBIC))
 
 
-def sea_floor(crs, transform, shape, bbox, sea: np.ndarray):
+def sea_floor(proj, transform, shape, sea: np.ndarray):
     """Shading (128 = flat) and depth (0-100) of the sea floor."""
     light = np.zeros(shape, dtype=np.float32)
     with rasterio.open(RAW / "OB_LR" / "OB_LR.tif") as src:
         for band in (1, 2, 3):  # the three together have finer steps than one
             one = np.zeros(shape, dtype=np.float32)
-            reproject(rasterio.band(src, band), one, dst_transform=transform, dst_crs=crs, resampling=Resampling.cubic)
+            reproject(rasterio.band(src, band), one, dst_transform=transform, dst_crs=proj.crs, resampling=Resampling.cubic)
             light += one
     # the source mixes the shading with a slow blue tint for depth: take the slow part away
     weight = sea.astype(np.float32)
@@ -91,7 +100,7 @@ def sea_floor(crs, transform, shape, bbox, sea: np.ndarray):
     depth = np.zeros(shape, dtype=np.float32)
     for metres, dark in DEPTHS.items():
         layer = next((RAW / "ne_10m_bathymetry_all").glob(f"*_{metres}.shp"))
-        zone = gpd.read_file(layer, bbox=bbox).to_crs(crs)
+        zone = placed(proj, gpd.read_file(layer))
         if len(zone):
             depth[features.rasterize([(g, 1) for g in zone.geometry], out_shape=shape, transform=transform, dtype="uint8") > 0] = dark
     # steps into slopes, without the land pulling the shores up
@@ -100,13 +109,13 @@ def sea_floor(crs, transform, shape, bbox, sea: np.ndarray):
     return np.clip(128 + slope / reach * 110, 0, 255), np.clip(depth, 0, 100)
 
 
-def write_terrain(crs, transform, px: float, shape, bbox) -> None:
+def write_terrain(proj, transform, px: float, shape) -> None:
     out = np.zeros((*shape, 4), dtype=np.uint8)
 
     # relief
     relief = np.zeros(shape, dtype=np.float32)
     with rasterio.open(RAW / "SR_HR" / "SR_HR.tif") as src:
-        reproject(rasterio.band(src, 1), relief, dst_transform=transform, dst_crs=crs, resampling=Resampling.cubic)
+        reproject(rasterio.band(src, 1), relief, dst_transform=transform, dst_crs=proj.crs, resampling=Resampling.cubic)
     flat = float(np.bincount(relief.astype(np.uint8).ravel()).argmax())
     print(f"relief: flat ground {flat:.0f}, 1% {np.percentile(relief, 1):.0f}, 99% {np.percentile(relief, 99):.0f}")
     down, up = 128 / max(1.0, flat - np.percentile(relief, 0.1)), 127 / max(1.0, 255 - flat)
@@ -114,8 +123,8 @@ def write_terrain(crs, transform, px: float, shape, bbox) -> None:
     out[..., 0] = np.clip(np.round(r / 2) * 2, 0, 255)
 
     # lakes
-    lakes = load("ne_10m_lakes", bbox)
-    lakes = lakes[~lakes["name"].isin(GONE_LAKES)].to_crs(crs)
+    lakes = load("ne_10m_lakes")
+    lakes = placed(proj, lakes[~lakes["name"].isin(GONE_LAKES)])
     shores = list(lakes.geometry.boundary)
     inside = features.rasterize([(g, 1) for g in lakes.geometry], out_shape=shape, transform=transform, fill=0, dtype="uint8").astype(bool)
     g = np.where(inside, 255, 0).astype(np.float32)
@@ -123,13 +132,13 @@ def write_terrain(crs, transform, px: float, shape, bbox) -> None:
     g[rows, cols] = 128 + 24 * np.where(inside[rows, cols], dist, -dist)
     ids = np.frombuffer(zlib.decompress((OUT / "provinces.idmap").read_bytes()[20:]), dtype="<u2").reshape(shape)
     sea = ids == 0
-    slope, depth = sea_floor(crs, transform, shape, bbox, sea)
+    slope, depth = sea_floor(proj, transform, shape, sea)
     out[..., 0] = np.where(sea, np.round(slope / 2) * 2, out[..., 0])
     out[..., 1] = np.where(sea, depth, np.clip(g, 0, 255))
 
     # rivers; a line through a lake only joins its ends
-    rivers = load("ne_10m_rivers_lake_centerlines", bbox)
-    rivers = rivers[~rivers["featurecla"].isin(["Lake Centerline"]) & rivers.geometry.notna()].to_crs(crs)
+    rivers = load("ne_10m_rivers_lake_centerlines")
+    rivers = placed(proj, rivers[~rivers["featurecla"].isin(["Lake Centerline"]) & rivers.geometry.notna()])
     rows, cols, dist, idx = near(list(rivers.geometry), RIVER_REACH, shape, transform, px)
     size = np.clip(255 - 24 * (rivers["scalerank"].to_numpy() - 1), 60, 255)
     out[..., 2] = 255
@@ -145,9 +154,9 @@ def write_terrain(crs, transform, px: float, shape, bbox) -> None:
     print(f"{len(lakes)} lakes, {len(rivers)} rivers, terrain {(OUT / 'terrain.dat').stat().st_size / 1e6:.1f} MB")
 
 
-def write_cities(crs, transform, px: float, shape, bbox) -> None:
-    places = load("ne_10m_populated_places", bbox)
-    at = places.to_crs(crs).geometry
+def write_cities(proj, transform, px: float, shape) -> None:
+    places = load("ne_10m_populated_places")
+    at = placed(proj, places).geometry
     cities = []
     for p, q in zip(places.itertuples(), at):
         x, y = (q.x - transform.c) / px, (transform.f - q.y) / px
@@ -175,8 +184,8 @@ def write_cities(crs, transform, px: float, shape, bbox) -> None:
 def main() -> int:
     meta = json.loads((OUT / "provinces.json").read_text(encoding="utf-8"))["meta"]
     transform = Affine(*meta["transform"])
-    bbox = (5, 5, 75, 56)  # wider than the map: its corners reach past the lon/lat frame
-    grid = (meta["projection"], transform, transform.a, (meta["height"], meta["width"]), bbox)
+    proj = world.Miller(tomllib.loads((HERE / "scenario_2027.toml").read_text(encoding="utf-8"))["map"]["lon_0"])
+    grid = (proj, transform, transform.a, (meta["height"], meta["width"]))
     write_cities(*grid)
     if "--cities" not in sys.argv:
         write_terrain(*grid)

@@ -7,10 +7,14 @@ cd tools/mapgen
 .\.venv\Scripts\python.exe download.py   # ham veriyi indirir (bir kez)
 .\.venv\Scripts\python.exe build.py      # haritayı üretir
 .\.venv\Scripts\python.exe terrain.py    # kabartma, deniz tabanı, göl, nehir ve şehirler (build.py sonrası)
+.\.venv\Scripts\python.exe names_tr.py   # taslak Türkçe il adları
 ```
 
+Sonra kökten `tools/build_data.py`: haritaya bağlı bütün veriyi (toplum, ekonomi, siyaset, ordu, diplomasi, bina) doğru sırayla yeniden üretir.
+
+- `world.py` elle yazılmayan ülkelerin illerini birleştirir ve böler; `seas.py` denizi bölgelere ayırır.
 - **Girdi:** `data/raw/` (Natural Earth, git'e girmez) ve `scenario_2027.toml` (tüm elle verilen kararlar).
-- **Çıktı:** `game/assets/map/` altında `provinces.idmap`, `provinces.json`, `countries.json`. Hızlı bakış için `out/preview.png`.
+- **Çıktı:** `game/assets/map/` altında `provinces.idmap`, `seas.idmap`, `provinces.json`, `countries.json`. Hızlı bakış için `out/preview.png`.
 - Sanal ortam yoksa: `python -m venv .venv` ve `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`.
 
 Toprak, işgal, güç merkezi veya il birleştirme gibi bir değişiklik gerektiğinde **kodu değil `scenario_2027.toml` dosyasını** düzenle, sonra `build.py`'yi yeniden çalıştır.

@@ -23,7 +23,7 @@ public partial class LabelLayer : Node2D
     }
 
     private static readonly CultureInfo Turkish = new("tr-TR");
-    private const float ProvinceZoom = 2.2f, MinScreen = 8.5f, MaxScreen = 44f, MaxSize = 58f;
+    private const float ProvinceZoom = 2.2f * MapData.Detail, MinScreen = 8.5f, MaxScreen = 44f, MaxSize = 90f;
 
     private IReadOnlyList<MapName> _names = [];
     private readonly List<MapName> _seas = [];

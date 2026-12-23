@@ -1,0 +1,99 @@
+# The chamber that passes laws, where "National Assembly" (Ulusal Meclis) will not do: tag, name, Turkish name.
+GBR House of Commons | Avam Kamarası
+IRL Dáil | Dáil
+FRA National Assembly | Ulusal Meclis
+ESP Congress of Deputies | Temsilciler Kongresi
+PRT Assembly of the Republic | Cumhuriyet Meclisi
+ITA Chamber of Deputies | Temsilciler Meclisi
+DEU Bundestag | Bundestag
+AUT National Council | Ulusal Konsey
+CHE National Council | Ulusal Konsey
+BEL Chamber of Representatives | Temsilciler Meclisi
+NLD House of Representatives | Temsilciler Meclisi
+LUX Chamber of Deputies | Temsilciler Meclisi
+MLT Parliament | Malta Parlamentosu
+DNK Folketing | Folketing
+NOR Storting | Storting
+SWE Riksdag | Riksdag
+FIN Eduskunta | Eduskunta
+ISL Althing | Althing
+POL Sejm | Sejm
+CZE Chamber of Deputies | Temsilciler Meclisi
+SVK National Council | Ulusal Konsey
+EST Riigikogu | Riigikogu
+LVA Saeima | Saeima
+LTU Seimas | Seimas
+RUS State Duma | Devlet Duması
+UKR Verkhovna Rada | Yüksek Rada
+BLR House of Representatives | Temsilciler Meclisi
+GEO Parliament | Gürcistan Parlamentosu
+AZE Milli Majlis | Millî Meclis
+ABH People's Assembly | Halk Meclisi
+OST Parliament | Parlamento
+KAZ Mazhilis | Meclis
+UZB Legislative Chamber | Yasama Meclisi
+TKM Mejlis | Meclis
+KGZ Jogorku Kenesh | Jogorku Keneş
+TJK Assembly of Representatives | Temsilciler Meclisi
+MNG State Great Khural | Büyük Devlet Hurali
+PAK National Assembly | Millî Meclis
+IND Lok Sabha | Lok Sabha
+BGD Jatiya Sangsad | Millî Meclis
+LKA Parliament | Sri Lanka Parlamentosu
+NPL House of Representatives | Temsilciler Meclisi
+MDV People's Majlis | Halk Meclisi
+CHN National People's Congress | Ulusal Halk Kongresi
+TWN Legislative Yuan | Yasama Yuanı
+JPN House of Representatives | Temsilciler Meclisi
+PRK Supreme People's Assembly | Yüksek Halk Meclisi
+MMR Pyithu Hluttaw | Halk Meclisi
+THA House of Representatives | Temsilciler Meclisi
+MYS Dewan Rakyat | Halk Meclisi
+SGP Parliament | Singapur Parlamentosu
+IDN House of Representatives | Halk Temsilcileri Meclisi
+PHL House of Representatives | Temsilciler Meclisi
+BRN Legislative Council | Yasama Konseyi
+TLS National Parliament | Ulusal Parlamento
+USA House of Representatives | Temsilciler Meclisi
+CAN House of Commons | Avam Kamarası
+AUS House of Representatives | Temsilciler Meclisi
+NZL House of Representatives | Temsilciler Meclisi
+MEX Chamber of Deputies | Temsilciler Meclisi
+GTM Congress | Kongre
+HND National Congress | Ulusal Kongre
+SLV Legislative Assembly | Yasama Meclisi
+CRI Legislative Assembly | Yasama Meclisi
+BLZ House of Representatives | Temsilciler Meclisi
+CUB National Assembly of People's Power | Halk İktidarı Ulusal Meclisi
+HTI Chamber of Deputies | Temsilciler Meclisi
+DOM Chamber of Deputies | Temsilciler Meclisi
+JAM House of Representatives | Temsilciler Meclisi
+BHS House of Assembly | Meclis
+TTO House of Representatives | Temsilciler Meclisi
+BRB House of Assembly | Meclis
+COL Chamber of Representatives | Temsilciler Meclisi
+PER Chamber of Deputies | Temsilciler Meclisi
+BOL Chamber of Deputies | Temsilciler Meclisi
+BRA Chamber of Deputies | Temsilciler Meclisi
+PRY Chamber of Deputies | Temsilciler Meclisi
+URY Chamber of Representatives | Temsilciler Meclisi
+ARG Chamber of Deputies | Temsilciler Meclisi
+CHL Chamber of Deputies | Temsilciler Meclisi
+MAR House of Representatives | Temsilciler Meclisi
+DZA People's National Assembly | Ulusal Halk Meclisi
+TUN Assembly of People's Representatives | Halk Temsilcileri Meclisi
+LBY House of Representatives | Temsilciler Meclisi
+GHA Parliament | Gana Parlamentosu
+NGA House of Representatives | Temsilciler Meclisi
+SLE Parliament | Sierra Leone Parlamentosu
+LBR House of Representatives | Temsilciler Meclisi
+ETH House of Peoples' Representatives | Halk Temsilcileri Meclisi
+SOM House of the People | Halk Meclisi
+SOL House of Representatives | Temsilciler Meclisi
+UGA Parliament | Uganda Parlamentosu
+RWA Chamber of Deputies | Temsilciler Meclisi
+MOZ Assembly of the Republic | Cumhuriyet Meclisi
+FJI Parliament | Fiji Parlamentosu
+PNG National Parliament | Ulusal Parlamento
+KIR House of Assembly | Meclis
+FSM Congress | Kongre

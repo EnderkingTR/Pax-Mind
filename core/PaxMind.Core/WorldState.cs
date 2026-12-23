@@ -26,6 +26,9 @@ public sealed class WorldState
 
     public ProvinceTable Provinces { get; }
 
+    /// <summary>Which countries meet by land or across a sea zone, as the map stands.</summary>
+    public Contacts Contacts { get; }
+
     /// <summary>The people of every country, split into cells (TASARIM.md §6.1).</summary>
     public SocietyTable Society { get; }
 
@@ -88,6 +91,7 @@ public sealed class WorldState
         _deferred = new List<Action<WorldState>>[map.CountryCount];
         for (int c = 0; c < map.CountryCount; c++) _deferred[c] = [];
         Provinces = new ProvinceTable(map, this);
+        Contacts = new Contacts(this);
         Society = new SocietyTable(society, politics);
         Politics = new PoliticsTable(politics, seed);
         Modifiers = new ModifierTable(map.CountryCount);
@@ -108,6 +112,7 @@ public sealed class WorldState
 
     internal void MarkChanged(int provinceId)
     {
+        Provinces.Version++;
         if (_changed[provinceId]) return;
         _changed[provinceId] = true;
         _changedList.Add(provinceId);
@@ -156,6 +161,8 @@ public sealed class WorldState
     {
         Day = (int)r.Read(typeof(int))!;
         foreach (var t in Tables()) r.Fill(t);
+        Provinces.Version++; // whatever was worked out from the old map is out of date
+        Diplomacy.Reindex();
     }
 
     /// <summary>Hash of the whole simulated state, for determinism checks (FNV-1a, 64 bit).</summary>
@@ -213,7 +220,11 @@ public sealed class ProvinceTable
     public int Owner(int id) => OwnerArr[id];
 
     /// <summary>Country in military control of the whole province.</summary>
-    public int Controller(int id) => ControllerArr[id];
+    /// <remarks>Nobody (<see cref="MapDefinition.None"/>) holds a sea zone.</remarks>
+    public int Controller(int id) => id < ControllerArr.Length ? ControllerArr[id] : MapDefinition.None;
+
+    /// <summary>Goes up whenever a province changes hands.</summary>
+    public int Version { get; internal set; }
 
     /// <summary>Country holding part of the province, or <see cref="MapDefinition.None"/>.</summary>
     public int Occupier(int id) => OccupierArr[id];

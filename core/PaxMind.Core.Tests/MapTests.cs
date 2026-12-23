@@ -10,7 +10,7 @@ public class MapTests
         var map = TestMap.Get();
         Assert.Equal(new DateOnly(2027, 1, 1), map.StartDate);
         Assert.True(map.ProvinceCount > 500);
-        Assert.Equal(32, map.Countries.Count(c => c.Playable));
+        Assert.Equal(195, map.Countries.Count(c => c.Playable));
     }
 
     [Fact]

@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using Godot;
 using PaxMind.Core.Military;
 
@@ -11,6 +13,9 @@ public sealed record UnitStack(int Province, int Country, Vector2 At, Color Fill
     public float Slot { get; init; }
     /// <summary>The commonest kind among them, drawn as its map sign.</summary>
     public UnitKind Kind { get; init; }
+    /// <summary>Every place the counter stands for: from afar neighbouring ones are put together.</summary>
+    public IReadOnlyList<int> Places { get; init; } = [Province];
+    public int Divisions { get; init; } = 1;
     /// <summary>Men present against full strength, 0-1.</summary>
     public float Strength { get; init; } = 1;
 }
@@ -24,20 +29,57 @@ public partial class UnitLayer : Node2D
 {
     private const float BoxW = 40, BoxH = 21, SignW = 22;
     /// <summary>From afar the counters shrink, so they do not cover the country.</summary>
-    private float Shrink => Mathf.Clamp(_zoom * 0.95f, 0.6f, 1);
+    private float Shrink => Mathf.Clamp(_zoom / MapData.Detail * 0.95f, 0.6f, 1);
 
-    public IReadOnlyList<UnitStack> Stacks { get; set; } = [];
+    /// <summary>The counters on the map now.</summary>
+    public IReadOnlyList<UnitStack> Stacks { get; private set; } = [];
+    private IReadOnlyList<UnitStack> _all = [];
+
+    /// <summary>One counter for each country in each place.</summary>
+    public void Show(IReadOnlyList<UnitStack> all)
+    {
+        _all = all;
+        Gather();
+    }
+
+    /// <summary>From afar, counters of one country that would cover each other become one, on the largest of them.</summary>
+    private void Gather()
+    {
+        QueueRedraw();
+        if (_zoom >= MapData.Detail * 0.8f)
+        {
+            Stacks = _all;
+            return;
+        }
+        var near = new Vector2(BoxW + 4, BoxH + 6) * Shrink / _zoom;
+        var shown = new List<UnitStack>();
+        foreach (var s in _all.OrderByDescending(s => s.Battle).ThenByDescending(s => s.Divisions).ThenBy(s => s.Province))
+        {
+            int i = shown.FindIndex(o => o.Country == s.Country && Mathf.Abs(o.At.X - s.At.X) < near.X && Mathf.Abs(o.At.Y - s.At.Y) < near.Y);
+            if (i < 0)
+            {
+                shown.Add(s);
+                continue;
+            }
+            var o = shown[i];
+            int all = o.Divisions + s.Divisions;
+            shown[i] = o with
+            {
+                Divisions = all, Label = all.ToString(CultureInfo.InvariantCulture), Places = [.. o.Places, .. s.Places], Selected = o.Selected || s.Selected,
+                Siege = Mathf.Max(o.Siege, s.Siege), Strength = (o.Strength * o.Divisions + s.Strength * s.Divisions) / all,
+            };
+        }
+        Stacks = shown;
+    }
     public IReadOnlyList<Vector2[]> Roads { get; set; } = [];
-    /// <summary>Sea crossings (§6.16.3), shore to shore; drawn dashed once the map is close enough to read them.</summary>
-    public IReadOnlyList<(Vector2 From, Vector2 To)> Crossings { get; set; } = [];
-    private const float CrossingZoom = 0.8f;
+    /// <summary>Map pixels round the world: a road longer than half of it goes the other way about.</summary>
+    public float MapWidth { get; set; } = float.MaxValue;
 
     private float _zoom = 1;
 
     private static readonly Color Edge = new("#2b2a26");
     private static readonly Color SelectedEdge = new("#f2e6c4");
     private static readonly Color BattleEdge = new("#b3261e");
-    private static readonly Color CrossingColor = new(0.17f, 0.2f, 0.25f, 0.6f);
     private static readonly Color RoadColor = new(0.95f, 0.9f, 0.75f, 0.85f);
 
     public override void _Process(double delta)
@@ -46,7 +88,7 @@ public partial class UnitLayer : Node2D
         if (!Mathf.IsEqualApprox(z, _zoom))
         {
             _zoom = z;
-            QueueRedraw();
+            Gather();
         }
     }
 
@@ -71,18 +113,17 @@ public partial class UnitLayer : Node2D
     public override void _Draw()
     {
         float px = 1 / _zoom;
-        if (_zoom >= CrossingZoom)
-            foreach (var (from, to) in Crossings)
-            {
-                DrawDashedLine(from, to, CrossingColor, 1.5f * px, 5 * px);
-                DrawCircle(from, 2 * px, CrossingColor);
-                DrawCircle(to, 2 * px, CrossingColor);
-            }
         foreach (var road in Roads)
         {
-            if (road.Length < 2) continue;
-            DrawPolyline(road, RoadColor, 2 * px, true);
-            DrawCircle(road[^1], 3 * px, RoadColor);
+            for (int i = 1; i < road.Length; i++)
+            {
+                Vector2 a = road[i - 1], b = road[i];
+                // over the edge of the map: out on one side and in on the other
+                var round = new Vector2(Mathf.Abs(b.X - a.X) > MapWidth / 2 ? Mathf.Sign(a.X - b.X) * MapWidth : 0, 0);
+                DrawLine(a, b + round, RoadColor, 2 * px, true);
+                if (round.X != 0) DrawLine(a - round, b, RoadColor, 2 * px, true);
+            }
+            if (road.Length > 1) DrawCircle(road[^1], 3 * px, RoadColor);
         }
         foreach (var s in Stacks) Counter(s, px);
     }

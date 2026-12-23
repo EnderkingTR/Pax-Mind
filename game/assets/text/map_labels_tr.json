@@ -2,74 +2,368 @@
  "_note": "Haritadaki adlar. seas: deniz adları, harita pikseli olarak yer, yazı boyu ve açı (derece, saat yönü). countries: verisinde Türkçe adı olmayan harita dışı ülkeler. Elle yazılır.",
  "seas": [
   {
+   "text": "Kuzey Atlantik",
+   "x": 2799,
+   "y": 1663,
+   "size": 95.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Güney Atlantik",
+   "x": 3504,
+   "y": 3071,
+   "size": 85.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Kuzey Pasifik",
+   "x": 432,
+   "y": 1788,
+   "size": 110.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Güney Pasifik",
+   "x": 1115,
+   "y": 3096,
+   "size": 110.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Hint Okyanusu",
+   "x": 5666,
+   "y": 2950,
+   "size": 105.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Güney Okyanusu",
+   "x": 5211,
+   "y": 3935,
+   "size": 70.0,
+   "angle": 0.0
+  },
+  {
    "text": "Akdeniz",
-   "x": 1127,
-   "y": 1284,
-   "size": 62,
-   "angle": 0
+   "x": 4262,
+   "y": 1637,
+   "size": 24.0,
+   "angle": 0.0
   },
   {
    "text": "Karadeniz",
-   "x": 1861,
-   "y": 699,
-   "size": 50,
-   "angle": 0
+   "x": 4631,
+   "y": 1393,
+   "size": 19.0,
+   "angle": 0.0
   },
   {
    "text": "Ege Denizi",
-   "x": 1311,
-   "y": 1019,
-   "size": 16,
-   "angle": -62
+   "x": 4415,
+   "y": 1523,
+   "size": 7.0,
+   "angle": -62.0
   },
   {
    "text": "Kızıldeniz",
-   "x": 2021,
-   "y": 2299,
-   "size": 30,
-   "angle": 58
+   "x": 4710,
+   "y": 1969,
+   "size": 14.0,
+   "angle": 56.0
   },
   {
    "text": "Basra Körfezi",
-   "x": 2896,
-   "y": 1802,
-   "size": 18,
-   "angle": 38
+   "x": 5011,
+   "y": 1807,
+   "size": 8.0,
+   "angle": 36.0
   },
   {
    "text": "Hazar Denizi",
-   "x": 2734,
-   "y": 785,
-   "size": 30,
-   "angle": 72
+   "x": 4997,
+   "y": 1431,
+   "size": 13.0,
+   "angle": 70.0
   },
   {
    "text": "Adriya Denizi",
-   "x": 888,
-   "y": 603,
-   "size": 18,
-   "angle": 38
-  },
-  {
-   "text": "Umman Denizi",
-   "x": 3499,
-   "y": 1912,
-   "size": 24,
-   "angle": 4
+   "x": 4201,
+   "y": 1401,
+   "size": 8.0,
+   "angle": 36.0
   },
   {
    "text": "Aden Körfezi",
-   "x": 2795,
-   "y": 2904,
-   "size": 24,
-   "angle": -10
+   "x": 4938,
+   "y": 2160,
+   "size": 11.0,
+   "angle": -8.0
   },
   {
    "text": "İyon Denizi",
-   "x": 964,
-   "y": 987,
-   "size": 20,
-   "angle": 50
+   "x": 4269,
+   "y": 1533,
+   "size": 10.0,
+   "angle": 60.0
+  },
+  {
+   "text": "Tiren Denizi",
+   "x": 4119,
+   "y": 1480,
+   "size": 10.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Arap Denizi",
+   "x": 5302,
+   "y": 2098,
+   "size": 44.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Bengal Körfezi",
+   "x": 5848,
+   "y": 2121,
+   "size": 40.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Andaman Denizi",
+   "x": 6019,
+   "y": 2190,
+   "size": 16.0,
+   "angle": 75.0
+  },
+  {
+   "text": "Güney Çin Denizi",
+   "x": 6440,
+   "y": 2121,
+   "size": 34.0,
+   "angle": -55.0
+  },
+  {
+   "text": "Doğu Çin Denizi",
+   "x": 6690,
+   "y": 1751,
+   "size": 24.0,
+   "angle": -45.0
+  },
+  {
+   "text": "Sarı Deniz",
+   "x": 6645,
+   "y": 1586,
+   "size": 15.0,
+   "angle": 70.0
+  },
+  {
+   "text": "Japon Denizi",
+   "x": 6906,
+   "y": 1480,
+   "size": 26.0,
+   "angle": -40.0
+  },
+  {
+   "text": "Ohotsk Denizi",
+   "x": 7236,
+   "y": 1061,
+   "size": 34.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Bering Denizi",
+   "x": 8010,
+   "y": 948,
+   "size": 34.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Filipin Denizi",
+   "x": 6872,
+   "y": 2028,
+   "size": 44.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Cava Denizi",
+   "x": 6372,
+   "y": 2560,
+   "size": 15.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Banda Denizi",
+   "x": 6736,
+   "y": 2569,
+   "size": 15.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Timor Denizi",
+   "x": 6736,
+   "y": 2705,
+   "size": 15.0,
+   "angle": -20.0
+  },
+  {
+   "text": "Mercan Denizi",
+   "x": 7350,
+   "y": 2832,
+   "size": 40.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Tasman Denizi",
+   "x": 7487,
+   "y": 3377,
+   "size": 42.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Tayland Körfezi",
+   "x": 6158,
+   "y": 2218,
+   "size": 9.0,
+   "angle": 50.0
+  },
+  {
+   "text": "Selebes Denizi",
+   "x": 6622,
+   "y": 2362,
+   "size": 15.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Sulu Denizi",
+   "x": 6576,
+   "y": 2248,
+   "size": 11.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Büyük Avustralya Körfezi",
+   "x": 6827,
+   "y": 3272,
+   "size": 18.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Kuzey Denizi",
+   "x": 3919,
+   "y": 997,
+   "size": 20.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Baltık Denizi",
+   "x": 4285,
+   "y": 994,
+   "size": 10.0,
+   "angle": 60.0
+  },
+  {
+   "text": "Norveç Denizi",
+   "x": 3914,
+   "y": 629,
+   "size": 34.0,
+   "angle": 40.0
+  },
+  {
+   "text": "Barents Denizi",
+   "x": 4710,
+   "y": 362,
+   "size": 34.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Grönland Denizi",
+   "x": 3686,
+   "y": 273,
+   "size": 28.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Biskay Körfezi",
+   "x": 3741,
+   "y": 1326,
+   "size": 13.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Manş Denizi",
+   "x": 3789,
+   "y": 1201,
+   "size": 6.0,
+   "angle": -15.0
+  },
+  {
+   "text": "Kara Denizi",
+   "x": 5370,
+   "y": 273,
+   "size": 20.0,
+   "angle": -40.0
+  },
+  {
+   "text": "Laptev Denizi",
+   "x": 6713,
+   "y": 249,
+   "size": 26.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Labrador Denizi",
+   "x": 2640,
+   "y": 948,
+   "size": 30.0,
+   "angle": -40.0
+  },
+  {
+   "text": "Hudson Körfezi",
+   "x": 1889,
+   "y": 881,
+   "size": 30.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Baffin Körfezi",
+   "x": 2298,
+   "y": 362,
+   "size": 26.0,
+   "angle": 40.0
+  },
+  {
+   "text": "Meksika Körfezi",
+   "x": 1798,
+   "y": 1861,
+   "size": 28.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Karayip Denizi",
+   "x": 2162,
+   "y": 2103,
+   "size": 32.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Alaska Körfezi",
+   "x": 546,
+   "y": 981,
+   "size": 26.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Gine Körfezi",
+   "x": 3914,
+   "y": 2408,
+   "size": 28.0,
+   "angle": 0.0
+  },
+  {
+   "text": "Mozambik Kanalı",
+   "x": 4779,
+   "y": 2867,
+   "size": 18.0,
+   "angle": -65.0
   }
  ],
  "countries": {

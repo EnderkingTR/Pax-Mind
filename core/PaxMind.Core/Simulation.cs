@@ -138,7 +138,9 @@ public sealed class Simulation
         long t1 = Stopwatch.GetTimestamp();
         World.Diplomacy.RefreshCache();
         if (_systems.Count > 0) RunPerCountry(_systemPhase);
+        long td = Stopwatch.GetTimestamp();
         World.RunDeferred();
+        Stats.Spent("(deferred)", td);
         World.Events.Flush();
         long t2 = Stopwatch.GetTimestamp();
         World.Diplomacy.RefreshCache();
@@ -173,7 +175,9 @@ public sealed class Simulation
         foreach (var (system, salt) in _systems)
         {
             if (!system.Schedule.IsDue(World.Day, country, salt)) continue;
+            long t = Stats.Profile is null ? 0 : Stopwatch.GetTimestamp();
             system.Update(World, new SystemContext(World.Day, Seed, salt), country);
+            Stats.Spent(system.Name, t);
         }
     }
 
@@ -228,6 +232,14 @@ public sealed class TickStats
     public double AverageMs => Ticks == 0 ? 0 : TotalMs / Ticks;
 
     private readonly List<double> _samples = [];
+
+    /// <summary>Milliseconds of work by part of the tick, over all threads; null unless <see cref="StartProfile"/> was called.</summary>
+    public System.Collections.Concurrent.ConcurrentDictionary<string, double>? Profile { get; private set; }
+
+    public void StartProfile() => Profile = new();
+
+    internal void Spent(string part, long since)
+        => Profile?.AddOrUpdate(part, (Stopwatch.GetTimestamp() - since) * MsPerTick, (_, v) => v + (Stopwatch.GetTimestamp() - since) * MsPerTick);
 
     internal void Record(long commands, long systems, long ai)
     {

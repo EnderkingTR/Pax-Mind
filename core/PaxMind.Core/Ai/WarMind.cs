@@ -102,9 +102,8 @@ public static class WarMind
         foreach (var w in wars.Of(me).ToList())
         {
             double e = wars.Exhaustion(me);
-            foreach (var f in wars.FrontsOf(w.Id, me))
+            foreach (int enemy in w.Members(w.Enemy(w.SideOf(me))))
             {
-                int enemy = f.Enemy(me);
                 double ratio = Wars.Force(world, me) / Math.Max(1e-9, Wars.Force(world, enemy) * Belief(world, w, me, enemy));
                 var posture = e > 0.9 ? Posture.Defend : ratio > 1.3 ? Posture.Attack : ratio > 0.8 ? Posture.Press : Posture.Defend;
                 if (wars.Order(w.Id, me, enemy).Posture != posture)
@@ -149,7 +148,7 @@ public static class WarMind
     {
         var dip = world.Diplomacy;
         double v = 0.5 * (dip.Definition.Interest(me, w.Attacker) + dip.Definition.Interest(me, w.Defender)) + 0.3 * dip.Definition.Strength(me);
-        if (Wars.Touch(world, [me], [w.Attacker]) || Wars.Touch(world, [me], [w.Defender])) v += 0.15;
+        if (world.Contacts.Near(me, w.Attacker) || world.Contacts.Near(me, w.Defender)) v += 0.15;
         double score = Wars.Score(world, w, w.Attacker);
         int winning = score >= 0 ? w.Attacker : w.Defender;
         v += 0.6 * Math.Abs(score) * (dip.Opinion(me, w.Enemy(winning)) - dip.Opinion(me, winning));

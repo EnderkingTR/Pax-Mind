@@ -97,7 +97,7 @@ public sealed class LeaderBrain : ICountryBrain
 
     /// <summary>
     /// How likely <paramref name="to"/> is to accept a treaty from <paramref name="from"/>, as far as
-    /// the asker can tell: a great power's bar is known; a leader weighs the treaty in ways the asker
+    /// the asker can tell: the EU's bar is known; a leader weighs the treaty in ways the asker
     /// cannot see, so its opinion of the asker stands in for that, and too little trust means no.
     /// The same guess AI leaders make before they offer (rule 7).
     /// </summary>
@@ -105,7 +105,7 @@ public sealed class LeaderBrain : ICountryBrain
     {
         var dip = world.Diplomacy;
         double opinion = dip.Opinion(to, from), trust = dip.Trust(to, from);
-        if (dip.Definition.IsPower(to))
+        if (dip.Definition.IsBloc(to))
             return opinion > (kind == TreatyKind.Trade ? PowerBrain.AcceptTrade : PowerBrain.AcceptSecurity) && trust > PowerBrain.AcceptTrust ? 0.9 : 0.05;
         return trust <= AcceptTrust ? 0.05 : Math.Clamp(0.5 + opinion, 0.05, 1);
     }
