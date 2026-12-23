@@ -636,6 +636,13 @@ TARTISMALI_BOLGELER.md'deki toprak talepleri katmanı ilk kez veriye girdi. 13 t
 
 **Altyapı:** Bir ülkenin sistemi, başka ülkelerin verisini değiştiren bir sonuca karar verirse (ifşa olan operasyon, süresi dolan kriz), bunu paralel aşamada yapmaz. Sonuç aşamanın sonuna ertelenir ve ülke sırasıyla uygulanır (`WorldState.Defer`). Propagandada bu kural ihlal edilmişti ve nadir bir çökme ile determinizm riski doğuruyordu; birlikte düzeltildi.
 
+**Verilen söz bağlar (2026-12-23).** Baskıyla verilen söz beş yıl (`commitment_days`), barış anlaşmasında verilen on yıl (`commitment_peace_days`) sürer: değiştirilen politika geri alınamaz, bozdurulan güvenlik anlaşması iki taraftan da yeniden önerilemez, kaldırtılan yaptırım geri konamaz (`Pledge`, `CrisisTable.Bound`). Sözü alan ülke yaptırım uygular ya da savaş açarsa söz düşer. Kural oyuncu ve AI için aynı.
+
+**AI krizde ve savaşta neyi daha dikkatli tartar (2026-12-23).**
+- Komşu olmayan ülkede kazanma ihtimali uzaklıkla azalır, savaşın gideri uzaklıkla artar (`CrisisMind.Carry`). Aynı deniz bölgesine kıyısı olanlar komşu sayılır.
+- Eskiden savaştığı ülkeyle yeni savaş daha pahalıdır; bu otuz yılda unutulur (`WarMind.Again`).
+- Ekonomisine neredeyse hiç dokunmayan yaptırım için kriz açmaz (`CrisisMind.SanctionMatters`).
+
 ### 6.15.1 Oyun içinde talep açmak ve toprak almak (ilk sürümü uygulandı, 2026-12-23; sayılar taslak)
 
 Verideki 46 talep 2027'nin talepleridir. Artık her ülke yeni talep açabilir (`OpenClaim`, kurallar `Conflict/Claims.cs`, ayarlar `crisis_2027.toml` `[opening]`). Yeni bir savaş yolu eklenmedi: talep açmak, var olan kriz, savaş ve barış masası yolunun kapısıdır.
@@ -2182,3 +2189,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-23:** Ekonomi uzun vadede kararlı hâle getirildi (§6.9.1). Kullanıcı birkaç yüzyıllık koşu istedi, koşu borç sarmalını, sınırsız yaptırımları ve yavaşlamayan büyümeyi gösterdi; önce ekonominin düzeltilmesini, ardından kuşakları seçti. Kemer sıkma ve temerrüt yeni bir düğme değil, borcun kendiliğinden gelen sonucu. Kayıt sürümü 4 oldu; eski kayıtlar açılmaz.
 - **2026-12-23:** Kuşaklar eklendi (§6.19). Fikir kullanıcının: kuşak farkları hem renk katsın hem diplomasinin donmasını önlesin. Kararlar: nüfus sayıları bu adımda sabit, yalnızca görüşler el değiştirir; liderler ölür ve kural oyuncuya da uygulanır; anlaşmalar on yılda bir yenilenir. Kayıt sürümü 5 oldu; eski kayıtlar açılmaz.
 - **2026-12-23:** Meclisteki bir savaş önergesi beklerken kriz kendiliğinden kapanmaz (§6.16.2). Önceden ültimatomdan sonraki 30 günlük karar süresi oylamadan önce doluyor, AI liderlerin meclise giden savaş kararlarının hepsi boşa düşüyor ve geri adım sayılıyordu. `--century` artık krizlerin türünü, çıktığı basamağı, süre dolunca liderin tarttığı değerleri, önergelerin ve savaşların sonunu da yazar (`PaxMind.Runner/CrisisCount.cs`).
+- **2026-12-23:** Krizde ve barışta verilen anlaşma ve yaptırım sözleri de politika gibi bağlayıcı oldu (§6.15); AI uzaklığı, eski savaşı ve yaptırımın gerçek etkisini tartıyor. Üç dünyada 100 yılda 15, 6 ve 15 savaş; komşu olmayanlar arasında savaş yok. Kayıt sürümü 6.

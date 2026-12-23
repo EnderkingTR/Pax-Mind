@@ -32,8 +32,8 @@ Görülüp sonraya bırakılan kusurlar. Tasarım kararı bekleyen konular burad
 - [x] **Dünya yirmi yılda donuyor.** Düzeldi (2026-12-23, kuşaklar, TASARIM.md §6.19). 195 ülkenin 140'ında lider 300 yıl boyunca aynı kişiydi, anlaşmalar sıfıra yakına iniyordu.
 - [x] **İlişki kayıtları birikiyor.** Düzeldi (2026-12-23, §6.19): eski izler siliniyor, sayı ~60 binde duruyor.
 - [x] **Savaş ilk on yıldan sonra çok seyrek.** Düzeldi (2026-12-23, TASARIM.md §6.16.2). Meclise giden savaş önergeleri hep boşa düşüyordu: oylama gelmeden krizin süresi doluyor, lider geri adım atmış sayılıyordu. Üç dünyada 100 yılda 30, 4 ve 17 savaş ilanı var.
-- [ ] **Aynı iki ülke aynı savaşı tekrarlıyor.** Bir dünyada 100 yıldaki 30 savaşın yaklaşık yarısı Fas–Batı Sahra. *Neden:* savaşla bozdurulan güvenlik anlaşması, taahhüt süresi (5 yıl, `commitment_days`) dolunca yeniden imzalanıyor. *Olası çözüm:* savaşla alınan taahhüdün daha uzun sürmesi.
-- [ ] **Uzak ve ilgisiz ülkeler ara sıra savaşıyor** (100 yılda bir Cezayir–Lüksemburg, bir Pakistan–Butan). AI savaş kararında uzaklığı ne kadar tarttığı ölçülmedi. *Bakılacak yer:* `WarMind.DeclareValue`.
+- [x] **Aynı iki ülke aynı savaşı tekrarlıyor.** Azaldı (2026-12-23, TASARIM.md §6.15). Bozdurulan anlaşma hemen yeniden imzalanabiliyordu ve lider önceki savaşı hesaba katmıyordu. Üç dünyada 100 yılda 51 savaşın 21'i Fas–Batı Sahra'ydı, şimdi 36'nın 9'u.
+- [x] **Uzak ve ilgisiz ülkeler ara sıra savaşıyor.** Düzeldi (2026-12-23, §6.15). Son ölçümde komşu olmayanlar arasında savaş yok; sınırlı çatışma 100 yılda birkaç kez çıkıyor.
 - [ ] **Dünya yüzyıllar içinde kutuplaşıyor.** Ülkelerin görüşleri birbirinden uzaklaşıyor, yaptırımlar 40. yılda ~190 iken 300. yılda ~1.350. İlk yüzyılda belirgin değil.
 - [ ] **Hindistan'da seçim fazla tek taraflı bitebiliyor** (543 sandalyenin 496'sı; onay düzeltmesinden önce 510). *Neden:* çoğunluk sisteminin küp kuralı.
 

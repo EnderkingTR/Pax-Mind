@@ -20,8 +20,10 @@ ultimatum_days = 30
 grace_days = 30
 # tırmandırılmayan kriz bu kadar gün sonra söner (tehdit eden sessizce geri adım atmış sayılır)
 expire_days = 240
-# baskıyla değiştirilen politika bu kadar gün geri alınamaz (verilen söz)
+# baskıyla verilen söz bu kadar gün bağlar: politika geri alınamaz, bozdurulan güvenlik anlaşması
+# yeniden imzalanamaz, kaldırtılan yaptırım geri konamaz. Barış anlaşmasında verilen söz daha uzun sürer.
 commitment_days = 1825
+commitment_peace_days = 3650
 
 # Kararlılık itibarı (0..1): tehditlerin ne kadar ciddiye alındığı. Geri adım düşürür,
 # çatışmaya girmek artırır; yavaşça başlangıca geri kayar.

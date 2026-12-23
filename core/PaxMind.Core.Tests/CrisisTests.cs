@@ -248,4 +248,33 @@ public class CrisisTests
         }
         Assert.Equal(Hash(), Hash());
     }
+
+    [Fact]
+    public void A_promise_made_under_pressure_holds_for_years_and_longer_in_a_peace()
+    {
+        var w = NewSim().World;
+        var def = w.Crises.Definition;
+        Assert.True(def.CommitmentPeaceDays > def.CommitmentDays);
+        var tr = w.Diplomacy.Treaties.First(t => t.Kind == TreatyKind.Security && w.Politics.Has(t.A) && w.Politics.Has(t.B));
+        int us = tr.A, friend = tr.B, foe = w.Diplomacy.Definition.Actors.First(x => x != us && x != friend && w.Politics.Has(x) && !w.Diplomacy.Sanctions(x, us));
+
+        Crises.Fulfil(w, new Crisis(0, foe, us, new Demand(DemandKind.Treaty, Third: friend), Stage.Ultimatum, 0, 0, false, []), 0, peace: true);
+        Assert.Null(w.Diplomacy.TreatyBetween(TreatyKind.Security, us, friend));
+        Assert.Equal(def.CommitmentPeaceDays, w.Crises.Bound(us, DemandKind.Treaty, friend)!.Until);
+        // neither of the two may offer the pact again; trade is free
+        Assert.Equal("gave its word", Foreign.Plan(w, us, new Move(MoveKind.ProposeSecurity, friend), 1).Rejected);
+        Assert.Equal("gave its word", Foreign.Plan(w, friend, new Move(MoveKind.ProposeSecurity, us), 1).Rejected);
+        Assert.NotEqual("gave its word", Foreign.Plan(w, us, new Move(MoveKind.ProposeTrade, friend), 1).Rejected);
+
+        w.Diplomacy.SetSanction(us, foe, true);
+        Crises.Fulfil(w, new Crisis(0, foe, us, new Demand(DemandKind.Sanction), Stage.Ultimatum, 0, 0, false, []), 0);
+        Assert.False(w.Diplomacy.Sanctions(us, foe));
+        Assert.Equal(def.CommitmentDays, w.Crises.Bound(us, DemandKind.Sanction, foe)!.Until);
+        Assert.Equal("gave its word", Foreign.Plan(w, us, new Move(MoveKind.Sanction, foe), 1).Rejected);
+
+        // who sanctions us can no longer hold us to our word
+        w.Diplomacy.SetSanction(foe, us, true);
+        Assert.Null(w.Crises.Bound(us, DemandKind.Sanction, foe));
+        Assert.Null(w.Crises.Bound(us, DemandKind.Treaty, friend));
+    }
 }

@@ -19,19 +19,24 @@ internal sealed class CrisisCount(WorldState w)
     private readonly List<string> _fates = [], _peaces = [];
     private readonly Dictionary<int, (War War, double Score, double Tired)> _wars = [];
 
+    private readonly HashSet<string> _farClashes = [];
+
     private string KindOf(Crisis c) => Claims.LandOf(w, c.Demand) > 0 ? "Land" : c.Demand.Kind.ToString();
 
     public void Day()
     {
         var now = new HashSet<int>();
         // what became of each motion for a war
+        foreach (var e in w.Events.All.Reverse().TakeWhile(e => e.Day >= w.Day - 1).Where(e => e.Kind == EventKind.Clash))
+            if (w.Map.TryGetCountry(e.Subject.Split(':')[0], out var struck) && !w.Contacts.Near(e.Country, struck.Index))
+                _farClashes.Add($"{w.Map.Countries[e.Country].Tag}>{struck.Tag}@{e.Day / 365}");
         foreach (var war in w.Wars.All) _wars[war.Id] = (war, Wars.Score(w, war, war.Attacker), w.Wars.Exhaustion(war.Attacker));
         foreach (var (id, was) in _wars.Where(x => w.Wars.All.All(o => o.Id != x.Key)).ToList())
         {
             _wars.Remove(id);
             string how = string.Join(" ", w.Events.All.Where(e => e.Day >= w.Day - 1 && e.Kind == EventKind.PeaceSigned
                 && (e.Country == was.War.Attacker || e.Country == was.War.Defender)).Select(e => e.Subject).Distinct());
-            _peaces.Add($"{w.Map.Countries[was.War.Attacker].Tag}>{w.Map.Countries[was.War.Defender].Tag} {was.War.Demand.Kind} {(w.Day - was.War.Start) / 30} months, score {was.Score.ToString("0.00", CultureInfo.InvariantCulture)}, tired {was.Tired.ToString("0.00", CultureInfo.InvariantCulture)}, {how}");
+            _peaces.Add((w.Contacts.Near(was.War.Attacker, was.War.Defender) ? "" : "FAR ") + $"{w.Map.Countries[was.War.Attacker].Tag}>{w.Map.Countries[was.War.Defender].Tag} {was.War.Demand.Kind} {(w.Day - was.War.Start) / 30} months, score {was.Score.ToString("0.00", CultureInfo.InvariantCulture)}, tired {was.Tired.ToString("0.00", CultureInfo.InvariantCulture)}, {how}");
         }
         for (int x = 0; x < w.Map.CountryCount; x++)
         {
@@ -73,6 +78,8 @@ internal sealed class CrisisCount(WorldState w)
         }
         if (_fates.Count > 0) Console.WriteLine("  motions: " + string.Join("; ", _fates));
         if (_peaces.Count > 0) Console.WriteLine("  wars ended: " + string.Join("; ", _peaces));
+        if (_farClashes.Count > 0) Console.WriteLine("  far clashes: " + string.Join(" ", _farClashes));
+        _farClashes.Clear();
         _fates.Clear();
         _peaces.Clear();
         _closed.Clear();

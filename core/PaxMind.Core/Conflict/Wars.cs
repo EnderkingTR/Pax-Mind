@@ -519,7 +519,7 @@ public static class Wars
         int winner = Peace.Winner(world, w, t);
         string key = Peace.TermsKey(world, w, t);
         var ceded = new HashSet<int>();
-        void Meet(int giver, Demand d) => Crises.Fulfil(world, new Crisis(0, w.Enemy(giver), giver, d, Stage.Ultimatum, w.Start, w.Start, false, []), day);
+        void Meet(int giver, Demand d) => Crises.Fulfil(world, new Crisis(0, w.Enemy(giver), giver, d, Stage.Ultimatum, w.Start, w.Start, false, []), day, peace: true);
         foreach (var a in t.Articles.OrderBy(a => a.Kind)) // a stable sort: goal, land, money, further demands
         {
             int taker = w.Enemy(a.Giver);

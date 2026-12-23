@@ -149,6 +149,7 @@ public partial class Main
         "made an offer too recently" => "yılda bir teklif",
         "already bound in the EU" => "AB içinde zaten var",
         "already sanctions them" => "zaten var",
+        "gave its word" => "verilen söz bağlıyor",
         "gives them aid" => "yardım veriyoruz",
         "sanctions them" => "yaptırım varken olmaz",
         "sanctions between them" => "yaptırım varken olmaz",

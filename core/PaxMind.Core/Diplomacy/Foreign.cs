@@ -1,3 +1,4 @@
+using PaxMind.Core.Conflict;
 using PaxMind.Core.Modifiers;
 using PaxMind.Core.People;
 using PaxMind.Core.Politics;
@@ -165,6 +166,7 @@ public static class Foreign
                 bool on = move.Kind == MoveKind.Sanction;
                 if (dip.Sanctions(issuer, t) == on) return Reject(plan, on ? "already sanctions them" : "no sanctions to lift");
                 if (on && dip.Aid(issuer, t) > 0) return Reject(plan, "gives them aid");
+                if (on && world.Crises.Bound(issuer, DemandKind.Sanction, t) is not null) return Reject(plan, "gave its word");
                 if (on && EuCheck(world, plan, issuer, t, against: true)) return plan;
                 bool start = dip.StartSanctions(issuer, t);
                 string src = $"sanction:{issuer}>{t}";
@@ -201,6 +203,7 @@ public static class Foreign
                 if (!dip.CanOffer(issuer, day)) return Reject(plan, "made an offer too recently");
                 // the single market and the EU's defence clause already bind its members (§6.14)
                 if (def.InEu(issuer) && def.InEu(t)) return Reject(plan, "already bound in the EU");
+                if (kind == TreatyKind.Security && Promised(world, issuer, t)) return Reject(plan, "gave its word");
                 if (EuCheck(world, plan, issuer, t)) return plan;
                 Signed(world, plan, kind, issuer, t, -1, day);
                 plan.Hypothetical = true;
@@ -209,6 +212,7 @@ public static class Foreign
             case MoveKind.Accept:
             {
                 var p = dip.FindProposal(move.Id)!;
+                if (p.Kind == TreatyKind.Security && Promised(world, issuer, t)) return Reject(plan, "gave its word");
                 if (EuCheck(world, plan, issuer, t)) return plan;
                 Signed(world, plan, p.Kind, t, issuer, p.Id, day);
                 break;
@@ -243,6 +247,10 @@ public static class Foreign
         }
         return plan;
     }
+
+    /// <summary>True if either side promised a third country, under pressure, to make no security treaty with the other (§6.15).</summary>
+    private static bool Promised(WorldState world, int a, int b)
+        => world.Crises.Bound(a, DemandKind.Treaty, b) is not null || world.Crises.Bound(b, DemandKind.Treaty, a) is not null;
 
     /// <summary>The least a government must think of its partner, the treaty itself aside, to renew it.</summary>
     public const double RenewTrade = 0, RenewSecurity = 0.2;

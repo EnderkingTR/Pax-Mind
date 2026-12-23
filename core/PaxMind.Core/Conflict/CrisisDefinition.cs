@@ -164,6 +164,9 @@ public sealed class CrisisDefinition
     /// <summary>Days a policy changed under pressure stays where it is.</summary>
     public int CommitmentDays { get; private init; }
 
+    /// <summary>How long a promise made in a peace treaty holds.</summary>
+    public int CommitmentPeaceDays { get; private init; }
+
     public double ResolveStart { get; private init; }
     public double ResolveFought { get; private init; }
     public double ResolveConceded { get; private init; }
@@ -237,7 +240,7 @@ public sealed class CrisisDefinition
         {
             MaxAsChallenger = I(s, "max_as_challenger"), MaxAsTarget = I(s, "max_as_target"), PairCooldown = I(s, "pair_cooldown"),
             StartCooldown = I(s, "start_cooldown"), StageDays = I(s, "stage_days"), UltimatumDays = I(s, "ultimatum_days"),
-            GraceDays = I(s, "grace_days"), ExpireDays = I(s, "expire_days"), CommitmentDays = I(s, "commitment_days"),
+            GraceDays = I(s, "grace_days"), ExpireDays = I(s, "expire_days"), CommitmentDays = I(s, "commitment_days"), CommitmentPeaceDays = I(s, "commitment_peace_days"),
             ResolveStart = D(f.Resolve, "start"), ResolveFought = D(f.Resolve, "fought"), ResolveConceded = D(f.Resolve, "conceded"),
             ResolveDriftDays = I(f.Resolve, "drift_days"),
             Stages = f.Stages.Select(x => new StageDef(x.Key, x.NameTr, x.BackDownApproval, x.BackDownResolve, x.Rally)).ToArray(),

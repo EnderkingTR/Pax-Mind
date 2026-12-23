@@ -35,6 +35,12 @@ public sealed record Crisis(int Id, int Challenger, int Target, Demand Demand, S
 public sealed record GuaranteeRequest(int Id, int Crisis, int From, int Guarantor, int Day);
 
 /// <summary>
+/// A promise a country made under pressure (§6.15): no security treaty with <paramref name="About"/>
+/// (Treaty), or no sanctions on it (Sanction), until a day. Made to <paramref name="To"/>.
+/// </summary>
+public sealed record Pledge(DemandKind Kind, int About, int To, int Until);
+
+/// <summary>
 /// Crises, territorial claims and reputations as they change in play (§6.15). Commands change it;
 /// the crisis system, running per country, changes only the crises that country leads, the
 /// requests it was asked, and its own reputation.
@@ -47,6 +53,7 @@ public sealed class CrisisTable
     private readonly int _n;
     private readonly List<Crisis>[] _byChallenger;
     private readonly List<GuaranteeRequest>[] _requests;  // by the country asked
+    private readonly List<Pledge>[] _pledges;             // by the country that gave its word
     private readonly double[] _resolve;
     private readonly List<ClaimStatus> _claims;
     private readonly List<ClaimDef> _opened = []; // claims opened in play, numbered on from the data's
@@ -62,11 +69,13 @@ public sealed class CrisisTable
         _byChallenger = new List<Crisis>[n];
         _requests = new List<GuaranteeRequest>[n];
         _shocks = new List<(double, int)>[n];
+        _pledges = new List<Pledge>[n];
         for (int c = 0; c < n; c++)
         {
             _byChallenger[c] = [];
             _requests[c] = [];
             _shocks[c] = [];
+            _pledges[c] = [];
         }
         _resolve = new double[n];
         Array.Fill(_resolve, def.ResolveStart);
@@ -132,6 +141,19 @@ public sealed class CrisisTable
     /// <summary>Claims the country makes or that are made on it, of any status.</summary>
     public IEnumerable<ClaimDef> ClaimsOf(int country) => Claims.Where(c => c.Claimant == country || c.Against == country);
 
+    /// <summary>
+    /// The promise that keeps <paramref name="country"/> from a security treaty with, or sanctions on,
+    /// <paramref name="about"/> today, or null. It binds no longer towards a country that itself
+    /// makes war on it or puts sanctions on it.
+    /// </summary>
+    public Pledge? Bound(int country, DemandKind kind, int about)
+    {
+        foreach (var p in _pledges[country])
+            if (p.Kind == kind && p.About == about && _world.Day < p.Until && !_world.Diplomacy.Sanctions(p.To, country) && _world.Wars.Between(p.To, country) is null)
+                return p;
+        return null;
+    }
+
     public int LastPair(int challenger, int target) => _lastPair[challenger * _n + target];
 
     public int LastStart(int country) => _lastStart[country];
@@ -179,6 +201,14 @@ public sealed class CrisisTable
         _lastPair[c.Challenger * _n + c.Target] = day;
     }
 
+    /// <summary>Gives a country's word. Others read it during a phase, so only commands and deferred steps call this.</summary>
+    internal void AddPledge(int country, Pledge pledge)
+    {
+        int today = _world.Day;
+        _pledges[country].RemoveAll(p => today >= p.Until || (p.Kind == pledge.Kind && p.About == pledge.About && p.To == pledge.To && p.Until <= pledge.Until));
+        _pledges[country].Add(pledge);
+    }
+
     /// <summary>The pair waits before another crisis: after a war, from its peace.</summary>
     internal void MarkPair(int challenger, int target, int day) => _lastPair[challenger * _n + target] = day;
 
@@ -224,6 +254,7 @@ public sealed class CrisisTable
             }
             foreach (var r in _requests[c]) { h.Add(r.Id); h.Add(r.Crisis); h.Add(r.From); h.Add(r.Day); }
             foreach (var (g, u) in _shocks[c]) { h.Add(g); h.Add(u); }
+            foreach (var p in _pledges[c]) { h.Add((int)p.Kind); h.Add(p.About); h.Add(p.To); h.Add(p.Until); }
         }
         foreach (var s in _claims) h.Add((int)s);
         foreach (var c in _opened) { h.Add(c.Claimant); h.Add(c.Against); h.Add(c.Provinces[0]); h.Add((int)c.Kind); }

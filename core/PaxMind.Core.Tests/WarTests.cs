@@ -72,6 +72,45 @@ public class WarTests
     }
 
     [Fact]
+    public void A_leader_thinks_less_of_a_war_it_must_carry_far()
+    {
+        var w = NewSim().World;
+        (double Win, double Strength) Of(string me, string them)
+        {
+            var c = new Crisis(0, C(me), C(them), new Demand(DemandKind.Sanction), Stage.Ultimatum, 0, 0, false, []);
+            double p = Crises.Odds(w, c, c.Challenger);
+            return (Ai.WarMind.WinChance(w, c, c.Challenger), p * p / (p * p + (1 - p) * (1 - p)));
+        }
+        var near = Of("RUS", "UKR");
+        Assert.Equal(near.Strength, near.Win, 9);
+        Assert.False(w.Contacts.Near(C("TUR"), C("BRA")));
+        var far = Of("TUR", "BRA");
+        Assert.True(far.Win < 0.75 * far.Strength, $"{far.Win:F2} {far.Strength:F2}");
+
+        // nor does it open a crisis over sanctions it hardly feels
+        w.Diplomacy.SetSanction(C("OST"), C("NLD"), true);
+        w.Diplomacy.SetSanction(C("USA"), C("NLD"), true);
+        var asks = Ai.CrisisMind.Candidates(w, C("NLD")).Where(x => x.Demand.Kind == DemandKind.Sanction).Select(x => x.Target).ToList();
+        Assert.Equal([C("USA")], asks);
+    }
+
+    [Fact]
+    public void A_second_war_with_the_same_country_is_dearer_until_the_first_is_forgotten()
+    {
+        var sim = NewSim();
+        var w = sim.World;
+        int rus = C("RUS"), ukr = C("UKR");
+        Assert.Equal(0, Ai.WarMind.Again(w, rus, ukr));
+        Run(sim, 1);
+        w.Wars.SetTruce(rus, ukr, w.Day + Wars.Settings(w)!.TruceDays);
+        double fresh = Ai.WarMind.Again(w, rus, ukr);
+        Assert.Equal(Ai.WarMind.AgainCost, fresh, 6);
+        Assert.Equal(fresh, Ai.WarMind.Again(w, ukr, rus), 6);
+        w.Wars.SetTruce(rus, ukr, w.Day); // the truce is over: three of the thirty years have passed
+        Assert.Equal(fresh * (1 - Wars.Settings(w)!.TruceDays / 365.0 / Ai.WarMind.AgainYears), Ai.WarMind.Again(w, rus, ukr), 6);
+    }
+
+    [Fact]
     public void War_comes_only_after_the_ultimatum_and_at_any_distance()
     {
         var sim = NewSim();

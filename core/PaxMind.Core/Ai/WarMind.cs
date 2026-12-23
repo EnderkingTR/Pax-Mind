@@ -63,22 +63,48 @@ public static class WarMind
         return r > 0.3 ? Math.Min(r, 0.95 * Peace.Potential(world, w, side)) : r;
     }
 
+    /// <summary>
+    /// The chance of winning a war over this crisis, as <paramref name="me"/> believes it. A war is decided
+    /// more by strength than a skirmish is; but across the seas or over other countries' land it often
+    /// goes nowhere (§6.16.6), and being the stronger wins less there.
+    /// </summary>
+    public static double WinChance(WorldState world, Crisis c, int me)
+    {
+        double p = Crises.Odds(world, c, me);
+        double win = p * p / (p * p + (1 - p) * (1 - p));
+        return win * CrisisMind.Carry(world, c);
+    }
+
+    /// <summary>What a second war with the same country costs a leader at home right after the first, and the years until that is forgotten.</summary>
+    public const double AgainCost = 0.08, AgainYears = 30;
+
+    /// <summary>
+    /// How little a people wants to fight a country it has fought before: the last war settled
+    /// nothing, and those who fought it still vote.
+    /// </summary>
+    public static double Again(WorldState world, int a, int b)
+    {
+        int truce = world.Wars.TruceUntil(a, b);
+        if (truce <= 0) return 0;
+        double years = (world.Day - (truce - Wars.Settings(world)!.TruceDays)) / 365.0;
+        return AgainCost * Math.Clamp(1 - years / AgainYears, 0, 1);
+    }
+
     /// <summary>What going to war over a crisis is worth to the challenger, against a clash or backing down.</summary>
     public static double DeclareValue(WorldState world, Crisis c, int me)
     {
         var s = Wars.Settings(world)!;
         var def = world.Crises.Definition;
-        double p = Crises.Odds(world, c, me);
-        // a war is decided more by strength than a skirmish is
-        double pw = p * p / (p * p + (1 - p) * (1 - p));
+        double pw = WinChance(world, c, me);
         var leader = world.Politics.LeaderOf(me);
         double bold = leader is null ? 1 : 0.5 + leader.Traits.Risk;
         double prize = CrisisMind.Gain(world, c, me) * 1.5 * bold;
         double years = 0.75;
         double v = pw * (prize + s.WinnerApproval) + (1 - pw) * s.LoserApproval;
-        v += s.RallyAttacker * 0.5 + s.Weariness * 0.4;
-        v += CrisisMind.GrowthWeight * s.Growth * years - LeaderBrain.BudgetWeight * s.Cost * years;
-        v += CrisisMind.ReputationWeight * def.ResolveFought;
+        v += s.RallyAttacker * 0.5;
+        // the farther the army must be carried, the dearer the war
+        v += (s.Weariness * 0.4 + CrisisMind.GrowthWeight * s.Growth * years - LeaderBrain.BudgetWeight * s.Cost * years) / CrisisMind.Carry(world, c);
+        v += CrisisMind.ReputationWeight * def.ResolveFought - Again(world, me, c.Target);
         if (def.CoercionOpinion < 0) v += CrisisMind.StandingCost(world, c) * s.React / def.CoercionOpinion;
         return v;
     }

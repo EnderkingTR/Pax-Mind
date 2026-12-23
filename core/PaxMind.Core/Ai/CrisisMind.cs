@@ -27,6 +27,9 @@ public static class CrisisMind
     /// <summary>Utility of a sizeable piece of land to a middling leader (§6.15.1).</summary>
     public const double LandWeight = 0.03;
 
+    /// <summary>The least share of the tie between the two economies (<see cref="DiplomacyTable.Weight"/>) at which another's sanctions matter.</summary>
+    public const double SanctionMatters = 0.1;
+
     /// <summary>How likely the target believes a strike is, by rung, before the ultimatum.</summary>
     private static readonly double[] StageWeight = [0.25, 0.45, 0.7, 1];
 
@@ -80,10 +83,20 @@ public static class CrisisMind
         return LeaderBrain.EliteWeight * world.Politics.ElitePower(x, EliteKind.Army) * loyalty * (1 - world.Politics.Settings(x).Coalition);
     }
 
+    /// <summary>
+    /// How much of its advantage the challenger can bring to a fight on the target's land: all of it on a
+    /// neighbour; across the seas or over other countries' land a strike or a war often goes nowhere (§6.16.6).
+    /// </summary>
+    public static double Carry(WorldState world, Crisis c)
+        => world.Contacts.Near(c.Challenger, c.Target) ? 1 : world.Contacts.Reach(c.Challenger, c.Target);
+
+    /// <summary>The chance the challenger wins a clash, as <paramref name="observer"/> weighs it before deciding.</summary>
+    public static double Hope(WorldState world, Crisis c, int observer) => Crises.Odds(world, c, observer) * Carry(world, c);
+
     /// <summary>How likely <paramref name="observer"/> believes the challenger is to strike when the ultimatum runs out.</summary>
     public static double StrikeBelief(WorldState world, Crisis c, int observer)
     {
-        double p = Crises.Odds(world, c, observer);
+        double p = Hope(world, c, observer);
         bool worth = ClashValue(world, c, c.Challenger, p) > BackDownValue(world, Stage.Ultimatum);
         return Math.Clamp(world.Crises.Resolve(c.Challenger) + (worth ? 0.25 : -0.25), 0.05, 0.95);
     }
@@ -95,7 +108,7 @@ public static class CrisisMind
     public static double HoldOut(WorldState world, Crisis c)
     {
         double q = StrikeBelief(world, c, c.Target) * StageWeight[(int)c.Stage];
-        double fight = ClashValue(world, c, c.Target, 1 - Crises.Odds(world, c, c.Target));
+        double fight = ClashValue(world, c, c.Target, 1 - Hope(world, c, c.Target));
         return q * Math.Min(0, fight) + Loss(world, c);
     }
 
@@ -106,7 +119,7 @@ public static class CrisisMind
     public static double PressOn(WorldState world, Crisis c)
     {
         int me = c.Challenger;
-        double p = Crises.Odds(world, c, me);
+        double p = Hope(world, c, me);
         double fight = ClashValue(world, c, me, p);
         double end = Math.Max(fight, BackDownValue(world, Stage.Ultimatum));
         // will the target give in? the challenger puts itself in its shoes, with its own odds
@@ -144,7 +157,7 @@ public static class CrisisMind
             if (c.Stage == Stage.Ultimatum)
             {
                 if (day < Crises.Deadline(world, c) || world.Wars.MotionOf(me) is not null) continue;
-                double clash = ClashValue(world, c, me, Crises.Odds(world, c, me)), back = BackDownValue(world, Stage.Ultimatum);
+                double clash = ClashValue(world, c, me, Hope(world, c, me)), back = BackDownValue(world, Stage.Ultimatum);
                 // a war (§6.16) only if it is clearly better than a skirmish or a climb-down, and
                 // only if the chamber would let it through; if not, an operation where that is
                 // the executive's to start (§6.16.2)
@@ -172,8 +185,8 @@ public static class CrisisMind
             {
                 // does standing ready change the odds enough to be worth its cost?
                 double q = StrikeBelief(world, c, me) * StageWeight[(int)c.Stage];
-                double now = ClashValue(world, c, me, 1 - Crises.Odds(world, c, me));
-                double ready = ClashValue(world, c, me, 1 - Crises.Odds(world, c with { TargetMobilised = true }, me));
+                double now = ClashValue(world, c, me, 1 - Hope(world, c, me));
+                double ready = ClashValue(world, c, me, 1 - Hope(world, c with { TargetMobilised = true }, me));
                 if (q * (ready - now) > LeaderBrain.BudgetWeight * Def(world).MobilisationCost * 0.5 + threshold)
                 {
                     output.Add(new Mobilise(c.Id, Motive.Pressure));
@@ -253,7 +266,8 @@ public static class CrisisMind
                 var p = world.Politics.Definition.Policies[dp.Policy];
                 if (to >= 0 && to < p.Levels.Count) yield return (t, new Demand(DemandKind.Policy, dp.Policy, to));
             }
-            if (dip.Sanctions(t, me)) yield return (t, new Demand(DemandKind.Sanction));
+            // sanctions that hardly hurt are not worth a crisis
+            if (dip.Sanctions(t, me) && dip.Weight(me, t) >= SanctionMatters) yield return (t, new Demand(DemandKind.Sanction));
             if (near && o < 0)
                 foreach (var tr in dip.TreatiesOf(t))
                     if (tr.Kind == TreatyKind.Security && tr.Other(t) != me && dip.Opinion(me, tr.Other(t)) < -0.5)

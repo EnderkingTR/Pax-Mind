@@ -339,7 +339,7 @@
     },
     "demand": {
       "title": "Talep",
-      "text": "Krizde istenen şey: bir politikanın değişmesi (örneğin soydaş azınlığa ana dilde eğitim), bir ülkeyle güvenlik anlaşmasından çekilme, yaptırımların kaldırılması, bir toprak talebinin tanınması ya da bir talepten vazgeçilmesi. Baskıyla değiştirilen politika beş yıl geri alınamaz."
+      "text": "Krizde istenen şey: bir politikanın değişmesi (örneğin soydaş azınlığa ana dilde eğitim), bir ülkeyle güvenlik anlaşmasından çekilme, yaptırımların kaldırılması, bir toprak talebinin tanınması ya da bir talepten vazgeçilmesi. Baskıyla verilen söz beş yıl bağlar, barış anlaşmasında verilen on yıl: politika geri alınamaz, bozdurulan güvenlik anlaşması yeniden imzalanamaz, kaldırtılan yaptırım geri konamaz. Sözü alan ülke yaptırım uygular ya da savaş açarsa söz düşer."
     },
     "crisis_stage": {
       "title": "Tırmanma merdiveni",

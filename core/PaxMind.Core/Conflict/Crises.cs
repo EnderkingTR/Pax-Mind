@@ -231,9 +231,13 @@ public static class Crises
         _ => $"renounce:{world.Crises.Claim(d.Claim).Key}",
     };
 
-    /// <summary>The target does what was demanded.</summary>
-    internal static void Fulfil(WorldState world, Crisis c, int day)
+    /// <summary>
+    /// The target does what was demanded. What it changes under pressure is a promise too, and
+    /// holds for years: longer if it was made in a peace treaty.
+    /// </summary>
+    internal static void Fulfil(WorldState world, Crisis c, int day, bool peace = false)
     {
+        int until = day + (peace ? world.Crises.Definition.CommitmentPeaceDays : world.Crises.Definition.CommitmentDays);
         var d = c.Demand;
         var dip = world.Diplomacy;
         switch (d.Kind)
@@ -242,8 +246,7 @@ public static class Crises
             {
                 var p = world.Politics.Definition.Policies[d.Policy];
                 Commands.PolicyChanges.Enact(world, c.Target, p, d.Level, day, Motive.Pressure, double.NaN, $"{p.Key}:{d.Level}", post: false);
-                // a change made under pressure is a commitment: it holds for years
-                world.Politics.LockPolicy(c.Target, d.Policy, day + world.Crises.Definition.CommitmentDays);
+                world.Politics.LockPolicy(c.Target, d.Policy, until);
                 break;
             }
             case DemandKind.Treaty:
@@ -254,6 +257,7 @@ public static class Crises
                     dip.RemoveTreaty(tr);
                     world.Events.Add(new WorldEvent(day, c.Target, EventKind.TreatyBroken, $"security:{Tag(world, d.Third)}", Motive.Pressure));
                 }
+                world.Crises.AddPledge(c.Target, new Pledge(DemandKind.Treaty, d.Third, c.Challenger, until));
                 break;
             case DemandKind.Sanction:
                 if (dip.Sanctions(c.Target, c.Challenger))
@@ -263,6 +267,7 @@ public static class Crises
                     dip.SetSanction(c.Target, c.Challenger, false);
                     world.Events.Add(new WorldEvent(day, c.Target, EventKind.SanctionLifted, Tag(world, c.Challenger), Motive.Pressure));
                 }
+                world.Crises.AddPledge(c.Target, new Pledge(DemandKind.Sanction, c.Challenger, c.Challenger, until));
                 break;
             case DemandKind.Recognise:
                 if (Claims.LandOf(world, d) is > 0 and var land) Claims.HandOver(world, land, c.Target, c.Challenger, day);
