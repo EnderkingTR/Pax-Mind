@@ -27,8 +27,8 @@ MERAK ETTİKLERİM
 - İlk on dakikada nerede ne yapacağını bilemedin?
 - Hangi ülkeyi oynadın, oyunu neden bıraktın?
 
-Bilinen eksikler: donanma yok, ses yok, birçok ülkenin bayrağı ve ayrıntılı
-siyaseti henüz yazılmadı.
+Bilinen eksikler: donanma yok, ses yok, birçok ülkenin ayrıntılı siyaseti
+henüz yazılmadı. Önceki sürümün kayıtları bu sürümde açılmaz.
 
 Kullanılan veri, fotoğraf ve yazı tipleri oyundaki Künye'de; lisans metinleri
 "lisanslar" klasöründe.
