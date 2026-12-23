@@ -1850,7 +1850,7 @@ Haberler kutusunun yerini alır. Üst çubuktaki düğme ya da H açar; kendili�
 Oyun menüyle açılır: solda dar bir levha, yanında haritanın kendisi. Ayrı bir kapak görseli yok.
 
 - **Girişler:** Devam et (son kayıt; altında ülke ve tarih), Yeni oyun, Kayıtlı oyunlar, Tam ekran, Çık. Oyun içinde Esc ya da üst çubuktaki düğme aynı menüyü açar; ilk giriş «Oyuna dön» olur ve saat durur. Yeni oyuna geçerken ve çıkarken süren oyun kendiliğinden kaydedilir.
-- **Yeni oyun:** ülke listeden ya da haritadan seçilir. Harita ona yaklaşır, öteki ülkeler solar. Kesimleri ve blokları elle yazılmış beş ülke (Türkiye, Yunanistan, İran, Mısır, İsrail) listenin başındadır. Sağdaki dosyada ülkenin rakamları ve iktidarı neyin değiştirebileceği yazar: seçim tarihi, darbe ve devrim riski.
+- **Yeni oyun:** ülke listeden ya da haritadan seçilir. Harita ona yaklaşır, öteki ülkeler solar. Kesimleri ve blokları elle yazılmış 16 ülke (Türkiye, Yunanistan, İran, Mısır, İsrail ve §9.5'teki on bir büyük ülke) listenin başındadır. Sağdaki dosyada ülkenin rakamları ve iktidarı neyin değiştirebileceği yazar: seçim tarihi, darbe ve devrim riski.
 - **195 ülke:** listenin üstünde arama kutusu var; ülkeler bölgelere ayrılır (2026-12-23).
 - **Kimi yöneteceksin:** Lideri ya da Devleti (§5).
 - **Seed:** her yeni oyun rastgele bir seed ile kurulur, liderler değişir. Test seçenekleriyle açılınca seed 1'dir ve menü çıkmaz.

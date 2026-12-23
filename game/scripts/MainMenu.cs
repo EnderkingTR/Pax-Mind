@@ -26,7 +26,11 @@ public partial class Main
     private const float MenuWidth = 400, PickWidth = 476, FileText = 440;
 
     /// <summary>The countries whose blocs and opinions are written by hand; the rest stand on regional averages.</summary>
-    private static readonly string[] Detailed = ["TUR", "EGY", "GRC", "IRN", "ISR"];
+    private static readonly string[] Detailed =
+    [
+        "TUR", "EGY", "GRC", "IRN", "ISR",
+        "USA", "RUS", "CHN", "GBR", "DEU", "FRA", "ITA", "ESP", "IND", "JPN", "BRA",
+    ];
 
     private CanvasLayer _ui = null!, _top = null!;
     private Control _menu = null!; // everything of the menu
