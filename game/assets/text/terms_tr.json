@@ -103,7 +103,7 @@
     },
     "reasons": {
       "title": "Nedenler",
-      "text": "Onayı şu an etkileyen kararlar ve olaylar, ortalama etkileriyle (puan). Bir etki herkese aynı gelmez: kesimin görüşlerine, kimliğine ve neyi önemsediğine göre değişir. Çoğu etki zamanla söner; insanlar alışır."
+      "text": "Onayı şu an etkileyen kararlar ve olaylar, ortalama etkileriyle (puan). Bir etki herkese aynı gelmez: kesimin görüşlerine, kimliğine ve neyi önemsediğine göre değişir. Çoğu etki zamanla söner; insanlar alışır.\n\nİktidar yıpranması: ilk yıldan sonra her yıl 2 puan, en çok 8 puan. Yeni lider sıfırdan başlar."
     },
     "vote_intention": {
       "title": "Oy niyeti",

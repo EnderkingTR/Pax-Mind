@@ -5,9 +5,11 @@ using PaxMind.Core.Diagnostics;
 using PaxMind.Core.Diplomacy;
 using PaxMind.Core.Economy;
 using PaxMind.Core.Map;
+using PaxMind.Core.Modifiers;
 using PaxMind.Core.People;
 using PaxMind.Core.Politics;
 using PaxMind.Core.Replay;
+using PaxMind.Core.Systems;
 
 /// <summary>The game's data, loaded once.</summary>
 sealed record GameData(MapDefinition Map, SocietyDefinition Society, PoliticsDefinition Politics, EconomyDefinition Economy,
@@ -144,6 +146,50 @@ static class Testing
         }
         Print(all, map);
         return all.Count == 0 ? 0 : 1;
+    }
+
+    /// <summary>
+    /// What holds approval and trust where they are (§6.7): an AI game, measured once a year over
+    /// every country, with the share of each cause. The means should not wander off.
+    /// </summary>
+    public static int ApprovalLab(GameData data, ulong seed, int days, int threads)
+    {
+        var sim = new Simulation(data.NewWorld(seed), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads });
+        foreach (var c in data.Map.Countries)
+        {
+            if (c.Playable) sim.SetBrain(c.Index, new LeaderBrain());
+            if (c.Kind == CountryKind.Power) sim.SetBrain(c.Index, new PowerBrain());
+        }
+        var w = sim.World;
+        var who = data.Map.Countries.Where(c => w.Politics.Has(c.Index) && w.Society.Has(c.Index)).Select(c => c.Index).ToList();
+        Dictionary<string, double> Causes(Stat stat)
+        {
+            var sums = new Dictionary<string, double>();
+            foreach (int c in who)
+                foreach (var r in PublicOpinion.Reasons(w, c, stat, CellSelector.All))
+                    sums[r.Source] = sums.GetValueOrDefault(r.Source) + r.Effect / who.Count;
+            return sums;
+        }
+        string Group(string source) => source.Split(':', '-')[0];
+        for (int d = 0; d <= days; d++)
+        {
+            if (d % 365 == 0)
+            {
+                var a = who.Select(c => w.Society.MeanApproval(c)).Order().ToList();
+                Console.WriteLine($"year {d / 365}: approval mean {a.Average():0.000} (tenth {a[a.Count / 10]:0.00}, median {a[a.Count / 2]:0.00}, ninth tenth {a[a.Count * 9 / 10]:0.00}), "
+                    + $"trust {who.Average(c => w.Society.Mean(c, Opinion.Trust)):0.000}, elections {w.Events.TotalOf(EventKind.Election)}, changed hands {w.Events.TotalOf(EventKind.GovernmentChanged)}");
+                foreach (var stat in new[] { Stat.Approval, Stat.Trust })
+                {
+                    var by = Causes(stat);
+                    Console.WriteLine($"  {stat,-8} by kind: " + string.Join("  ", by.GroupBy(x => Group(x.Key)).Select(g => (g.Key, V: g.Sum(x => x.Value)))
+                        .Where(x => Math.Abs(x.V) >= 0.001).OrderByDescending(x => Math.Abs(x.V)).Select(x => $"{x.Key} {x.V * 100:+0.0;-0.0}")));
+                    Console.WriteLine($"  {"",-8} largest: " + string.Join("  ", by.OrderByDescending(x => Math.Abs(x.Value)).Take(14)
+                        .Where(x => Math.Abs(x.Value) >= 0.001).Select(x => $"{x.Key} {x.Value * 100:+0.0;-0.0}")));
+                }
+            }
+            if (d < days) sim.Tick();
+        }
+        return 0;
     }
 
     /// <summary>

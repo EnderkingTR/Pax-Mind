@@ -20,8 +20,10 @@ Görülüp sonraya bırakılan kusurlar. Tasarım kararı bekleyen konular burad
 
 ## Denge
 
-- [ ] **Onay bütün ülkelerde yükseliyor.** AI liderlerle üç yılda dünya ortalaması %46'dan %71'e çıkıyor (ABD %35 → %65, Rusya %68 → %90). *Neden:* olasılıkla liderler sevilen politikaları (fiyat denetimi, sübvansiyon, ücret desteği) biriktiriyor, bedelleri onaya yeterince dönmüyor. *Çözüm:* önce hangi etkilerin biriktiğini ölçmek, sonra alışma ya da daha ağır bedel (TASARIM.md §14).
-- [ ] **Hindistan'da seçim fazla tek taraflı bitebiliyor** (543 sandalyenin 510'u). Yükselen onayla çoğunluk sisteminin küp kuralı birleşiyor.
+- [x] **Onay bütün ülkelerde yükseliyordu** (üç yılda %46 → %71). Düzeldi (2026-12-23, TASARIM.md §6.7): halk politikalara alışır, uzun iktidar yıpranır; on yılda ortalama %50.
+- [ ] **İlk yıl onay kabarıyor** (%46 → %58, sonra iniyor). Bütün liderler aynı anda yeni politikalara başlıyor.
+- [ ] **İktidar altıncı yıldan sonra seyrek değişiyor.** On yılda 366 seçimde 47 değişiklik, 40'ı ilk beş yılda. *Neden (ölçülmedi):* oy niyeti çoğunlukla görüş uzaklığından geliyor, büyük olan blok hep büyük kalıyor. *Bakılacak yer:* `PublicOpinion` içindeki `BlocSharpness` ve `GovernmentSlope`.
+- [ ] **Hindistan'da seçim fazla tek taraflı bitebiliyor** (543 sandalyenin 496'sı; onay düzeltmesinden önce 510). *Neden:* çoğunluk sisteminin küp kuralı.
 
 ## Metin
 

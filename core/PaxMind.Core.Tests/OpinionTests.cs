@@ -151,6 +151,57 @@ public class OpinionTests
         Assert.Contains(grc, m => m.Target.Identity == 0);
     }
 
+    private static double PolicyEffect(IEnumerable<Modifier> mods, Policy p, int day)
+        => mods.Where(m => m.Source == p.Source && m.Stat == Stat.Approval).Sum(m => m.Value * m.Strength(day));
+
+    [Fact]
+    public void People_get_used_to_what_they_are_given()
+    {
+        var w = TestMap.NewWorld();
+        int tur = Country("TUR");
+        var fuel = w.Politics.Definition.FindPolicy("fuel_subsidy")!;
+        var given = fuel.Levels[1].Effects.Where(e => e.Stat == Stat.Approval).ToList();
+        var mods = SetPolicy.ModifiersAfter(w, tur, fuel, 1, 0);
+        Assert.Equal(given.Sum(e => e.Value), PolicyEffect(mods, fuel, 0), 9); // all of it at first
+        Assert.Equal(given.Sum(e => e.Value * e.Lasting * SetPolicy.Habit), PolicyEffect(mods, fuel, 1000), 9);
+    }
+
+    [Fact]
+    public void Giving_back_what_was_taken_wins_no_more_than_the_taking_cost()
+    {
+        var w = TestMap.NewWorld();
+        int tur = Country("TUR");
+        var vat = w.Politics.Definition.FindPolicy("vat")!;
+        int start = vat.StartLevel(tur);
+        w.Modifiers.Replace(tur, SetPolicy.ModifiersAfter(w, tur, vat, start + 1, 0));
+        w.Politics.SetPolicy(tur, vat.Index, start + 1, 0);
+        double taken = PolicyEffect(w.Modifiers.Of(tur), vat, 0);
+        Assert.True(taken < 0);
+        w.Modifiers.Replace(tur, SetPolicy.ModifiersAfter(w, tur, vat, start, 400)); // everyone is used to it by now
+        double back = PolicyEffect(w.Modifiers.Of(tur), vat, 400);
+        Assert.True(back > 0 && back <= -taken, $"taken {taken:F3}, back {back:F3}");
+        Assert.Equal(0, PolicyEffect(w.Modifiers.Of(tur), vat, 2000), 9); // the status quo again
+    }
+
+    [Fact]
+    public void Ruling_wears_a_leader_out_and_a_new_one_starts_fresh()
+    {
+        int tur = Country("TUR");
+        double At(int day, int since)
+        {
+            var w = TestMap.NewWorld();
+            w.Politics.ReplaceRuler(tur, w.Politics.GovernmentBloc(tur), w.Politics.LeaderOf(tur)! with { Since = since });
+            w.Day = day;
+            PublicOpinion.WearOffice(w, tur);
+            PublicOpinion.WearOffice(w, tur); // refreshed, not added up
+            return w.Modifiers.Of(tur).Where(m => m.Source == PublicOpinion.WearSource).Sum(m => m.Value);
+        }
+        Assert.Equal(0, At(PublicOpinion.Honeymoon, 0));
+        Assert.Equal(-PublicOpinion.WearPerYear, At(PublicOpinion.Honeymoon + 365, 0), 9);
+        Assert.Equal(-PublicOpinion.WearMost, At(9000, 0), 9);
+        Assert.Equal(0, At(9000, 8900));
+    }
+
     [Fact]
     public void Modifiers_fade_to_their_lasting_share()
     {

@@ -292,6 +292,20 @@ Kamuoyunun ataleti olur; bir karar haftalar içinde görülür. Oyun başında d
 - **Sönme:** Etki, sönme süresi boyunca kalıcı payına iner. Kalıcı payı 0 olan etki biter ve silinir.
 - **"Neden?" sorusu:** Arayüz, nedenleri kaynaklara göre puanla gösterir. Örnek: "Nedenler: sosyal medya kısıtlaması −2".
 
+**Alışma ve yıpranma (2026-12-23):** AI liderlerle dünya ortalaması üç yılda %46'dan %71'e çıkıyor, ülkeler birbirine benziyordu. Kaynak kaynak ölçülünce artışın neredeyse tamamı politikalardan geldi (+22 puan): tek tek küçük, ama kalıcı payları üst üste binen onlarca politika. Yeni bir mekanik eklenmedi; iki kural var ve oyuncuya da AI'a da aynı uygulanıyor:
+- **Alışma:** Politikanın onaya etkisinin veride yazan kalıcı payının yalnızca %30'u kalır (`SetPolicy.Habit`). Sevinç de öfke de geçer. Güvene, huzursuzluğa ve elit sadakatine dokunmaz.
+- **Etkinin iki parçası:** Kalıcı parça 2027'deki düzeye göre, geçici parça değişimden hemen önceki düzeye göre hesaplanır. Alınan şeyi geri vermek, aldığından fazlasını kazandırmaz.
+- **İktidar yıpranması** (`PublicOpinion.WearOffice`): İlk yıldan sonra her yıl 2 puan, en çok 8 puan. 2027'de iktidarda olanlar oyunun başından sayılır, çünkü geçmişleri başlangıç görüşlerinin içinde. Yeni lider sıfırdan başlar. "Nedenler" listesinde görünür.
+
+| Dünya ortalaması | Başlangıç | 1. yıl | 3. yıl | 5. yıl | 10. yıl |
+|---|---|---|---|---|---|
+| Önce | %46 | %63 | %71 | %71 | |
+| Sonra | %46 | %58 | %54 | %51 | %50 |
+
+Onuncu yılda ülkelerin çoğu %38 ile %62 arasında (başta %35-%56). Üçüncü yılda Fransa %27, Almanya %36, ABD %55, Rusya %78. İki seed aynı sonucu verdi. İlk sekiz yılda iktidar 35 yerine 46 kez el değiştirdi. Ölçüm: çalıştırıcıda `--approval` (yılda bir ortalama ve nedenlerin payı).
+
+**Bilinen eksikler:** İlk yıl hâlâ kabarıyor, çünkü bütün liderler aynı anda işe başlıyor. Altıncı yıldan sonra iktidar seyrek değişiyor (BILINEN_HATALAR).
+
 **Politikalar:** `tools/politics/policies_2027.toml` dosyasına elle yazılır; `build.py` dosyayı denetler. 6 politika var:
 - akaryakıt sübvansiyonu
 - asgari ücret desteği
@@ -1814,7 +1828,8 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - [x] **Bütün dünya:** yapıldı (2026-12-23, §9.4).
 - [x] **Büyük ülkeleri elle yazmak:** ilk on biri yazıldı (2026-12-23, §9.5).
 - [ ] **Sıradaki ülkeler:** Ukrayna, Polonya, Pakistan, Güney Kore, Endonezya, Kanada, Meksika, Nijerya… hâlâ taslak.
-- [ ] **Onay her yerde yükseliyor:** AI liderler üç yılda sevilen politikaları biriktiriyor (`docs/BILINEN_HATALAR.md`). Politikaların uzun vadeli bedeli mi artmalı, yoksa halk alıştığı politikayı artık ödüllendirmemeli mi?
+- [x] **Onay her yerde yükseliyor:** halk alıştığı politikayı daha az ödüllendiriyor ve uzun iktidar yıpranıyor (2026-12-23, §6.7).
+- [ ] **İktidar altıncı yıldan sonra neden seyrek değişiyor?** Oy niyeti görüş uzaklığına fazla mı bağlı (`docs/BILINEN_HATALAR.md`)?
 - [ ] **ABD'nin ara seçimleri ve Senato** modellenmedi (§9.5).
 - [ ] **Donanma:** filo, abluka, deniz savaşı, boğazların kapanması (§6.16.6).
 - [ ] **Bayraklar:** yeni ülkelerin bayrağı yok, haritadaki renkleri görünüyor. Serbest lisanslı bir set seçilmeli.
@@ -2080,3 +2095,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-23:** Dünyanın geri kalanında büyük iller artık bölünmüyor. Kullanıcı ikiye bölünmüş ABD eyaletlerinin bozuk durduğunu söyledi, sonra bütün ülkelerdeki uydurma bölünmelerin kalkmasını istedi (23 ülkede 93 il ve ABD). Bedeli: Yakutistan, Batı Avustralya, Nunavut gibi iller tek ve dev; oralarda ordu hareketi kaba. Orta Doğu'da daha önce elle bölünen iller (§9.3) duruyor.
 - **2026-12-23:** Arkadaşlarla deneme için Windows paketi hazırlandı (§10.8). Godot ve .NET paketin içinde gelir. Künye ekranı ve ana menüden görünüm seçimi eklendi (§12.23): arkadaşlar stilleri aynı oyunda karşılaştırabilsin diye. Varsayılan stil `karargah` oldu; kesin seçim denemeden sonra.
 - **2026-12-23:** On bir büyük ülke elle yazıldı (§9.5): ABD, Rusya, Çin, İngiltere, Almanya, Fransa, İtalya, İspanya, Hindistan, Japonya, Brezilya. Kullanıcı "büyük ülkeleri yaz" dedi, sıra ABD ile başladı. Meclisler artık gerçek sandalye dağılımıyla başlayabiliyor ve hükümet azınlıkta olabiliyor.
+- **2026-12-23:** Onayın her ülkede yükselmesi düzeltildi (§6.7). Önce nedenler ölçüldü, sonra iki kural kondu: halk politikalara alışır, uzun süren iktidar yıpranır. Daha ağır bütçe bedeli seçilmedi, çünkü ölçümde artış ekonomiden değil, politikaların biriken etkisinden geliyordu. Liderin gününü tutan yeni alan yüzünden kayıt sürümü 2 oldu; eski kayıtlar açılmaz.

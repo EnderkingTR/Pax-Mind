@@ -297,7 +297,7 @@ public static class Stability
     {
         world.Memory.NewLeader(def.Country, world.Day);
         var drawn = PoliticsTable.DrawLeader(world.Politics.Definition, def, ideology, origin, rise, ref rng);
-        return drawn with { AgeAtStart = drawn.AgeAtStart - world.Day / 365 }; // the panel adds the years since the start
+        return drawn with { AgeAtStart = drawn.AgeAtStart - world.Day / 365, Since = world.Day }; // the panel adds the years since the start
     }
 
     private static void AddToPeople(WorldState world, int country, string source, string label, Stat stat, double value, int fade)

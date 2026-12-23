@@ -14,7 +14,11 @@ public sealed class PublicOpinionSystem : ISystem
 
     public Schedule Schedule => Schedule.Weekly;
 
-    public void Update(WorldState world, in SystemContext ctx, int country) => PublicOpinion.Step(world, country, settle: false);
+    public void Update(WorldState world, in SystemContext ctx, int country)
+    {
+        PublicOpinion.WearOffice(world, country);
+        PublicOpinion.Step(world, country, settle: false);
+    }
 }
 
 /// <summary>Where a country's people are heading, as a leader forecasts it.</summary>
@@ -79,6 +83,26 @@ public static class PublicOpinion
         double distance = (Math.Abs(economy - leader[0]) + Math.Abs(values - leader[1]) + Math.Abs(authority - leader[2])) / 3;
         double closeness = Math.Clamp(1 - distance, 0, 1);
         return TrustWeight * trust + ClosenessWeight * closeness + ApprovalShift;
+    }
+
+    public const string WearSource = "office:wear";
+
+    /// <summary>Days before a new ruler starts to wear out, and the approval lost per year after that, at most.</summary>
+    public const int Honeymoon = 365;
+    public const double WearPerYear = 0.02, WearMost = 0.08;
+
+    /// <summary>
+    /// The cost of ruling (§6.7): the longer a leader governs, the more small disappointments add
+    /// up. Those who ruled at the start count from the start, where people's views already hold
+    /// their past. A new leader starts fresh.
+    /// </summary>
+    internal static void WearOffice(WorldState world, int country)
+    {
+        if (!world.Society.Has(country) || !world.Politics.Has(country)) return;
+        world.Modifiers.RemoveSource(country, WearSource);
+        double wear = Math.Min(WearMost, WearPerYear * (world.Day - world.Politics.LeaderOf(country)!.Since - Honeymoon) / 365);
+        if (wear > 0)
+            world.Modifiers.Add(country, new Modifier(WearSource, "İktidar yıpranması", Stat.Approval, -wear, [0, 0, 0], -1, CellSelector.All, world.Day, 0, 1));
     }
 
     /// <summary>How strongly a cell feels an effect on an issue: 1 for an average weight, 0.5..1.5.</summary>

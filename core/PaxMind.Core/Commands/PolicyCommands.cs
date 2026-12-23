@@ -36,9 +36,24 @@ public sealed record SetPolicy(string Policy, int Level, Motive Motive = Motive.
     }
 
     /// <summary>
+    /// Habit (§6.7): people get used to what they have, and only this share of a policy's lasting
+    /// effect on approval stays. Gratitude passes, and so does anger, so a government cannot live on
+    /// what it gave years ago.
+    /// </summary>
+    public const double Habit = 0.3;
+
+    /// <summary>Days of getting used to an effect whose data gives no fade.</summary>
+    public const int HabitDays = 365;
+
+    /// <summary>Share of an effect left once people are used to it.</summary>
+    public static double Lasting(EffectSpec e) => (e.Fade > 0 ? e.Lasting : 1) * (e.Stat == Stat.Approval ? Habit : 1);
+
+    /// <summary>
     /// The modifiers moving a policy to a level would add (after removing <see cref="Policy.Source"/>
     /// and <see cref="Policy.RemovedSource"/>). Shared by <see cref="ModifiersAfter"/> and the
-    /// delta forecast in <see cref="Ai.LeaderBrain"/>.
+    /// delta forecast in <see cref="Ai.LeaderBrain"/>. The lasting part compares with the start
+    /// level, the passing part with the level until now: switching a policy off and on again
+    /// takes back as much as it gives.
     /// </summary>
     public static List<Modifier> AddedModifiers(WorldState world, int country, Policy policy, int level, int day)
     {
@@ -49,14 +64,36 @@ public sealed record SetPolicy(string Policy, int Level, Motive Motive = Motive.
             if (issues[i].Key == policy.Issue) { issue = i; break; }
         int from = world.Politics.PolicyLevel(country, policy.Index), start = policy.StartLevel(country);
         var added = new List<Modifier>();
-        if (level != start)
+        string now = policy.LabelTr(level);
+        // where taking the policy away has its own effects, those are the shock
+        bool Told(Stat stat) => level < from && policy.OnRemove.Any(r => r.Stat == stat);
+
+        // the news of earlier changes is still wearing off
+        foreach (var m in world.Modifiers.Of(country))
+            if (m.Source == policy.Source && m.Fade > 0 && !Told(m.Stat)) added.Add(m);
+
+        void Part(IReadOnlyList<EffectSpec> effects, double sign, bool lasting)
         {
-            string label = policy.LabelTr(level);
-            foreach (var e in policy.Levels[level].Effects)
-                added.Add(Modifier.From(e, policy.Source, label, issue, society.Identities, day));
-            foreach (var e in policy.Levels[start].Effects) // what the status quo gave is taken back
-                added.Add(Modifier.From(e with { Value = -e.Value, Lean = [-e.Lean[0], -e.Lean[1], -e.Lean[2]] },
-                    policy.Source, label, issue, society.Identities, day));
+            foreach (var e in effects)
+            {
+                double left = Lasting(e), share = sign * (lasting ? left : 1 - left);
+                if (share == 0 || !lasting && Told(e.Stat)) continue;
+                added.Add(Modifier.From(e with
+                {
+                    Value = share * e.Value, Lean = [share * e.Lean[0], share * e.Lean[1], share * e.Lean[2]],
+                    Fade = lasting ? 0 : e.Fade > 0 ? e.Fade : HabitDays, Lasting = lasting ? 1 : 0,
+                }, policy.Source, now, issue, society.Identities, day));
+            }
+        }
+        if (level != start) // what stays: the level against the status quo
+        {
+            Part(policy.Levels[level].Effects, 1, lasting: true);
+            Part(policy.Levels[start].Effects, -1, lasting: true);
+        }
+        if (level != from) // what passes: the change itself, against what people had until now
+        {
+            Part(policy.Levels[level].Effects, 1, lasting: false);
+            Part(policy.Levels[from].Effects, -1, lasting: false);
         }
         if (level <= from)
         {

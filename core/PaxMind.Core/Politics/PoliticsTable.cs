@@ -43,8 +43,9 @@ public static class Regime
 /// <param name="Traits">Personality (§6.12).</param>
 /// <param name="Rise">How the leader came to power.</param>
 /// <param name="Perception">Seed of the leader's misjudgements: how it over- or underrates each decision (§6.12).</param>
+/// <param name="Since">Day the leader took office; 0 for those who ruled at the start.</param>
 public sealed record Leader(string Name, bool Female, int AgeAtStart, IReadOnlyList<double> Ideology, int Origin, double Conviction,
-    LeaderTraits Traits, Rise Rise = Rise.Start, ulong Perception = 0);
+    LeaderTraits Traits, Rise Rise = Rise.Start, ulong Perception = 0, int Since = 0);
 
 /// <summary>Outcome of one election (§6.10). Shares are per bloc and add up to 1.</summary>
 /// <param name="Votes">What people voted.</param>
