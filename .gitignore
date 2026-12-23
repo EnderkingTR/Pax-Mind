@@ -40,3 +40,6 @@ bugs/
 
 # Downloaded photographs (re-downloaded by tools/pictures/build.py)
 tools/pictures/data/raw/
+
+# Export template of Godot (re-downloaded by tools/package/template.py)
+tools/package/templates/

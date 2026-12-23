@@ -66,9 +66,10 @@ public partial class Main
         if (!_bugWasPaused) _clock.SetPaused(false);
     }
 
-    /// <summary>The folder for bug reports: bugs/ next to game/ when run from the repository.</summary>
+    /// <summary>The folder for bug reports: bugs/ next to game/ when run from the repository, the player's own folder in the package.</summary>
     private static string BugFolder()
     {
+        if (OS.HasFeature("template")) return ProjectSettings.GlobalizePath("user://hata-raporlari");
         string game = ProjectSettings.GlobalizePath("res://");
         return Path.GetFullPath(Path.Combine(game, "..", "bugs"));
     }
@@ -92,13 +93,14 @@ public partial class Main
 
         // what the player saw: the note, the date, and the last events in plain text
         var sb = new StringBuilder();
-        sb.Append($"not: {record.Note}\n");
+        sb.Append($"not: {record.Note}\nsürüm: {Version}\n");
         sb.Append($"tarih: {World.Today:yyyy-MM-dd} (gün {World.Day}), oyuncu: {record.Player}, hash {record.EndHash}\n\n");
         foreach (var e in World.Events.Recent(300).Reverse())
             sb.Append($"{Def.StartDate.AddDays(e.Day):yyyy-MM-dd} {Def.Countries[e.Country].Tag} {e.Kind} {e.Subject} :: {StripBbcode(EventText(e))}\n");
         File.WriteAllText(Path.Combine(dir, "events.txt"), sb.ToString(), new UTF8Encoding(false));
         CloseBugReport();
-        ShowToast($"Hata raporu kaydedildi: bugs/{Path.GetFileName(dir)}");
+        ShowToast($"Hata raporu kaydedildi: {Path.GetFileName(Path.GetDirectoryName(dir))}/{Path.GetFileName(dir)}");
+        if (OS.HasFeature("template")) OS.ShellShowInFileManager(dir); // the player sends the folder
     }
 
     private static string StripBbcode(string s) => System.Text.RegularExpressions.Regex.Replace(s, @"\[[^\]]*\]", "");

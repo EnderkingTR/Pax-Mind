@@ -148,13 +148,22 @@ public sealed record Look(string Key, string NameTr)
 
     public static readonly IReadOnlyList<Look> All = [Old, Atlas, Briefing, Headquarters, Folder, Press];
 
-    /// <summary>The style in use. Set once, before the interface is built.</summary>
-    public static Look Now { get; private set; } = Old;
+    /// <summary>The style in use. Set before the interface is built.</summary>
+    public static Look Now { get; private set; } = Headquarters;
 
-    public static void Choose(IEnumerable<string> args)
+    /// <summary>The styles the player may choose from while the trial lasts, the likeliest first.</summary>
+    public static IEnumerable<Look> Offered => [Headquarters, Briefing, Folder, Atlas, Press];
+
+    /// <summary>Another style; the interface must be built again.</summary>
+    public static void Change(Look look)
     {
-        string? key = args.LastOrDefault(a => a.StartsWith("--style="))?["--style=".Length..];
-        if (key is null) return;
+        Now = look;
+        Photos.Forget();
+    }
+
+    public static void Choose(string key)
+    {
+        if (key == "") return;
         if (All.FirstOrDefault(l => l.Key == key) is { } look) Now = look;
         else GD.PushWarning($"no style '{key}'; there are {string.Join(", ", All.Select(l => l.Key))}");
     }

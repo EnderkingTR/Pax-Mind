@@ -1,0 +1,47 @@
+{
+ "_note": "Künye penceresi (TASARIM.md §12.23). Fotoğraflar assets/pictures/sources.json dosyasından eklenir. Elle yazılır.",
+ "sections": [
+  {
+   "title": "Harita",
+   "rows": [
+    ["Natural Earth: ülke ve il sınırları, kıyılar, şehirler, nehirler, kabartma, deniz tabanı", "kamu malı"],
+    ["geoBoundaries: Mısır ilçe sınırları (CAPMAS, OCHA ROMENA/HDX)", "CC BY 3.0 IGO"],
+    ["geoBoundaries: Yemen ilçe sınırları (Central Statistical Organization, OCHA Yemen)", "CC BY 3.0 IGO"],
+    ["geoBoundaries: Irak ilçe sınırları (Iraq Central Statistics Office, OCHA Iraq)", "CC BY 3.0 IGO"],
+    ["geoBoundaries: Suriye ilçe sınırları (UNCS, UNOCHA, OCHA ROSC)", "CC BY 3.0 IGO"]
+   ],
+   "note": "Harita, başlangıç tarihindeki fiilî kontrolü gösterir; bir görüşü desteklemez."
+  },
+  {
+   "title": "Veri",
+   "rows": [
+    ["United Nations, DESA, Population Division (2024). World Population Prospects 2024", "CC BY 3.0 IGO"],
+    ["World Bank, World Development Indicators", "CC BY 4.0"],
+    ["Asker sayıları: World Bank WDI, kaynağı IISS, The Military Balance", "CC BY 4.0"],
+    ["Schiavina, Freire, Carioli, MacManus (2023). GHS-POP R2023A. European Commission, Joint Research Centre", "CC BY 4.0"]
+   ],
+   "note": "Veriler oyun için işlendi, birleştirildi ve değiştirildi. Kaynak kurumlar oyunu desteklemez. Siyaset, görüş, bütçe ve diplomasi verileri oyunun kendi tahminidir. Liderler ve partiler kurgudur."
+  },
+  {
+   "title": "Fotoğraflar",
+   "photos": true,
+   "note": "Wikimedia Commons'tan; kırpıldı ve iki mürekkebe indirildi. ABD Savunma Bakanlığı görsellerinin kullanılması onay anlamına gelmez."
+  },
+  {
+   "title": "Yazı tipleri",
+   "rows": [
+    ["Barlow Semi Condensed: The Barlow Project Authors", "SIL OFL 1.1"],
+    ["Lato: tyPoland Lukasz Dziedzic", "SIL OFL 1.1"],
+    ["PT Serif: ParaType Ltd.", "SIL OFL 1.1"]
+   ]
+  },
+  {
+   "title": "Yazılım",
+   "rows": [
+    ["Godot Engine: Juan Linietsky, Ariel Manzur ve katkıda bulunanlar", "MIT"],
+    [".NET: .NET Foundation ve katkıda bulunanlar", "MIT"]
+   ],
+   "note": "Lisans metinlerinin tamamı oyunun klasöründe, «lisanslar» içinde."
+  }
+ ]
+}

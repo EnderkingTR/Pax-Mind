@@ -119,6 +119,7 @@ public partial class Main
     {
         if (_savePanel.Visible) return;
         ClosePaper();
+        CloseMenuWindows();
         _tip.Visible = false;
         _saveWasRunning = !_clock.Paused;
         if (_saveWasRunning) _clock.SetPaused(true);
@@ -392,6 +393,7 @@ public partial class Main
 
     public override void _ExitTree()
     {
+        if (_top is null) return; // nothing was built
         // the window outlives the scene when a save is opened
         GetViewport().SizeChanged -= FitPolicies;
         GetViewport().SizeChanged -= FitInfo;

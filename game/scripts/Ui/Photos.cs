@@ -13,6 +13,9 @@ public static class Photos
     private static readonly Dictionary<string, Texture2D?> Loaded = [];
     private static ShaderMaterial? _ink;
 
+    /// <summary>The inks are the style's: a new style mixes them again.</summary>
+    public static void Forget() => _ink = null;
+
     /// <summary>The picture of an icon key (u_armour, b_port); null if there is none.</summary>
     public static Texture2D? Get(string key)
     {

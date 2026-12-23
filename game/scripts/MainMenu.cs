@@ -88,7 +88,7 @@ public partial class Main
         _menuList = new VBoxContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         _menuList.AddThemeConstantOverride("separation", 7);
         column.AddChild(_menuList);
-        column.AddChild(Chrome.Label("Deneme sürümü", 14, InkFaint));
+        column.AddChild(Chrome.Label($"Deneme sürümü {Version}", 14, InkFaint));
 
         (plate, column) = SidePlate(PickWidth, 14);
         _pickPlate = plate;
@@ -262,6 +262,8 @@ public partial class Main
         Entry("Yeni oyun", NewGameFromMenu, main: _menuList.GetChildren().All(c => c.IsQueuedForDeletion()));
         Entry(_player >= 0 ? "Kaydet ya da aç" : "Kayıtlı oyunlar", OpenSaves);
         Entry("Tam ekran", ToggleFullscreen);
+        if (_player < 0) Entry("Görünüm", () => OpenMenuWindow(_looks), Look.Now.NameTr);
+        Entry("Künye", () => OpenMenuWindow(_credits));
         Entry("Çık", () =>
         {
             AutoSave();
@@ -288,6 +290,7 @@ public partial class Main
     {
         if (!MenuOpen || _player < 0) return;
         CloseSaves();
+        CloseMenuWindows();
         _menu.Visible = false;
         _ui.Visible = true;
         _clock.Locked = _ending is not null;
@@ -305,6 +308,7 @@ public partial class Main
             Leave(pick: true);
             return;
         }
+        CloseMenuWindows();
         _menuPlate.Visible = false;
         _pickPlate.Visible = _filePlate.Visible = true;
         Pick(Def.CountryIndex(Detailed[0]));
@@ -416,6 +420,7 @@ public partial class Main
         {
             case InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape }:
                 if (_savePanel.Visible) CloseSaves();
+                else if (MenuWindowsClosed()) break;
                 else if (_pickPlate.Visible) ShowMenu();
                 else CloseMenu();
                 break;

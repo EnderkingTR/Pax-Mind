@@ -1,0 +1,34 @@
+PAX MIND, deneme sürümü @SURUM@
+
+BAŞLATMA
+1. Zip dosyasını bir klasöre çıkar. Oyunu zip'in içinden açma.
+2. PaxMind.exe dosyasına çift tıkla. Başka bir şey kurmak gerekmez.
+3. Windows "Bilgisayarınızı korudu" derse: Ek bilgi, sonra Yine de çalıştır.
+   Oyunun ücretli bir imza sertifikası olmadığı için bu uyarı çıkıyor.
+
+Gereken: 64 bit Windows 10 ya da 11.
+
+OYNARKEN
+- Haritayı sağ tıkla sürükle, tekerlekle yakınlaştır.
+- Boşluk zamanı durdurur, 1-5 hızı seçer.
+- Altı çizili ya da ikonlu bir terimin üzerinde bekleyince açıklaması çıkar.
+- F5 hızlı kayıt, F6 kayıtlar, F11 tam ekran.
+- Menüdeki Görünüm oyunun renklerini ve yazılarını değiştirir. Birkaçını dene.
+
+HATA BULURSAN
+Hatayı gördüğün anda F9'a bas, ne olduğunu bir cümleyle yaz, kaydet.
+Açılan klasörü olduğu gibi bana gönder. İçinde notun, ekran görüntüsü ve
+oyunun kaydı var; oyun hiçbir şeyi kendiliğinden bir yere göndermez.
+Oyun kendiliğinden kapanırsa şu klasördeki "logs" klasörünü gönder:
+%APPDATA%\Godot\app_userdata\Pax Mind
+
+MERAK ETTİKLERİM
+- Hangi görünümü beğendin?
+- İlk on dakikada nerede ne yapacağını bilemedin?
+- Hangi ülkeyi oynadın, oyunu neden bıraktın?
+
+Bilinen eksikler: donanma yok, ses yok, birçok ülkenin bayrağı ve ayrıntılı
+siyaseti henüz yazılmadı.
+
+Kullanılan veri, fotoğraf ve yazı tipleri oyundaki Künye'de; lisans metinleri
+"lisanslar" klasöründe.

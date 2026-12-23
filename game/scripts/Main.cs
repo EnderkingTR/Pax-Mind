@@ -79,7 +79,8 @@ public partial class Main : Node2D
 
     public override void _Ready()
     {
-        Look.Choose(OS.GetCmdlineUserArgs());
+        if (WriteLicences()) return;
+        ChooseLook();
         RenderingServer.SetDefaultClearColor(Look.Now.Light > 0 ? Look.Now.SeaDeep.Darkened(0.6f) : Look.Now.Sea); // past the edge of the map
         var opened = _handover;
         _handover = null;
@@ -554,6 +555,7 @@ public partial class Main : Node2D
         BuildMainMenu(_top);
         BuildEnding(_top);
         BuildSaves(_top);
+        BuildMenuWindows(_top);
         _top.AddChild(_tip);
     }
 

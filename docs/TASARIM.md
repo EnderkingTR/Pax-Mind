@@ -1432,6 +1432,16 @@ Kullanıcı savaşta birkaç hata buldu ve "bunları tek tek bulmak çok uzun s�
 
 **Sınırlar.** Çekirdekte durum alanları ya da veri dosyalarındaki anahtarlar değişince eski kayıtlar açılmaz, oyun bunu söyler. Sürümler arası geçiş, oyun yayımlanmadan önce düşünülecek. Kod arada değiştiyse açılmış bir oyundan alınan F9 raporu farklı oynayabilir.
 
+### 10.8 Paket (2026-12-23)
+
+- **Ne:** `Paketle.ps1`, `export/PaxMind-<sürüm>.zip` üretir (105 MB, açılınca 230 MB). Alan kişinin Godot ya da .NET kurması gerekmez; ikisi de paketin içindedir. Yalnızca 64 bit Windows.
+- **İçinde:** oyun, `OKU.txt` (başlatma, SmartScreen uyarısı, F9, sorular) ve `lisanslar/` (Godot ile içindekiler, .NET, üç yazı tipi).
+- **Sürüm:** `project.godot` içindeki `config/version`; menüde ve hata raporunda yazar. Yeni paketten önce artırılır, `export_presets.cfg` içindeki iki sürüm satırıyla birlikte.
+- **Şablon:** `tools/package/template.py`, Godot'nun 1,2 GB'lık şablon paketinden yalnızca gereken 37 MB'ı indirir. Git'e girmez.
+- **Hata raporu:** pakette `%APPDATA%/Godot/app_userdata/Pax Mind/hata-raporlari/` içine yazılır ve klasör açılır. Rapor `--replay` ile burada yeniden oynatılır.
+- **Godot .NET kısmını koyamazsa** yalnızca uyarır ve bozuk bir paket bırakır; betik bu yüzden dosyalara bakar. `game/PaxMind.sln` bu iş için gerekli.
+- **Eksik:** oyun imzasız, Windows ilk açılışta uyarır. Sertifika yayın zamanına kaldı.
+
 ## 11. Kaynak ve Sistem Sadeliği (taslak)
 
 En fazla 3–4 ana kaynak. Örnek aday listesi, kesin değil:
@@ -1720,6 +1730,14 @@ Oyun menüyle açılır: solda dar bir levha, yanında haritanın kendisi. Ayrı
 - **Kod:** `MainEnding.cs`. Yalnızca arayüzdedir: çekirdek oyuncunun kaybettiğini bilmez, dünya sürer. Mod ve bilanço kayıtta saklanır; bu özellikten önceki kayıtlar Devlet Modunda açılır.
 - **Eksik:** dönem sınırı ve ulusal hedefler (§5) henüz yok; iktidarını koruyan oyuncu için oyun bitmez.
 
+### 12.23 Künye ve Görünüm Seçimi (2026-12-23)
+
+- **Künye:** ana menüden açılır. Harita, veri, fotoğraf, yazı tipi ve yazılım kaynakları lisanslarıyla yazar. Metin `assets/text/credits_tr.json` dosyasında, fotoğraflar `pictures/sources.json` dosyasından gelir. Yeni bir kaynak eklenince buraya da yazılır.
+- **Görünüm:** stil denemesi (§12.7) sürdükçe ana menüden beş stil arasında seçim yapılır ve seçim hatırlanır. Oyun başladıktan sonra değiştirilemez. Stil kesinleşince bu pencere kalkar.
+- **Varsayılan stil** artık `karargah`; "Bugünkü" (`eski`) yalnızca `--style=eski` ile açılır.
+- **Simge:** baş harfler, arayüzün yazı tipi ve renkleriyle (`tools/package/icon.py`). İsim gibi geçici.
+- **Kod:** `MainCredits.cs`.
+
 ## 13. Yol Haritası
 
 | Aşama | İçerik | Çıktı |
@@ -1804,11 +1822,11 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - [ ] Kimlik gruplarının yaş ve eğitim farkları. Şu an grup içi dağılım ülke ortalaması; Körfez'deki yabancı işçiler gibi belirgin durumlar için grup başına düzeltme gerekebilir (§6.1).
 - [ ] Nüfus ızgarasını WorldPop'a geçirmek. Sunucusu 2026-12-17'de erişilemiyordu (§6.1.1, `tools/society/README.md`).
 - [ ] Natural Earth'te bazı il sınırları gerçek idari sınırdan dar. Örneğin Bağdat'ın sınırı yalnızca şehri kapsıyor ve banliyöleri komşu illere düşüyor. Daha iyi sınır verisiyle düzeltilmeli (§9.3).
-- [ ] Oyunda kaynaklar (credits) ekranı: fotoğraflar (`assets/pictures/sources.json`, §12.19), geoBoundaries ilçe verisi CC BY 3.0 IGO, atıf zorunlu (§9.3)
+- [x] Oyunda kaynaklar (credits) ekranı (§12.23): fotoğraflar (`assets/pictures/sources.json`, §12.19), geoBoundaries ilçe verisi CC BY 3.0 IGO, atıf zorunlu (§9.3)
 - [ ] Suudi Arabistan, İran, Umman ve BAE'de il içi sınırlar yapay (merkezler arası çizgi). Lisansı uygun gerçek ilçe verisi bulunursa değiştirilmeli (§9.3)
 - [ ] Sanat stili kesinleşmesi: yönler oyunda denenebiliyor; kullanıcı brifinge yakın (koyu `brifing` mi, kâğıt `dosya` mı), arkadaşlarına da soracak (§12.7)
 - [ ] Bayraklar: eldeki çizimler sade, 8 ülkeninki eksik; serbest lisanslı doğru bir bayrak setiyle değiştirilmeli (§12.7)
-- [ ] Oyunla gelen yazı tiplerinin OFL lisans metinleri `game/assets/fonts/` içine konmalı (§12.7)
+- [x] Oyunla gelen yazı tiplerinin OFL lisans metinleri `game/assets/fonts/` içine konmalı (§12.7)
 - [ ] Türkçe il adları taslak (§12.9): Arapça, Farsça ve Balkan adları gözden geçirilmeli; çekirdeğin yazdığı metinlerde ("Cephede ilerleme: …") hâlâ kaynak adı var
 - [ ] Yapaylığın kalan adımları (§12.9): ekranları tek tek tasarlamak (Diplomasi §12.10, Ordu §12.11, Devlet §12.12, Ekonomi §12.13, Toplum §12.14 ve sağ panel §12.15, Savaşlar ve Barış masası §12.16, Krizler §12.17 ve Arabuluculuk §12.18 bitti: bütün ekranlar), gerçek malzeme
 - [ ] Oyunun kalıcı adı
@@ -2022,3 +2040,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-23:** Deniz 457 bölgeye ayrıldı ve savaş açmak için mesafe şartı kalktı (§6.16.6). Birlikler denizden bölge bölge geçer ve orada savunmasızdır. Donanma ayrı adım.
 - **2026-12-23:** Ukrayna'da ve Sudan'da süren savaşlar başlangıçta savaş olarak değil, işgal payı olarak yer alıyor (TARTISMALI_BOLGELER §7).
 - **2026-12-23:** Dünyanın geri kalanında büyük iller artık bölünmüyor. Kullanıcı ikiye bölünmüş ABD eyaletlerinin bozuk durduğunu söyledi, sonra bütün ülkelerdeki uydurma bölünmelerin kalkmasını istedi (23 ülkede 93 il ve ABD). Bedeli: Yakutistan, Batı Avustralya, Nunavut gibi iller tek ve dev; oralarda ordu hareketi kaba. Orta Doğu'da daha önce elle bölünen iller (§9.3) duruyor.
+- **2026-12-23:** Arkadaşlarla deneme için Windows paketi hazırlandı (§10.8). Godot ve .NET paketin içinde gelir. Künye ekranı ve ana menüden görünüm seçimi eklendi (§12.23): arkadaşlar stilleri aynı oyunda karşılaştırabilsin diye. Varsayılan stil `karargah` oldu; kesin seçim denemeden sonra.

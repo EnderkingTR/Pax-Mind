@@ -10,4 +10,8 @@
     <InternalsVisibleTo Include="PaxMind.Core.Tests" />
   </ItemGroup>
 
+  <!-- the package must not carry the folders of the machine it was built on -->
+  <PropertyGroup Condition="'$(Configuration)' == 'ExportRelease'">
+    <DebugType>none</DebugType>
+  </PropertyGroup>
 </Project>

@@ -4,6 +4,8 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <Nullable>enable</Nullable>
     <RootNamespace>PaxMind</RootNamespace>
+    <!-- the package needs only the plain .NET runtime, not the ASP.NET and desktop ones -->
+    <DisableTransitiveFrameworkReferenceDownloads>true</DisableTransitiveFrameworkReferenceDownloads>
   </PropertyGroup>
   <ItemGroup>
     <!-- The simulation core is a plain .NET library with no Godot dependency. -->

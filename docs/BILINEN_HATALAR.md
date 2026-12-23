@@ -28,7 +28,7 @@ Görülüp sonraya bırakılan kusurlar. Tasarım kararı bekleyen konular burad
 - [ ] **Çoğu ülkenin bayrağı yok.** Eski bölgeden sekiz ülke (SAU, IRQ, SNA, ALB, CYP, KOS, MNE, MDA) ve dünyanın geri kalanı harita rengiyle görünüyor. Doğru ve serbest lisanslı bir set gerekiyor.
 - [ ] **İlişkinin nedenleri toplamı vermiyor.** Diplomasi ekranı yalnızca sonradan olanları listeliyor; başlangıçtaki ilişki ayrı satır olarak yok.
 - [ ] **P kısayolu** elle denenmedi.
-- [ ] **Yazı tipi klasöründe eksik ve fazlalık.** OFL lisans metinleri yok; IBMPlexSans ve Spectral dosyaları kullanılmıyor.
+- [x] **Yazı tipi klasöründe eksik ve fazlalık.** OFL lisans metinleri eklendi (2026-12-23). Kullanılmayan IBMPlexSans ve Spectral dosyaları git'e ve pakete girmiyor.
 - [ ] **Küçük pencerede denenmedi.** `project.godot` pencereyi büyütülmüş açtığı için `--resolution` ve `--windowed` etkisiz; önce bunu aşan bir seçenek gerekiyor.
 
 ## Düzelenler
