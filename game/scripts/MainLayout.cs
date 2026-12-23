@@ -88,6 +88,7 @@ public partial class Main
     private static ScrollContainer Scrolled(SheetView sheet, float width = PanelText)
     {
         var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(width + 16, 0) };
+        Chrome.KeepWheel(scroll);
         var margin = new MarginContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         margin.AddThemeConstantOverride("margin_right", 8);
         margin.AddChild(sheet);
@@ -364,7 +365,7 @@ public partial class Main
         _flag.Visible = c >= 0;
         if (c < 0)
         {
-            _country.Text = Look.Now.Title("Pax Mind");
+            _country.Text = Look.Now.Game;
             _leader.Text = "ülke seçilmedi";
             sb.Append("Oynamak için haritada bir ülkeye tıkla, sonra sağdaki «Bu ülkeyle oyna» düğmesine bas.");
             _summary.Show(sb);

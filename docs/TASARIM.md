@@ -1872,6 +1872,14 @@ Oyun menüyle açılır: solda dar bir levha, yanında haritanın kendisi. Ayrı
 - **Simge:** baş harfler, arayüzün yazı tipi ve renkleriyle (`tools/package/icon.py`). İsim gibi geçici.
 - **Kod:** `MainCredits.cs`.
 
+### 12.24 Bayraklar (2026-12-23)
+
+- **Kaynak:** hampusborgos/country-flags (Wikimedia Commons'tan derlenmiş, kamu malı); Afganistan ile ülke kodu olmayan Abhazya, Güney Osetya, KKTC, Somaliland ve Transdinyester doğrudan Commons'tan. Künyede yazılı.
+- **Pipeline:** `tools/flags/build.py` indirir, haritadaki ülkelerle eşler, Godot'nun SVG çizicisiyle (`render.gd`) 112 piksel yüksekliğinde çizer; çıktı `game/assets/flags/<TAG>.dat` (207 bayrak, 746 KB). İstisnalar `flags_2027.toml` dosyasında.
+- **Gösterim:** Her bayrak kendi en-boy oranında, kâğıdın rengiyle biraz matlaştırılmış. Dikdörtgen olmayanın (Nepal) çerçevesi yok. Bayrak yoksa ülkenin haritadaki rengi görünür.
+- **Kural:** Yönetimin kullandığı bayrak gösterilir. Sana yönetimi Yemen, Doğu Libya Libya, RSF yönetimi Sudan bayrağını kullanır. Oynanamayan iki yer bayraksızdır: Bir Tavil'i hiçbir devlet istemez; Kıbrıs'taki ara bölgede BM gücü durur ve BM bayrağının ticari kullanımı izin ister.
+- **Afganistan:** Ülkeyi fiilen yöneten Taliban'ın bayrağı kullanılır (Commons). Commons bu bayrağın bazı ülkelerde terörle ilgili yasalara takılabileceğini not eder; satıştan önce yeniden bakılmalı.
+
 ## 13. Yol Haritası
 
 | Aşama | İçerik | Çıktı |
@@ -1917,7 +1925,7 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - [ ] **İktidar altıncı yıldan sonra neden seyrek değişiyor?** Oy niyeti görüş uzaklığına fazla mı bağlı (`docs/BILINEN_HATALAR.md`)?
 - [ ] **ABD'nin ara seçimleri ve Senato** modellenmedi (§9.5).
 - [ ] **Donanma:** filo, abluka, deniz savaşı, boğazların kapanması (§6.16.6).
-- [ ] **Bayraklar:** yeni ülkelerin bayrağı yok, haritadaki renkleri görünüyor. Serbest lisanslı bir set seçilmeli.
+- [x] (2026-12-23, §12.24) **Bayraklar:** yeni ülkelerin bayrağı yok, haritadaki renkleri görünüyor. Serbest lisanslı bir set seçilmeli.
 - [ ] **Kazanan için son:** iktidarını koruyan oyuncunun oyunu şimdilik bitmiyor. Dönem sınırı, ulusal hedefler ve "tarihin değerlendirmesi" (§5) kararlaştırılmalı.
 - [ ] Oyun dönemi uzunluğu: 25 mi, 30 yıl mı? (Başlangıç tarihi kesinleşti: 1 Ocak 2027)
 - [ ] Prototip ülke listesinin onayı (§9.1)
@@ -1965,7 +1973,7 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - [x] Oyunda kaynaklar (credits) ekranı (§12.23): fotoğraflar (`assets/pictures/sources.json`, §12.19), geoBoundaries ilçe verisi CC BY 3.0 IGO, atıf zorunlu (§9.3)
 - [ ] Suudi Arabistan, İran, Umman ve BAE'de il içi sınırlar yapay (merkezler arası çizgi). Lisansı uygun gerçek ilçe verisi bulunursa değiştirilmeli (§9.3)
 - [ ] Sanat stili kesinleşmesi: yönler oyunda denenebiliyor; kullanıcı brifinge yakın (koyu `brifing` mi, kâğıt `dosya` mı), arkadaşlarına da soracak (§12.7)
-- [ ] Bayraklar: eldeki çizimler sade, 8 ülkeninki eksik; serbest lisanslı doğru bir bayrak setiyle değiştirilmeli (§12.7)
+- [x] (2026-12-23, §12.24) Bayraklar: eldeki çizimler sade, 8 ülkeninki eksik; serbest lisanslı doğru bir bayrak setiyle değiştirilmeli (§12.7)
 - [x] Oyunla gelen yazı tiplerinin OFL lisans metinleri `game/assets/fonts/` içine konmalı (§12.7)
 - [ ] Türkçe il adları taslak (§12.9): Arapça, Farsça ve Balkan adları gözden geçirilmeli; çekirdeğin yazdığı metinlerde ("Cephede ilerleme: …") hâlâ kaynak adı var
 - [ ] Yapaylığın kalan adımları (§12.9): ekranları tek tek tasarlamak (Diplomasi §12.10, Ordu §12.11, Devlet §12.12, Ekonomi §12.13, Toplum §12.14 ve sağ panel §12.15, Savaşlar ve Barış masası §12.16, Krizler §12.17 ve Arabuluculuk §12.18 bitti: bütün ekranlar), gerçek malzeme
@@ -2190,3 +2198,5 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-23:** Kuşaklar eklendi (§6.19). Fikir kullanıcının: kuşak farkları hem renk katsın hem diplomasinin donmasını önlesin. Kararlar: nüfus sayıları bu adımda sabit, yalnızca görüşler el değiştirir; liderler ölür ve kural oyuncuya da uygulanır; anlaşmalar on yılda bir yenilenir. Kayıt sürümü 5 oldu; eski kayıtlar açılmaz.
 - **2026-12-23:** Meclisteki bir savaş önergesi beklerken kriz kendiliğinden kapanmaz (§6.16.2). Önceden ültimatomdan sonraki 30 günlük karar süresi oylamadan önce doluyor, AI liderlerin meclise giden savaş kararlarının hepsi boşa düşüyor ve geri adım sayılıyordu. `--century` artık krizlerin türünü, çıktığı basamağı, süre dolunca liderin tarttığı değerleri, önergelerin ve savaşların sonunu da yazar (`PaxMind.Runner/CrisisCount.cs`).
 - **2026-12-23:** Krizde ve barışta verilen anlaşma ve yaptırım sözleri de politika gibi bağlayıcı oldu (§6.15); AI uzaklığı, eski savaşı ve yaptırımın gerçek etkisini tartıyor. Üç dünyada 100 yılda 15, 6 ve 15 savaş; komşu olmayanlar arasında savaş yok. Kayıt sürümü 6.
+- **2026-12-23:** Fare tekerleği: çentik başına 1,28 kat (en uzaktan en yakına 35 yerine 20 çentik), görüntü yumuşak geçer, hassas tekerleklerin ara adımları hesaba katılır. Kaydırılacak içeriği olan listenin üstünde tekerlek yalnızca listeyi kaydırır; sonuna gelince harita oynamaz (`Chrome.KeepWheel`). Denetim aracı `--wheelscan`.
+- **2026-12-23:** Bütün ülkelere kamu malı, doğru bayraklar geldi (§12.24); eski sade çizimler kaldırıldı.

@@ -103,6 +103,7 @@ public partial class Main
         _saveNote = Chrome.Label("", 14, InkFaint);
         window.Body.AddChild(_saveNote);
         var scroll = _saveScroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        Chrome.KeepWheel(scroll);
         window.Body.AddChild(scroll);
         _saveList = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _saveList.AddThemeConstantOverride("separation", 5);

@@ -1,0 +1,28 @@
+# Bayraklar (TASARIM.md §12.24). Ülkelerin çoğu, iki harfli ülke koduyla kendiliğinden eşleşir;
+# burada yalnızca istisnalar yazılır.
+
+# Bayrağı bir ülke koduna bağlı olmayanlar ya da kodu Natural Earth'te eksik olanlar
+[codes]
+KOS = "xk"
+PSE = "ps"
+SAH = "eh"
+TWN = "tw"
+EUU = "eu"
+SNA = "ye"   # Sana yönetimi Yemen bayrağını kullanır
+LBE = "ly"   # Doğu Libya yönetimi Libya bayrağını kullanır
+RSF = "sd"   # RSF'nin kurduğu Barış ve Birlik Hükümeti Sudan bayrağını kullanır
+
+# Ülke kodu olmayanlar ve setteki bayrağı fiilî yönetimin bayrağı olmayanlar:
+# Wikimedia Commons dosyası (hepsi kamu malı)
+[commons]
+ABH = "Flag of the Republic of Abkhazia.svg"
+AFG = "Flag of the Taliban.svg"   # sette 2021'de devrilen cumhuriyetin bayrağı var
+CYN = "Flag of the Turkish Republic of Northern Cyprus.svg"
+OST = "Flag of South Ossetia.svg"
+SOL = "Flag of Somaliland.svg"
+TRN = "Flag of Transnistria (state).svg"
+
+# Bayrağı olmayanlar haritadaki rengiyle gösterilir; ikisi de oynanamaz.
+# Bir Tavil'i hiçbir devlet istemez; ara bölgede BM gücü durur, BM bayrağının ticari kullanımı izin ister.
+[none]
+tags = ["BRT", "CNM"]

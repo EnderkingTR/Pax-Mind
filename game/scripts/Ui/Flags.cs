@@ -4,20 +4,19 @@ using Godot;
 
 namespace PaxMind.Ui;
 
-/// <summary>The flags of the countries, plain vector drawings by tag (assets/flags/flags.json).</summary>
+/// <summary>The flags of the countries by tag (TASARIM.md §12.24): small pictures made by tools/flags.</summary>
 public static class Flags
 {
-    private static Godot.Collections.Dictionary? _source;
     private static readonly Dictionary<string, Texture2D?> Made = [];
 
-    /// <summary>Null when the country has no flag drawn.</summary>
+    /// <summary>Null when the country has no flag.</summary>
     public static Texture2D? Get(string tag)
     {
         if (Made.TryGetValue(tag, out var t)) return t;
-        _source ??= Json.ParseString(FileAccess.GetFileAsString("res://assets/flags/flags.json")).AsGodotDictionary();
-        if (!_source.TryGetValue(tag, out var lines)) return Made[tag] = null;
+        string path = $"res://assets/flags/{tag}.dat"; // a PNG that Godot leaves alone
+        if (!FileAccess.FileExists(path)) return Made[tag] = null;
         var image = new Image();
-        image.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60' width='90' height='60'>{lines.AsString()}</svg>", 2);
+        if (image.LoadPngFromBuffer(FileAccess.GetFileAsBytes(path)) != Error.Ok) return Made[tag] = null;
         image.GenerateMipmaps();
         return Made[tag] = ImageTexture.CreateFromImage(image);
     }
@@ -50,10 +49,14 @@ public partial class CountryMark : Control
         if (_flag is null) DrawRect(all, _colour);
         else
         {
-            DrawTextureRect(_flag, all, false);
+            // every flag in its own proportions, as large as the room allows
+            var flag = _flag.GetSize();
+            flag = (flag * Mathf.Min(Size.X / flag.X, Size.Y / flag.Y)).Round();
+            all = new Rect2(((Size - flag) / 2).Floor(), flag);
             // dulled a little, so a flag does not outshine the panel around it
-            DrawRect(all, new Color(Look.Now.Paper, 0.16f));
+            DrawTextureRect(_flag, all, false, Colors.White.Lerp(Look.Now.Paper, 0.2f));
+            if (_flag.HasAlpha()) return; // not a rectangle (Nepal): no frame around it
         }
-        DrawRect(new Rect2(0.5f, 0.5f, Size.X - 1, Size.Y - 1), _flag is null ? new Color(Look.Now.Ink, 0.6f) : new Color(Look.Now.Trim, 0.9f), false, 1);
+        DrawRect(all.Grow(-0.5f), _flag is null ? new Color(Look.Now.Ink, 0.6f) : new Color(Look.Now.Trim, 0.9f), false, 1);
     }
 }

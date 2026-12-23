@@ -212,6 +212,9 @@ public sealed record Look(string Key, string NameTr)
 
     public string Title(string text) => HeadUpper ? text.ToUpper(new System.Globalization.CultureInfo("tr-TR")) : text;
 
+    /// <summary>The name of the game, whose I takes no dot in capitals.</summary>
+    public string Game => HeadUpper ? "PAX MIND" : "Pax Mind";
+
     /// <summary>Type, scroll bars, hints and text fields, for every panel.</summary>
     public Theme BuildTheme()
     {

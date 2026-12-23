@@ -102,6 +102,22 @@ public static class Chrome
         return c;
     }
 
+    /// <summary>
+    /// While a list has more than it can show, the wheel over it is the list's alone; without this the
+    /// map behind zooms once the list reaches its end. A list that shows everything lets the wheel through.
+    /// </summary>
+    public static void KeepWheel(ScrollContainer scroll)
+    {
+        var bar = scroll.GetVScrollBar();
+        void Fit()
+        {
+            scroll.MouseFilter = bar.Visible ? Control.MouseFilterEnum.Stop : Control.MouseFilterEnum.Pass;
+            scroll.MouseForcePassScrollEvents = !bar.Visible;
+        }
+        bar.VisibilityChanged += Fit;
+        Fit();
+    }
+
     public static Label Label(string text, int size, Color ink, bool head = false, Font? font = null)
     {
         var l = new Label { Text = text, VerticalAlignment = VerticalAlignment.Center };

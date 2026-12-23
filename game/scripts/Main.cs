@@ -242,7 +242,7 @@ public partial class Main : Node2D
         string? click = null, bugNote = null, mouse = null;
         bool clickAfter = false;
         int scroll = 0; // how far down the main panel is, for a --shot of its lower part
-        bool linkScan = false, reopen = false;
+        bool linkScan = false, wheelScan = false, reopen = false;
         string[]? fall = null;
         string? shot = null, tip = null, units = null, paper = null;
         bool guide = false, noDialog = false;
@@ -366,6 +366,7 @@ public partial class Main : Node2D
             else if (arg.StartsWith("--scroll=")) scroll = int.Parse(arg["--scroll=".Length..], CultureInfo.InvariantCulture);
             else if (arg.StartsWith("--mouse=")) mouse = arg["--mouse=".Length..];
             else if (arg == "--linkscan") linkScan = true;
+            else if (arg == "--wheelscan") wheelScan = true;
             else if (arg == "--reopen") reopen = true;
             else if (arg == "--mode=lider") _mode = PlayMode.Leader;
             else if (arg.StartsWith("--fall=")) fall = arg["--fall=".Length..].Split(':');
@@ -407,6 +408,13 @@ public partial class Main : Node2D
         if (linkScan)
         {
             ScanLinks();
+            GetTree().Quit();
+            return;
+        }
+        if (wheelScan)
+        {
+            for (int i = 0; i < 4; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); // laid out
+            await ScanWheel();
             GetTree().Quit();
             return;
         }
@@ -858,7 +866,7 @@ public partial class Main : Node2D
         }
         else if (_selected == 0)
         {
-            _infoTitle.Text = Look.Now.Title("Pax Mind");
+            _infoTitle.Text = Look.Now.Game;
             _infoSub.Text = "Bir ülke seç";
             _infoSwatch.Visible = _playButton.Visible = false;
             sb.Append("Oynamak istediğin ülkenin bir iline tıkla, sonra «Bu ülkeyle oyna» düğmesine bas.\n\nSol tık: il seç\nTekerlek: yakınlaştır\nSağ tık sürükle / WASD: kaydır\nBoşluk: duraklat, 1-5: hız");

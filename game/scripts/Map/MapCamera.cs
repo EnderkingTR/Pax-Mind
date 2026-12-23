@@ -12,7 +12,10 @@ public partial class MapCamera : Camera2D
     public float MinZoom { get; set; } = 0.2f;
     public float MaxZoom { get; set; } = 24f;
 
-    private const float WheelStep = 1.15f;
+    private const float WheelStep = 1.28f; // the whole way in or out is about twenty notches
+    private const float ZoomEase = 16f;    // how fast the view follows the wheel, per second
+    private float _goal;                   // zoom the wheel asks for; 0 when the view is there
+    private Vector2 _zoomPoint;            // the point of the screen that stays put meanwhile
     private const float KeyPanSpeed = 900f; // screen pixels per second
     private bool _dragging;
     private Tween? _glide;
@@ -20,6 +23,7 @@ public partial class MapCamera : Camera2D
     /// <summary>Moves there in a moment; the player's own hand on the map stops it.</summary>
     public void GlideTo(Vector2 at, float zoom = 0)
     {
+        _goal = 0;
         _glide?.Kill();
         _glide = CreateTween();
         if (zoom > 0)
@@ -36,10 +40,10 @@ public partial class MapCamera : Camera2D
         switch (e)
         {
             case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp, Pressed: true } mb:
-                ZoomAt(WheelStep, mb.Position);
+                Turn(mb, 1);
                 break;
             case InputEventMouseButton { ButtonIndex: MouseButton.WheelDown, Pressed: true } mb:
-                ZoomAt(1f / WheelStep, mb.Position);
+                Turn(mb, -1);
                 break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Right or MouseButton.Middle } mb:
                 _dragging = mb.Pressed;
@@ -54,6 +58,13 @@ public partial class MapCamera : Camera2D
 
     public override void _Process(double delta)
     {
+        if (_goal > 0)
+        {
+            float next = Zoom.X * Mathf.Pow(_goal / Zoom.X, 1 - Mathf.Exp(-ZoomEase * (float)delta));
+            bool there = Mathf.Abs(next / _goal - 1) < 0.002f;
+            ZoomTo(there ? _goal : next, _zoomPoint);
+            if (there) _goal = 0;
+        }
         var dir = Vector2.Zero;
         if (Input.IsKeyPressed(Key.A) || Input.IsKeyPressed(Key.Left)) dir.X -= 1;
         if (Input.IsKeyPressed(Key.D) || Input.IsKeyPressed(Key.Right)) dir.X += 1;
@@ -67,18 +78,39 @@ public partial class MapCamera : Camera2D
         }
     }
 
-    /// <summary>Zooms while keeping the map point under the cursor fixed.</summary>
-    private void ZoomAt(float factor, Vector2 screenPos)
+    /// <summary>The zoom the view is at or on its way to.</summary>
+    public float Goal => _goal > 0 ? _goal : Zoom.X;
+
+    /// <summary>
+    /// Takes the wheel into account at once; the view follows over the next frames. A fine wheel
+    /// sends parts of a notch (<see cref="InputEventMouseButton.Factor"/>).
+    /// </summary>
+    private void Turn(InputEventMouseButton wheel, int way)
+    {
+        float notches = wheel.Factor > 0 ? wheel.Factor : 1;
+        float goal = Mathf.Clamp(Goal * Mathf.Pow(WheelStep, way * notches), MinZoom, MaxZoom);
+        if (Mathf.IsEqualApprox(goal, Goal)) return;
+        _glide?.Kill();
+        (_goal, _zoomPoint) = (goal, wheel.Position);
+    }
+
+    /// <summary>Zooms while keeping the map point under a point of the screen fixed.</summary>
+    private void ZoomTo(float newZoom, Vector2 screenPos)
     {
         float oldZoom = Zoom.X;
-        float newZoom = Mathf.Clamp(oldZoom * factor, MinZoom, MaxZoom);
-        if (Mathf.IsEqualApprox(oldZoom, newZoom)) return;
-        _glide?.Kill();
         Vector2 fromCenter = screenPos - GetViewportRect().Size / 2f;
         Vector2 worldUnderCursor = Position + fromCenter / oldZoom;
         Zoom = new Vector2(newZoom, newZoom);
         Position = worldUnderCursor - fromCenter / newZoom;
         ClampToMap();
+    }
+
+    /// <summary>Puts the view somewhere at once, whatever the wheel was asking for.</summary>
+    public void Place(Vector2 position, float zoom)
+    {
+        _goal = 0;
+        _glide?.Kill();
+        (Position, Zoom) = (position, new Vector2(zoom, zoom));
     }
 
     private void ClampToMap()

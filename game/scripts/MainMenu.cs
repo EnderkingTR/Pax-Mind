@@ -81,7 +81,7 @@ public partial class Main
 
         var (plate, column) = SidePlate(MenuWidth, 34);
         _menuPlate = plate;
-        var title = Chrome.Label(Look.Now.Title("Pax Mind"), 52, Ink, head: true);
+        var title = Chrome.Label(Look.Now.Game, 52, Ink, head: true);
         column.AddChild(title);
         column.AddChild(Chrome.Label("Siyaset ve strateji oyunu", 17, InkFaint));
         column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 26) });
@@ -100,6 +100,7 @@ public partial class Main
         _search.TextSubmitted += _ => { if (_firstFound >= 0) Pick(_firstFound); };
         column.AddChild(_search);
         var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        Chrome.KeepWheel(scroll);
         column.AddChild(scroll);
         var lists = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         lists.AddThemeConstantOverride("separation", 4);

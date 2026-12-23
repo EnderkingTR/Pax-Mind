@@ -43,3 +43,6 @@ tools/pictures/data/raw/
 
 # Export template of Godot (re-downloaded by tools/package/template.py)
 tools/package/templates/
+
+# Downloaded flags (re-downloaded by tools/flags/build.py)
+tools/flags/data/raw/

@@ -252,7 +252,7 @@ public partial class Main
         if (GetViewport().GetCamera2D() is MapCamera cam)
         {
             const float near = 1.5f * MapData.Detail;
-            if (cam.Zoom.X < near) cam.Zoom = new Vector2(near, near);
+            cam.Place(cam.Position, Mathf.Max(cam.Zoom.X, near));
             // to the middle of what the panels leave free, not of the window
             float width = GetViewport().GetVisibleRect().Size.X;
             float left = _policyPanel.Visible ? _policyPanel.GetGlobalRect().End.X : 0, right = _infoPanel.Visible ? _infoPanel.GlobalPosition.X : width;

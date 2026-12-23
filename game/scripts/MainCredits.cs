@@ -26,6 +26,7 @@ public partial class Main
     {
         (_credits, var body) = MenuWindow(layer, "Künye");
         var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(CreditsWidth, 560) };
+        Chrome.KeepWheel(scroll);
         body.AddChild(scroll);
         var list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         list.AddThemeConstantOverride("separation", 6);
