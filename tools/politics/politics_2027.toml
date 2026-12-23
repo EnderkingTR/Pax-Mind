@@ -15,7 +15,9 @@
 #            origin = identity group key (optional). Name and age are drawn with the game seed.
 # names      a name set below; female = chance that the leader is a woman
 # blocs      political camps (§6.6): role = government or opposition; ideology as above;
-#            appeal = identity groups the camp speaks to. Written for 5 countries so far.
+#            appeal = identity groups the camp speaks to; seats = seats it holds on 1 January 2027
+#            (optional, for all camps or none; they add up to the chamber's total). Without seats the
+#            chamber starts from vote intention and the government keeps a majority.
 #
 # Rule 5: no living real leader. Name sets leave out the first names of the leaders in office
 # so that a drawn name cannot be read as one of them.
@@ -56,6 +58,18 @@ SRB = { next = "2027-04-04", term = 5, decides = true }   # est.; presidential
 SVN = { next = "2030-03-24", term = 4, decides = true }
 TRN = { next = "2031-12-14", term = 5, decides = true }
 TUR = { next = "2028-05-14", term = 5, decides = true }
+
+# the big countries
+BRA = { next = "2030-10-06", term = 4, decides = true }
+DEU = { next = "2029-03-25", term = 4, decides = true }
+ESP = { next = "2027-08-22", term = 4, decides = true }   # the latest day it can be held; no date set yet
+FRA = { next = "2027-04-18", term = 5, decides = true }   # presidential, first round
+GBR = { next = "2029-08-15", term = 5, decides = true }   # the latest day it can be held
+IND = { next = "2029-05-05", term = 5, decides = true }   # est.
+ITA = { next = "2027-10-17", term = 5, decides = true }   # est.; due in 2027
+JPN = { next = "2030-02-08", term = 4, decides = true }   # the latest day it can be held
+RUS = { next = "2030-03-17", term = 6, decides = true }   # presidential
+USA = { next = "2028-11-07", term = 4, decides = true }   # presidential; midterms are not modelled
 
 # ---- name sets --------------------------------------------------------------------------------
 
@@ -439,3 +453,152 @@ regime = { elections = 0.15, press = 0.1, courts = 0.1, coalition = 0.05 }
 elites = { army = [0.5, 0.9], security = [0.8, 0.9], business = [0.45, 0.8], clergy = [0.3, 0.6], tribes = [0.5, 0.85] }
 leader = { ideology = [0.0, -0.3, -0.9], age = [45, 85], origin = "sunni_citizen" }
 names = "arabic"
+
+# ---- the big countries --------------------------------------------------------------------------
+# Seats are the real chambers of 1 January 2027, with every party counted in the nearest camp.
+
+[USA]
+source = "hand estimates. Polarised two-party presidency; the president's party lost the House and the Senate in November 2026"
+title = { name = "President", name_tr = "Başkan" }
+regime = { elections = 0.8, press = 0.55, courts = 0.6, coalition = 0.75 }
+elites = { army = [0.3, 0.68], security = [0.35, 0.62], business = [0.7, 0.6], clergy = [0.25, 0.75], party = [0.6, 0.75], unions = [0.15, 0.25] }
+leader = { ideology = [0.35, -0.4, -0.3], age = [52, 78] }
+names = "english"
+female = 0.2
+blocs = [
+  { key = "conservative", name = "Conservative camp", name_tr = "Muhafazakâr kamp", role = "government", ideology = [0.35, -0.4, -0.3], seats = 175 },
+  { key = "liberal", name = "Liberal camp", name_tr = "Liberal kamp", role = "opposition", ideology = [-0.2, 0.4, 0.25], seats = 260 },
+]
+
+[RUS]
+source = "hand estimates. Personal rule resting on the security services; the parties in the Duma do not challenge the president"
+title = { name = "President", name_tr = "Devlet Başkanı" }
+regime = { elections = 0.1, press = 0.08, courts = 0.08, coalition = 0.12 }
+elites = { army = [0.5, 0.72], security = [0.85, 0.85], business = [0.45, 0.62], clergy = [0.2, 0.85], party = [0.55, 0.82], unions = [0.03, 0.6] }
+leader = { ideology = [-0.25, -0.4, -0.55], age = [58, 78], origin = "russian" }
+names = "russian"
+blocs = [
+  { key = "power", name = "Party of power", name_tr = "İktidar partisi", role = "government", ideology = [-0.25, -0.35, -0.5], seats = 349 },
+  { key = "systemic", name = "Loyal opposition", name_tr = "Sadık muhalefet", role = "opposition", ideology = [-0.7, -0.5, -0.4], seats = 82 },
+  { key = "liberal", name = "Liberal opposition", name_tr = "Liberal muhalefet", role = "opposition", ideology = [0.25, 0.2, 0.2], seats = 19 },
+]
+
+[CHN]
+source = "hand estimates. One-party rule; no national election, the congress is chosen by lower congresses"
+title = { name = "General Secretary", name_tr = "Genel Sekreter" }
+regime = { elections = 0.0, press = 0.03, courts = 0.08, coalition = 0.08 }
+elites = { army = [0.5, 0.78], security = [0.7, 0.87], business = [0.35, 0.58], party = [0.95, 0.85], unions = [0.03, 0.6] }
+leader = { ideology = [-0.35, -0.15, -0.7], age = [58, 74], origin = "han" }
+names = "chinese"
+
+[GBR]
+source = "hand estimates. A large majority won on a third of the vote in 2024; a new prime minister since July 2026"
+title = { name = "Prime Minister", name_tr = "Başbakan" }
+regime = { elections = 0.9, press = 0.7, courts = 0.85, coalition = 0.75 }
+elites = { army = [0.18, 0.8], security = [0.22, 0.78], business = [0.55, 0.52], clergy = [0.05, 0.55], party = [0.6, 0.72], unions = [0.32, 0.62] }
+leader = { ideology = [-0.25, 0.25, 0.0], age = [46, 66] }
+names = "english"
+female = 0.35
+blocs = [
+  { key = "centre_left", name = "Centre-left", name_tr = "Merkez sol", role = "government", ideology = [-0.25, 0.25, 0.0], seats = 404 },
+  { key = "right", name = "Conservative and populist right", name_tr = "Muhafazakâr ve popülist sağ", role = "opposition", ideology = [0.25, -0.2, -0.25], seats = 134 },
+  { key = "liberal_green", name = "Liberals and greens", name_tr = "Liberaller ve yeşiller", role = "opposition", ideology = [-0.05, 0.6, 0.45], seats = 78 },
+  { key = "national", name = "Scottish, Welsh and Irish parties", name_tr = "İskoç, Galli ve İrlandalı partiler", role = "opposition", ideology = [-0.25, 0.35, 0.2], appeal = ["scottish", "irish_nationalist"], seats = 34 },
+]
+
+[DEU]
+source = "hand estimates. Coalition of the centre with a thin majority; the nationalist right leads the polls and governs a state for the first time"
+title = { name = "Chancellor", name_tr = "Şansölye" }
+regime = { elections = 0.95, press = 0.8, courts = 0.9, coalition = 0.85 }
+elites = { army = [0.12, 0.8], security = [0.18, 0.8], business = [0.6, 0.55], clergy = [0.1, 0.6], party = [0.62, 0.6], unions = [0.38, 0.45] }
+leader = { ideology = [0.25, 0.1, 0.05], age = [50, 71] }
+names = "german"
+female = 0.35
+blocs = [
+  { key = "centre", name = "Coalition of the centre", name_tr = "Merkez koalisyonu", role = "government", ideology = [0.1, 0.2, 0.1], seats = 328 },
+  { key = "nationalist", name = "Nationalist right", name_tr = "Milliyetçi sağ", role = "opposition", ideology = [0.15, -0.4, -0.35], seats = 152 },
+  { key = "green_left", name = "Greens and the left", name_tr = "Yeşiller ve sol", role = "opposition", ideology = [-0.3, 0.6, 0.45], seats = 150 },
+]
+
+[FRA]
+source = "hand estimates. A president at the end of the last term, without a majority in the Assembly; budgets pass without a vote"
+title = { name = "President", name_tr = "Cumhurbaşkanı" }
+regime = { elections = 0.92, press = 0.7, courts = 0.78, coalition = 0.78 }
+elites = { army = [0.2, 0.75], security = [0.35, 0.65], business = [0.55, 0.65], clergy = [0.07, 0.5], party = [0.5, 0.5], unions = [0.42, 0.2] }
+leader = { ideology = [0.35, 0.35, 0.05], age = [44, 64] }
+names = "french"
+female = 0.3
+blocs = [
+  { key = "centre", name = "Presidential centre and moderate right", name_tr = "Cumhurbaşkanlığı merkezi ve ılımlı sağ", role = "government", ideology = [0.25, 0.25, 0.05], seats = 230 },
+  { key = "nationalist", name = "Nationalist right", name_tr = "Milliyetçi sağ", role = "opposition", ideology = [-0.05, -0.25, -0.4], seats = 142 },
+  { key = "left", name = "The left", name_tr = "Sol", role = "opposition", ideology = [-0.55, 0.5, 0.35], seats = 205 },
+]
+
+[ITA]
+source = "hand estimates. The right has governed since 2022, unusually long; the opposition is level with it in the polls"
+title = { name = "Prime Minister", name_tr = "Başbakan" }
+regime = { elections = 0.9, press = 0.58, courts = 0.7, coalition = 0.75 }
+elites = { army = [0.15, 0.82], security = [0.28, 0.8], business = [0.55, 0.65], clergy = [0.3, 0.62], party = [0.6, 0.72], unions = [0.32, 0.25] }
+leader = { ideology = [0.2, -0.35, -0.25], age = [46, 68] }
+names = "italian"
+female = 0.3
+blocs = [
+  { key = "right", name = "Right-wing coalition", name_tr = "Sağ koalisyon", role = "government", ideology = [0.2, -0.3, -0.25], seats = 237 },
+  { key = "centre_left", name = "Centre-left coalition", name_tr = "Merkez sol koalisyon", role = "opposition", ideology = [-0.3, 0.35, 0.2], seats = 163 },
+]
+
+[ESP]
+source = "hand estimates. A minority coalition of the left that depends on the Catalan and Basque parties"
+title = { name = "Prime Minister", name_tr = "Başbakan" }
+regime = { elections = 0.92, press = 0.7, courts = 0.72, coalition = 0.8 }
+elites = { army = [0.15, 0.68], security = [0.25, 0.65], business = [0.5, 0.48], clergy = [0.18, 0.3], party = [0.6, 0.72], unions = [0.32, 0.65] }
+leader = { ideology = [-0.3, 0.45, 0.2], age = [46, 66] }
+names = "spanish"
+female = 0.3
+blocs = [
+  { key = "left", name = "Coalition of the left", name_tr = "Sol koalisyon", role = "government", ideology = [-0.3, 0.45, 0.2], seats = 152 },
+  { key = "right", name = "The right", name_tr = "Sağ", role = "opposition", ideology = [0.2, -0.1, -0.15], seats = 171 },
+  { key = "regional", name = "Catalan and Basque parties", name_tr = "Katalan ve Bask partileri", role = "opposition", ideology = [-0.1, 0.4, 0.35], appeal = ["catalan", "basque"], seats = 27 },
+]
+
+[IND]
+source = "hand estimates. A Hindu nationalist party that has governed since 2014, with allies since it lost its own majority in 2024"
+title = { name = "Prime Minister", name_tr = "Başbakan" }
+regime = { elections = 0.7, press = 0.33, courts = 0.48, coalition = 0.62 }
+elites = { army = [0.25, 0.85], security = [0.35, 0.82], business = [0.6, 0.72], clergy = [0.35, 0.8], party = [0.72, 0.8], unions = [0.15, 0.3], tribes = [0.2, 0.55] }
+leader = { ideology = [0.1, -0.55, -0.4], age = [55, 76], origin = "hindu" }
+names = "hindi"
+female = 0.08
+blocs = [
+  { key = "nationalist", name = "Hindu nationalist alliance", name_tr = "Hindu milliyetçi ittifak", role = "government", ideology = [0.1, -0.5, -0.4], appeal = ["hindu", "dalit_adivasi"], seats = 293 },
+  { key = "secular", name = "Secular opposition alliance", name_tr = "Laik muhalefet ittifakı", role = "opposition", ideology = [-0.3, -0.3, -0.05], seats = 234 },
+  { key = "regional", name = "Regional parties", name_tr = "Bölgesel partiler", role = "opposition", ideology = [-0.55, -0.6, 0.05], seats = 16 },
+]
+
+[JPN]
+source = "hand estimates. The conservatives won two thirds of the lower house on their own in February 2026"
+title = { name = "Prime Minister", name_tr = "Başbakan" }
+regime = { elections = 0.92, press = 0.62, courts = 0.78, coalition = 0.72 }
+elites = { army = [0.12, 0.85], security = [0.15, 0.8], business = [0.65, 0.72], clergy = [0.08, 0.6], party = [0.75, 0.72], unions = [0.15, 0.38] }
+leader = { ideology = [0.05, -0.35, -0.2], age = [52, 72] }
+names = "japanese"
+female = 0.2
+blocs = [
+  { key = "conservative", name = "Conservative coalition", name_tr = "Muhafazakâr koalisyon", role = "government", ideology = [0.05, -0.25, -0.15], seats = 352 },
+  { key = "liberal", name = "Centrist and liberal opposition", name_tr = "Merkez ve liberal muhalefet", role = "opposition", ideology = [-0.15, 0.3, 0.25], seats = 98 },
+  { key = "populist", name = "Populist right", name_tr = "Popülist sağ", role = "opposition", ideology = [-0.1, -0.6, -0.45], seats = 15 },
+]
+
+[BRA]
+source = "hand estimates. The president won a fourth term with 51.8% in October 2026; congress leans to the right and is run by the parties of the centre"
+title = { name = "President", name_tr = "Devlet Başkanı" }
+regime = { elections = 0.82, press = 0.6, courts = 0.65, coalition = 0.72 }
+elites = { army = [0.3, 0.5], security = [0.35, 0.4], business = [0.6, 0.45], clergy = [0.32, 0.38], party = [0.55, 0.62], unions = [0.25, 0.78] }
+leader = { ideology = [-0.4, 0.15, 0.1], age = [54, 78] }
+names = "portuguese"
+female = 0.15
+blocs = [
+  { key = "left", name = "The left", name_tr = "Sol", role = "government", ideology = [-0.4, 0.2, 0.1], seats = 135 },
+  { key = "right", name = "The conservative right", name_tr = "Muhafazakâr sağ", role = "opposition", ideology = [0.2, -0.4, -0.35], seats = 135 },
+  { key = "centre", name = "Parties of the centre", name_tr = "Merkez partileri", role = "opposition", ideology = [0.45, 0.1, 0.05], seats = 243 },
+]

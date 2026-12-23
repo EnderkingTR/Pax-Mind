@@ -1,6 +1,8 @@
 # Drafts for the countries nobody has written by hand yet (TASARIM.md §9.4). DRAFT, to be reviewed.
 # Hand estimates, 1 January 2027. The pipelines in tools/ read this through tools/world/world.py and derive
-# the rest by rule. A country written out in a pipeline's own file does not need to be here.
+# the rest by rule. A country written out in a pipeline's own file replaces its line in that pipeline only:
+# USA RUS CHN GBR DEU FRA ITA ESP IND JPN BRA have their politics and society by hand (§9.5); their lines still
+# give the region and the budget.
 #
 # system   par parliamentary | pres presidential | mon ruling monarch | party one-party state | junta military or armed rule
 # e p c w  regime 0..1: elections, press, courts, width of the winning coalition (politics_2027.toml)

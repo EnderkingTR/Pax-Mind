@@ -18,6 +18,11 @@ Görülüp sonraya bırakılan kusurlar. Tasarım kararı bekleyen konular burad
 - [ ] **Uzaktan bakınca küçük adlar üst üste gelebiliyor** (Arap Denizi, Bengal Körfezi).
 - [ ] **Kıyı haritası yaklaşık 256 MB ekran belleği kullanıyor.** Zayıf ekran kartında denenmeli.
 
+## Denge
+
+- [ ] **Onay bütün ülkelerde yükseliyor.** AI liderlerle üç yılda dünya ortalaması %46'dan %71'e çıkıyor (ABD %35 → %65, Rusya %68 → %90). *Neden:* olasılıkla liderler sevilen politikaları (fiyat denetimi, sübvansiyon, ücret desteği) biriktiriyor, bedelleri onaya yeterince dönmüyor. *Çözüm:* önce hangi etkilerin biriktiğini ölçmek, sonra alışma ya da daha ağır bedel (TASARIM.md §14).
+- [ ] **Hindistan'da seçim fazla tek taraflı bitebiliyor** (543 sandalyenin 510'u). Yükselen onayla çoğunluk sisteminin küp kuralı birleşiyor.
+
 ## Metin
 
 - [ ] **Bazı savaş metinlerinde il adları Türkçe değil.** Çekirdeğin yazdığı "Cephede ilerleme: …" gibi metinler kaynak adı kullanıyor (`Conflict/Wars.cs`).

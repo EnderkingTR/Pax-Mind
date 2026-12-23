@@ -668,3 +668,134 @@ USA = -0.9
 ISR = -0.95
 SAU = -0.6
 IRN = 0.5
+
+# ---- the big countries, by group (the countries themselves: tools/world/diplomacy_2027.txt) ----
+[public.USA.black]
+ZAF = 0.3
+ISR = -0.25
+[public.USA.hispanic]
+MEX = 0.5
+COL = 0.3
+ESP = 0.35
+ISR = -0.1
+[public.USA.asian]
+CHN = -0.2
+IND = 0.3
+JPN = 0.5
+PHL = 0.5
+[public.RUS.volga]
+TUR = 0.4
+KAZ = 0.5
+[public.RUS.caucasian]
+TUR = 0.4
+ISR = -0.6
+PSE = 0.6
+[public.RUS.siberian]
+MNG = 0.5
+KAZ = 0.4
+[public.CHN.uyghur]
+TUR = 0.5
+KAZ = 0.4
+USA = 0.2
+[public.CHN.tibetan]
+IND = 0.3
+USA = 0.15
+[public.CHN.hongkonger]
+GBR = 0.4
+USA = 0.2
+JPN = 0.35
+TWN = 0.4
+[public.GBR.scottish]
+EUU = 0.4
+[public.GBR.minority]
+IND = 0.25
+PAK = 0.2
+PSE = 0.3
+ISR = -0.4
+[public.GBR.irish_nationalist]
+IRL = 0.85
+EUU = 0.45
+PSE = 0.6
+ISR = -0.65
+[public.DEU.east_german]
+RUS = -0.2
+USA = -0.35
+UKR = 0.05
+EUU = 0.0
+[public.DEU.migrant]
+TUR = 0.25
+POL = 0.3
+ISR = -0.3
+[public.FRA.muslim]
+DZA = 0.4
+MAR = 0.45
+PSE = 0.65
+ISR = -0.7
+[public.ITA.northern]
+UKR = 0.15
+RUS = -0.45
+USA = -0.05
+EUU = 0.15
+ISR = -0.25
+[public.ITA.southern]
+UKR = 0.05
+RUS = -0.3
+USA = 0.0
+EUU = 0.1
+ISR = -0.3
+[public.ITA.migrant]
+ALB = 0.4
+ROU = 0.4
+MAR = 0.3
+[public.ESP.spanish]
+RUS = -0.6
+UKR = 0.35
+USA = -0.25
+EUU = 0.45
+MAR = -0.35
+PSE = 0.3
+ISR = -0.45
+[public.ESP.catalan]
+RUS = -0.6
+USA = -0.35
+EUU = 0.4
+PSE = 0.4
+ISR = -0.55
+[public.ESP.basque]
+RUS = -0.6
+USA = -0.4
+EUU = 0.4
+PSE = 0.5
+ISR = -0.6
+[public.ESP.migrant]
+MAR = 0.2
+COL = 0.4
+VEN = 0.1
+ROU = 0.3
+[public.IND.muslim]
+PAK = -0.35
+BGD = 0.0
+PSE = 0.6
+ISR = -0.6
+SAU = 0.4
+[public.IND.sikh_christian]
+CAN = 0.35
+GBR = 0.3
+USA = 0.25
+PAK = -0.55
+[public.BRA.catholic]
+ARG = 0.1
+PRT = 0.5
+USA = -0.1
+CHN = 0.1
+ISR = -0.1
+VEN = -0.5
+[public.BRA.evangelical]
+ISR = 0.45
+USA = 0.35
+CHN = -0.2
+VEN = -0.7
+[public.BRA.unaffiliated]
+USA = -0.2
+PSE = 0.3
+ISR = -0.25

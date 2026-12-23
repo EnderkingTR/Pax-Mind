@@ -88,7 +88,7 @@ def country(tag: str, c: dict, name_sets: dict, identities: list[str]) -> dict:
         if bad:
             raise BuildError(f"{where}: appeal to unknown identity groups {sorted(bad)}")
         blocs.append({"key": b["key"], "name": b["name"], "name_tr": b["name_tr"], "role": b["role"],
-                      "ideology": ideology(where, b["ideology"]), "appeal": b.get("appeal", [])})
+                      "ideology": ideology(where, b["ideology"]), "appeal": b.get("appeal", []), "seats": b.get("seats")})
     if blocs:
         if [b["role"] for b in blocs].count("government") != 1:
             raise BuildError(f"{tag}: blocs need exactly one government bloc")
@@ -380,8 +380,8 @@ def institutions(cfg: dict, tags: list[str]) -> dict:
             raise BuildError(f"institutions.{tag}.legislature: needs name, name_tr, seats, system, role; unknown {sorted(set(leg) - known)}")
         if leg["role"] not in ROLES_LEG or leg["system"] not in SYSTEMS:
             raise BuildError(f"institutions.{tag}.legislature: role must be {ROLES_LEG}, system {SYSTEMS}")
-        if not isinstance(leg["seats"], int) or not 10 <= leg["seats"] <= 1000:
-            raise BuildError(f"institutions.{tag}.legislature: seats must be 10..1000")
+        if not isinstance(leg["seats"], int) or not 10 <= leg["seats"] <= 3000:
+            raise BuildError(f"institutions.{tag}.legislature: seats must be 10..3000")
         debate = leg.get("debate", 30)
         if not isinstance(debate, int) or not 7 <= debate <= 180:
             raise BuildError(f"institutions.{tag}.legislature: debate must be 7..180 days")
@@ -452,15 +452,23 @@ def main() -> int:
         c["election"] = election(c["tag"], elections.get(c["tag"]))
         if c["election"] and not c["blocs"]:
             c["blocs"] = draft_blocs(c["leader"]["ideology"])
+        held = [b.get("seats") for b in c["blocs"]]
+        if any(h is not None for h in held):
+            total = c["institutions"]["legislature"]["seats"]
+            if not all(isinstance(h, int) and h >= 0 for h in held) or sum(held) != total:
+                raise BuildError(f"{c['tag']}: the camps' seats {held} must be given for all and add up to {total}")
     used = {c["names"] for c in out}
     # an issue every country shares; a policy on a local issue would need a country filter
     common = set.intersection(*({i["key"] for i in c["opinion"]["issues"]} for c in society_doc["countries"]))
     pol_cfg = tomllib.loads((HERE / "policies_2027.toml").read_text(encoding="utf-8"))
     areas = pol_cfg.pop("areas")
-    for key, levels in world.policy_starts(drafts).items():
+    # a country keeps its line in policies_2027.txt when its politics are written by hand;
+    # a start_in here wins over it
+    for key, levels in world.policy_starts(world.drafts()).items():
         table = pol_cfg[key].setdefault("start_in", {})
+        written = {t for tags in table.values() for t in tags}
         for t, lv in sorted(levels.items()):
-            if lv != pol_cfg[key].get("start", 0):
+            if lv != pol_cfg[key].get("start", 0) and t not in written:
                 table.setdefault(str(lv), []).append(t)
     pols = policies(pol_cfg, areas, common, {k for keys in society.values() for k in keys}, set(playable))
     acts = actions(tomllib.loads((HERE / "actions_2027.toml").read_text(encoding="utf-8")),

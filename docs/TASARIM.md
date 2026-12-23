@@ -1231,16 +1231,51 @@ Kullanıcının kararı: bütün ülkeler baştan oynanabilir; veri kademeli ayr
 
 | Düzey | Ülkeler | Kaynak |
 |---|---|---|
-| Ayrıntılı | Türkiye, Yunanistan, İran, Mısır, İsrail; kısmen eski bölgenin öteki ülkeleri | elle yazılmış dosyalar |
+| Ayrıntılı | Türkiye, Yunanistan, İran, Mısır, İsrail; ABD, Rusya, Çin, İngiltere, Almanya, Fransa, İtalya, İspanya, Hindistan, Japonya, Brezilya (§9.5); kısmen eski bölgenin öteki ülkeleri | elle yazılmış dosyalar |
 | Taslak | yeni ülkeler | nüfus, yaş, ekonomi, asker açık veriden; rejim, seçim tarihi, meclis, bütçe `tools/world/*.txt` içinde birer satır; kesimler, bloklar, görüşler kurallarla türetilir (`tools/world/world.py`) |
 
 Taslak satırlar tahmindir ve gözden geçirilmedi. Bir ülke ilgili dosyaya elle yazılınca taslağın yerini alır.
+
+Ülkenin `policies_2027.txt` satırı elle yazıldıktan sonra da geçerlidir; `policies_2027.toml` içindeki `start_in` onu geçer.
 
 **İl adları:** 479 ad elle yazılı (`province_names_tr.json`), 2.059 ad kaynak yazımdan kurallarla temizlendi (`names_tr.py` → `province_names_draft_tr.json`); elle yazılan kazanır.
 
 **Tartışmalı yerler:** `TARTISMALI_BOLGELER.md` §7.
 
 **Sıra:** `tools/mapgen` içinde `build.py` → `terrain.py` → `names_tr.py`, sonra kökten `tools/build_data.py`.
+
+### 9.5 Elle Yazılan Büyük Ülkeler (2026-12-23)
+
+ABD, Rusya, Çin, İngiltere, Almanya, Fransa, İtalya, İspanya, Hindistan, Japonya ve Brezilya taslaktan çıktı. Sayılar elle yazılmış tahmindir ve gözden geçirilecek.
+
+**Neden:** Taslakta her ülke bölgesinin ortalamasıydı. ABD'de herkes biraz liberaldi; muhafazakâr başkan bu yüzden %25 onayla ve ülkenin her yerinde protestoyla başlıyordu. Gerçekte ülke ikiye bölünmüş durumda. Aynı nedenle İngiltere'de hükümet 650 sandalyenin 589'unu, Fransa'da 577'nin 510'unu alıyordu.
+
+**Yazılanlar (ülke başına):**
+- **Siyasi kamplar:** 2–4 kamp, tarafsız adlarla (parti ve gerçek lider adı yok). Çin'de seçim ve kamp yok.
+- **Başlangıç sandalyeleri:** Kampın `seats` değeri meclisin 1 Ocak 2027'deki gerçek dağılımıdır; partiler en yakın kampa sayılır. Hükümet azınlıkta başlayabilir: ABD (175/435), Fransa (230/577), İspanya (152/350), Brezilya (135/513). İlk seçimden sonra sandalyeler oydan gelir. `seats` yazılmamış ülkede eski kural geçerli (§6.13).
+- **Kurumlar:** Savaş ve operasyon yetkisi anayasaların özetidir. Almanya, İtalya, İspanya, Japonya ve Brezilya'da operasyon da meclis oyu ister; Japonya'da üçte iki (9. madde).
+- **Kimlik grupları:** ABD'de ırk ve köken (2020 sayımı), Rusya'da bölge halkları (2021), Çin'de Han, Uygur ve Kazak, Tibetli, Hongkonglu; İngiltere'de İskoçlar, azınlıklar, İrlanda milliyetçileri; Almanya'da doğulular ve göçmen kökenliler; Fransa'da Müslümanlar ve denizaşırılar (resmî istatistik yok, tahmin); İtalya'da güney; İspanya'da Katalan ve Basklar; Hindistan'da kast ve din (2011); Brezilya'da din (2022). Japonya'da bölünme yok.
+- **Görüşler:** Her ülkenin kendi tabanı ve yaş, eğitim, yerleşim, kimlik farkları. Grupların yabancı ülkelere bakışı da yazıldı.
+
+**Başlangıç ölçümü:**
+
+| Ülke | Onay | Güven | Oy niyeti (ilk sıradaki hükümet) |
+|---|---|---|---|
+| ABD | %35 | %32 | 43 / 57 |
+| Rusya | %68 | %68 | 58 / 27 / 14 |
+| Çin | %73 | %78 | – |
+| İngiltere | %42 | %27 | 35 / 26 / 25 / 14 |
+| Almanya | %33 | %15 | 43 / 31 / 26 |
+| Fransa | %30 | %17 | 35 / 37 / 28 |
+| İtalya | %44 | %38 | 52 / 48 |
+| İspanya | %37 | %25 | 34 / 47 / 19 |
+| Hindistan | %55 | %53 | 55 / 28 / 17 |
+| Japonya | %57 | %52 | 51 / 32 / 18 |
+| Brezilya | %45 | %41 | 33 / 38 / 29 |
+
+Üç yıllık bir AI denemesinde ABD, Fransa ve İspanya'da iktidar seçimle el değiştirdi, ötekilerde kaldı.
+
+**Bilinen sadeleştirmeler:** ABD'de Senato ve ara seçim yok. Almanya'da onay gerçekten yüksek (anketlerde yüzde 11 kadar); model bu kadar düşük bir değeri sürekli protesto olmadan taşımıyor. Koalisyonlar tek kamp sayılır. İkinci tur yok; en çok oyu alan kazanır.
 
 ## 10. Teknik Mimari
 
@@ -1777,7 +1812,10 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
   - Kurallar: yalnızca kamu malı ya da CC0; her fotoğrafın kaynağı, yazarı ve lisansı kaydedilir; tanınabilir yüz, bayrak, arma ve yazı olmaz ya da kırpılır; ABD ordusu fotoğrafları için "onay anlamına gelmez" notu künyeye girer.
 - [x] **Haritadaki kırmızı noktalar:** yerine pankart işareti geldi (§6.11, 2026-12-22).
 - [x] **Bütün dünya:** yapıldı (2026-12-23, §9.4).
-- [ ] **Büyük ülkeleri elle yazmak:** ABD, Rusya, Çin, Hindistan, AB'nin büyükleri, Pakistan, Brezilya… taslaktan ayrıntılıya geçecek. Sıra kararlaştırılmalı.
+- [x] **Büyük ülkeleri elle yazmak:** ilk on biri yazıldı (2026-12-23, §9.5).
+- [ ] **Sıradaki ülkeler:** Ukrayna, Polonya, Pakistan, Güney Kore, Endonezya, Kanada, Meksika, Nijerya… hâlâ taslak.
+- [ ] **Onay her yerde yükseliyor:** AI liderler üç yılda sevilen politikaları biriktiriyor (`docs/BILINEN_HATALAR.md`). Politikaların uzun vadeli bedeli mi artmalı, yoksa halk alıştığı politikayı artık ödüllendirmemeli mi?
+- [ ] **ABD'nin ara seçimleri ve Senato** modellenmedi (§9.5).
 - [ ] **Donanma:** filo, abluka, deniz savaşı, boğazların kapanması (§6.16.6).
 - [ ] **Bayraklar:** yeni ülkelerin bayrağı yok, haritadaki renkleri görünüyor. Serbest lisanslı bir set seçilmeli.
 - [ ] **Kazanan için son:** iktidarını koruyan oyuncunun oyunu şimdilik bitmiyor. Dönem sınırı, ulusal hedefler ve "tarihin değerlendirmesi" (§5) kararlaştırılmalı.
@@ -2041,3 +2079,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-23:** Ukrayna'da ve Sudan'da süren savaşlar başlangıçta savaş olarak değil, işgal payı olarak yer alıyor (TARTISMALI_BOLGELER §7).
 - **2026-12-23:** Dünyanın geri kalanında büyük iller artık bölünmüyor. Kullanıcı ikiye bölünmüş ABD eyaletlerinin bozuk durduğunu söyledi, sonra bütün ülkelerdeki uydurma bölünmelerin kalkmasını istedi (23 ülkede 93 il ve ABD). Bedeli: Yakutistan, Batı Avustralya, Nunavut gibi iller tek ve dev; oralarda ordu hareketi kaba. Orta Doğu'da daha önce elle bölünen iller (§9.3) duruyor.
 - **2026-12-23:** Arkadaşlarla deneme için Windows paketi hazırlandı (§10.8). Godot ve .NET paketin içinde gelir. Künye ekranı ve ana menüden görünüm seçimi eklendi (§12.23): arkadaşlar stilleri aynı oyunda karşılaştırabilsin diye. Varsayılan stil `karargah` oldu; kesin seçim denemeden sonra.
+- **2026-12-23:** On bir büyük ülke elle yazıldı (§9.5): ABD, Rusya, Çin, İngiltere, Almanya, Fransa, İtalya, İspanya, Hindistan, Japonya, Brezilya. Kullanıcı "büyük ülkeleri yaz" dedi, sıra ABD ile başladı. Meclisler artık gerçek sandalye dağılımıyla başlayabiliyor ve hükümet azınlıkta olabiliyor.

@@ -231,3 +231,92 @@ groups = [
   { key = "turkish_cypriot", name = "Turkish Cypriots", name_tr = "Kıbrıslı Türkler", note = "also holds students and workers from third countries" },
   { key = "from_turkey", name = "People from Turkey", name_tr = "Türkiye kökenliler", note = "settlers since 1974 and their descendants, and Turkish nationals living there", elsewhere = 0.42 },
 ]
+
+# ---- the big countries --------------------------------------------------------------------------
+# JPN has no split: the census asks only for nationality.
+
+[USA]
+source = "rounded from the 2020 census; territories by hand"
+groups = [
+  { key = "white", name = "White Americans", name_tr = "Beyaz Amerikalılar", note = "also holds Native Americans, people of several races and others" },
+  { key = "black", name = "Black Americans", name_tr = "Siyah Amerikalılar", elsewhere = 0.02, provinces = { "District of Columbia" = 0.41, Mississippi = 0.36, Louisiana = 0.31, Georgia = 0.31, Maryland = 0.29, Alabama = 0.26, "South Carolina" = 0.25, Delaware = 0.21, "North Carolina" = 0.2, Virginia = 0.18, Tennessee = 0.16, Arkansas = 0.15, Florida = 0.15, "New York" = 0.14, Illinois = 0.14, Michigan = 0.135, "New Jersey" = 0.125, Ohio = 0.12, Texas = 0.12, Missouri = 0.11, Pennsylvania = 0.105, Connecticut = 0.1, Indiana = 0.095, Nevada = 0.095, Kentucky = 0.08, Oklahoma = 0.07, Minnesota = 0.07, Massachusetts = 0.07, Wisconsin = 0.06, Kansas = 0.055, California = 0.054, "Rhode Island" = 0.05, Nebraska = 0.05, Arizona = 0.045, Iowa = 0.04, Colorado = 0.04, Washington = 0.04, "West Virginia" = 0.035, "Puerto Rico" = 0.0, "U.S. Virgin Is." = 0.71, Montana = 0.005, Idaho = 0.01, Wyoming = 0.01, Utah = 0.01, Vermont = 0.015 } },
+  { key = "hispanic", name = "Hispanic Americans", name_tr = "Hispanik Amerikalılar", elsewhere = 0.05, provinces = { "Puerto Rico" = 0.98, "New Mexico" = 0.48, California = 0.395, Texas = 0.395, Arizona = 0.31, Nevada = 0.29, Florida = 0.265, Colorado = 0.22, "New Jersey" = 0.215, "New York" = 0.195, Illinois = 0.18, Connecticut = 0.17, "Rhode Island" = 0.165, Utah = 0.15, Oregon = 0.14, Washington = 0.14, Idaho = 0.13, Kansas = 0.13, Massachusetts = 0.125, Nebraska = 0.12, Oklahoma = 0.12, Maryland = 0.12, "District of Columbia" = 0.11, Virginia = 0.105, Georgia = 0.105, Delaware = 0.105, "North Carolina" = 0.105, Wyoming = 0.1, Hawaii = 0.095, "U.S. Virgin Is." = 0.18, Pennsylvania = 0.08, Mississippi = 0.035, Maine = 0.02, Vermont = 0.02, "West Virginia" = 0.02, "American Samoa" = 0.0, Guam = 0.03 } },
+  { key = "asian", name = "Asian and Pacific Americans", name_tr = "Asyalı ve Pasifikli Amerikalılar", elsewhere = 0.02, provinces = { "American Samoa" = 0.94, "N. Mariana Is." = 0.9, Guam = 0.87, Hawaii = 0.47, California = 0.155, Washington = 0.1, "New Jersey" = 0.1, "New York" = 0.095, Nevada = 0.09, Virginia = 0.07, Massachusetts = 0.07, Maryland = 0.068, Alaska = 0.075, Illinois = 0.058, Texas = 0.054, Minnesota = 0.052, "District of Columbia" = 0.048, Connecticut = 0.047, Oregon = 0.05, Georgia = 0.044, "Puerto Rico" = 0.0 } },
+]
+
+[RUS]
+source = "rounded from the 2021 census, which many people did not answer; ethnic groups counted together by region"
+groups = [
+  { key = "russian", name = "Russians", name_tr = "Ruslar", note = "also holds Ukrainians, Belarusians, Armenians, migrants and others" },
+  { key = "volga", name = "Volga peoples", name_tr = "İdil halkları", note = "Tatars, Bashkirs, Chuvash, Mari, Mordvins, Udmurts, Komi", elsewhere = 0.01, provinces = { Chuvash = 0.66, Tatarstan = 0.58, Bashkortostan = 0.6, "Mariy-El" = 0.45, Mordovia = 0.42, Udmurt = 0.32, Komi = 0.23, Orenburg = 0.12, "Ul'yanovsk" = 0.2, "Tyumen'" = 0.08, "Khanty-Mansiy" = 0.1, "Perm'" = 0.07, Chelyabinsk = 0.1, "Astrakhan'" = 0.07, Penza = 0.1, Samara = 0.08, "Yamal-Nenets" = 0.07 } },
+  { key = "caucasian", name = "North Caucasus peoples", name_tr = "Kuzey Kafkasya halkları", elsewhere = 0.005, provinces = { Chechnya = 0.98, Ingush = 0.98, Dagestan = 0.95, "Kabardin-Balkar" = 0.77, "North Ossetia" = 0.76, "Karachay-Cherkess" = 0.68, Adygey = 0.27, "Stavropol'" = 0.12, Kalmyk = 0.08, "Astrakhan'" = 0.05, Moskva = 0.02, Rostov = 0.02 } },
+  { key = "siberian", name = "Siberian and steppe peoples", name_tr = "Sibirya ve bozkır halkları", note = "Yakuts, Buryats, Tuvans, Kalmyks, Altaians, Khakas, Kazakhs", elsewhere = 0.003, provinces = { Tuva = 0.88, "Sakha (Yakutia)" = 0.6, Kalmyk = 0.62, "Gorno-Altay" = 0.42, Buryat = 0.33, "Chukchi Autonomous Okrug" = 0.3, "Astrakhan'" = 0.17, Khakass = 0.12, Chita = 0.07, Omsk = 0.04, Irkutsk = 0.035, Orenburg = 0.06, Nenets = 0.18, "Yamal-Nenets" = 0.1 } },
+]
+
+[CHN]
+source = "rounded from the 2020 census; Hong Kong and Macao counted as one group for their separate system"
+groups = [
+  { key = "han", name = "Han", name_tr = "Han Çinlileri", note = "also holds Zhuang, Hui, Manchu, Miao, Yi, Mongols and others" },
+  { key = "uyghur", name = "Uyghurs and Kazakhs", name_tr = "Uygurlar ve Kazaklar", provinces = { Xinjiang = 0.52 } },
+  { key = "tibetan", name = "Tibetans", name_tr = "Tibetliler", provinces = { Xizang = 0.86, Qinghai = 0.25, Gansu = 0.02, Sichuan = 0.018, Yunnan = 0.003 } },
+  { key = "hongkonger", name = "Hongkongers and Macanese", name_tr = "Hongkonglular ve Makaolular", provinces = { "Hong Kong" = 0.92, Macao = 0.9 } },
+]
+
+[GBR]
+source = "rounded from the 2021-22 censuses; Irish nationalists after the share of Catholic background in Northern Ireland"
+groups = [
+  { key = "english", name = "White English and Welsh", name_tr = "Beyaz İngiliz ve Galliler", note = "also holds Northern Irish unionists, white immigrants and the overseas territories" },
+  { key = "scottish", name = "Scots", name_tr = "İskoçlar", elsewhere = 0.01, provinces = { "South Western" = 0.86, Eastern = 0.8, "North Eastern" = 0.79, "Highlands and Islands" = 0.82, "Greater London" = 0.01, "Northern Ireland" = 0.0 } },
+  { key = "minority", name = "Ethnic minorities", name_tr = "Etnik azınlıklar", note = "Asian, Black, mixed and other backgrounds", elsewhere = 0.0, provinces = { "Greater London" = 0.46, "West Midlands" = 0.23, "Yorkshire and the Humber" = 0.15, "North West" = 0.14, "South East" = 0.14, "East Midlands" = 0.14, East = 0.135, "North East" = 0.07, "South West" = 0.07, "East Wales" = 0.09, "West Wales and the Valleys" = 0.04, "South Western" = 0.08, Eastern = 0.07, "North Eastern" = 0.09, "Highlands and Islands" = 0.02, "Northern Ireland" = 0.035 } },
+  { key = "irish_nationalist", name = "Irish nationalists", name_tr = "İrlanda milliyetçileri", provinces = { "Northern Ireland" = 0.45 } },
+]
+
+[DEU]
+source = "hand estimates after Destatis: people from an immigrant family about 30% of all, few of them in the east; easterners by where they live"
+groups = [
+  { key = "west_german", name = "West Germans", name_tr = "Batı Almanlar" },
+  { key = "east_german", name = "East Germans", name_tr = "Doğu Almanlar", elsewhere = 0.02, provinces = { Sachsen = 0.87, "Sachsen-Anhalt" = 0.88, "Thüringen" = 0.88, "Mecklenburg-Vorpommern" = 0.86, Brandenburg = 0.8, Berlin = 0.25 } },
+  { key = "migrant", name = "Immigrant families", name_tr = "Göçmen kökenliler", elsewhere = 0.3, provinces = { Bremen = 0.43, Hessen = 0.38, Hamburg = 0.38, "Baden-Württemberg" = 0.37, Berlin = 0.38, "Nordrhein-Westfalen" = 0.34, Bayern = 0.29, Niedersachsen = 0.26, "Schleswig-Holstein" = 0.21, Sachsen = 0.1, "Sachsen-Anhalt" = 0.1, "Thüringen" = 0.1, "Mecklenburg-Vorpommern" = 0.1, Brandenburg = 0.12 } },
+]
+
+[FRA]
+source = "hand estimates; the French state keeps no ethnic or religious statistics. Muslims after INSEE's survey on trajectories and origins (about one in ten adults)"
+groups = [
+  { key = "french", name = "Mainland French", name_tr = "Anakara Fransızları", note = "also holds European immigrants and others" },
+  { key = "muslim", name = "Muslims", name_tr = "Müslümanlar", elsewhere = 0.07, provinces = { "Île-de-France" = 0.17, "Provence-Alpes-Côte-d'Azur" = 0.12, "Auvergne-Rhône-Alpes" = 0.1, "Hauts-de-France" = 0.09, "Grand Est" = 0.09, Occitanie = 0.08, Bretagne = 0.03, "Pays de la Loire" = 0.04, Normandie = 0.04, "Nouvelle-Aquitaine" = 0.04, Corse = 0.07, "Réunion" = 0.05, Mayotte = 0.0, Guadeloupe = 0.0, Martinique = 0.0, "Guyane française" = 0.0, "New Caledonia" = 0.0, "Fr. Polynesia" = 0.0 } },
+  { key = "overseas", name = "Overseas French", name_tr = "Denizaşırı Fransızlar", elsewhere = 0.003, provinces = { "Île-de-France" = 0.03, "Réunion" = 0.88, Mayotte = 0.96, Guadeloupe = 0.92, Martinique = 0.92, "Guyane française" = 0.9, "New Caledonia" = 0.75, "Fr. Polynesia" = 0.9 } },
+]
+
+[ITA]
+source = "by region of residence; immigrants after ISTAT (foreign residents and new citizens)"
+groups = [
+  { key = "northern", name = "North and centre", name_tr = "Kuzey ve orta İtalya" },
+  { key = "southern", name = "The South", name_tr = "Güney İtalya", elsewhere = 0.0, provinces = { Campania = 0.94, Sicily = 0.95, Apulia = 0.95, Calabria = 0.94, Sardegna = 0.96, Basilicata = 0.95, Molise = 0.95, Abruzzo = 0.92 } },
+  { key = "migrant", name = "Immigrant families", name_tr = "Göçmen kökenliler", elsewhere = 0.13, provinces = { Campania = 0.05, Sicily = 0.045, Apulia = 0.045, Calabria = 0.055, Sardegna = 0.035, Basilicata = 0.045, Molise = 0.045, Abruzzo = 0.075, Lombardia = 0.16, "Emilia-Romagna" = 0.165, "Valle d'Aosta" = 0.08 } },
+]
+
+[ESP]
+source = "hand estimates: Catalans and Basques who feel at least as Catalan or Basque as Spanish; immigrants after INE (born abroad)"
+groups = [
+  { key = "spanish", name = "Spaniards", name_tr = "İspanyollar" },
+  { key = "catalan", name = "Catalans", name_tr = "Katalanlar", provinces = { "Cataluña" = 0.52, "Islas Baleares" = 0.15, Valenciana = 0.03 } },
+  { key = "basque", name = "Basques", name_tr = "Basklar", provinces = { "País Vasco" = 0.6, "Foral de Navarra" = 0.28 } },
+  { key = "migrant", name = "Immigrants", name_tr = "Göçmenler", elsewhere = 0.1, provinces = { "Islas Baleares" = 0.28, "Cataluña" = 0.25, Madrid = 0.25, Valenciana = 0.23, "Canary Is." = 0.22, Murcia = 0.19, "Foral de Navarra" = 0.19, "La Rioja" = 0.18, "Aragón" = 0.17, "País Vasco" = 0.14, "Andalucía" = 0.11, Extremadura = 0.06, Asturias = 0.1 } },
+]
+
+[IND]
+source = "rounded from the 2011 census, the last one published"
+groups = [
+  { key = "hindu", name = "Other Hindus", name_tr = "Diğer Hindular", note = "upper and other backward castes; also holds Buddhists and Jains" },
+  { key = "dalit_adivasi", name = "Dalits and Adivasis", name_tr = "Dalitler ve Adivasiler", note = "scheduled castes and tribes", elsewhere = 0.22, provinces = { Punjab = 0.12, "West Bengal" = 0.29, "Uttar Pradesh" = 0.21, Bihar = 0.17, "Madhya Pradesh" = 0.36, Chhattisgarh = 0.43, Jharkhand = 0.36, Odisha = 0.39, Rajasthan = 0.31, Gujarat = 0.21, Maharashtra = 0.21, Karnataka = 0.24, "Tamil Nadu" = 0.2, "Andhra Pradesh" = 0.23, Telangana = 0.24, Kerala = 0.11, Assam = 0.19, Haryana = 0.2, Delhi = 0.17, "Jammu and Kashmir" = 0.1, Kashmir = 0.0, Ladakh = 0.1, "Himachal Pradesh" = 0.3, Uttarakhand = 0.21, Tripura = 0.46, Meghalaya = 0.05, Mizoram = 0.02, Nagaland = 0.02, Manipur = 0.05, "Arunachal Pradesh" = 0.35, Sikkim = 0.35, Goa = 0.1, Lakshadweep = 0.0 } },
+  { key = "muslim", name = "Muslims", name_tr = "Müslümanlar", elsewhere = 0.08, provinces = { Lakshadweep = 0.96, Kashmir = 0.97, "Jammu and Kashmir" = 0.68, Ladakh = 0.46, Assam = 0.34, "West Bengal" = 0.27, Kerala = 0.265, "Uttar Pradesh" = 0.193, Bihar = 0.169, Jharkhand = 0.145, Uttarakhand = 0.14, Karnataka = 0.129, Delhi = 0.129, Telangana = 0.127, Maharashtra = 0.115, Gujarat = 0.097, Rajasthan = 0.091, "Andhra Pradesh" = 0.073, Haryana = 0.07, "Madhya Pradesh" = 0.066, "Tamil Nadu" = 0.059, Punjab = 0.019, Odisha = 0.022, Chhattisgarh = 0.02, "Himachal Pradesh" = 0.022, Mizoram = 0.013, Nagaland = 0.025, Meghalaya = 0.044, Sikkim = 0.016, "Arunachal Pradesh" = 0.02 } },
+  { key = "sikh_christian", name = "Sikhs and Christians", name_tr = "Sihler ve Hristiyanlar", elsewhere = 0.01, provinces = { Punjab = 0.59, Kerala = 0.184, Nagaland = 0.88, Mizoram = 0.87, Meghalaya = 0.75, Manipur = 0.41, "Arunachal Pradesh" = 0.3, Goa = 0.25, "Tamil Nadu" = 0.061, Chandigarh = 0.14, Haryana = 0.05, Delhi = 0.043, Assam = 0.037, Tripura = 0.044, Sikkim = 0.1, Puducherry = 0.063, "Andaman and Nicobar" = 0.21, Jharkhand = 0.043, Odisha = 0.028, Uttarakhand = 0.027, Lakshadweep = 0.0, Kashmir = 0.01, Bihar = 0.002, "Uttar Pradesh" = 0.005 } },
+]
+
+[BRA]
+source = "rounded from the 2022 census (religion, people aged ten and over)"
+groups = [
+  { key = "catholic", name = "Catholics and others", name_tr = "Katolikler ve diğerleri", note = "Catholics are 57% of all; also holds other religions" },
+  { key = "evangelical", name = "Evangelicals", name_tr = "Evanjelikler", elsewhere = 0.27, provinces = { Acre = 0.44, "Rondônia" = 0.41, Amazonas = 0.39, "Amapá" = 0.36, Roraima = 0.34, "Espírito Santo" = 0.35, "Rio de Janeiro" = 0.32, Tocantins = 0.31, "Goiás" = 0.32, "Mato Grosso do Sul" = 0.325, "Mato Grosso" = 0.3, "Pará" = 0.3, "Distrito Federal" = 0.29, "São Paulo" = 0.28, "Paraná" = 0.26, "Minas Gerais" = 0.25, "Santa Catarina" = 0.23, "Maranhão" = 0.24, Pernambuco = 0.26, Bahia = 0.23, "Rio Grande do Sul" = 0.215, Alagoas = 0.21, "Rio Grande do Norte" = 0.2, "Paraíba" = 0.2, "Ceará" = 0.19, Sergipe = 0.18, "Piauí" = 0.155 } },
+  { key = "unaffiliated", name = "No religion", name_tr = "Dinsizler", elsewhere = 0.09, provinces = { Roraima = 0.17, "Rio de Janeiro" = 0.17, Pernambuco = 0.12, Bahia = 0.13, "Distrito Federal" = 0.11, "São Paulo" = 0.1, "Espírito Santo" = 0.1, "Piauí" = 0.04, "Ceará" = 0.07, "Paraíba" = 0.06, "Santa Catarina" = 0.07, "Paraná" = 0.06, "Minas Gerais" = 0.07 } },
+]

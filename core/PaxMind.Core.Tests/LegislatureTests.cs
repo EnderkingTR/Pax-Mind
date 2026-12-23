@@ -41,6 +41,18 @@ public class LegislatureTests
     }
 
     [Fact]
+    public void A_president_without_the_house_starts_in_the_minority()
+    {
+        var w = TestMap.NewWorld();
+        int usa = Country("USA");
+        var seats = w.Politics.Seats(usa);
+        Assert.Equal(435, seats.Sum());
+        Assert.True(seats[w.Politics.GovernmentBloc(usa)] * 2 < 435);
+        // a polarised country: neither camp is wiped out, and the president is not loved
+        Assert.InRange(w.Society.MeanApproval(usa), 0.3, 0.45);
+    }
+
+    [Fact]
     public void Governments_start_with_their_majority_and_the_status_quo_is_free()
     {
         var w = TestMap.NewWorld();
@@ -48,7 +60,9 @@ public class LegislatureTests
         {
             int c = def.Country;
             var seats = w.Politics.Seats(c);
-            if (def.Institutions.Legislature.Role == LegislatureRole.Full)
+            if (def.Blocs.Count > 0 && def.Blocs[0].StartSeats >= 0)
+                Assert.Equal(def.Blocs.Select(b => b.StartSeats), seats); // the real chamber, which the government may not control
+            else if (def.Institutions.Legislature.Role == LegislatureRole.Full)
                 Assert.True(seats[w.Politics.GovernmentBloc(c)] * 2 > seats.Sum(), $"{TestMap.Get().Countries[c].Tag} has no majority");
             // what is in force on the start date costs nothing extra and moves no one
             var (cost, growth) = EconomyModel.PolicyEffects(w, c);

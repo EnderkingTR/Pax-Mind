@@ -86,7 +86,8 @@ public static class BlocBills
     }
 
     /// <summary>
-    /// Seats at the start: the announced result an election held today would give, except that
+    /// Seats at the start: the real ones where the data has them, and a government may be in the
+    /// minority there. Elsewhere the announced result an election held today would give, except that
     /// the government keeps the majority it holds in 2027. The blocs are drafts and vote intention
     /// is not the last election's result, so without this many governments would start without
     /// the majority they really have (§6.13). After the first election seats follow the votes.
@@ -98,6 +99,11 @@ public static class BlocBills
         {
             int c = def.Country;
             if (def.Blocs.Count == 0 || !world.Society.Has(c)) continue;
+            if (def.Blocs[0].StartSeats >= 0)
+            {
+                pol.SetSeats(c, def.Blocs.Select(b => b.StartSeats).ToArray());
+                continue;
+            }
             var (votes, _) = Elections.Votes(world, c);
             int government = pol.GovernmentBloc(c);
             Elect(world, c, Elections.Announced(votes, government, pol.Settings(c).Elections));

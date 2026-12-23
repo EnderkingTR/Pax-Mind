@@ -153,3 +153,52 @@ war = { declare = "decree" }
 [BHR]
 legislature = { name = "Council of Representatives", name_tr = "Temsilciler Konseyi", seats = 40, system = "majoritarian", role = "advisory", debate = 30 }
 war = { declare = "decree" }
+
+# ---- the big countries --------------------------------------------------------------------------
+
+[USA]
+legislature = { name = "House of Representatives", name_tr = "Temsilciler Meclisi", seats = 435, system = "majoritarian", role = "full", debate = 60 }
+veto = { override = 0.67 }  # two thirds of both chambers
+war = { declare = "law" }  # Art. I s. 8: Congress declares war; presidents have used force without it since 1950
+
+[RUS]
+legislature = { name = "State Duma", name_tr = "Devlet Duması", seats = 450, system = "mixed", threshold = 0.05, role = "full", debate = 21 }
+veto = { override = 0.67 }
+war = { declare = "decree", operation = "law" }  # Art. 87, 102: the president declares martial law; the Federation Council agrees to the use of forces abroad
+
+[CHN]
+legislature = { name = "National People's Congress", name_tr = "Ulusal Halk Kongresi", seats = 2980, system = "majoritarian", role = "advisory", debate = 30 }
+war = { declare = "consultation" }  # Art. 62, 67: the congress or its standing committee decides
+
+[GBR]
+legislature = { name = "House of Commons", name_tr = "Avam Kamarası", seats = 650, system = "majoritarian", role = "full", debate = 45 }
+war = { declare = "consultation" }  # royal prerogative; by custom the Commons is asked first
+
+[DEU]
+legislature = { name = "Bundestag", name_tr = "Bundestag", seats = 630, system = "pr", threshold = 0.05, role = "full", debate = 60 }
+war = { declare = "law", operation = "law", majority = 0.5 }  # Art. 115a and the 2005 act: every armed mission needs the Bundestag
+
+[FRA]
+legislature = { name = "National Assembly", name_tr = "Ulusal Meclis", seats = 577, system = "majoritarian", role = "full", debate = 45 }
+war = { declare = "law" }  # Art. 35: parliament authorises war; it is only informed of an operation
+
+[ITA]
+legislature = { name = "Chamber of Deputies", name_tr = "Temsilciler Meclisi", seats = 400, system = "mixed", threshold = 0.03, role = "full", debate = 60 }
+war = { declare = "law", operation = "law" }  # Art. 78 and law 145/2016
+
+[ESP]
+legislature = { name = "Congress of Deputies", name_tr = "Temsilciler Kongresi", seats = 350, system = "pr", threshold = 0.03, role = "full", debate = 60 }
+war = { declare = "law", operation = "law" }  # Art. 63 and organic law 5/2005
+
+[IND]
+legislature = { name = "Lok Sabha", name_tr = "Lok Sabha", seats = 543, system = "majoritarian", role = "full", debate = 30 }
+war = { declare = "decree" }  # the president declares war on the cabinet's advice
+
+[JPN]
+legislature = { name = "House of Representatives", name_tr = "Temsilciler Meclisi", seats = 465, system = "mixed", role = "full", debate = 45 }
+war = { declare = "law", operation = "law", majority = 0.67 }  # Art. 9 renounces war; simplified as two thirds of the house
+
+[BRA]
+legislature = { name = "Chamber of Deputies", name_tr = "Temsilciler Meclisi", seats = 513, system = "pr", role = "full", debate = 45 }
+veto = { override = 0.5 }  # an absolute majority overrides
+war = { declare = "law", operation = "law" }  # Art. 49, 84: congress authorises war and forces abroad

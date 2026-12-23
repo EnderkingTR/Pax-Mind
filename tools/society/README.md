@@ -73,6 +73,6 @@ Her ülke için:
   - Natural Earth il sınırları. Örneğin Bağdat'ın sınırı yalnızca şehri kapsıyor; banliyöleri komşu illere düşüyor.
   - Daha iyi kaynak WorldPop (CC BY 4.0). İl toplamlarını resmi sayımlara oturtarak hesaplıyor ve 2027 yılı için hazır veri sunuyor. Ama dosya sunucusu (data.worldpop.org) 2026-12-17'de bu ağdan bağlantıyı kesiyordu. Sunucuya erişilebilince ızgara kaynağı değiştirilmeli.
 - **Eğitim illere göre değişmiyor.** Yalnızca kent/kır farkı var.
-- **Görüş değerleri taslak ve elle.** Yalnızca Türkiye, İran, Mısır, Yunanistan ve İsrail kendi değerlerine sahip; diğerleri bölge varsayılanında.
+- **Görüş değerleri taslak ve elle.** Türkiye, İran, Mısır, Yunanistan, İsrail ve on bir büyük ülke (TASARIM.md §9.5) kendi değerlerine sahip; diğerleri bölge varsayılanında.
 - **Kimlik grupları taslak.** `identity_2027.toml` dosyasında elle yazılı il paylarından geliyor. Bir grubun yaş ve eğitim dağılımı, aynı yerleşim türünde ülke ortalamasıyla aynı kabul ediliyor.
 - **İsrail illeri biraz fazla çıkıyor.** İsrail'in BM nüfusu Doğu Kudüs ve Golan'ı da içeriyor ve bu nüfus İsrail'in kendi illerine dağıtılıyor.

@@ -170,7 +170,8 @@ def build() -> dict:
                 public.append({"country": country, "group": None, "actor": actor(key, f"public.{country}"),
                                "value": unit(v, f"public.{country}.{key}")})
 
-    written = set(cfg.get("public", {}))
+    # the groups of a country may be written there and the country itself here
+    written = {c for c, views in cfg.get("public", {}).items() if any(not isinstance(v, dict) for v in views.values())}
     for a, b, value in drafts["public"]:
         if a in written:
             raise BuildError(f"diplomacy_2027.txt public {a}: written in diplomacy_2027.toml too")

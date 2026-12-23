@@ -426,7 +426,7 @@ def main() -> int:
     identity_cfg = tomllib.loads((HERE / "identity_2027.toml").read_text(encoding="utf-8"))
     opinion_cfg = tomllib.loads((HERE / "opinion_2027.toml").read_text(encoding="utf-8"))
     for region, tags in world.regions().items():
-        opinion_cfg["region"][region].setdefault("countries", []).extend(tags)
+        opinion_cfg["region"][region].setdefault("countries", []).extend(t for t in tags if t not in opinion_cfg)
     year = int(sc["year"])
     edu_cfg = sc["education"]
     overrides = edu_cfg.get("override", {})

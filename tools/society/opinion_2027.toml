@@ -321,3 +321,374 @@ authority = 0.25
 trust = -0.2
 activism = -0.15
 demands = { identity_rights = 0.25, economy = 0.1, palestinian_question = 0.1, security = 0.05 }
+
+# ---- the big countries --------------------------------------------------------------------------
+
+[USA]
+source = "hand estimates. Polarised by place, education and race; low trust in the federal government"
+base = { economy = 0.16, values = -0.28, authority = -0.22, trust = 0.39, activism = 0.52 }
+media = { tv = 0.36, social = 0.42, print = 0.08, word = 0.14 }
+demands = { economy = 0.42, security = 0.07, freedoms = 0.13, religion_values = 0.08, migration = 0.12, corruption = 0.08, identity_rights = 0.06, foreign_policy = 0.04 }
+[USA.offsets.age."18-29"]
+economy = -0.18
+values = 0.25
+trust = -0.08
+activism = -0.1
+[USA.offsets.age."65+"]
+values = -0.12
+authority = -0.1
+activism = 0.12
+[USA.offsets.education.high]
+economy = -0.05
+values = 0.38
+authority = 0.28
+trust = -0.09
+[USA.offsets.settlement.urban]
+economy = -0.06
+values = 0.1
+authority = 0.08
+trust = -0.03
+[USA.offsets.settlement.rural]
+economy = 0.18
+values = -0.38
+authority = -0.28
+trust = 0.12
+[USA.identity.white]
+[USA.identity.black]
+economy = -0.45
+values = 0.1
+authority = 0.2
+trust = -0.16
+demands = { identity_rights = 0.15, migration = -0.06 }
+[USA.identity.hispanic]
+economy = -0.22
+values = 0.0
+authority = 0.06
+trust = -0.05
+activism = -0.12
+demands = { economy = 0.08, identity_rights = 0.04 }
+[USA.identity.asian]
+economy = -0.1
+values = 0.1
+authority = 0.04
+trust = -0.04
+activism = -0.08
+
+[RUS]
+source = "hand estimates. Broad, passive support for the president; the young, the educated and the big cities are the least convinced. War fatigue lowers trust in 2026"
+base = { economy = -0.32, values = -0.3, authority = -0.46, trust = 0.7, activism = 0.16 }
+media = { tv = 0.5, social = 0.32, print = 0.04, word = 0.14 }
+demands = { economy = 0.45, security = 0.22, corruption = 0.09, freedoms = 0.05, religion_values = 0.03, migration = 0.08, identity_rights = 0.02, foreign_policy = 0.06 }
+[RUS.offsets.age."18-29"]
+values = 0.25
+authority = 0.25
+trust = -0.12
+[RUS.offsets.age."65+"]
+values = -0.12
+authority = -0.12
+trust = 0.08
+economy = -0.12
+[RUS.offsets.education.high]
+economy = 0.12
+values = 0.12
+authority = 0.12
+trust = -0.05
+[RUS.identity.russian]
+[RUS.identity.volga]
+trust = -0.03
+demands = { identity_rights = 0.08 }
+[RUS.identity.caucasian]
+values = -0.35
+trust = 0.02
+demands = { religion_values = 0.08, identity_rights = 0.06 }
+[RUS.identity.siberian]
+trust = -0.06
+demands = { identity_rights = 0.08 }
+
+[CHN]
+source = "hand estimates. High stated trust in the centre, which surveys under censorship overstate; jobs and housing are the main worry"
+base = { economy = -0.22, values = -0.05, authority = -0.52, trust = 0.78, activism = 0.1 }
+media = { tv = 0.32, social = 0.5, print = 0.04, word = 0.14 }
+demands = { economy = 0.52, security = 0.1, corruption = 0.12, freedoms = 0.05, religion_values = 0.02, migration = 0.01, identity_rights = 0.02, foreign_policy = 0.12 }
+[CHN.offsets.age."18-29"]
+trust = -0.1
+authority = 0.12
+[CHN.identity.han]
+[CHN.identity.uyghur]
+values = -0.35
+authority = 0.45
+trust = -0.5
+demands = { religion_values = 0.2, identity_rights = 0.3, freedoms = 0.15 }
+[CHN.identity.tibetan]
+values = -0.35
+authority = 0.4
+trust = -0.42
+demands = { religion_values = 0.2, identity_rights = 0.3, freedoms = 0.1 }
+[CHN.identity.hongkonger]
+economy = 0.4
+values = 0.2
+authority = 0.6
+trust = -0.42
+activism = 0.2
+demands = { freedoms = 0.25, identity_rights = 0.08 }
+
+[GBR]
+source = "hand estimates. Low trust, split by age and education more than by class; migration and living costs lead"
+base = { economy = -0.08, values = 0.05, authority = -0.1, trust = 0.27, activism = 0.44 }
+media = { tv = 0.42, social = 0.36, print = 0.09, word = 0.13 }
+demands = { economy = 0.42, security = 0.08, freedoms = 0.06, religion_values = 0.02, migration = 0.2, corruption = 0.07, identity_rights = 0.05, foreign_policy = 0.06 }
+[GBR.offsets.age."18-29"]
+economy = -0.2
+values = 0.28
+authority = 0.22
+activism = -0.1
+[GBR.offsets.age."65+"]
+economy = 0.12
+values = -0.28
+authority = -0.18
+trust = 0.0
+activism = 0.12
+demands = { migration = 0.08 }
+[GBR.offsets.education.high]
+economy = 0.0
+values = 0.3
+authority = 0.22
+trust = 0.03
+[GBR.offsets.settlement.rural]
+economy = 0.08
+trust = -0.04
+[GBR.identity.english]
+[GBR.identity.scottish]
+economy = -0.12
+values = 0.08
+authority = 0.08
+trust = -0.04
+demands = { identity_rights = 0.08, migration = -0.08 }
+[GBR.identity.minority]
+economy = -0.15
+values = -0.08
+trust = 0.06
+demands = { identity_rights = 0.12, migration = -0.12 }
+[GBR.identity.irish_nationalist]
+economy = -0.2
+values = 0.05
+authority = 0.15
+trust = -0.2
+demands = { identity_rights = 0.3, migration = -0.1 }
+
+[DEU]
+source = "hand estimates. The least liked government since surveys began; the east trusts it least"
+base = { economy = 0.0, values = 0.1, authority = -0.02, trust = 0.13, activism = 0.46 }
+media = { tv = 0.42, social = 0.3, print = 0.14, word = 0.14 }
+demands = { economy = 0.4, security = 0.12, freedoms = 0.06, religion_values = 0.02, migration = 0.2, corruption = 0.04, identity_rights = 0.03, foreign_policy = 0.13 }
+[DEU.offsets.age."18-29"]
+economy = -0.15
+authority = 0.2
+[DEU.offsets.age."65+"]
+values = -0.08
+authority = -0.08
+trust = 0.1
+[DEU.offsets.education.low]
+values = -0.25
+authority = -0.18
+[DEU.offsets.education.high]
+economy = 0.0
+values = 0.28
+authority = 0.22
+trust = 0.05
+[DEU.offsets.settlement.rural]
+values = -0.18
+authority = -0.12
+trust = -0.02
+[DEU.identity.west_german]
+[DEU.identity.east_german]
+economy = -0.1
+values = -0.28
+authority = -0.2
+trust = -0.1
+demands = { migration = 0.08, foreign_policy = 0.05 }
+[DEU.identity.migrant]
+economy = -0.08
+values = -0.1
+authority = -0.02
+activism = -0.18
+demands = { identity_rights = 0.1, migration = -0.08 }
+
+[FRA]
+source = "hand estimates. Deep distrust of the president and the parties, a strong habit of protest"
+base = { economy = -0.12, values = 0.08, authority = -0.12, trust = 0.14, activism = 0.55 }
+media = { tv = 0.44, social = 0.34, print = 0.08, word = 0.14 }
+demands = { economy = 0.42, security = 0.15, freedoms = 0.06, religion_values = 0.04, migration = 0.15, corruption = 0.07, identity_rights = 0.04, foreign_policy = 0.07 }
+[FRA.offsets.age."18-29"]
+economy = -0.2
+authority = 0.22
+trust = -0.03
+[FRA.offsets.age."65+"]
+economy = 0.22
+values = 0.02
+authority = -0.02
+trust = 0.12
+[FRA.offsets.education.low]
+economy = -0.12
+values = -0.3
+authority = -0.22
+trust = -0.05
+[FRA.offsets.education.high]
+economy = 0.12
+values = 0.28
+authority = 0.2
+trust = 0.05
+[FRA.offsets.settlement.rural]
+values = -0.22
+authority = -0.18
+trust = -0.05
+[FRA.identity.french]
+[FRA.identity.muslim]
+economy = -0.35
+values = -0.15
+authority = 0.25
+trust = -0.04
+demands = { identity_rights = 0.2, religion_values = 0.05, migration = -0.12 }
+[FRA.identity.overseas]
+economy = -0.35
+values = -0.15
+trust = -0.06
+demands = { economy = 0.15, identity_rights = 0.08, migration = -0.05 }
+
+[ITA]
+source = "hand estimates. A government more stable than most; the south is poorer and votes less"
+base = { economy = -0.05, values = -0.02, authority = -0.05, trust = 0.37, activism = 0.42 }
+media = { tv = 0.5, social = 0.3, print = 0.07, word = 0.13 }
+demands = { economy = 0.46, security = 0.1, freedoms = 0.05, religion_values = 0.04, migration = 0.12, corruption = 0.1, identity_rights = 0.03, foreign_policy = 0.1 }
+[ITA.offsets.education.high]
+economy = 0.0
+values = 0.32
+authority = 0.24
+trust = -0.06
+[ITA.offsets.settlement.rural]
+economy = 0.08
+values = -0.2
+authority = -0.15
+trust = 0.05
+[ITA.identity.northern]
+[ITA.identity.southern]
+economy = -0.18
+values = -0.04
+trust = -0.02
+activism = -0.08
+demands = { economy = 0.12, corruption = 0.04, migration = -0.04 }
+[ITA.identity.migrant]
+economy = -0.1
+activism = -0.25
+demands = { identity_rights = 0.12, migration = -0.05 }
+
+[ESP]
+source = "hand estimates. Split evenly between left and right; corruption cases weigh on the government, housing on the young"
+base = { economy = -0.06, values = 0.15, authority = -0.02, trust = 0.24, activism = 0.5 }
+media = { tv = 0.42, social = 0.36, print = 0.07, word = 0.15 }
+demands = { economy = 0.48, security = 0.05, freedoms = 0.06, religion_values = 0.03, migration = 0.13, corruption = 0.15, identity_rights = 0.05, foreign_policy = 0.05 }
+[ESP.offsets.education.low]
+economy = -0.18
+values = -0.12
+authority = -0.08
+trust = 0.06
+[ESP.offsets.education.high]
+economy = 0.1
+values = 0.18
+authority = 0.12
+[ESP.offsets.settlement.rural]
+economy = 0.08
+values = -0.2
+authority = -0.1
+trust = 0.0
+[ESP.identity.spanish]
+[ESP.identity.catalan]
+values = 0.15
+authority = 0.2
+trust = 0.0
+demands = { identity_rights = 0.25 }
+[ESP.identity.basque]
+economy = -0.05
+values = 0.15
+authority = 0.2
+trust = 0.02
+demands = { identity_rights = 0.2 }
+[ESP.identity.migrant]
+values = -0.15
+trust = 0.05
+activism = -0.3
+demands = { economy = 0.1, migration = -0.03 }
+
+[IND]
+source = "hand estimates. The prime minister is more popular than the government; Muslims and much of the south stand apart"
+base = { economy = -0.1, values = -0.38, authority = -0.28, trust = 0.58, activism = 0.45 }
+media = { tv = 0.38, social = 0.32, print = 0.1, word = 0.2 }
+demands = { economy = 0.5, security = 0.12, corruption = 0.1, freedoms = 0.03, religion_values = 0.12, migration = 0.03, identity_rights = 0.06, foreign_policy = 0.04 }
+[IND.offsets.age."18-29"]
+trust = -0.06
+values = 0.12
+[IND.identity.hindu]
+values = -0.05
+[IND.identity.dalit_adivasi]
+economy = -0.12
+values = 0.08
+authority = 0.1
+trust = -0.05
+demands = { identity_rights = 0.15, religion_values = -0.05 }
+[IND.identity.muslim]
+economy = -0.15
+values = 0.1
+authority = 0.35
+trust = -0.32
+demands = { identity_rights = 0.2, security = 0.05, freedoms = 0.05 }
+[IND.identity.sikh_christian]
+economy = -0.1
+values = 0.18
+authority = 0.28
+trust = -0.22
+demands = { identity_rights = 0.15 }
+
+[JPN]
+source = "hand estimates. A popular prime minister over a distrustful, passive public; prices, wages and pensions lead"
+base = { economy = 0.0, values = -0.12, authority = -0.08, trust = 0.54, activism = 0.24 }
+media = { tv = 0.48, social = 0.3, print = 0.13, word = 0.09 }
+demands = { economy = 0.5, security = 0.13, freedoms = 0.03, religion_values = 0.02, migration = 0.08, corruption = 0.09, identity_rights = 0.02, foreign_policy = 0.13 }
+[JPN.offsets.age."18-29"]
+values = 0.1
+authority = 0.05
+trust = 0.02
+activism = -0.08
+[JPN.offsets.age."65+"]
+values = -0.08
+authority = 0.0
+trust = -0.02
+activism = 0.1
+
+[BRA]
+source = "hand estimates. An electorate split in half; religion, region and income decide the vote"
+base = { economy = -0.1, values = -0.12, authority = -0.12, trust = 0.42, activism = 0.42 }
+media = { tv = 0.38, social = 0.42, print = 0.03, word = 0.17 }
+demands = { economy = 0.42, security = 0.18, corruption = 0.13, freedoms = 0.05, religion_values = 0.08, migration = 0.01, identity_rights = 0.05, foreign_policy = 0.03 }
+[BRA.offsets.education.low]
+economy = -0.22
+values = -0.05
+authority = -0.02
+trust = 0.1
+[BRA.offsets.education.high]
+economy = 0.22
+values = 0.15
+authority = 0.05
+trust = -0.12
+[BRA.identity.catholic]
+values = 0.02
+trust = 0.03
+[BRA.identity.evangelical]
+economy = 0.12
+values = -0.35
+authority = -0.22
+trust = -0.14
+demands = { religion_values = 0.12 }
+[BRA.identity.unaffiliated]
+values = 0.3
+authority = 0.18
+trust = -0.02

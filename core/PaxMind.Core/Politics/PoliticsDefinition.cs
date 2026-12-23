@@ -25,6 +25,9 @@ public readonly record struct RegimeSettings(double Elections, double Press, dou
 /// <param name="Appeal">Identity groups (indices into the country's groups) the camp speaks to.</param>
 public sealed record Bloc(string Key, string Name, string NameTr, BlocRole Role, IReadOnlyList<double> Ideology, IReadOnlyList<int> Appeal)
 {
+    /// <summary>Seats held at the start (§6.13), or -1 where the chamber starts from vote intention.</summary>
+    public int StartSeats { get; init; } = -1;
+
     /// <summary><see cref="Appeal"/> as one bit per identity group; 0 = the bloc speaks to everyone.</summary>
     public int AppealMask { get; } = Appeal.Aggregate(0, (m, g) => m | 1 << g);
 }
@@ -266,7 +269,7 @@ public sealed class PoliticsDefinition
     private sealed record NameSetJson(List<string> Male, List<string>? Female, List<string> Last);
     private sealed record EliteJson(double Power, double Loyalty);
     private sealed record LeaderJson(double[] Ideology, int[] Age, string? Origin);
-    private sealed record BlocJson(string Key, string Name, string NameTr, string Role, double[] Ideology, List<string>? Appeal);
+    private sealed record BlocJson(string Key, string Name, string NameTr, string Role, double[] Ideology, List<string>? Appeal, int? Seats = null);
     private sealed record ElectionJson(string Next, int Term, bool Decides);
     private sealed record CountryJson(
         string Tag, string Source, string Title, string TitleTr, bool Monarch,
@@ -328,7 +331,7 @@ public sealed class PoliticsDefinition
                     _ => throw new InvalidDataException($"politics {c.Tag}: bloc {b.Key} has unknown role '{b.Role}'"),
                 },
                 Ideology($"bloc {b.Key}", b.Ideology),
-                (b.Appeal ?? []).Select(Group).ToArray())).ToList();
+                (b.Appeal ?? []).Select(Group).ToArray()) { StartSeats = b.Seats ?? -1 }).ToList();
             if (blocs.Count > 0 && blocs.Count(b => b.Role == BlocRole.Government) != 1)
                 throw new InvalidDataException($"politics {c.Tag}: needs exactly one government bloc");
             ElectionRule? election = null;
@@ -384,6 +387,10 @@ public sealed class PoliticsDefinition
                         : WarPowers.Executive,
                 };
             }
+
+            if (blocs.Any(b => b.StartSeats >= 0)
+                && (blocs.Any(b => b.StartSeats < 0) || blocs.Sum(b => b.StartSeats) != institutions.Legislature.Seats))
+                throw new InvalidDataException($"politics {c.Tag}: the camps' seats must be given for all and add up to the chamber's");
 
             byCountry[country.Index] = new CountryPolitics(
                 country.Index, c.Source, c.Title, c.TitleTr, c.Monarch, regime,
