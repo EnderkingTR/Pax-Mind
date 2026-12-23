@@ -9,6 +9,7 @@ using PaxMind.Core.Modifiers;
 using PaxMind.Core.People;
 using PaxMind.Core.Politics;
 using PaxMind.Core.Replay;
+using PaxMind.Core.Goals;
 using PaxMind.Core.Systems;
 
 /// <summary>The game's data, loaded once.</summary>
@@ -188,6 +189,46 @@ static class Testing
                 }
             }
             if (d < days) sim.Tick();
+        }
+        return 0;
+    }
+
+    /// <summary>
+    /// How hard the national goals are (§5.3): an AI game in which every country is given every goal
+    /// that suits it, although no leader knows of them. Prints how many reach each after 10 and 25
+    /// years, and how what it measures moved. A player who aims for a goal should do better than this.
+    /// </summary>
+    public static int GoalLab(GameData data, string goalFile, ulong seed, int days, int threads)
+    {
+        var sim = new Simulation(data.NewWorld(seed), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads });
+        foreach (var c in data.Map.Countries)
+        {
+            if (c.Playable) sim.SetBrain(c.Index, new LeaderBrain());
+            if (c.Kind == CountryKind.Power) sim.SetBrain(c.Index, new PowerBrain());
+        }
+        var w = sim.World;
+        var defs = GoalDefinition.Load(goalFile);
+        var past = Chronicle.Begin(w);
+        var who = data.Map.Countries.Where(c => National.Counts(w, c.Index)).Select(c => c.Index).ToList();
+        var terms = new[] { 10, 25 }.ToDictionary(y => y, y => who.ToDictionary(c => c, c => National.Offer(w, defs, c, y)));
+        Console.WriteLine($"goals offered to a country: {terms[10].Values.Average(l => l.Count):0.0}, fewest {terms[10].Values.Min(l => l.Count)}; among its first three: "
+            + string.Join(", ", terms[10].Values.SelectMany(l => l.Take(National.Chosen)).GroupBy(x => x.Def.Key).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}")));
+        foreach (string tag in new[] { "TUR", "USA", "UKR", "GRC", "CHN", "LUX", "NER" })
+            Console.WriteLine($"  {tag}: " + string.Join("; ", terms[10][data.Map.CountryIndex(tag)].Take(6).Select(x => string.Create(CultureInfo.InvariantCulture,
+                $"{x.Def.Key} {x.Suit:0.00} {x.Goal.Start:0.###}->{x.Goal.Target:0.###}{(x.Goal.About < 0 ? "" : x.Def.Kind == GoalKind.Land ? " " + w.Crises.Claim(x.Goal.About).Key : " " + data.Map.Countries[x.Goal.About].Tag)}"))));
+        for (int d = 1; d <= days; d++)
+        {
+            sim.Tick();
+            if (d % 7 == 0) past.Note(w);
+            if (d % 365 != 0 || !terms.TryGetValue(d / 365, out var set)) continue;
+            Console.WriteLine($"after {d / 365} years:   set   met partly  way to the target (tenth, median, ninth tenth), beyond it too");
+            foreach (var def in defs.Goals)
+            {
+                var got = who.SelectMany(c => set[c].Where(x => x.Def == def).Select(x => (x.Goal, P: National.Of(w, past, def, x.Goal, c, rank: false)))).ToList();
+                if (got.Count == 0) continue;
+                var way = got.Select(x => x.Goal.Target == x.Goal.Start ? x.P.Value : (x.P.Value - x.Goal.Start) / (x.Goal.Target - x.Goal.Start)).Order().ToList();
+                Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"  {def.Key,-18} {got.Count,5} {100.0 * got.Count(x => x.P.Grade == Grade.Met) / got.Count,4:0}% {100.0 * got.Count(x => x.P.Grade == Grade.Partly) / got.Count,5:0}%  {way[way.Count / 10]:0.00} {way[way.Count / 2]:0.00} {way[way.Count * 9 / 10]:0.00}"));
+            }
         }
         return 0;
     }

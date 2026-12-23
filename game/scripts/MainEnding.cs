@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Godot;
 using PaxMind.Core;
@@ -28,8 +29,9 @@ public partial class Main
     /// <summary>The time in power: how it began, and how it stood last week, before anything happened.</summary>
     private sealed record Reign(int From, string Leader, Standing Start, Standing Last, List<KeptEffect> Against);
 
-    /// <summary>How it ended: a kind of event, or no event when the country is gone.</summary>
-    private sealed record Ending(int Day, EventKind? Kind, string Subject);
+    /// <summary>How it ended: a kind of event, or no event when the country is gone or the term over.</summary>
+    /// <param name="Term">Nobody fell: the term is over, and history judges it (§5.3).</param>
+    private sealed record Ending(int Day, EventKind? Kind, string Subject, bool Term = false);
 
     private Reign? _reign;
     private Ending? _ending;
@@ -85,6 +87,7 @@ public partial class Main
     private void WatchReign()
     {
         if (_player < 0 || _ending is not null || _reign is null) return;
+        bool over = TermOver();
         int fresh = (int)Math.Min(World.Events.Total - _reignEvents, EventLog.Capacity);
         _reignEvents = World.Events.Total;
         var fall = _mode == PlayMode.Leader
@@ -93,6 +96,7 @@ public partial class Main
         if (Land(_player) == 0) _ending = new Ending(World.Day, null, "");
         else if (fall is not null) _ending = new Ending(fall.Day, fall.Kind, fall.Subject);
         if (_ending is not null) Fall();
+        else if (over) JudgeTerm();
         else if (World.Day % 7 == 0) _reign = _reign with { Last = Stand(_player), Against = AgainstUs(_player) };
     }
 
@@ -128,9 +132,10 @@ public partial class Main
         var last = World.Politics.LastElection(c);
         string next = World.Politics.LeaderOf(c) is { } l ? $"{_politics.For(c)!.TitleTr} {l.Name}" : "";
         string faint = InkFaint.ToHtml(false);
-        _endTitle.Text = Look.Now.Title(end.Kind is null ? "Devlet ortadan kalktı" : "İktidar sona erdi");
+        var goals = _charter is { Judged: false } ? GoalsNow(_charter) : [];
+        _endTitle.Text = Look.Now.Title(end.Term ? _charter!.Years > 0 ? $"{_charter.Years} yıl doldu" : "Tarihin değerlendirmesi" : end.Kind is null ? "Devlet ortadan kalktı" : "İktidar sona erdi");
         var sb = new Sheet();
-        sb.Append(end.Kind switch
+        if (!end.Term) sb.Append(end.Kind switch
         {
             EventKind.GovernmentChanged when last is not null && last.GovernmentBefore >= 0
                 => $"{FormatDate(to)}. Seçimi {Esc(BlocName(c, end.Subject))} kazandı: yüzde {Percent(last.Announced[last.Winner])}. İktidar yüzde {Percent(last.Announced[last.GovernmentBefore])} aldı.",
@@ -141,7 +146,14 @@ public partial class Main
             EventKind.Revolution => $"{FormatDate(to)}. Devrim: kitlesel gösteriler iktidarı düşürdü.",
             _ => $"{FormatDate(to)}. {Esc(CountryName(c))} son ilini de yitirdi.",
         } + (end.Kind is null ? "" : $" Yeni lider: {Esc(next)}."));
-        sb.Append($"\n[color=#{faint}]{Esc(r.Leader)} · {FormatDate(from)} – {FormatDate(to)}, {Span(from, to)}[/color]");
+        sb.Append($"\n[color=#{faint}]{Esc(_mode == PlayMode.Leader ? r.Leader : CountryName(c))} · {FormatDate(from)} – {FormatDate(to)}, {Span(from, to)}[/color]");
+
+        if (goals.Count > 0)
+        {
+            string title = VerdictTitle(goals, end);
+            sb.Add(new LetterBlock($"{char.ToUpper(title[0], new CultureInfo("tr-TR"))}{title[1..]}. {Verdict(_charter!, goals, end)}", "Tarihin değerlendirmesi"));
+            AppendGoals(sb, goals);
+        }
 
         sb.Head("Bilanço");
         Figure Then(string icon, string label, string tip, double was, double now, Func<double, string> text, double sense, double least)
@@ -156,7 +168,7 @@ public partial class Main
             Then("debt", "Borç", "debt", r.Start.Debt, r.Last.Debt, Rate, -1, 0.5),
             Then("army_power", "Ordu gücü", "army_power", r.Start.Army, r.Last.Army, Pct, 1, 0.02));
         int land = Land(c) - r.Start.Provinces;
-        if (land != 0 && end.Kind is not null) sb.Append(land > 0 ? $"Topraklara katılan il: {land}." : $"Yitirilen il: {-land}.");
+        if (land != 0 && (end.Kind is not null || end.Term)) sb.Append(land > 0 ? $"Topraklara katılan il: {land}." : $"Yitirilen il: {-land}.");
         if (end.Kind is not null && r.Against.Count > 0)
         {
             sb.Head("Onayı düşürenler", Tip("reasons"), "son hafta, puan");
@@ -173,6 +185,7 @@ public partial class Main
             b.Pressed += press;
             _endButtons.AddChild(b);
         }
+        if (end.Term) Other("Oyunu sürdür", GoOnAfterTerm, "Aynı oyun, dönem sınırı olmadan sürer.");
         Other("Kayıt aç", OpenSaves, "Daha önceki bir güne dönersin.");
         if (end.Kind is not null)
         {

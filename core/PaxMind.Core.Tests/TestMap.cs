@@ -41,6 +41,8 @@ public static class TestMap
 
     public static PoliticsDefinition Politics() => PoliticsDef.Value;
 
+    public static string GoalFile() => Path.Combine(Assets.Value, "politics", "goals.json");
+
     public static string PoliticsJson() => File.ReadAllText(Path.Combine(Assets.Value, "politics", "politics.json"));
 
     public static string SocietyJson() => File.ReadAllText(Path.Combine(Assets.Value, "society", "society.json"));

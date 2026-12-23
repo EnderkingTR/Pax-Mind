@@ -49,7 +49,7 @@ public partial class Main
 
         string Fingerprint() => string.Join("\u0001",
             _policies.Source, _info.Source, _policyPanel.Visible, _area, _tab, _mapMode, _mapBuilding, _dialog.Visible, _dialogBody.Text,
-            _sim.Commands.PendingCount, _sim.Record?.Steps.Count ?? 0, _selUnits.Count, _tip.Visible);
+            _sim.Commands.PendingCount, _sim.Record?.Steps.Count ?? 0, _selUnits.Count, _tip.Visible, _ending is not null);
 
         // clicks every acting link of a panel, one at a time, each from the same view
         void ClickAll(string where, SheetView panel, System.Action open)
@@ -66,6 +66,7 @@ public partial class Main
                 clicks++;
                 if (Fingerprint() == before) found.Add($"{where}: clicking [url={meta}] changes nothing");
                 if (_dialog.Visible) CloseDialog();
+                if (_ending is { Term: true }) GoOnAfterTerm();
                 _tip.Visible = false;
             }
         }

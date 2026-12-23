@@ -36,7 +36,7 @@ public partial class Main
     /// <summary>The menu: each group opens the main panel on its first view; the views are tabs inside it.</summary>
     private static readonly (string Key, string Title, string Hint, string[] Views)[] MenuGroups =
     [
-        ("devlet", "Devlet", "Meclis, eylemler, ulusa sesleniş, devlet yönetimi ve güvenlik (P)", ["meclis", "eylemler", "seslenis", "governance", "security"]),
+        ("devlet", "Devlet", "Meclis, hedefler, eylemler, ulusa sesleniş, devlet yönetimi ve güvenlik (P)", ["meclis", "hedefler", "eylemler", "seslenis", "governance", "security"]),
         ("ekonomi", "Ekonomi", "Ekonominin durumu, inşaat, vergi, sosyal yardım ve çalışma hayatı", ["durum", "insaat", "economy", "taxes", "welfare", "labour"]),
         ("toplum", "Toplum", "Kamuoyu, kuşaklar, eğitim, sağlık, din, medya, göç ve kimlik", ["kamuoyu", "kusaklar", "education", "health", "religion", "media", "migration", "identity"]),
         ("diplomasi", "Diplomasi", "Ülkelerle ilişkiler ve krizler", ["diplomasi", "kriz", "arabulucu"]),
@@ -45,7 +45,7 @@ public partial class Main
 
     private static readonly Dictionary<string, string> ViewNames = new()
     {
-        ["meclis"] = "Meclis", ["eylemler"] = "Eylemler", ["seslenis"] = "Sesleniş", ["durum"] = "Genel durum", ["insaat"] = "İnşaat",
+        ["meclis"] = "Meclis", ["hedefler"] = "Hedefler", ["eylemler"] = "Eylemler", ["seslenis"] = "Sesleniş", ["durum"] = "Genel durum", ["insaat"] = "İnşaat",
         ["kamuoyu"] = "Kamuoyu", ["kusaklar"] = "Kuşaklar", ["diplomasi"] = "İlişkiler", ["kriz"] = "Krizler", ["arabulucu"] = "Arabuluculuk", ["ordu"] = "Ordu", ["savas"] = "Savaşlar", ["baris"] = "Barış masası",
     };
 
@@ -64,6 +64,7 @@ public partial class Main
     private bool ViewAvailable(string key, int c) => key switch
     {
         "meclis" or "eylemler" or "seslenis" => World.Politics.Has(c),
+        "hedefler" => _charter is not null,
         "durum" => World.Economy.Has(c),
         "insaat" => World.Buildings is not null && World.Economy.Has(c) && World.Society.Has(c),
         "kamuoyu" or "kusaklar" => World.Society.Has(c) && World.Politics.Has(c),

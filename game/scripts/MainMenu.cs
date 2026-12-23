@@ -200,6 +200,8 @@ public partial class Main
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 10);
         _filePlate.AddChild(column);
+        _filePage = column;
+        BuildGoalPage(_filePlate);
         var head = new HBoxContainer();
         head.AddThemeConstantOverride("separation", 14);
         column.AddChild(head);
@@ -234,7 +236,7 @@ public partial class Main
         _modeText.CustomMinimumSize = new Vector2(FileText, 42);
         _modeText.VerticalAlignment = VerticalAlignment.Top;
         column.AddChild(_modeText);
-        _startButton = ActionButton("Göreve başla", StartPicked);
+        _startButton = ActionButton("Hedefleri seç", () => TurnFile(goals: true));
         _startButton.AddThemeFontSizeOverride("font_size", 19);
         column.AddChild(_startButton);
     }
@@ -334,6 +336,8 @@ public partial class Main
         _pick = country;
         ShowPicked();
         ShowFile();
+        ResetGoals();
+        TurnFile(goals: false);
         // the country to the middle of what the two plates leave free
         if (GetViewport().GetCamera2D() is not MapCamera camera) return;
         var view = GetViewport().GetVisibleRect().Size;
@@ -408,7 +412,7 @@ public partial class Main
         _pick = -1;
         _mode = _pickMode;
         _menuWasRunning = false;
-        ChoosePlayer(country);
+        ChoosePlayer(country, picked: true);
         CloseMenu();
         if (GetViewport().GetCamera2D() is MapCamera camera) camera.GlideTo(camera.Position + new Vector2((PickWidth - FileText - 84) / 2 / camera.Zoom.X, 0));
         RefreshMapMode();
@@ -426,6 +430,7 @@ public partial class Main
             case InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape }:
                 if (_savePanel.Visible) CloseSaves();
                 else if (MenuWindowsClosed()) break;
+                else if (_pickPlate.Visible && _goalPage.Visible) TurnFile(goals: false);
                 else if (_pickPlate.Visible) ShowMenu();
                 else CloseMenu();
                 break;

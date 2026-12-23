@@ -84,8 +84,8 @@ AI önce pazarlık yapar, savaş son seçenektir. Oyuncu bilgiyi ve inandırıc�
 
 Civ tarzı çoklu zafer koşulları **uygun değil**. Bunun yerine:
 
-- **Sabit zaman penceresi:** Örneğin 25–30 yıllık bir dönem. Kesin süre açık soru.
-- **Ulusal hedefler:** Oyun başında seçilir. Örnekler: bölgesel hegemonya, ekonomik yükseliş, kayıp toprakların geri alınması, tarafsızlığın korunması. Dönem sonunda "tarihin değerlendirmesi" skor olarak çıkar.
+- **Dönem:** oyuncu yeni oyunda 10 yıl, 25 yıl ya da sınırsız seçer (§5.3).
+- **Ulusal hedefler:** oyun başında üç tane seçilir. Dönem sonunda "tarihin değerlendirmesi" çıkar (§5.3).
 - **Dünya fethi** teknik olarak mümkündür ama aşırı yayılma, isyan ve karşı koalisyonlar yüzünden neredeyse imkânsızdır.
 
 ### 5.1 Lider/İktidar Modu
@@ -99,6 +99,18 @@ Civ tarzı çoklu zafer koşulları **uygun değil**. Bunun yerine:
 - İç politika ve toplum modeli burada da tam olarak çalışır. Fark şu: iktidar kaybı oyunu bitirmez, ama hükümet değişince politikalar ve kısıtlar da değişir.
 
 İki mod aynı simülasyonu paylaşır; fark kayıp koşulunda ve oyuncunun hangi kısıtları doğrudan hissettiğindedir.
+
+### 5.3 Ulusal Hedefler ve Dönem (2026-12-24)
+
+- **Seçim:** ülkeye uyan en az 7 (ortalama 10) hedef önerilir, oyuncu üçünü seçer; sonra değişmez. İlk üç öneri farklı alanlardandır (ekonomi, toplum, dış siyaset, savunma).
+- **16 ölçü:** kişi başı gelir, ekonomide bir rakibi geçmek, borç, işsizlik, enflasyon, dönem ortalaması onay, güven, toprak davası, toprak bütünlüğü, orduda bir rakibi geçmek, dışarıda saygınlık, anlaşma ağı, savaştan uzak durmak, tarafsızlık, kendi silahını yapmak, hastane ve üniversite. Eşikler `tools/politics/goals_2027.toml` dosyasında.
+- **Etkisi yok:** hedefler yalnızca ölçer, bonus vermez. Simülasyon oyuncunun neyin peşinde olduğunu bilmez; AI ülkelerle kurallar aynı kalır (kural 7). Hash ve oyun kayıtları (replay) değişmez.
+- **Hedefin zorluğu ülkenin gidişine göre konur:** gelir hedefi, hiçbir şey yapılmasa varılacak yerin üstündedir; enflasyon hedefi enerji santralleriyle indirilebilecek payın %60'ıdır ve bu pay küçükse (ör. Türkiye) önerilmez.
+- **Değerlendirme:** her hedef ulaşıldı, kısmen ya da ulaşılmadı sayılır; aynı dönemde öteki ülkeler arasındaki sıra yazılır. Ulaşılan hedef iki, yarım kalan bir puandır; toplamdan "Başarılı bir dönem", "Karışık bir miras", "Kaçırılmış fırsatlar" ya da "Boşa geçen yıllar" çıkar. Paragrafa dönemin en çarpıcı iki olgusu eklenir (gelir sırası, savaşta geçen aylar, alınan ya da yitirilen il, onay, borç).
+- **Erken bitiş:** iktidar düşerse ya da ülke yok olursa değerlendirme o güne göre yapılır. Lider Modundan Devlet Modunda sürdürülen oyunda hedefler ve dönem aynı kalır.
+- **Dönem bitince** aynı oyun sınırsız sürdürülebilir. Sınırsız oyunda değerlendirme ilk yıldan sonra istenen gün alınır.
+- **Ölçüm** (`--goals`, 195 ülke, hedeflerden habersiz AI, seed 1; 10 ve 25 yıl): gelir %11 ve %23, rakip %27 ve %25, borç %41 ve %49, onay %21 ve %26, güven %19 ve %21, işsizlik %0 ve %2, savaştan uzak durmak %67 ve %55 oranında tuttu. Kendiliğinden gelmiyorlar; bir oyuncunun ne kadar zorlanacağı ancak oynanarak görülür.
+- **Kod:** çekirdekte `Goals/` (`GoalDefinition`, `National`, haftalık notları tutan `Chronicle`), `WorldState` dışında; arayüzde `MainGoals.cs`.
 
 ## 6. Toplum Modeli (Milletin Kendisi)
 
@@ -1850,7 +1862,7 @@ Haberler kutusunun yerini alır. Üst çubuktaki düğme ya da H açar; kendili�
 Oyun menüyle açılır: solda dar bir levha, yanında haritanın kendisi. Ayrı bir kapak görseli yok.
 
 - **Girişler:** Devam et (son kayıt; altında ülke ve tarih), Yeni oyun, Kayıtlı oyunlar, Tam ekran, Çık. Oyun içinde Esc ya da üst çubuktaki düğme aynı menüyü açar; ilk giriş «Oyuna dön» olur ve saat durur. Yeni oyuna geçerken ve çıkarken süren oyun kendiliğinden kaydedilir.
-- **Yeni oyun:** ülke listeden ya da haritadan seçilir. Harita ona yaklaşır, öteki ülkeler solar. Kesimleri ve blokları elle yazılmış 16 ülke (Türkiye, Yunanistan, İran, Mısır, İsrail ve §9.5'teki on bir büyük ülke) listenin başındadır. Sağdaki dosyada ülkenin rakamları ve iktidarı neyin değiştirebileceği yazar: seçim tarihi, darbe ve devrim riski.
+- **Yeni oyun:** ülke listeden ya da haritadan seçilir. Harita ona yaklaşır, öteki ülkeler solar. Kesimleri ve blokları elle yazılmış 16 ülke (Türkiye, Yunanistan, İran, Mısır, İsrail ve §9.5'teki on bir büyük ülke) listenin başındadır. Sağdaki dosyada ülkenin rakamları ve iktidarı neyin değiştirebileceği yazar: seçim tarihi, darbe ve devrim riski. "Hedefleri seç" aynı levhanın ikinci sayfasını açar: dönem ve üç ulusal hedef (§12.25).
 - **195 ülke:** listenin üstünde arama kutusu var; ülkeler bölgelere ayrılır (2026-12-23).
 - **Kimi yöneteceksin:** Lideri ya da Devleti (§5).
 - **Seed:** her yeni oyun rastgele bir seed ile kurulur, liderler değişir. Test seçenekleriyle açılınca seed 1'dir ve menü çıkmaz.
@@ -1862,7 +1874,7 @@ Oyun menüyle açılır: solda dar bir levha, yanında haritanın kendisi. Ayrı
 - **Akış:** saat durur, gazetenin özel baskısı gelir; kapanınca sonuç penceresi açılır: ne oldu, yerine kim geldi, ne kadar sürdü, göreve başlarkenki ve son haftaki rakamlar, onayı düşüren nedenler.
 - **Sonra:** ana menü, eski bir kaydı açmak ya da yeni hükümetle Devlet Modunda sürdürmek.
 - **Kod:** `MainEnding.cs`. Yalnızca arayüzdedir: çekirdek oyuncunun kaybettiğini bilmez, dünya sürer. Mod ve bilanço kayıtta saklanır; bu özellikten önceki kayıtlar Devlet Modunda açılır.
-- **Eksik:** dönem sınırı ve ulusal hedefler (§5) henüz yok; iktidarını koruyan oyuncu için oyun bitmez.
+- **Dönem sonu:** seçilen yıl dolunca aynı pencere "tarihin değerlendirmesi" ile açılır (§5.3); "Oyunu sürdür" ile oyun devam eder.
 
 ### 12.23 Künye ve Görünüm Seçimi (2026-12-23)
 
@@ -1879,6 +1891,14 @@ Oyun menüyle açılır: solda dar bir levha, yanında haritanın kendisi. Ayrı
 - **Gösterim:** Her bayrak kendi en-boy oranında, kâğıdın rengiyle biraz matlaştırılmış. Dikdörtgen olmayanın (Nepal) çerçevesi yok. Bayrak yoksa ülkenin haritadaki rengi görünür.
 - **Kural:** Yönetimin kullandığı bayrak gösterilir. Sana yönetimi Yemen, Doğu Libya Libya, RSF yönetimi Sudan bayrağını kullanır. Oynanamayan iki yer bayraksızdır: Bir Tavil'i hiçbir devlet istemez; Kıbrıs'taki ara bölgede BM gücü durur ve BM bayrağının ticari kullanımı izin ister.
 - **Afganistan:** Ülkeyi fiilen yöneten Taliban'ın bayrağı kullanılır (Commons). Commons bu bayrağın bazı ülkelerde terörle ilgili yasalara takılabileceğini not eder; satıştan önce yeniden bakılmalı.
+
+### 12.25 Ulusal Hedefler (2026-12-24)
+
+- **Yeni oyunda:** üstte dönem (10 yıl, 25 yıl, sınırsız), altında alanlara ayrılmış hedef listesi ve bugünden hedefe rakamlar. Son tıklanan hedefin ne istediği ve nereden başlanacağı altta yazar. Üç hedef hazır seçili gelir; üçten azken başlanamaz. Alçak pencerede liste kayar, düğme yerinde kalır.
+- **Oyunda:** Devlet menüsünde "Hedefler". Solda üç hedefin kartı (bugünkü değer, çubuk, ipucu), sağda dönemden kalan süre, bugün değerlendirilse çıkacak sonuç ve dokuz ölçüde dünyadaki sıra. Sıra, dönem başından beri olan değişime göredir.
+- **Dönem sonu:** değerlendirme paragrafı, hedefler ve bilanço (§12.22).
+- **Kayıt:** hedefler ve haftalık notlar arayüzün kaydında durur. Bu özellikten önceki kayıtlar açılır, onlarda Hedefler görünümü çıkmaz.
+- **Deneme:** `--term=N` dönemi yıl olarak verir (0 = sınırsız); menüsüz açılınca ilk üç öneri seçilir.
 
 ## 13. Yol Haritası
 
@@ -1926,8 +1946,8 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - [ ] **ABD'nin ara seçimleri ve Senato** modellenmedi (§9.5).
 - [ ] **Donanma:** filo, abluka, deniz savaşı, boğazların kapanması (§6.16.6).
 - [x] (2026-12-23, §12.24) **Bayraklar:** yeni ülkelerin bayrağı yok, haritadaki renkleri görünüyor. Serbest lisanslı bir set seçilmeli.
-- [ ] **Kazanan için son:** iktidarını koruyan oyuncunun oyunu şimdilik bitmiyor. Dönem sınırı, ulusal hedefler ve "tarihin değerlendirmesi" (§5) kararlaştırılmalı.
-- [ ] Oyun dönemi uzunluğu: 25 mi, 30 yıl mı? (Başlangıç tarihi kesinleşti: 1 Ocak 2027)
+- [x] (2026-12-24, §5.3) **Kazanan için son:** dönem sınırı, ulusal hedefler ve "tarihin değerlendirmesi".
+- [x] (2026-12-24, §5.3) Oyun dönemi uzunluğu: oyuncu 10 yıl, 25 yıl ya da sınırsız seçer.
 - [ ] Prototip ülke listesinin onayı (§9.1)
 - [ ] Haritanın doğrulanabilen en son duruma göre kontrolü, Aşama 1'in başında: Güney Lübnan hattı, Yemen cephesi, Kuzey Suriye'deki Türk askerî varlığı, Süveyda, Rusya'nın Suriye'deki üsleri
 - [ ] Kesin kaynak listesi (Bölüm 11)
@@ -2200,3 +2220,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-23:** Krizde ve barışta verilen anlaşma ve yaptırım sözleri de politika gibi bağlayıcı oldu (§6.15); AI uzaklığı, eski savaşı ve yaptırımın gerçek etkisini tartıyor. Üç dünyada 100 yılda 15, 6 ve 15 savaş; komşu olmayanlar arasında savaş yok. Kayıt sürümü 6.
 - **2026-12-23:** Fare tekerleği: çentik başına 1,28 kat (en uzaktan en yakına 35 yerine 20 çentik), görüntü yumuşak geçer, hassas tekerleklerin ara adımları hesaba katılır. Kaydırılacak içeriği olan listenin üstünde tekerlek yalnızca listeyi kaydırır; sonuna gelince harita oynamaz (`Chrome.KeepWheel`). Denetim aracı `--wheelscan`.
 - **2026-12-23:** Bütün ülkelere kamu malı, doğru bayraklar geldi (§12.24); eski sade çizimler kaldırıldı.
+- **2026-12-24:** Ulusal hedefler ve dönem sınırı eklendi (§5.3, §12.25). Kullanıcının kararları: dönemi oyuncu seçer (10, 25 yıl, sınırsız); ülkeye göre önerilenlerden üç hedef seçilir ve değişmez; hedefler yalnızca değerlendirmeye yarar, bonus yok; sonuç hedeflerle birlikte dünyayla kıyas verir.

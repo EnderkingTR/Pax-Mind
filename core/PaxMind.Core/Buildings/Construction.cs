@@ -133,6 +133,17 @@ public static class Construction
     /// <summary>Inflation points against the start; negative = prices rise less.</summary>
     public static double InflationOf(WorldState world, int country) => National(world, country, t => t.Inflation);
 
+    /// <summary>Inflation points that building everywhere to the highest level could still take off prices.</summary>
+    public static double InflationRoom(WorldState world, int country)
+    {
+        if (world.Buildings is not { } b || !world.Society.Has(country)) return 0;
+        double sum = 0;
+        foreach (int p in world.Contacts.Owned(country))
+            foreach (var t in b.Definition.Types)
+                if (t.Inflation < 0) sum -= t.Inflation * (b.Definition.Most(p, t) - b.Level(p, t.Index)) * world.Society.ProvincePopulation(p);
+        return sum / Math.Max(1, world.Society.Population(country));
+    }
+
     /// <summary>
     /// Budget cost against the start, % of GDP a year: construction beyond what the budget already
     /// pays for, the running cost of new levels, less what new mines earn and plus what lost ones did.

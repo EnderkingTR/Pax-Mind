@@ -600,6 +600,42 @@
     "b_housing": {
       "title": "Toplu konut",
       "text": "Düşük ve orta eğitimlilerin onayını artırır; kısa sürede biter."
+    },
+    "goals": {
+      "title": "Ulusal hedefler",
+      "text": "Oyunun başında seçilen üç hedef. Dönem sonunda tarih bunlara göre değerlendirir. Hedefler dünyayı etkilemez: bonus ya da ceza getirmez, öteki ülkeler onları bilmez."
+    },
+    "term": {
+      "title": "Dönem",
+      "text": "Oyunun başında seçilen süre. Dolunca değerlendirme gelir; istersen aynı oyunu sürdürebilirsin. Lider Modunda iktidarı daha önce yitirirsen değerlendirme o gün yapılır."
+    },
+    "goal_rank": {
+      "title": "Dünyadaki sıra",
+      "text": "Dönem başından beri olan değişime göre ülkenin öteki ülkeler arasındaki yeri. Onayda dönemin ortalamasına bakılır."
+    },
+    "goal_income": {
+      "title": "Kişi başı gelir",
+      "text": "Bir yılda üretilenin kişi başına düşen payı, enflasyondan arındırılmış dolarla. Hedef, ülkenin bugünkü büyüme eğilimi sürse varacağı yerin üstüne konur; zengin ülkelerde büyüme yavaştır, hedef de ona göredir."
+    },
+    "goal_rival": {
+      "title": "Ekonomide yarış",
+      "text": "İki ülkenin yıllık üretiminin oranı. %100 olunca ülke rakibini yakalamış olur."
+    },
+    "goal_peace": {
+      "title": "Savaşsız dönem",
+      "text": "Ülkenin savaşta geçirdiği haftaların payı. Müttefik olarak girilen savaşlar ve operasyonlar da sayılır."
+    },
+    "goal_neutral": {
+      "title": "Tarafsızlık",
+      "text": "Büyük güçlerden hiçbiriyle güvenlik anlaşması yok, savaş yok ve en soğuk bakan büyük gücün bakışı bile sıfırın altında değil."
+    },
+    "goal_arms": {
+      "title": "Yerli donanım",
+      "text": "Yurt içindeki silah fabrikalarının bir yılda yapabildiği donanımın değeri."
+    },
+    "goal_services": {
+      "title": "Hastane ve üniversite düzeyi",
+      "text": "İllerdeki hastane ve üniversite düzeylerinin nüfusa göre ortalaması, 0 ile 3 arası. Kalabalık ildeki yatırım daha çok sayılır."
     }
   }
 }

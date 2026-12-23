@@ -29,7 +29,7 @@ public partial class Main
     private sealed record Kept(int Player, long AgendaEvents, List<string> Seen, List<string> Answered, List<KeptNote> Notes,
         List<Issue> Issues, List<int> PrintedLeads, Dictionary<string, double> LastFigures, int IssueNumber, int IssueFrom, bool SpecialUnread,
         int Speed, float X, float Y, float Zoom, int Selected,
-        PlayMode Mode = PlayMode.State, Reign? Reign = null, Ending? Ending = null);
+        PlayMode Mode = PlayMode.State, Reign? Reign = null, Ending? Ending = null, Charter? Charter = null);
 
     private sealed record KeptNote(string Key, string Title, string Body);
 
@@ -324,7 +324,7 @@ public partial class Main
         var events = World.Events.All;
         return new Kept(_player, _agendaEvents, [.. _agendaSeen], [.. _agendaAnswered], [.. _notes.Select(n => new KeptNote(n.Key, n.Title, n.Body))],
             _issues, [.. Enumerable.Range(0, events.Count).Where(i => _printedLeads.Contains(events[i]))], _lastFigures, _issueNumber, _issueFrom, _specialUnread,
-            _clock.Speed, camera.Position.X, camera.Position.Y, camera.Zoom.X, _selected, _mode, _reign, _ending);
+            _clock.Speed, camera.Position.X, camera.Position.Y, camera.Zoom.X, _selected, _mode, _reign, _ending, _charter);
     }
 
     // ---- opening ---------------------------------------------------------------------------------
@@ -375,6 +375,7 @@ public partial class Main
         BeginReign();
         if (k.Reign is not null) _reign = k.Reign;
         _ending = k.Ending;
+        _charter = k.Charter;
         _clock.Locked = _ending is not null;
         MarkSaved();
         SetMapMode(MapMode.Political);

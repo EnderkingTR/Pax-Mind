@@ -52,7 +52,8 @@ public static class EconomyModel
 
     // Growth slows as a country gets rich (§6.9.1): points per e-fold of output above the pace of the world.
     public const double WorldPace = 1.2;                // % a year
-    private const double CatchUpPull = 3, MostRecovery = 8, MostSlowing = 20;
+    public const double CatchUpPull = 3;
+    private const double MostRecovery = 8, MostSlowing = 20;
 
     // Debt has an end (§6.9.1): first cuts, then default.
     private const double CutsFromDebt = 90, CutsAboveStart = 30, CutsPerDebt = 0.1, CutsRate = 1 / 24.0, MostCuts = 15;

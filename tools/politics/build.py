@@ -1,6 +1,6 @@
 """Checks politics_2027.toml, policies_2027.toml, actions_2027.toml, leaders_2027.toml,
-institutions_2027.toml and speech_2027.toml and writes game/assets/politics/politics.json
-(TASARIM.md §6.6, §6.7, §6.11, §6.12, §6.13, §7, §8).
+institutions_2027.toml and speech_2027.toml and writes game/assets/politics/politics.json,
+and goals_2027.toml into goals.json beside it (TASARIM.md §5.3, §6.6, §6.7, §6.11, §6.12, §6.13, §7, §8).
 
 Hand-written data only; no downloads. Run after the society data is built, because identity
 group keys are checked against game/assets/society/society.json.
@@ -16,6 +16,7 @@ import world  # noqa: E402  (tools/world: drafts for countries not written by ha
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 OUT = ROOT / "game" / "assets" / "politics" / "politics.json"
+GOALS_OUT = OUT.with_name("goals.json")
 COUNTRIES = ROOT / "game" / "assets" / "map" / "countries.json"
 SOCIETY = ROOT / "game" / "assets" / "society" / "society.json"
 
@@ -417,6 +418,43 @@ def institutions(cfg: dict, tags: list[str]) -> dict:
     return out
 
 
+GOAL_AREAS = ("economy", "people", "abroad", "defence")
+GOAL_NUMBERS = {
+    "income": {"suit", "margin"}, "rival": {"suit", "margin", "least", "most"},
+    **{k: {"suit", "from", "steep", "cut", "floor"} for k in ("debt", "jobs")},
+    "prices": {"suit", "from", "steep", "reach", "least"},
+    "support": {"suit", "low", "steep", "rise", "least", "most", "partly"}, "trust": {"suit", "low", "steep", "rise"},
+    "land": {"core", "historic", "symbolic"}, "borders": {"suit", "occupied"}, "army": {"suit", "least", "most"},
+    "respect": {"suit", "steep", "rise"}, "treaties": {"suit", "few", "rise", "share"}, "peace": {"suit", "hostile", "partly"},
+    "neutral": {"suit", "hostile", "partly", "cold"}, "arms": {"suit", "rise", "least"}, "services": {"suit", "low", "steep", "rise"},
+}
+
+
+def goals(cfg: dict) -> list[dict]:
+    """National goals (§5.3): what each measures and its thresholds."""
+    out = []
+    icons = json.loads((OUT.parents[1] / "icons" / "ui.json").read_text(encoding="utf-8"))
+    terms = json.loads((OUT.parents[1] / "text" / "terms_tr.json").read_text(encoding="utf-8"))["terms"]
+    for key, g in cfg.items():
+        fields = {"measure", "area", "icon", "tip", "name_tr", "text_tr", "help_tr", "numbers"}
+        if g.get("measure") == "land":
+            fields |= {"text_sea_tr", "help_sea_tr"}
+        if set(g) != fields:
+            raise BuildError(f"goals.{key}: needs exactly {sorted(fields)}, got {sorted(g)}")
+        if g["measure"] not in GOAL_NUMBERS or any(o["measure"] == g["measure"] for o in out):
+            raise BuildError(f"goals.{key}: unknown or repeated measure '{g['measure']}'")
+        if g["area"] not in GOAL_AREAS:
+            raise BuildError(f"goals.{key}: area must be one of {GOAL_AREAS}")
+        if set(g["numbers"]) != GOAL_NUMBERS[g["measure"]]:
+            raise BuildError(f"goals.{key}.numbers: needs exactly {sorted(GOAL_NUMBERS[g['measure']])}")
+        if g["icon"] not in icons:
+            raise BuildError(f"goals.{key}: no icon '{g['icon']}' in ui.json")
+        if g["tip"] not in terms:
+            raise BuildError(f"goals.{key}: no term '{g['tip']}' in terms_tr.json")
+        out.append({"key": key, **g})
+    return out
+
+
 def main() -> int:
     cfg = tomllib.loads((HERE / "politics_2027.toml").read_text(encoding="utf-8"))
     name_sets = {**world.name_sets(), **cfg.pop("names")}
@@ -493,6 +531,8 @@ def main() -> int:
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    GOALS_OUT.write_text(json.dumps({"goals": goals(tomllib.loads((HERE / "goals_2027.toml").read_text(encoding="utf-8")))},
+                                    ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     print(f"{'tag':4} {'elec':>4} {'pres':>4} {'cour':>4} {'coal':>4}  strongest elites                  blocs")
     for c in out:

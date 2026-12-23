@@ -96,6 +96,7 @@ public partial class Main : Node2D
         AddChild(_clock);
         _clock.DaysAdvanced += OnDaysAdvanced;
         _clock.StateChanged += UpdateClockUi;
+        _goalDefs = PaxMind.Core.Goals.GoalDefinition.Parse(FileAccess.GetFileAsString("res://assets/politics/goals.json"));
         ShowGame(opened);
     }
 
@@ -229,6 +230,7 @@ public partial class Main : Node2D
     ///   --climb            the player escalates its crisis as soon as it may, while the days run
     ///   --clickafter=prefix  the same, after the days ran
     ///   --mouse=x,y;x,y    real left clicks at these screen points, one after another, once the days ran; a key name (H, Escape, Left) presses that key
+    ///   --term=N           length of the term in years (0 = no end); 25 without it, with the first three goals offered
     ///   --mode=lider       the player is the ruler: losing power ends the game (without it, the state)
     ///   --fall=Coup:army   ends the game this way after the days ran (Revolution:bloc, GovernmentChanged:bloc, or "yok": no land left)
     ///   --seed=N           the seed of the new world; without it 1 in debug runs, any number in a real game
@@ -932,6 +934,7 @@ public partial class Main : Node2D
         switch (_area)
         {
             case "meclis": DescribeLegislature(sb, country); break;
+            case "hedefler": DescribeGoals(sb, country); break;
             case "eylemler": DescribeActions(sb, country); break;
             case "seslenis": DescribeSpeech(sb, country); break;
             case "durum": DescribeOwnEconomy(sb, country); break;
@@ -996,7 +999,7 @@ public partial class Main : Node2D
     private string Tip(string key) => _terms.Get(key) is not null ? key : throw new KeyNotFoundException($"glossary: no term '{key}'");
 
     /// <summary>The player takes over a country: its AI leader stands down, the player decides instead.</summary>
-    private void ChoosePlayer(int country)
+    private void ChoosePlayer(int country, bool picked = false)
     {
         if (country < 0 || !Def.Countries[country].Playable) return;
         _player = country;
@@ -1005,6 +1008,7 @@ public partial class Main : Node2D
         _sim.SetBrain(country, null);
         _agendaEvents = World.Events.Total; // notes from now on
         BeginReign();
+        BeginCharter(country, picked);
         RefreshUnits();
         ShowSelection();
         RefreshMapMode();
@@ -1267,7 +1271,7 @@ public partial class Main : Node2D
             TakeAction(meta);
             return;
         }
-        if (UnitClick(meta) || ForeignClick(meta) || SpeechClick(meta) || OperationClick(meta) || CrisisClick(meta) || WarClick(meta) || ArmyClick(meta) || BuildingClick(meta) || PeopleClick(meta)) return;
+        if (GoalClick(meta) || UnitClick(meta) || ForeignClick(meta) || SpeechClick(meta) || OperationClick(meta) || CrisisClick(meta) || WarClick(meta) || ArmyClick(meta) || BuildingClick(meta) || PeopleClick(meta)) return;
         if (meta.StartsWith("area:"))
         {
             Open(meta["area:".Length..])();
