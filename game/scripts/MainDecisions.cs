@@ -302,6 +302,7 @@ public partial class Main
                 EventKind.GovernmentChanged when e.Country == me => "Hükümet değişti",
                 EventKind.CoupFailed when e.Country == me => "Darbe girişimi bastırıldı",
                 EventKind.Coup when e.Country == me => "Darbe",
+                EventKind.DebtDefault when e.Country == me => "Borç ödenemedi",
                 EventKind.Revolution when e.Country == me => "Devrim",
                 EventKind.CourtAnnulled when e.Country == me => "Mahkeme iptal etti",
                 EventKind.TreatySigned when aboutUs => $"{CountryName(e.Country)} ile anlaşma imzalandı",

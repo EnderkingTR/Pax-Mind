@@ -1025,6 +1025,7 @@ public partial class Main : Node2D
             or EventKind.TreatySigned or EventKind.TreatyRefused or EventKind.TreatyBroken or EventKind.EuVeto => ForeignEventText(e),
         EventKind.Address or EventKind.PromiseKept or EventKind.PromiseBroken or EventKind.OperationExposed => SpeechEventText(e),
         EventKind.ClaimOpened => CrisisEventText(e),
+        EventKind.DebtDefault => "borcunu ödeyemeyeceğini açıkladı",
         >= EventKind.BuildingStarted => BuildingEventText(e),
         >= EventKind.UnitRaised => ArmyEventText(e),
         >= EventKind.WarDeclared => WarEventText(e),

@@ -83,20 +83,28 @@ public partial class Main
         right.Head("Bütçe", Tip("budget"), "GSYH'ye oranla, yıllık");
         List<Entry> budget = [new("Gelir", $"%{Dec(s.Revenue)}"), new("Olağan harcama", $"%{Dec(s.Spending)}"), .. Entries(c => c.Cost, -1)];
         AddIf(budget, "Yeni borcun faizi", o.Interest, -1, Tip("debt"));
+        AddIf(budget, "Kemer sıkma", -o.Cuts, -1, Tip("austerity"));
         right.Add(new LedgerBlock(budget, new Entry(o.Deficit >= 0 ? "Açık" : "Fazla", $"%{Dec(Math.Abs(o.Deficit))}", Level(-o.Deficit, -4, 0), Tip("deficit"))));
         double pressure = PaxMind.Core.Ai.LeaderBrain.BudgetPressure(World, country);
         right.Append($"[color=#{faint}]{T("budget_pressure", "Bütçe baskısı")}: {(pressure < 1.3 ? "düşük" : pressure < 2 ? "orta" : "yüksek")}[/color]");
 
+        // how far the debt is from the two marks that matter (§6.9.1)
+        double cutsFrom = EconomyModel.CutsFrom(s), defaultAt = EconomyModel.DefaultAt(s);
+        if (e.Closed > 0) right.Append($"\n[color=#{Look.Now.Bad.ToHtml(false)}]{T("default", "Ödenmeyen borç")}: {e.Closed} ay daha kimse borç vermiyor.[/color]");
+        else if (e.Debt > cutsFrom - 20) right.Append($"\n[color=#{faint}]{T("austerity", "Kemer sıkma")} %{cutsFrom:0} borçta başlar, %{defaultAt:0} üstünde borç {T("default", "ödenemez")}.[/color]");
+
         right.Head("Büyüme nereye gidiyor", Tip("growth"), "puan");
         List<Entry> growth = [new("Ülkenin olağan büyümesi", $"%{Dec(s.Trend)}"), .. Entries(c => c.Growth, 1)];
-        AddIf(growth, "Açığın canlandırması", o.Stimulus, 1, Tip("deficit"));
+        AddIf(growth, "Bütçedeki değişim", o.Stimulus, 1, Tip("deficit"));
+        AddIf(growth, o.CatchUp < 0 ? "Zenginleştikçe yavaşlama" : "Geri kalanın toparlanması", o.CatchUp, 1, Tip("catch_up"));
+        AddIf(growth, "Ödenmeyen borç", o.Default, 1, Tip("default"));
         AddIf(growth, "Borç yükü", o.DebtDrag, 1, Tip("debt"));
         AddIf(growth, "Yüksek enflasyon", o.InflationDrag, 1, Tip("inflation"));
         right.Add(new LedgerBlock(growth, new Entry("Varacağı yer", $"%{Dec(o.GrowthTarget)}", Level(o.GrowthTarget - e.Growth, -0.3, 0.3))));
 
         right.Head("Fiyatlar nereye gidiyor", Tip("inflation"), "puan");
         List<Entry> prices = [new("Başlangıç enflasyonu", $"%{Dec(s.Inflation)}")];
-        AddIf(prices, "2027'ye göre açık", o.DeficitInflation, -1, Tip("deficit"));
+        AddIf(prices, "Bütçedeki değişim", o.DeficitInflation, -1, Tip("deficit"));
         AddIf(prices, "Binalar", o.BuildingInflation, -1, Tip("buildings"));
         right.Add(new LedgerBlock(prices, new Entry("Varacağı yer", $"%{Dec(o.InflationTarget)}", Level(e.Inflation - o.InflationTarget, -0.5, 0.5))));
         right.Append($"[color=#{faint}]Ekonomi her ay aradaki farkın altıda birini kapatır.[/color]");

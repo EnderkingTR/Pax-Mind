@@ -192,6 +192,116 @@ static class Testing
         return 0;
     }
 
+    /// <summary>The economy of a few countries in an AI game, once a year, cause by cause (§6.9).</summary>
+    public static int EconomyLab(GameData data, ulong seed, string tags, int days, int threads)
+    {
+        var sim = new Simulation(data.NewWorld(seed), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads });
+        foreach (var c in data.Map.Countries)
+        {
+            if (c.Playable) sim.SetBrain(c.Index, new LeaderBrain());
+            if (c.Kind == CountryKind.Power) sim.SetBrain(c.Index, new PowerBrain());
+        }
+        var w = sim.World;
+        var who = tags.Split(',').Select(t => data.Map.TryGetCountry(t, out var c) ? c.Index : throw new ArgumentException($"no country {t}")).ToList();
+        for (int d = 0; d <= days; d++)
+        {
+            if (d % 365 == 0)
+                foreach (int c in who)
+                {
+                    var e = w.Economy.Of(c);
+                    Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{d / 365,3} {data.Map.Countries[c].Tag} GDP x{e.Gdp / w.Economy.Start(c).Gdp:0.00} growth {e.Growth:0.0} inflation {e.Inflation:0.0} deficit {e.Deficit:0.0} debt {e.Debt:0} approval {w.Society.MeanApproval(c):0.00} | ")
+                        + string.Join(" ", EconomyModel.Causes(w, c).Where(x => Math.Abs(x.Cost) >= 0.3 || Math.Abs(x.Growth) >= 0.2)
+                            .Select(x => string.Create(CultureInfo.InvariantCulture, $"{x.Key} {x.Cost:0.0}/{x.Growth:0.0}"))));
+                }
+            if (d < days) sim.Tick();
+        }
+        return 0;
+    }
+
+    /// <summary>
+    /// A very long AI game (§10.6): every ten years, how far each system has drifted from 2027, what
+    /// happened in those years, and what the audit finds. Nothing should run away, freeze or slow down.
+    /// </summary>
+    public static int CenturyLab(GameData data, ulong seed, int years, int threads)
+    {
+        var sim = new Simulation(data.NewWorld(seed), seed, new SimulationOptions { Parallel = threads > 1, MaxThreads = threads });
+        foreach (var c in data.Map.Countries)
+        {
+            if (c.Playable) sim.SetBrain(c.Index, new LeaderBrain());
+            if (c.Kind == CountryKind.Power) sim.SetBrain(c.Index, new PowerBrain());
+        }
+        var w = sim.World;
+        var audit = new Audit();
+        var who = data.Map.Countries.Where(c => w.Politics.Has(c.Index) && w.Society.Has(c.Index)).Select(c => c.Index).ToList();
+        string Tag(int c) => data.Map.Countries[c].Tag;
+        var before = new long[Enum.GetValues<EventKind>().Length];
+        var changed = new int[data.Map.CountryCount];
+        var last = who.ToDictionary(c => c, c => w.Politics.LeaderOf(c));
+        double gdp0 = who.Sum(c => w.Economy.Of(c).Gdp);
+        double Rank(List<double> sorted, double share) => sorted[(int)Math.Min(sorted.Count - 1, sorted.Count * share)];
+        // tenth, median, ninth tenth, and the two extremes by name
+        string Spread(Func<int, double> of, string format = "0.00")
+        {
+            var by = who.Where(c => w.Contacts.Owned(c).Any()).Select(c => (Country: c, V: of(c))).OrderBy(x => x.V).ToList();
+            var v = by.Select(x => x.V).ToList();
+            string F(double x) => x.ToString(format, CultureInfo.InvariantCulture);
+            return $"{F(Rank(v, 0.1))} / {F(Rank(v, 0.5))} / {F(Rank(v, 0.9))}  (least {Tag(by[0].Country)} {F(v[0])}, most {Tag(by[^1].Country)} {F(v[^1])})";
+        }
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        double took = 0;
+        for (int d = 0; d <= years * 365; d++)
+        {
+            if (d % 3650 == 0)
+            {
+                Console.WriteLine($"== {data.Map.StartDate.AddDays(d):yyyy}, {d / 365} years; {(d == 0 ? 0 : (clock.Elapsed.TotalSeconds - took) / 10):0.00} s a year, {GC.GetTotalMemory(true) / 1e6:0} MB");
+                took = clock.Elapsed.TotalSeconds;
+                Console.WriteLine($"  approval     {Spread(c => w.Society.MeanApproval(c))}");
+                Console.WriteLine($"  trust        {Spread(c => w.Society.Mean(c, Opinion.Trust))}");
+                Console.WriteLine($"  protest      {Spread(c => w.Society.MeanProtest(c), "0.000")}");
+                Console.WriteLine($"  growth %     {Spread(c => w.Economy.Of(c).Growth)}");
+                Console.WriteLine($"  inflation %  {Spread(c => w.Economy.Of(c).Inflation, "0.0")}");
+                Console.WriteLine($"  unemployed % {Spread(c => w.Economy.Of(c).Unemployment, "0.0")}");
+                Console.WriteLine($"  debt %       {Spread(c => w.Economy.Of(c).Debt, "0")}");
+                Console.WriteLine($"  GDP x 2027   {Spread(c => w.Economy.Of(c).Gdp / w.Economy.Start(c).Gdp, "0.0")}");
+                Console.WriteLine($"  army x 2027  {Spread(c => w.Army is { } a && a.StartMen(c) > 0 ? a.Men(c) / a.StartMen(c) : 1)}");
+                Console.WriteLine($"  people x 2027 {Spread(c => w.Society.Population(c) / w.Society.Definition.For(c)!.Population, "0.000")}");
+                double opinion = who.Average(a => who.Where(b => b != a).Average(b => w.Diplomacy.Opinion(a, b)));
+                double trust = who.Average(a => who.Where(b => b != a).Average(b => w.Diplomacy.Trust(a, b)));
+                int sanctions = who.Sum(a => who.Count(b => b != a && w.Diplomacy.Sanctions(a, b)));
+                int moved = Enumerable.Range(1, data.Map.ProvinceCount).Count(p => w.Provinces.Owner(p) != data.Map.Province(p).StartOwner);
+                var gone = who.Where(c => !w.Contacts.Owned(c).Any()).Select(Tag).ToList();
+                int levels = w.Buildings is { } b2 ? Enumerable.Range(1, data.Map.ProvinceCount).Sum(p => b2.Definition.Types.Sum(t => b2.Level(p, t.Index))) : 0;
+                Console.WriteLine($"  world: GDP x{who.Sum(c => w.Economy.Of(c).Gdp) / gdp0:0.0}; opinion {opinion:0.000}, trust {trust:0.000}; "
+                    + $"{w.Diplomacy.Treaties.Count} treaties, {sanctions} sanctions, {w.Crises.ActiveClaims.Count()} claims, {w.Wars.All.Count} wars; "
+                    + $"{moved} provinces moved; gone: {(gone.Count == 0 ? "-" : string.Join(" ", gone))}; {levels} building levels; "
+                    + $"modifiers {who.Sum(c => w.Modifiers.Of(c).Count)}, relation {who.Sum(c => w.Diplomacy.ModifiersOf(c).Count)}");
+                Console.WriteLine($"  leaders: {who.Count(c => changed[c] == 0)} of {who.Count} countries never changed theirs, oldest {who.Max(c => w.Politics.LeaderOf(c) is { } l ? l.AgeAtStart + d / 365 : 0)} years");
+                Console.WriteLine("  events: " + string.Join(", ", Enum.GetValues<EventKind>().Select(k => (k, N: w.Events.TotalOf(k) - before[(int)k])).Where(x => x.N > 0).Select(x => $"{x.k} {x.N}")));
+                foreach (var k in Enum.GetValues<EventKind>()) before[(int)k] = w.Events.TotalOf(k);
+                Console.WriteLine($"  audit: {audit.Findings.Count} ({string.Join(", ", audit.Findings.GroupBy(f => f.Code).Select(g => $"{g.Key} {g.Count()}, first day {g.First().Day} {g.First().Detail}"))})");
+                Console.Out.Flush();
+            }
+            if (d == years * 365) break;
+            try
+            {
+                sim.Tick();
+                audit.Day(w);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"CRASH on day {d} (year {d / 365}): {e}");
+                return 1;
+            }
+            foreach (int c in who)
+                if (!ReferenceEquals(w.Politics.LeaderOf(c)?.Name, last[c]?.Name))
+                {
+                    last[c] = w.Politics.LeaderOf(c);
+                    changed[c]++;
+                }
+        }
+        return 0;
+    }
+
     /// <summary>
     /// Plays each game twice with the same careless players: once straight through, once saved and
     /// opened again every few weeks. The two must stay the same to the last bit (§10.7).

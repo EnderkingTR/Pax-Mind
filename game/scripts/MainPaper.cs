@@ -351,6 +351,8 @@ public partial class Main
                 return Make(55, $"g:{c}", $"{Suffix.In(who)} yeni iktidar: {BlocName(c, e.Subject)}", "İktidar değişti", $"Hükümet {on} değişti. {Ruler(c)}{ElectionNews(c, e.Day)}", null, "meclis", null, c == _player);
             case EventKind.Election:
                 return Make(45, $"g:{c}", $"{Suffix.In(who)} seçimin birincisi: {BlocName(c, e.Subject)}", "", $"Sandık {on} kuruldu.{ElectionNews(c, e.Day)}", "election", "meclis");
+            case EventKind.DebtDefault:
+                return Make(70, $"d:{c}", $"{who} borcunu ödeyemiyor", $"{Suffix.In(who)} temerrüt", $"Karar {on} açıklandı. Alacaklılar borcun yarısını sildi. Üç yıl boyunca yeni borç bulunamayacak.", "debt", null);
             case EventKind.ClaimOpened:
             {
                 int p = ProvinceId(e.Subject);

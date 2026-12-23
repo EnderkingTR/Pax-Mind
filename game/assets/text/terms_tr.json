@@ -131,7 +131,7 @@
     },
     "growth": {
       "title": "Büyüme",
-      "text": "GSYH'nin bir yılda yüzde kaç arttığı. Kendi haline bırakılınca ülkenin uzun dönem ortalamasına döner. Bütçe açığı onu biraz hızlandırır. Yüksek borç ve yükselen enflasyon yavaşlatır. Halk büyümeyi oyunun başındaki hızla karşılaştırır."
+      "text": "GSYH'nin bir yılda yüzde kaç arttığı. Kendi haline bırakılınca ülkenin uzun dönem ortalamasına döner; ülke zenginleştikçe bu ortalama yavaşlar. Bütçe açığının büyümesi onu birkaç yıl hızlandırır. Yüksek borç ve yükselen enflasyon yavaşlatır. Halk büyümeyi oyunun başındaki hızla karşılaştırır."
     },
     "inflation": {
       "title": "Enflasyon",
@@ -147,11 +147,23 @@
     },
     "deficit": {
       "title": "Açık / fazla",
-      "text": "Harcamanın gelirden fazlası açıktır, azı fazladır. Açık borçla kapanır. Başlangıçtakinden büyük bir açık enflasyonu yükseltir."
+      "text": "Harcamanın gelirden fazlası açıktır, azı fazladır. Açık borçla kapanır. Açığın büyümesi enflasyonu yükseltir, küçülmesi düşürür. Ekonomi yeni bütçeye birkaç yılda alışır."
     },
     "debt": {
       "title": "Borç",
-      "text": "Devletin toplam borcu, GSYH'ye oranla. Açık oldukça artar. Ekonomi büyüdükçe ve fiyatlar yükseldikçe oranı erir. Başlangıçtakinden fazla borç ek faiz getirir. %60'ın üstündeki borç büyümeyi yavaşlatır."
+      "text": "Devletin toplam borcu, GSYH'ye oranla. Açık oldukça artar. Ekonomi büyüdükçe ve fiyatlar yükseldikçe oranı erir. Başlangıçtakinden fazla borç ek faiz getirir. %60'ın üstündeki borç büyümeyi yavaşlatır. Çok yükselirse kemer sıkma, sonunda ödenmeyen borç gelir."
+    },
+    "austerity": {
+      "title": "Kemer sıkma",
+      "text": "Borç, GSYH'nin %90'ını ve başlangıçtaki düzeyin 30 puan üstünü geçince borç verenler çekinir ve hükümet harcamaları kısmak zorunda kalır. Borç arttıkça kesinti büyür. Kesinti büyümeyi yavaşlatır ve onayı düşürür; düşük eğitimliler daha çok hisseder. Borç düşünce kendiliğinden azalır."
+    },
+    "default": {
+      "title": "Ödenmeyen borç",
+      "text": "Borç, kemer sıkmanın başladığı düzeyin 100 puan üstüne çıkınca ülke borcunu ödeyemez. Borcun yarısı silinir. Bir yıl ekonomi küçülür, üç yıl kimse borç vermez ve bütçe neredeyse denk tutulur. Halk iktidarı suçlar."
+    },
+    "catch_up": {
+      "title": "Zenginleşme ve toparlanma",
+      "text": "Dünyadan hızlı büyüyen ülke zenginleştikçe yavaşlar, geride kalan ülke toparlanırken hızlanır. Bu yüzden iyi politikalar ve binalar ülkeyi sonsuza dek hızlandırmaz, daha zengin bir düzeye taşır. Halk bu yavaşlamadan iktidarı sorumlu tutmaz."
     },
     "budget_pressure": {
       "title": "Bütçe baskısı",

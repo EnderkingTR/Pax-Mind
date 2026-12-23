@@ -3,8 +3,13 @@ namespace PaxMind.Core.Economy;
 /// <summary>A country's economy at one moment: what the monthly system moves and leaders forecast.</summary>
 /// <param name="Deficit">Budget deficit, % of GDP (negative = surplus), policies included.</param>
 /// <param name="PolicyCost">Yearly cost of the policies in force, % of GDP.</param>
+/// <param name="Norm">What the country would produce if it had only kept pace with the world since the start, billion US$.</param>
+/// <param name="Cuts">Public spending cut because of the debt, % of GDP (§6.9.1).</param>
+/// <param name="Usual">The extra deficit the economy has got used to, % of GDP: only what differs from it moves prices and demand.</param>
+/// <param name="Closed">Months for which nobody lends to the country after it stopped paying its debt.</param>
 public readonly record struct Indicators(
-    double Gdp, double Growth, double Inflation, double Unemployment, double Debt, double Deficit, double PolicyCost);
+    double Gdp, double Growth, double Inflation, double Unemployment, double Debt, double Deficit, double PolicyCost,
+    double Norm = 0, double Cuts = 0, int Closed = 0, double Usual = 0);
 
 /// <summary>Economy of every country during play (§6.9), indexed by country.</summary>
 public sealed class EconomyTable
@@ -24,7 +29,7 @@ public sealed class EconomyTable
         foreach (var c in def.Countries)
         {
             _has[c.Country] = true;
-            Now[c.Country] = new Indicators(c.Gdp, c.Growth, c.Inflation, c.Unemployment, c.Debt, -c.Balance, 0);
+            Now[c.Country] = new Indicators(c.Gdp, c.Growth, c.Inflation, c.Unemployment, c.Debt, -c.Balance, 0, c.Gdp);
             _past[c.Country] = [Now[c.Country]];
         }
     }
@@ -36,8 +41,9 @@ public sealed class EconomyTable
     {
         if (!_has[from] || share <= 0) return;
         double g = Now[from].Gdp * share;
-        Now[from] = Now[from] with { Gdp = Now[from].Gdp - g };
-        if (_has[to]) Now[to] = Now[to] with { Gdp = Now[to].Gdp + g };
+        double n = Now[from].Norm * share;
+        Now[from] = Now[from] with { Gdp = Now[from].Gdp - g, Norm = Now[from].Norm - n };
+        if (_has[to]) Now[to] = Now[to] with { Gdp = Now[to].Gdp + g, Norm = Now[to].Norm + n };
     }
 
     public Indicators Of(int country) => Now[country];
@@ -73,6 +79,10 @@ public sealed class EconomyTable
             h.Add(i.Debt);
             h.Add(i.Deficit);
             h.Add(i.PolicyCost);
+            h.Add(i.Norm);
+            h.Add(i.Cuts);
+            h.Add(i.Closed);
+            h.Add(i.Usual);
         }
     }
 }

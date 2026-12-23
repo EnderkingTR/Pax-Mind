@@ -122,6 +122,9 @@ public enum EventKind
     BuildingCancelled,
     /// <summary>Country claimed a province (§6.15.1). Subject: "id:TAG:kind", its owner and the ground in lower case.</summary>
     ClaimOpened,
+
+    /// <summary>The country stopped paying its debt (§6.9.1).</summary>
+    DebtDefault,
 }
 
 /// <summary>Why a government did something, as far as the decision maker says. The player gives none.</summary>

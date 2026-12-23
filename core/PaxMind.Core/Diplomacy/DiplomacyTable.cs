@@ -358,6 +358,9 @@ public sealed class DiplomacyTable
     /// <summary>Growth points a trade treaty brings, per unit of the partner's weight.</summary>
     public const double TradeGrowth = 0.1;
 
+    /// <summary>The most all trade treaties together can add, and all sanctions together can take, in growth points.</summary>
+    public const double TradeMost = 3, SanctionMost = 4;
+
     /// <summary>Growth points lost to a great power's sanctions per unit of its weight; a country's sanctions do half.</summary>
     public const double SanctionGrowth = 1.5;
 
@@ -379,15 +382,17 @@ public sealed class DiplomacyTable
         if (!Definition.IsActor(c) || Definition.IsBloc(c)) return (0, 0);
         double gdp = Gdp(c);
         double cost = (AidGiven(c) - AidReceived(c)) / gdp * 100;
-        double growth = 0;
+        double trade = 0, sanctions = 0;
         foreach (var t in TreatiesOf(c))
-            if (t.Kind == TreatyKind.Trade) growth += TradeGrowth * Weight(c, t.Other(c));
+            if (t.Kind == TreatyKind.Trade) trade += TradeGrowth * Weight(c, t.Other(c));
         foreach (int x in Definition.Actors)
         {
-            if (_sanction[x * _n + c]) growth -= SanctionGrowth * Weight(c, x) * (Definition.IsPower(x) ? 1 : 0.5);
-            if (_sanction[c * _n + x]) growth -= SanctionSelfGrowth * Weight(c, x);
+            if (_sanction[x * _n + c]) sanctions += SanctionGrowth * Weight(c, x) * (Definition.IsPower(x) ? 1 : 0.5);
+            if (_sanction[c * _n + x]) sanctions += SanctionSelfGrowth * Weight(c, x);
         }
-        return (cost, growth);
+        // the first partners matter most: what is closed by many was mostly closed by the first few
+        static double Most(double sum, double most) => most * (1 - Math.Exp(-sum / most));
+        return (cost, Most(trade, TradeMost) - Most(sanctions, SanctionMost));
     }
 
     // ---- changing (commands, and the diplomacy system for its own country) ------------------

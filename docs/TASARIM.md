@@ -402,6 +402,19 @@ Kullanıcı dört konuda da önerilen seçeneği seçti:
 - Ekonomi sekmesi: GSYİH ve kişi başı, büyüme, enflasyon, işsizlik (gençler dahil), bütçe, açık, borç ve bütçe baskısı. Değer başlangıçtan ayrıldıysa başlangıç değeri de gösterilir.
 - Politika listesinde maliyetler, ipucunda maliyet ve büyüme etkisi yer alır.
 
+### 6.9.1 Uzun vadede ekonomi (ilk sürümü uygulandı, 2026-12-23; sayılar taslak)
+
+300 yıllık koşu üç kusur gösterdi: borç sarmalı, sınırsız yaptırım, hiç yavaşlamayan büyüme. Dört kuralla düzeldi (`EconomyModel.Look`, `DiplomacyTable.EconomyNow`):
+
+- **Zenginleşen yavaşlar, geride kalan toparlanır.** Dünyanın olağan hızı yılda %1,2. Ülke bu hızın önüne geçtikçe büyümesi yavaşlar, gerisinde kaldıkça hızlanır. Politikalar ve binalar bu yüzden sonsuz hız değil, daha zengin bir düzey getirir. Halk bu yavaşlamayı iktidara yazmaz.
+- **Ekonomi yeni bütçeye alışır.** Açığın fiyatlara ve büyümeye etkisi yaklaşık üç yılda söner. Eskiden 2027'ye göre kalıcıydı; vergi artıran ülke sonsuza dek durgunlukta kalıyordu. Borcun faizi artık talep sayılmaz.
+- **Borcun sonu var.** Borç %90'ı ve başlangıcın 30 puan üstünü geçince *kemer sıkma* başlar: harcama kısılır, büyüme ve onay düşer. 100 puan daha artarsa *temerrüt*: borcun yarısı silinir, bir yıl küçülme, üç yıl kimse borç vermez.
+- **Yaptırımlar ve ticaret doyar.** Bütün yaptırımlar birlikte büyümeden en çok 4 puan götürür, bütün ticaret anlaşmaları en çok 3 puan getirir.
+
+Kemer sıkma ve temerrüt kendiliğinden olur; oyuncunun ayrı bir kararı yok. Ölçüm aracı: `--economy CUB,AFG`.
+
+**Ölçüm** (üç ayrı dünya, 300'er yıl): hiçbir ülkenin ekonomisi bozulmuyor, denetçi bulgu yazmıyor. Ortanca büyüme %3,4'ten 100 yılda %2'ye, 300 yılda %1,2'ye iniyor; ortanca ülke 100 yılda 11 katına çıkıyor (önceden 50). Dünyada on yılda 1–11 temerrüt oluyor.
+
 ### 6.10 Seçimler (kesinleşti ve ilk sürümü uygulandı, 2026-12-18; takvim ve sayılar taslak)
 
 Kullanıcı dört konuda da önerilen seçeneği seçti:
@@ -1882,6 +1895,10 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - [ ] Elitlerin başlangıç sadakati taslak ve çoğu yüksek; on yılda darbe olmuyor. Gözden geçirilmeli (§6.11).
 - [ ] Askerî yönetimde seçim çarpıtılmıyor (iktidar bloğu yok); cunta seçimi nasıl yönetir? (§6.11)
 - [ ] Seçim kuralı olmayan bir ülkede devrim seçim getirmiyor; geçiş seçimi kuralı gerekli (§6.11).
+- [ ] **Zamanla değişen dünya: kuşaklar, teknoloji, çağlar** (kullanıcının fikri, 2026-12-23; kapsamı ve ayrıntısı kararlaştırılacak). Uzun simülasyonda dünya yirmi yıl içinde donuyor: hücrelerin görüşleri, nüfusları ve blokların çizgisi 2027'de sabit. Taslak öneri, sırayla:
+  - *Kuşaklar:* yılda bir, her yaş grubunun bir bölümü görüşünü yanında taşıyarak üst gruba geçer; 65+ grubunda ölüm, 18'ine gelenlerde yeni kuşak. Yeni kuşağın görüşü ebeveynlerinden ve büyüdüğü dönemden (savaş, kriz, eğitim, medya) gelir. Bloklar ve liderler de seçmenle birlikte kayar, liderler yaşlanıp ölür.
+  - *Diplomasi bağı:* halkın yabancılara bakışı da kuşakla taşınır ve unutulur; eski düşmanlıklar söner, savaş gören kuşak yenisini taşır.
+  - *Teknoloji ve çağlar:* ayrı bir teknoloji ağacı yerine az sayıda dünya çapında dönüşüm (ör. enerji, yapay zekâ, yaşlanan toplum); ülkelere farklı hızda yayılır.
 - [ ] Liderin ölümü ya da yaşlanması yok; İran'daki Dinî Lider 2033'te 90 yaşında (§6.11).
 - [ ] Eylemler iki tane; ileride ulusa sesleniş, erken seçim ve af gibi eylemler aynı yapıya eklenebilir (§6.11, §8).
 - [ ] Lider/İktidar Modu'nda seçim kaybı oyunu bitirmeli; mod seçimi henüz yok (§5.1).
@@ -2125,3 +2142,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-23:** Onayın her ülkede yükselmesi düzeltildi (§6.7). Önce nedenler ölçüldü, sonra iki kural kondu: halk politikalara alışır, uzun süren iktidar yıpranır. Daha ağır bütçe bedeli seçilmedi, çünkü ölçümde artış ekonomiden değil, politikaların biriken etkisinden geliyordu. Liderin gününü tutan yeni alan yüzünden kayıt sürümü 2 oldu; eski kayıtlar açılmaz.
 - **2026-12-23:** Oyun içinde yeni toprak talebi açılabiliyor (§6.15.1). Kullanıcı toprak ele geçirmenin hâlâ olmadığını fark etti ve talep açılmasını onayladı. Ayrı bir fetih mekaniği yerine var olan kriz, savaş ve barış masası yolu kullanıldı; bedel gerekçeye göre değişir. Operasyon toprak almaz kuralı korundu. Kayıt sürümü 3 oldu; eski kayıtlar açılmaz.
 - **2026-12-23:** Savaş tazminatı, alanın kendi ekonomisinin yılda %3'üyle sınırlandı (§6.16.4). Büyük bir ülkenin yüzdesi küçücük bir ülkenin ekonomisinin yüz katını aşabiliyor ve onu çökertiyordu; ödeyen de yalnızca alınanı öder.
+- **2026-12-23:** Ekonomi uzun vadede kararlı hâle getirildi (§6.9.1). Kullanıcı birkaç yüzyıllık koşu istedi, koşu borç sarmalını, sınırsız yaptırımları ve yavaşlamayan büyümeyi gösterdi; önce ekonominin düzeltilmesini, ardından kuşakları seçti. Kemer sıkma ve temerrüt yeni bir düğme değil, borcun kendiliğinden gelen sonucu. Kayıt sürümü 4 oldu; eski kayıtlar açılmaz.

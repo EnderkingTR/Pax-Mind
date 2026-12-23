@@ -1,5 +1,6 @@
 using PaxMind.Core.Ai;
 using PaxMind.Core.Commands;
+using PaxMind.Core.Diplomacy;
 using PaxMind.Core.Economy;
 using PaxMind.Core.Systems;
 using PaxMind.Core.Modifiers;
@@ -76,8 +77,9 @@ public class EconomyTests
         Run(sim, 730);
         var e = sim.World.Economy.Of(tur);
         Assert.InRange(e.Inflation, start.Inflation - 0.5, start.Inflation + 0.5); // only extra interest on new debt moves it
-        // trend growth, less what the protests cost
-        Assert.Equal(start.Trend - Stability.ProtestDrag * sim.World.Society.MeanProtest(tur), e.Growth, 1);
+        // trend growth, a little slower as the country gets richer, less what the protests cost
+        Assert.Equal(start.Trend + EconomyModel.CatchUp(e) - Stability.ProtestDrag * sim.World.Society.MeanProtest(tur), e.Growth, 1);
+        Assert.InRange(EconomyModel.CatchUp(e), -0.3, -0.05);
         Assert.True(e.Gdp > start.Gdp * 1.07, "two years of growth");
         Assert.DoesNotContain(sim.World.Modifiers.Of(tur), m => m.Source == "economy:inflation");
     }
@@ -122,5 +124,68 @@ public class EconomyTests
         var w = TestMap.NewWorld();
         foreach (var c in TestMap.Get().Countries.Where(c => c.Playable))
             Assert.Empty(EconomyModel.Felt(w, c.Index, w.Economy.Of(c.Index), 0));
+    }
+
+    private static Indicators Years(CountryEconomy s, int years, double cost = 0, double growth = 0)
+    {
+        var now = new Indicators(s.Gdp, s.Growth, s.Inflation, s.Unemployment, s.Debt, -s.Balance, 0, s.Gdp);
+        for (int m = 0; m < years * 12; m++) now = EconomyModel.Next(s, now, cost, growth);
+        return now;
+    }
+
+    [Fact]
+    public void No_economy_runs_away_in_three_hundred_years()
+    {
+        var w = TestMap.NewWorld();
+        foreach (var c in TestMap.Get().Countries.Where(c => c.Playable))
+        {
+            var s = w.Economy.Start(c.Index);
+            foreach (var (cost, growth) in new[] { (0.0, 0.0), (15.0, -10.0), (-15.0, 5.0) }) // idle, reckless in a siege, a miser
+            {
+                var e = Years(s, 300, cost, growth);
+                Assert.True(double.IsFinite(e.Gdp) && e.Gdp > 0 && double.IsFinite(e.Inflation), c.Tag);
+                Assert.InRange(e.Growth, -25, 25);
+                Assert.True(e.Gdp < 100 * e.Norm, $"{c.Tag} is {e.Gdp / e.Norm:F0} times ahead of the world's pace");
+                Assert.InRange(e.Debt, 0, 2 * EconomyModel.DefaultAt(s));
+            }
+        }
+    }
+
+    [Fact]
+    public void A_spendthrift_first_cuts_then_defaults_and_nobody_lends_for_three_years()
+    {
+        int dza = Country("DZA");
+        var s = TestMap.NewWorld().Economy.Start(dza);
+        var now = new Indicators(s.Gdp, s.Growth, s.Inflation, s.Unemployment, s.Debt, -s.Balance, 0, s.Gdp);
+        bool cutFirst = false;
+        for (int m = 0; m < 600 && now.Closed == 0; m++)
+        {
+            cutFirst |= now.Cuts > 1;
+            var next = EconomyModel.Next(s, now, 2, 0);
+            if (next.Closed > 0) Assert.True(next.Debt < 0.6 * now.Debt, "half the debt is written off");
+            now = next;
+        }
+        Assert.True(cutFirst);
+        Assert.Equal(EconomyModel.ClosedMonths, now.Closed);
+        for (int m = 0; m < 24; m++) now = EconomyModel.Next(s, now, 2, 0);
+        Assert.True(now.Deficit < 3, $"with no lenders the budget is nearly balanced: {now.Deficit:F1}");
+    }
+
+    [Fact]
+    public void Good_policy_makes_a_country_richer_but_not_faster_for_ever()
+    {
+        var s = TestMap.NewWorld().Economy.Start(Country("POL"));
+        Assert.True(Years(s, 30, growth: 1).Gdp > 1.2 * Years(s, 30).Gdp);
+        Assert.InRange(Years(s, 200, growth: 1).Growth - Years(s, 200).Growth, -0.05, 0.05);
+    }
+
+    [Fact]
+    public void Many_sanctions_hurt_but_cannot_erase_an_economy()
+    {
+        var w = TestMap.NewWorld();
+        int afg = Country("AFG");
+        foreach (int x in w.Diplomacy.Definition.Actors)
+            if (x != afg) w.Diplomacy.SetSanction(x, afg, true);
+        Assert.InRange(w.Diplomacy.EconomicEffects(afg).Growth, -DiplomacyTable.SanctionMost, -2);
     }
 }
