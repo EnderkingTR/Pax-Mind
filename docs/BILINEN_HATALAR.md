@@ -13,7 +13,7 @@ Görülüp sonraya bırakılan kusurlar. Tasarım kararı bekleyen konular burad
 - [ ] **Karanlık köşelerde küçük adlar zor okunuyor.** Lambanın dışında kalan şehir ve il adları koyu zeminde koyu kalıyor. *Çözüm:* adların zeminini oradaki ışığa göre açmak (`CityLayer`).
 - [ ] **Kısa kıyı parçalarında ülke adı kalabalığı.** Küçük Balkan ülkelerinde başkent işareti ülke adının üstüne gelebiliyor (Karadağ, Kosova).
 - [ ] **Harita kenarda dolanmıyor.** Kamera Bering Boğazı'nda durur; Pasifik'i aşan birliklerin yolu iki kenarda ayrı görünür.
-- [ ] **Düz il sınırları.** Rusya, Kanada, Brezilya gibi yerlerde büyük iller kasabaların arasından düz çizgilerle bölündü; gerçek idari sınır değil.
+- [ ] **Dev iller.** Yakutistan, Batı Avustralya, Nunavut gibi iller tek parça; ordu orada tek adımda çok yol alır ve işaretler ilin ortasında durur. *Olası çözüm:* gerçek ilçe sınırlarıyla bölmek (açık lisanslı veri olan ülkelerde).
 - [ ] **Issız ada illeri ve "MEX:Mexico" lekesi.** Bazı ıssız adalar ayrı il; Meksika'da 20 piksellik adsız bir parça var (`tools/mapgen/world.py`).
 - [ ] **Uzaktan bakınca küçük adlar üst üste gelebiliyor** (Arap Denizi, Bengal Körfezi).
 - [ ] **Kıyı haritası yaklaşık 256 MB ekran belleği kullanıyor.** Zayıf ekran kartında denenmeli.
@@ -21,7 +21,7 @@ Görülüp sonraya bırakılan kusurlar. Tasarım kararı bekleyen konular burad
 ## Metin
 
 - [ ] **Bazı savaş metinlerinde il adları Türkçe değil.** Çekirdeğin yazdığı "Cephede ilerleme: …" gibi metinler kaynak adı kullanıyor (`Conflict/Wars.cs`).
-- [ ] **Türkçe il adları taslak.** Arapça, Farsça ve Balkan adları gözden geçirilmeli (`province_names_tr.json`). Dünyanın geri kalanındaki 2.425 ad kurallarla temizlendi, okunmadı (`province_names_draft_tr.json`); bazıları iki kez geçiyor (Uruzgan, Mbarara, Üsküp).
+- [ ] **Türkçe il adları taslak.** Arapça, Farsça ve Balkan adları gözden geçirilmeli (`province_names_tr.json`). Dünyanın geri kalanındaki 2.059 ad kurallarla temizlendi, okunmadı (`province_names_draft_tr.json`); bazıları iki kez geçiyor (Uruzgan, Mbarara, Üsküp).
 
 ## Arayüz
 
@@ -33,6 +33,7 @@ Görülüp sonraya bırakılan kusurlar. Tasarım kararı bekleyen konular burad
 
 ## Düzelenler
 
+- [x] **2026-12-23 — Büyük iller düz çizgilerle bölünüyordu** (ABD, Kanada, Avustralya, Rusya…). Otomatik bölme kaldırıldı (TASARIM.md §9.4).
 - [x] **2026-12-22 — Hükümet, muhalefetin savunma kesintisine evet diyordu** (Türkiye, 600/600). Hükümet bloğu tasarrufu sayıyor, ordunun tepkisini saymıyordu; artık güç odaklarının öfkesi de oyuna giriyor (TASARIM.md §6.13).
 - 2026-12-22: Meclis görünümünde uzun blok adları kesiliyordu (TASARIM.md §12.12).
 - 2026-12-22: Kıyı ve sınırlar yakında basamaklıydı; oyuncunun kırmızı çerçevesi bir kalın bir inceydi (TASARIM.md §12.9).

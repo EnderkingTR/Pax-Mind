@@ -64,7 +64,7 @@ split_projection = "+proj=lcc +lat_1=22 +lat_2=44 +lat_0=30 +lon_0=38 +datum=WGS
 
 # ---------------------------------------------------------------------------
 # Dünyanın geri kalanı: yukarıda yazılmayan her devlet Natural Earth'ten gelir (world.py).
-# İlleri kendiliğinden birleşir ve bölünür; buradaki listeler yalnızca istisnalardır.
+# Küçük illeri kendiliğinden birleşir, büyükler bölünmez; buradaki listeler yalnızca istisnalardır.
 # ---------------------------------------------------------------------------
 [world]
 min_population = 90_000     # daha küçük devlet oynanmaz; aşağıda "context" listesindedir
@@ -72,9 +72,6 @@ min_provinces = 1
 per_area = 1.15             # il sayısı üst sınırı = per_area * kök(bin km²) + per_people * kök(milyon kişi)
 per_people = 1.0
 island_km = 250             # bundan uzak ada ayrı il kalır
-split_over_km2 = 200_000    # daha büyük il kasabalarının arasından bölünür
-split_target_km2 = 130_000
-split_min_km = 150
 min_pixels = 14             # daha küçük il ve ada, tıklanabilsin diye denize doğru büyütülür
 # Natural Earth'ün "ülke" ya da "belirsiz" saydığı ama burada devlet olanlar
 states = ["USA", "CHN", "FRA", "GBR", "NLD", "DNK", "FIN", "AUS", "NZL", "KAZ", "CUB", "ISR", "KOS", "SAH"]
@@ -84,7 +81,6 @@ context = ["VAT", "MCO", "SMR", "LIE", "AND", "NRU", "TUV", "PLW", "MHL", "KNA",
 # Yerleşik nüfusu olmayan ya da haritada görünmeyecek yerler
 drop = ["ATA", "ATF", "HMD", "SGS", "UMI", "CLP", "PGA", "SCR", "BJN", "SER", "ATC", "CSI", "PCN", "IOA", "NFK", "NIU", "WLF", "SPM", "BLM", "MAF", "SXM", "AIA", "MSR", "SHN", "USG", "COK"]
 by_region = ["GBR", "FRA", "ITA", "ESP", "LVA", "BFA"]   # Natural Earth'ün bölge alanı kullanılır
-no_split = ["GRL"]
 
 [world.join]                # başka bir ülkenin illerine katılanlar (fiili kontrol)
 KAS = "IND"                 # Siachen

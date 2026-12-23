@@ -1223,9 +1223,9 @@ Toplam 33 ülke. Macaristan ve Ukrayna gibi sınır komşuları harita kenarınd
 
 Kullanıcının kararı: bütün ülkeler baştan oynanabilir; veri kademeli ayrıntılanır.
 
-**Harita:** Miller izdüşümü, 8192×3900 piksel (kıyı ve sınır için 16384×7800). Ekvatorda piksel başına 4,9 km, Türkiye'de 3,9 km; eski bölgesel harita 1,5 km idi. İşaretler ve sınır kalınlıkları bu yüzden `MapData.Detail` (2,5) ile ölçeklenir. 3.053 il, 209 ülke (195'i oynanabilir), 457 deniz bölgesi. Harita Bering Boğazı'nda kesilir; denizden iki kenar arasında geçilir ama kamera dolanmaz.
+**Harita:** Miller izdüşümü, 8192×3900 piksel (kıyı ve sınır için 16384×7800). Ekvatorda piksel başına 4,9 km, Türkiye'de 3,9 km; eski bölgesel harita 1,5 km idi. İşaretler ve sınır kalınlıkları bu yüzden `MapData.Detail` (2,5) ile ölçeklenir. 2.692 il, 209 ülke (195'i oynanabilir), 457 deniz bölgesi. Harita Bering Boğazı'nda kesilir; denizden iki kenar arasında geçilir ama kamera dolanmaz.
 
-**İller:** Balkanlar ve Orta Doğu'nun elle yazılmış illeri duruyor. Dünyanın geri kalanında Natural Earth illeri kendiliğinden birleşir ve çok büyükleri kasabaların arasından bölünür (`world.py`; istisnalar `scenario_2027.toml` `[world]`).
+**İller:** Balkanlar ve Orta Doğu'nun elle yazılmış illeri duruyor. Dünyanın geri kalanında küçük Natural Earth illeri kendiliğinden birleşir; büyükler bölünmez, bütün sınırlar gerçektir (`world.py`; istisnalar `scenario_2027.toml` `[world]`).
 
 **Veri iki düzeyde:**
 
@@ -1236,7 +1236,7 @@ Kullanıcının kararı: bütün ülkeler baştan oynanabilir; veri kademeli ayr
 
 Taslak satırlar tahmindir ve gözden geçirilmedi. Bir ülke ilgili dosyaya elle yazılınca taslağın yerini alır.
 
-**İl adları:** 474 ad elle yazılı (`province_names_tr.json`), 2.425 ad kaynak yazımdan kurallarla temizlendi (`names_tr.py` → `province_names_draft_tr.json`); elle yazılan kazanır.
+**İl adları:** 479 ad elle yazılı (`province_names_tr.json`), 2.059 ad kaynak yazımdan kurallarla temizlendi (`names_tr.py` → `province_names_draft_tr.json`); elle yazılan kazanır.
 
 **Tartışmalı yerler:** `TARTISMALI_BOLGELER.md` §7.
 
@@ -1309,7 +1309,7 @@ Dünya: 200 ülke, ~8.600 kesim (stres: 19.200), ~4.500 il, ~2.900 ilişki, 1.20
 - **Farklı bilgisayarlar arası determinizm test edilmedi.** Kayan noktalı sayılar farklı işlemcilerde farklı sonuç verebilir. Çok oyunculu mod veya bilgisayarlar arası paylaşılan tekrar (replay) gerekirse sabit noktalı sayılara geçilmesi gerekebilir.
 - Şu anki iş yükünde paralel çalışmanın kazancı küçük, çünkü iş parçacığı yönetim maliyeti işin kendisine yakın. AI ağırlaştıkça kazanç artacak.
 
-**Dünya haritasıyla ölçüm (2026-12-23):** 195 ülke, 3.053 il, bütün AI liderler, 730 gün, 6 iş parçacığı: ortalama tick 7,6 ms, p99 31 ms, en kötü 128 ms; bir oyun yılı 2,8 sn. Hash 1 ve 5 iş parçacığında aynı.
+**Dünya haritasıyla ölçüm (2026-12-23):** 195 ülke, 2.692 il, bütün AI liderler, 730 gün, 6 iş parçacığı: ortalama tick 7,6 ms, p99 31 ms, en kötü 128 ms; bir oyun yılı 2,8 sn. Hash 1 ve 5 iş parçacığında aynı.
 - Ortalama, 5 ms'lik hedefin üstünde. Saniyede 40 günlük en yüksek hızda bile yetiyor, ama ağır günler bir karede hissedilebilir.
 - Kazanılanlar: iller ve komşuluklar ülke başına bir anlık görüntüde (`Contacts`), anlaşmalar dizinde (`TreatyIndex`; türetilmiş alanlar `[Saves.Derived]` ile işaretlenir ve kaydedilmez), genelkurmayın yol araması günlük sınırlı.
 - Runner sistem başına süreyi de yazar; sıradaki iyileştirme oradan seçilir.
@@ -2021,3 +2021,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-23:** Oyun bütün dünyaya genişledi (§9.4). Kullanıcı bütün ülkelerin baştan oynanabilir olmasını, verinin kademeli ayrıntılanmasını seçti. ABD, Rusya ve Çin gerçek ülke oldu, AB örgüt kaldı.
 - **2026-12-23:** Deniz 457 bölgeye ayrıldı ve savaş açmak için mesafe şartı kalktı (§6.16.6). Birlikler denizden bölge bölge geçer ve orada savunmasızdır. Donanma ayrı adım.
 - **2026-12-23:** Ukrayna'da ve Sudan'da süren savaşlar başlangıçta savaş olarak değil, işgal payı olarak yer alıyor (TARTISMALI_BOLGELER §7).
+- **2026-12-23:** Dünyanın geri kalanında büyük iller artık bölünmüyor. Kullanıcı ikiye bölünmüş ABD eyaletlerinin bozuk durduğunu söyledi, sonra bütün ülkelerdeki uydurma bölünmelerin kalkmasını istedi (23 ülkede 93 il ve ABD). Bedeli: Yakutistan, Batı Avustralya, Nunavut gibi iller tek ve dev; oralarda ordu hareketi kaba. Orta Doğu'da daha önce elle bölünen iller (§9.3) duruyor.

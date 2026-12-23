@@ -1,9 +1,9 @@
 """The rest of the world for build.py: countries nobody wrote by hand, their provinces, and the projection.
 
 Countries come from Natural Earth admin-0 and provinces from admin-1. Admin-1 is far too fine in some
-countries (Britain has 232 units) and far too coarse in others (Yakutia is as big as India), so small
-units are merged with the neighbour they share the longest border with, and very large ones are cut
-between their real towns. The numbers are in scenario_2027.toml, [world].
+countries (Britain has 232 units), so small units are merged with the neighbour they share the longest
+border with. Large ones stay whole: every border on the map is a real one. The numbers are in
+scenario_2027.toml, [world].
 """
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import math
 import geopandas as gpd
 import numpy as np
 import shapely
-from shapely.geometry import Point, box
+from shapely.geometry import box
 from shapely.ops import unary_union
 
 R = 6371007.0
@@ -47,16 +47,6 @@ class Miller:
 
     def project(self, geoms):
         return [shapely.transform(self.shift(shapely.make_valid(g)), lambda c: np.stack(self.xy(c[:, 0], c[:, 1]), axis=1)) for g in geoms]
-
-
-def back(geom, crs: str, to) -> "shapely.Geometry":
-    """From a local plane to longitude and latitude, cut at the 180th meridian as the source data are."""
-    g = gpd.GeoSeries([geom], crs=crs).to_crs(to).iloc[0]
-    if g.bounds[2] - g.bounds[0] < 180:
-        return shapely.make_valid(g)
-    g = shapely.make_valid(shapely.transform(g, lambda c: np.stack([np.where(c[:, 0] < 0, c[:, 0] + 360, c[:, 0]), c[:, 1]], 1)))
-    west = shapely.transform(g.intersection(box(180, -90, 360, 90)), lambda c: c - [360.0, 0.0])
-    return unary_union([g.intersection(box(0, -90, 180, 90)), west])
 
 
 def km_between(lon1, lat1, lon2, lat2):
@@ -173,36 +163,3 @@ def merge_units(rows: gpd.GeoDataFrame, tag: str, places: gpd.GeoDataFrame, cfg:
         for i in p["units"]:
             out[i] = (name, tr)
     return out
-
-
-def split_seeds(geom, area: float, name: str, towns: gpd.GeoDataFrame, cfg: dict):
-    """Towns to cut a very large province between: its largest, then ever the one farthest from those chosen."""
-    inside = towns[towns.within(geom)]
-    n = min(round(area / cfg["split_target_km2"]), len(inside))
-    if n < 2:
-        return None
-    pts = [(r.NAME, clean(r.NAME_TR), r.geometry.x, r.geometry.y, r.POP_MAX) for r in inside.itertuples()]
-    pts.sort(key=lambda p: (-p[4], p[0]))
-    chosen = [pts[0]]
-    rest = pts[1:]
-    while len(chosen) < n and rest:
-        d = [min(km_between(c[2], c[3], p[2], p[3]) for c in chosen) for p in rest]
-        k = max(range(len(rest)), key=lambda i: (d[i], rest[i][0]))
-        if d[k] < cfg["split_min_km"]:
-            break
-        chosen.append(rest.pop(k))
-    if len(chosen) < 2:
-        return None
-    seeds, seen = [], set()
-    for i, c in enumerate(chosen):
-        label = name if i == 0 else c[0]
-        while label in seen:
-            label += " 2"
-        seen.add(label)
-        seeds.append((label, None if i == 0 else c[1], Point(c[2], c[3])))
-    return seeds
-
-
-def local_crs(geom) -> str:
-    c = geom.representative_point()
-    return f"+proj=laea +lat_0={c.y:.2f} +lon_0={c.x:.2f} +R={R} +units=m +no_defs"

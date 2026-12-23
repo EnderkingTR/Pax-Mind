@@ -367,33 +367,6 @@ def main() -> int:
         how = "districts" if adm2 is not None else "between towns"
         print(f"split {label} -> {len(parts)} parts ({how})")
 
-    hand = {c["tag"] for c in sc["countries"] if c["merge"] != "auto"}
-    prov["km2"] = prov.to_crs(EQUAL_AREA).geometry.area / 1e6
-    cut = 0
-    for i in prov.index[(prov["km2"] > wc["split_over_km2"]) & ~prov["tag"].isin(hand)]:
-        if prov.at[i, "tag"] in wc["no_split"] or prov.at[i, "name"] in {d["name"] for d in deps.values()}:
-            continue
-        g, name = prov.at[i, "geometry"], prov.at[i, "name"]
-        towns = places[places.intersects(g.envelope)]
-        seeds = world.split_seeds(g, prov.at[i, "km2"], name, towns, wc)
-        if seeds is None:
-            print(f"note: {prov.at[i, 'tag']}/{name} is {prov.at[i, 'km2']:.0f} km2 and has no towns to be cut between")
-            continue
-        crs = world.local_crs(g)
-        P = gpd.GeoSeries([g], crs=prov.crs).to_crs(crs).make_valid().buffer(0).iloc[0]
-        pts = gpd.GeoSeries([p for _, _, p in seeds], crs=prov.crs).to_crs(crs)
-        parts = split_geometry(P, [(n, p) for (n, _, _), p in zip(seeds, pts)], None, f"{prov.at[i, 'tag']}/{name}")
-        back = [world.back(pg, crs, prov.crs) for pg in parts.values()]
-        turkish = {n: tr for n, tr, _ in seeds}
-        for n, pg in zip(parts, back):
-            row = prov.loc[i].to_dict()
-            row.update(name=n, geometry=pg)
-            if n != name:
-                row["name_tr"] = turkish[n]
-            split_rows.append(row)
-        split_done.append(i)
-        cut += len(parts)
-    print(f"cut {cut} parts out of very large provinces")
     if split_rows:
         prov = pd.concat([prov.drop(index=split_done), gpd.GeoDataFrame(split_rows, crs=prov.crs)],
                          ignore_index=True)

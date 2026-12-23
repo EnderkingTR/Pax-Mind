@@ -29,7 +29,7 @@
 
 Tartışmalı bölgeler politikası kararlaştırıldı (`docs/TARTISMALI_BOLGELER.md`). Başlangıç tarihi 1 Ocak 2027. Haritada fiili kontrol gösterilir, talepler ayrı katmanda tutulur, işgal sahipliği değiştirmez. Yer adları oyuncunun ülkesine göre değişir.
 
-**Aşama 1 (harita prototipi) ilk sürümü çalışıyor** (TASARIM.md §9.3). Prototipin kapsamı 33 ülkeydi (§9.1). **2026-12-23'ten beri bütün dünya oynanıyor** (§9.4): 195 oynanabilir ülke, 3.053 il, 457 deniz bölgesi. ABD, Rusya ve Çin gerçek ülke; yalnızca AB harita dışı örgüt (`IsBloc`). Eski bölgenin verisi elle yazılı, yeni ülkelerinki `tools/world/` içindeki taslak satırlardan kurallarla türetilir; bir ülke ilgili dosyaya elle yazılınca taslağın yerini alır.
+**Aşama 1 (harita prototipi) ilk sürümü çalışıyor** (TASARIM.md §9.3). Prototipin kapsamı 33 ülkeydi (§9.1). **2026-12-23'ten beri bütün dünya oynanıyor** (§9.4): 195 oynanabilir ülke, 2.692 il, 457 deniz bölgesi. ABD, Rusya ve Çin gerçek ülke; yalnızca AB harita dışı örgüt (`IsBloc`). Eski bölgenin verisi elle yazılı, yeni ülkelerinki `tools/world/` içindeki taslak satırlardan kurallarla türetilir; bir ülke ilgili dosyaya elle yazılınca taslağın yerini alır.
 
 **Aşama 2 (simülasyon çekirdeği) başladı** (TASARIM.md §10.5). İskelet hazır: tick döngüsü, komut kuyruğu, sistem hattı, AI arayüzü, arayüzsüz çalıştırıcı, testler, Godot'da tarih ve hız kontrolü. Henüz gerçek mekanik yok. Toplum modelinin temeli kesinleşti (TASARIM.md §6.1, §6.1.1, §6.2):
 - **Hücreler:** yaş × eğitim × yerleşim × kimlik. Arayüz hücreleri tek eksende toplayarak gösterir.
