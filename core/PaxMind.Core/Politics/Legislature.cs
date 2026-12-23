@@ -136,7 +136,7 @@ public static class Legislatures
         var def = pol.Definition.For(country)!;
         bool governs = bloc == pol.GovernmentBloc(country);
         if (bloc == proposer || (proposer < 0 && governs)) return true;
-        var views = governs ? pol.LeaderOf(country)!.Ideology : def.Blocs[bloc].Ideology;
+        var views = governs ? pol.LeaderOf(country)!.Ideology : pol.BlocViews(country, bloc);
         double stance = Stance(policy, from, to, views, def.Blocs[bloc].AppealMask, world.Society.Definition.For(country)!.Identities);
         if (governs) stance += EliteWeight * Math.Min(0, EliteStance(world, country, policy, from, to)) - GovernmentCost * ExtraCost(policy, from, to);
         return stance > PartyLine;

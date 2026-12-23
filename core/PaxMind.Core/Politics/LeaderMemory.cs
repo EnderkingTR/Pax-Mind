@@ -1,7 +1,7 @@
 namespace PaxMind.Core.Politics;
 
 /// <summary>How a leader came to power; it narrows the personality drawn (§6.12).</summary>
-public enum Rise { Start, Election, Coup, Revolution }
+public enum Rise { Start, Election, Coup, Revolution, Succession }
 
 /// <summary>
 /// A leader's personality (§6.12), each 0..1, drawn from the seed within ranges the data sets.

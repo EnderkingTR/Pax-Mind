@@ -94,6 +94,8 @@ public static class Operations
         string source = $"exposed:{o.Issuer}>{o.Target}:{day}";
         string label = $"Propaganda ifşa oldu: {world.Map.Countries[o.Issuer].DisplayName}";
         var dip = world.Diplomacy;
+        // the same country caught again is no new surprise: the outrage starts over instead of piling up
+        dip.RemoveSources(o.Target, $"exposed:{o.Issuer}>{o.Target}:");
         dip.Add(o.Target, new RelationModifier(o.Issuer, RelationStat.Opinion, -1, source, label, s.ExposedOpinion, day, 730, 0.3));
         dip.Add(o.Target, new RelationModifier(o.Issuer, RelationStat.Trust, -1, source, label, s.ExposedTrust, day, 1095, 0.5));
         dip.Add(o.Target, new RelationModifier(o.Issuer, RelationStat.Public, -1, source, label, s.ExposedPublic, day, 730, 0.3));

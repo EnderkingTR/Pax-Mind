@@ -83,7 +83,7 @@ public static class WarMotions
         {
             total += seats[b];
             if (seats[b] == 0) continue;
-            double stance = Stance(world, country, target, d, operation, def.Blocs[b].Ideology);
+            double stance = Stance(world, country, target, d, operation, pol.BlocViews(country, b));
             if (b == government) yes += seats[b] * Math.Clamp(S(world).MotionLoyalty + stance, 0.5, 1);
             else if (stance > 0) yes += seats[b];
         }

@@ -22,6 +22,13 @@ public sealed class DiplomacySystem : ISystem
             dip.RemoveProposal(p);
             dip.RecordRefusal(p.From, p.To, ctx.Day);
         }
+        foreach (var t in dip.TreatiesOf(country))
+        {
+            // each treaty is looked at once, by its first side; both sides' data change, so after the phase
+            if (t.A != country || !dip.RunsOut(t, ctx.Day)) continue;
+            int id = t.Id;
+            world.Defer(country, w => Diplomacy.Foreign.Renew(w, id));
+        }
         if ((ctx.Day + country) % 30 == 0) dip.Prune(country, ctx.Day);
     }
 }

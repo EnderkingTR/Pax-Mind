@@ -1071,6 +1071,45 @@ Kullanıcı sınır aşırı ülkelere savaş ve operasyon açmak, deniz yollar�
 
 **Bilinen eksikler:** Donanma, abluka ve deniz savaşı yok. Boğazlar düşmana kapanmıyor: Brezilya birlikleri Çanakkale'den geçip Düzce'ye çıkabiliyor. Donanma adımında çözülecek.
 
+### 6.19 Kuşaklar ve liderlerin değişmesi (ilk sürümü uygulandı, 2026-12-23; sayılar taslak)
+
+Uzun koşularda dünya yirmi yılda donuyordu: insanların görüşleri, partilerin çizgisi ve liderler 2027'de sabitti. Kod: `People/GenerationTable.cs`, `Systems/Generations.cs`, `Systems/Succession.cs`, `DiplomacyTable.NewEyes`, `Foreign.Renew`.
+
+**Kuşaklar (yılda bir).** İnsan yaşlanınca fikir değiştirmez. Her yaş grubunun bir bölümü (grubun kapsadığı yıl sayısına göre) ideolojisini, kuruma güvenini ve haber alışkanlığını bir üst gruba taşır. Aktivizm ve öncelikler yaşa bağlı kalır. 18 yaşına basanlar anne babalarının görüşünden başlar, şunlar değiştirir:
+
+| Neden | Etkisi |
+|---|---|
+| Gençlik | 2027'deki genç–yaşlı farkının yarısı |
+| Ülkenin geleneği | 2027'deki görüşe geri çeker; sürüklenmeyi sınırlar |
+| Savaş ve kriz | otoriteye |
+| Geçim sıkıntısı | devletçiliğe |
+| İyi yıllar | seküler ve özgürlükçü değerlere |
+| Lidere bakış | sevilen lider çeker, sevilmeyen iter |
+| Okul ve medya | basın özgür değilse liderin görüşünü öğretir |
+| Dönemin havası | seed ile çekilen yavaş dalga; bir kısmı bütün dünyada ortak |
+
+Yılların izi yaklaşık sekiz yılda silinir. **Nüfus ve yaş dağılımı sabit kalır**; yalnızca yeni kuşağın eğitimi biraz yükselir. Nüfusun büyümesi ve yaşlanması ayrı bir iş.
+
+**Partiler.** Blok, seçmeninin görüşü 2027'den ne kadar uzaklaştıysa onu izler. Seçim kaybeden blok halkın geneline yaklaşır (yıllar içinde geçer), kazanan kendi çizgisine döner. Oy niyeti, meclis oyu ve yeni liderin görüşü artık verideki değil, bugünkü çizgiden gelir (`PoliticsTable.BlocViews`).
+
+**Liderler.** Yaşa bağlı ölüm olasılığı (60 yaşında yılda %1, 80'de %6). Yerine hükümdarın vârisi, bloktan biri ya da yakın çevreden biri geçer. Seçimlerin belirleyici olmadığı ülkede elitlerin sadakati düşer. Özgür seçimli ülkede iktidar bloğu, yeniden kazandığı seçimden sonra 78 yaşını geçen ya da on yılı dolduran ve onayı %50'nin altındaki lideri değiştirir. Kural oyuncu için de aynı: Lider Modunda ölüm ve görevi devretmek oyunu bitirir.
+
+**Diplomasi.**
+- Halkın yabancılara bakışı ve hükümetlerin eski alışkanlığı yılda %3 yenilenir: bugünkü ilişkiye ve iki liderin görüş yakınlığına doğru.
+- Yeni lider gelince iki ülkenin birbirine bakışı liderlerin görüş uzaklığına göre hemen değişir.
+- Eski olayların kalıcı izi, yerleştikten sonra on iki yılda yarıya iner ve sonunda silinir.
+- Anlaşmalar on yıl geçerlidir. Süresi dolunca iki hükümet birbirine hâlâ yeterince olumlu bakıyorsa (anlaşmanın kendi etkisi sayılmadan) uzar, yoksa cezasız sona erer.
+
+**Arayüz:** Toplum menüsünde Kuşaklar görünümü: dört yaş grubunun görüşleri, 18 yaşına basanları biçimlendiren nedenler, partilerin 2027'den beri kayması.
+
+**Ölçüm** (`--century 300`, iki seed, denetçi 0 bulgu). 40. yılda lideri hiç değişmeyen 2–4 ülke var (önce 148), 100. yılda hiç yok. İktidar on yılda 57, sonra 40–47 kez, uzun vadede 13–29 kez değişiyor (önce 3–9). On yılda 35–79 lider ölüyor. İlk 300 yıllık koşu yeni bir sarmal gösterdi: yaptırımlar 100. yıldan sonra birikip 2.571'e çıkıyordu. Nedeni, soğuk ilişkinin propaganda operasyonu, ifşanın da daha soğuk ilişki doğurmasıydı. Dört düzeltme:
+- Aynı ülkenin yeni ifşası eskisinin yerine geçer, üstüne eklenmez.
+- Eski izler üstel azalır (on iki yılda yarı) ve sonunda silinir.
+- Yaptırıma duyulan kızgınlık on yılda yarıya iner, sonra unutulur; karşılıklı yaptırım kilitlenmez.
+- Liderlerin "uzak" sayılması o günün dünyasındaki yayılıma göre ölçülür (`DiplomacyTable.Nearness`).
+
+Sonuç: yaptırımlar 40. yılda ~190, 100. yılda ~400, 300. yılda ~1.350 ve artış neredeyse duruyor; ilişki kayıtları 60 bin civarında sabit (önce 190 bin). Yüzyıllar içinde dünya yine de iki uca ayrılıyor: sıcak bakışların payı %41'den %32'ye iniyor, soğukların payı %5'ten %34'e çıkıyor.
+
 ## 7. Bilgi Savaşı ve Dış Müdahale (ilk sürümü uygulandı, 2026-12-19; sayılar taslak)
 
 Ülkeler birbirinin iç işlerine karışabilir. Modern çağın ana aracı bilgidir.
@@ -1895,11 +1934,9 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - [ ] Elitlerin başlangıç sadakati taslak ve çoğu yüksek; on yılda darbe olmuyor. Gözden geçirilmeli (§6.11).
 - [ ] Askerî yönetimde seçim çarpıtılmıyor (iktidar bloğu yok); cunta seçimi nasıl yönetir? (§6.11)
 - [ ] Seçim kuralı olmayan bir ülkede devrim seçim getirmiyor; geçiş seçimi kuralı gerekli (§6.11).
-- [ ] **Zamanla değişen dünya: kuşaklar, teknoloji, çağlar** (kullanıcının fikri, 2026-12-23; kapsamı ve ayrıntısı kararlaştırılacak). Uzun simülasyonda dünya yirmi yıl içinde donuyor: hücrelerin görüşleri, nüfusları ve blokların çizgisi 2027'de sabit. Taslak öneri, sırayla:
-  - *Kuşaklar:* yılda bir, her yaş grubunun bir bölümü görüşünü yanında taşıyarak üst gruba geçer; 65+ grubunda ölüm, 18'ine gelenlerde yeni kuşak. Yeni kuşağın görüşü ebeveynlerinden ve büyüdüğü dönemden (savaş, kriz, eğitim, medya) gelir. Bloklar ve liderler de seçmenle birlikte kayar, liderler yaşlanıp ölür.
-  - *Diplomasi bağı:* halkın yabancılara bakışı da kuşakla taşınır ve unutulur; eski düşmanlıklar söner, savaş gören kuşak yenisini taşır.
-  - *Teknoloji ve çağlar:* ayrı bir teknoloji ağacı yerine az sayıda dünya çapında dönüşüm (ör. enerji, yapay zekâ, yaşlanan toplum); ülkelere farklı hızda yayılır.
-- [ ] Liderin ölümü ya da yaşlanması yok; İran'daki Dinî Lider 2033'te 90 yaşında (§6.11).
+- [x] ~~Kuşaklar~~ ve liderlerin ölümü: yapıldı (§6.19).
+- [ ] **Nüfusun büyümesi ve yaşlanması:** kuşaklar görüşleri taşıyor ama nüfus ve yaş dağılımı 2027'deki gibi kalıyor. Doğum, ölüm ve göç; insan gücüne, emeklilik yüküne ve büyümeye etkisi.
+- [ ] **Teknoloji ve çağlar** (kullanıcının fikri, 2026-12-23): ayrı bir teknoloji ağacı yerine az sayıda dünya çapında dönüşüm (ör. enerji, yapay zekâ, yaşlanan toplum); ülkelere farklı hızda yayılır. Kapsamı kararlaştırılacak.
 - [ ] Eylemler iki tane; ileride ulusa sesleniş, erken seçim ve af gibi eylemler aynı yapıya eklenebilir (§6.11, §8).
 - [ ] Lider/İktidar Modu'nda seçim kaybı oyunu bitirmeli; mod seçimi henüz yok (§5.1).
 - [ ] AI liderin karar sayıları (365 günlük ufuk, 0,4 puan eşiği, inanç ağırlığı 0,5, 90 günlük bekleme) taslak; gözlemci moduyla ayarlanmalı (§6.8)
@@ -2143,3 +2180,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-23:** Oyun içinde yeni toprak talebi açılabiliyor (§6.15.1). Kullanıcı toprak ele geçirmenin hâlâ olmadığını fark etti ve talep açılmasını onayladı. Ayrı bir fetih mekaniği yerine var olan kriz, savaş ve barış masası yolu kullanıldı; bedel gerekçeye göre değişir. Operasyon toprak almaz kuralı korundu. Kayıt sürümü 3 oldu; eski kayıtlar açılmaz.
 - **2026-12-23:** Savaş tazminatı, alanın kendi ekonomisinin yılda %3'üyle sınırlandı (§6.16.4). Büyük bir ülkenin yüzdesi küçücük bir ülkenin ekonomisinin yüz katını aşabiliyor ve onu çökertiyordu; ödeyen de yalnızca alınanı öder.
 - **2026-12-23:** Ekonomi uzun vadede kararlı hâle getirildi (§6.9.1). Kullanıcı birkaç yüzyıllık koşu istedi, koşu borç sarmalını, sınırsız yaptırımları ve yavaşlamayan büyümeyi gösterdi; önce ekonominin düzeltilmesini, ardından kuşakları seçti. Kemer sıkma ve temerrüt yeni bir düğme değil, borcun kendiliğinden gelen sonucu. Kayıt sürümü 4 oldu; eski kayıtlar açılmaz.
+- **2026-12-23:** Kuşaklar eklendi (§6.19). Fikir kullanıcının: kuşak farkları hem renk katsın hem diplomasinin donmasını önlesin. Kararlar: nüfus sayıları bu adımda sabit, yalnızca görüşler el değiştirir; liderler ölür ve kural oyuncuya da uygulanır; anlaşmalar on yılda bir yenilenir. Kayıt sürümü 5 oldu; eski kayıtlar açılmaz.

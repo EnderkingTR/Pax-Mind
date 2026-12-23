@@ -182,6 +182,17 @@ public sealed class LeaderBrain : ICountryBrain
             output.Add(speech.ToCommand());
     }
 
+    /// <summary>The countries on a leader's foreign agenda, see <see cref="ForeignMoves"/>.</summary>
+    public static List<int> Relevant(WorldState world, int country)
+    {
+        var dip = world.Diplomacy;
+        var def = dip.Definition;
+        return def.Actors.Where(x => x != country && (def.IsPower(x)
+            || (def.Region(x) >= 0 && def.Region(x) == def.Region(country))
+            || dip.TreatiesOf(country).Any(t => t.Has(x)) || dip.Aid(x, country) > 0 || dip.Aid(country, x) > 0
+            || dip.Sanctions(x, country) || dip.Sanctions(country, x) || Math.Abs(dip.Opinion(country, x)) > 0.5)).ToList();
+    }
+
     /// <summary>
     /// The diplomatic steps a leader considers this month (§6.14): toward the few countries on its
     /// foreign agenda, which turns over month by month. The great powers, its own region and the
@@ -193,10 +204,7 @@ public sealed class LeaderBrain : ICountryBrain
         var def = dip.Definition;
         var moves = new List<Move>();
         if (!def.IsActor(country)) return moves;
-        var relevant = def.Actors.Where(x => x != country && (def.IsPower(x)
-            || (def.Region(x) >= 0 && def.Region(x) == def.Region(country))
-            || dip.TreatiesOf(country).Any(t => t.Has(x)) || dip.Aid(x, country) > 0 || dip.Aid(country, x) > 0
-            || dip.Sanctions(x, country) || dip.Sanctions(country, x) || Math.Abs(dip.Opinion(country, x)) > 0.5)).ToList();
+        var relevant = Relevant(world, country);
         if (relevant.Count == 0) return moves;
         int first = (day / 30 * ForeignAgenda + country * 5) % relevant.Count;
         bool rich = BudgetPressure(world, country) <= 1;

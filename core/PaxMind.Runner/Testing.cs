@@ -237,6 +237,7 @@ static class Testing
         var before = new long[Enum.GetValues<EventKind>().Length];
         var changed = new int[data.Map.CountryCount];
         var last = who.ToDictionary(c => c, c => w.Politics.LeaderOf(c));
+        var views0 = who.SelectMany(c => Enum.GetValues<Opinion>().Select(a => (c, a))).ToDictionary(x => x, x => w.Society.Mean(x.c, x.a));
         double gdp0 = who.Sum(c => w.Economy.Of(c).Gdp);
         double Rank(List<double> sorted, double share) => sorted[(int)Math.Min(sorted.Count - 1, sorted.Count * share)];
         // tenth, median, ninth tenth, and the two extremes by name
@@ -265,8 +266,20 @@ static class Testing
                 Console.WriteLine($"  GDP x 2027   {Spread(c => w.Economy.Of(c).Gdp / w.Economy.Start(c).Gdp, "0.0")}");
                 Console.WriteLine($"  army x 2027  {Spread(c => w.Army is { } a && a.StartMen(c) > 0 ? a.Men(c) / a.StartMen(c) : 1)}");
                 Console.WriteLine($"  people x 2027 {Spread(c => w.Society.Population(c) / w.Society.Definition.For(c)!.Population, "0.000")}");
+                foreach (var a in (Opinion[])[Opinion.Economy, Opinion.Values, Opinion.Authority])
+                    Console.WriteLine($"  {a,-12} {Spread(c => w.Society.Mean(c, a))}; moved {Spread(c => Math.Abs(w.Society.Mean(c, a) - views0[(c, a)]))}");
+                Console.WriteLine($"  schooled     {Spread(c => w.Society.Share(c, SocietyAxis.Education, 2))}");
                 double opinion = who.Average(a => who.Where(b => b != a).Average(b => w.Diplomacy.Opinion(a, b)));
                 double trust = who.Average(a => who.Where(b => b != a).Average(b => w.Diplomacy.Trust(a, b)));
+                var views = who.SelectMany(a => LeaderBrain.Relevant(w, a).Select(b => w.Diplomacy.Opinion(a, b))).ToList();
+                Console.WriteLine($"  between those who matter to each other: {views.Count} views, warm (over 0.2) {views.Count(v => v > 0.2) / (double)views.Count:0.00}, cold (under -0.3) {views.Count(v => v < -0.3) / (double)views.Count:0.00}, "
+                    + $"spread {Math.Sqrt(views.Average(v => v * v) - Math.Pow(views.Average(), 2)):0.000}");
+                var held = who.SelectMany(a => LeaderBrain.Relevant(w, a).Select(b => (a, b))).ToHashSet();
+                Console.WriteLine($"  leaders apart: {held.Where(p => w.Politics.Has(p.b)).Average(p => { var (x, y) = (w.Politics.LeaderOf(p.a)!.Ideology, w.Politics.LeaderOf(p.b)!.Ideology); return Math.Sqrt(Enumerable.Range(0, 3).Sum(k => (x[k] - y[k]) * (x[k] - y[k]))); }):0.00}");
+                Console.WriteLine($"  opinion held by: start {held.Average(p => Math.Abs(w.Diplomacy.StartOpinion(p.a, p.b))):0.000}; "
+                    + string.Join(", ", who.SelectMany(a => w.Diplomacy.ModifiersOf(a).Where(m => m.Stat == PaxMind.Core.Diplomacy.RelationStat.Opinion && held.Contains((a, m.Target)))
+                        .Select(m => (Kind: m.Source.Split(':')[0], V: m.Value * m.Strength(d), Old: d - m.StartDay > 3650))).GroupBy(x => x.Kind)
+                        .OrderByDescending(g => g.Sum(x => Math.Abs(x.V))).Take(9).Select(g => $"{g.Key} {g.Sum(x => x.V) / held.Count:+0.000;-0.000} ({g.Count()}, old {g.Count(x => x.Old)})")));
                 int sanctions = who.Sum(a => who.Count(b => b != a && w.Diplomacy.Sanctions(a, b)));
                 int moved = Enumerable.Range(1, data.Map.ProvinceCount).Count(p => w.Provinces.Owner(p) != data.Map.Province(p).StartOwner);
                 var gone = who.Where(c => !w.Contacts.Owned(c).Any()).Select(Tag).ToList();

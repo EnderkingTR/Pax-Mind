@@ -69,13 +69,14 @@ public class ElectionTests
             Assert.Equal(r.Winner, w.Politics.GovernmentBloc(c.Index));
             var leader = w.Politics.LeaderOf(c.Index)!;
             Assert.NotSame(before[c.Index], leader);
-            Assert.Equal(w.Politics.Definition.For(c.Index)!.Blocs[r.Winner].Ideology, leader.Ideology);
+            // the leader took the bloc's views as they stood on the day; blocs move slowly (§6.19)
+            for (int a = 0; a < 3; a++) Assert.Equal(w.Politics.BlocViews(c.Index, r.Winner)[a], leader.Ideology[a], 0.2);
             Assert.Contains(w.Events.All, e => e.Country == c.Index && e.Kind == EventKind.GovernmentChanged);
         }
         Assert.True(changes > 0, "in four years some government should lose");
         // Iran: the reformists win the vote, the Supreme Leader stays
         int irn = Country("IRN");
         Assert.Equal(0, w.Politics.GovernmentBloc(irn));
-        Assert.Same(before[irn], w.Politics.LeaderOf(irn));
+        if (!w.Events.All.Any(e => e.Country == irn && e.Kind is EventKind.LeaderDied)) Assert.Same(before[irn], w.Politics.LeaderOf(irn));
     }
 }

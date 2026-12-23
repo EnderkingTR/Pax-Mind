@@ -60,7 +60,7 @@ public sealed record UnitsBlock(IReadOnlyList<UnitRow> Items) : Block;
 /// <summary>A line of a table of kinds: symbol (or a country's <paramref name="Mark"/>), name and a number under each heading.</summary>
 public sealed record KindRow(string Icon, string Name, IReadOnlyList<string> Cells, string Meta, bool On, Mark? Mark = null, IReadOnlyList<int>? Moods = null);
 
-public sealed record KindsBlock(IReadOnlyList<string> Heads, IReadOnlyList<KindRow> Items) : Block;
+public sealed record KindsBlock(IReadOnlyList<string> Heads, IReadOnlyList<KindRow> Items, bool Narrow = false) : Block;
 
 /// <summary>A number over time. <paramref name="Span"/> is the least the graph covers from top to bottom.</summary>
 public sealed record Trend(string Label, string Value, string Note, string Tip, IReadOnlyList<double> Points, double Start, double Span, int Mood);

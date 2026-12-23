@@ -351,6 +351,10 @@ public partial class Main
                 return Make(55, $"g:{c}", $"{Suffix.In(who)} yeni iktidar: {BlocName(c, e.Subject)}", "İktidar değişti", $"Hükümet {on} değişti. {Ruler(c)}{ElectionNews(c, e.Day)}", null, "meclis", null, c == _player);
             case EventKind.Election:
                 return Make(45, $"g:{c}", $"{Suffix.In(who)} seçimin birincisi: {BlocName(c, e.Subject)}", "", $"Sandık {on} kuruldu.{ElectionNews(c, e.Day)}", "election", "meclis");
+            case EventKind.LeaderDied:
+                return Make(c == _player ? 90 : 52, $"g:{c}", $"{Suffix.In(who)} {e.Subject} öldü", $"{Suffix.In(who)} lider öldü", $"Ölüm {on} duyuruldu. {Ruler(c)}", "succession", "eylemler", null, c == _player);
+            case EventKind.LeaderRetired:
+                return Make(43, $"g:{c}", $"{Suffix.In(who)} {e.Subject} görevi devretti", "", $"Devir {on} yapıldı. İktidar aynı partide kaldı. {Ruler(c)}", "succession", "meclis");
             case EventKind.DebtDefault:
                 return Make(70, $"d:{c}", $"{who} borcunu ödeyemiyor", $"{Suffix.In(who)} temerrüt", $"Karar {on} açıklandı. Alacaklılar borcun yarısını sildi. Üç yıl boyunca yeni borç bulunamayacak.", "debt", null);
             case EventKind.ClaimOpened:
@@ -389,7 +393,7 @@ public partial class Main
             case EventKind.GuaranteeBroken:
                 x = With(s[0]);
                 return Make(44, $"v:{c}", $"{who} güvencesinden döndü", "", $"Güvence {Suffix.To(x)} verilmişti.");
-            case EventKind.TreatySigned or EventKind.TreatyBroken or EventKind.TreatyRefused or EventKind.TreatyProposed:
+            case EventKind.TreatySigned or EventKind.TreatyBroken or EventKind.TreatyRefused or EventKind.TreatyProposed or EventKind.TreatyLapsed:
             {
                 x = With(s[1]);
                 string kind = s[0] == "trade" ? "ticaret" : "güvenlik", term = s[0] == "trade" ? "trade_treaty" : "security_treaty";
@@ -397,6 +401,7 @@ public partial class Main
                 {
                     EventKind.TreatySigned => Make(36, Pair("t" + s[0]), $"{x} ile {who} {kind} anlaşması imzaladı", "", $"İmza {on} atıldı.", term),
                     EventKind.TreatyBroken => Make(38, Pair("t" + s[0]), $"{who} {kind} anlaşmasından çekildi", "", $"Anlaşmanın öbür tarafı: {x}.", term),
+                    EventKind.TreatyLapsed => Make(37, Pair("t" + s[0]), $"{who} ile {x} {kind} anlaşmasını yenilemedi", "", $"Anlaşmanın süresi {on} doldu.", term),
                     EventKind.TreatyRefused => Make(20, Pair("t" + s[0]), $"{who}, {Suffix.Of(x)} önerisini geri çevirdi", "", $"Önerilen, {kind} anlaşmasıydı.", term),
                     _ => Make(12, Pair("t" + s[0]), $"{who}, {Suffix.To(x)} {kind} anlaşması önerdi", "", "Yanıt bekleniyor.", term),
                 };

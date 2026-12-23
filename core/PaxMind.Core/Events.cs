@@ -125,6 +125,12 @@ public enum EventKind
 
     /// <summary>The country stopped paying its debt (§6.9.1).</summary>
     DebtDefault,
+    /// <summary>The leader died in office (§6.19). Subject: the dead leader's name.</summary>
+    LeaderDied,
+    /// <summary>The ruling bloc won again and put someone else at its head. Subject: the former leader's name.</summary>
+    LeaderRetired,
+    /// <summary>A treaty ran out and Country did not renew it (§6.19). Subject: "kind:TAG" of the partner.</summary>
+    TreatyLapsed,
 }
 
 /// <summary>Why a government did something, as far as the decision maker says. The player gives none.</summary>

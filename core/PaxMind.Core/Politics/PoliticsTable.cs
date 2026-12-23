@@ -76,6 +76,8 @@ public sealed class PoliticsTable
     private readonly int[] _policyChanged; // country * policy count: day of the last change
     private readonly int[] _policyLocked;  // country * policy count: day until which a commitment holds it (§6.15)
     private readonly int[] _government;    // bloc in power, or -1 where no blocs are modelled
+    internal readonly double[][][] BlocViewArr;  // [country][bloc]: where the bloc stands now, three axes (§6.19)
+    internal readonly double[][][] BlocShiftArr; // how far lost elections have moved it; wears off
     private readonly int[] _nextElection;  // day, or int.MaxValue
     private readonly ElectionResult?[] _lastElection;
 
@@ -94,6 +96,13 @@ public sealed class PoliticsTable
         for (int c = 0; c < n; c++)
             foreach (var p in def.Policies) _policyLevel[c * def.Policies.Count + p.Index] = p.StartLevel(c);
         _seats = new int[n][];
+        BlocViewArr = new double[n][][];
+        BlocShiftArr = new double[n][][];
+        for (int c = 0; c < n; c++)
+        {
+            BlocViewArr[c] = def.For(c)?.Blocs.Select(b => b.Ideology.ToArray()).ToArray() ?? [];
+            BlocShiftArr[c] = BlocViewArr[c].Select(_ => new double[3]).ToArray();
+        }
         _bills = new List<Bill>[n];
         _nextBill = new int[n];
         for (int c = 0; c < n; c++)
@@ -228,7 +237,10 @@ public sealed class PoliticsTable
         return cost;
     }
 
-    /// <summary>A new ruler, without an election: a coup or a revolution. Bloc -1 = none (rule by the army).</summary>
+    /// <summary>What a bloc stands for today (economy, values, authority); it follows its voters over the years.</summary>
+    public IReadOnlyList<double> BlocViews(int country, int bloc) => BlocViewArr[country][bloc];
+
+    /// <summary>A new ruler; see <see cref="Systems.Rulers.Install"/>. Bloc -1 = none (rule by the army).</summary>
     internal void ReplaceRuler(int country, int bloc, Leader leader)
     {
         _government[country] = bloc;
@@ -250,13 +262,6 @@ public sealed class PoliticsTable
     {
         _lastElection[country] = result;
         _nextElection[country] = nextDay;
-    }
-
-    /// <summary>A new government: the bloc takes power and its leader takes office.</summary>
-    internal void ChangeGovernment(int country, int bloc, Leader leader)
-    {
-        _government[country] = bloc;
-        _leaders[country] = leader;
     }
 
     /// <summary>The level a policy (index into <see cref="PoliticsDefinition.Policies"/>) is at in a country.</summary>
@@ -331,6 +336,10 @@ public sealed class PoliticsTable
         foreach (int d in _policyChanged) h.Add(d);
         foreach (int d in _policyLocked) h.Add(d);
         foreach (int g in _government) h.Add(g);
+        foreach (var arr in (double[][][][])[BlocViewArr, BlocShiftArr])
+            foreach (var blocs in arr)
+                foreach (var b in blocs)
+                    foreach (double v in b) h.Add(v);
         foreach (int d in _nextElection) h.Add(d);
         foreach (var r in _lastElection)
         {
@@ -345,6 +354,7 @@ public sealed class PoliticsTable
             h.Add(Rng.HashName(l.Name));
             h.Add(l.AgeAtStart);
             h.Add(l.Conviction);
+            foreach (double v in l.Ideology) h.Add(v);
             for (int i = 0; i < LeaderTraits.Count; i++) h.Add(l.Traits[i]);
             h.Add(l.Perception);
         }

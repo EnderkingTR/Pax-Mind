@@ -928,6 +928,7 @@ public partial class Main : Node2D
             case "seslenis": DescribeSpeech(sb, country); break;
             case "durum": DescribeOwnEconomy(sb, country); break;
             case "kamuoyu": DescribeOwnPeople(sb, country); break;
+            case "kusaklar": DescribeGenerations(sb, country); break;
             case "diplomasi": DescribeDiplomacy(sb, country); break;
             case "kriz": DescribeCrises(sb, country); break;
             case "savas": DescribeWars(sb, country); break;
@@ -1022,9 +1023,11 @@ public partial class Main : Node2D
         EventKind.Revolution => e.Subject == "" ? "kitlesel gösteriler hükümeti devirdi"
             : $"kitlesel gösteriler hükümeti devirdi, {Esc(BlocName(e.Country, e.Subject))} yönetimi devraldı",
         EventKind.Statement or EventKind.AidChanged or EventKind.SanctionImposed or EventKind.SanctionLifted or EventKind.TreatyProposed
-            or EventKind.TreatySigned or EventKind.TreatyRefused or EventKind.TreatyBroken or EventKind.EuVeto => ForeignEventText(e),
+            or EventKind.TreatySigned or EventKind.TreatyRefused or EventKind.TreatyBroken or EventKind.TreatyLapsed or EventKind.EuVeto => ForeignEventText(e),
         EventKind.Address or EventKind.PromiseKept or EventKind.PromiseBroken or EventKind.OperationExposed => SpeechEventText(e),
         EventKind.ClaimOpened => CrisisEventText(e),
+        EventKind.LeaderDied => $"{Esc(e.Subject)} görevi başında öldü",
+        EventKind.LeaderRetired => $"seçimden sonra {Esc(e.Subject)} görevi devretti",
         EventKind.DebtDefault => "borcunu ödeyemeyeceğini açıkladı",
         >= EventKind.BuildingStarted => BuildingEventText(e),
         >= EventKind.UnitRaised => ArmyEventText(e),

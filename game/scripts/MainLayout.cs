@@ -38,7 +38,7 @@ public partial class Main
     [
         ("devlet", "Devlet", "Meclis, eylemler, ulusa sesleniş, devlet yönetimi ve güvenlik (P)", ["meclis", "eylemler", "seslenis", "governance", "security"]),
         ("ekonomi", "Ekonomi", "Ekonominin durumu, inşaat, vergi, sosyal yardım ve çalışma hayatı", ["durum", "insaat", "economy", "taxes", "welfare", "labour"]),
-        ("toplum", "Toplum", "Kamuoyu, eğitim, sağlık, din, medya, göç ve kimlik", ["kamuoyu", "education", "health", "religion", "media", "migration", "identity"]),
+        ("toplum", "Toplum", "Kamuoyu, kuşaklar, eğitim, sağlık, din, medya, göç ve kimlik", ["kamuoyu", "kusaklar", "education", "health", "religion", "media", "migration", "identity"]),
         ("diplomasi", "Diplomasi", "Ülkelerle ilişkiler ve krizler", ["diplomasi", "kriz", "arabulucu"]),
         ("ordu", "Ordu", "Ordu, birlikler, silah alımı ve savaşlar", ["ordu", "savas", "baris"]),
     ];
@@ -46,7 +46,7 @@ public partial class Main
     private static readonly Dictionary<string, string> ViewNames = new()
     {
         ["meclis"] = "Meclis", ["eylemler"] = "Eylemler", ["seslenis"] = "Sesleniş", ["durum"] = "Genel durum", ["insaat"] = "İnşaat",
-        ["kamuoyu"] = "Kamuoyu", ["diplomasi"] = "İlişkiler", ["kriz"] = "Krizler", ["arabulucu"] = "Arabuluculuk", ["ordu"] = "Ordu", ["savas"] = "Savaşlar", ["baris"] = "Barış masası",
+        ["kamuoyu"] = "Kamuoyu", ["kusaklar"] = "Kuşaklar", ["diplomasi"] = "İlişkiler", ["kriz"] = "Krizler", ["arabulucu"] = "Arabuluculuk", ["ordu"] = "Ordu", ["savas"] = "Savaşlar", ["baris"] = "Barış masası",
     };
 
     private string ViewName(string key)
@@ -66,7 +66,7 @@ public partial class Main
         "meclis" or "eylemler" or "seslenis" => World.Politics.Has(c),
         "durum" => World.Economy.Has(c),
         "insaat" => World.Buildings is not null && World.Economy.Has(c) && World.Society.Has(c),
-        "kamuoyu" => World.Society.Has(c),
+        "kamuoyu" or "kusaklar" => World.Society.Has(c) && World.Politics.Has(c),
         "diplomasi" => World.Diplomacy.IsActor(c),
         "kriz" => World.Crises.Definition.MaxAsChallenger > 0,
         "savas" => PaxMind.Core.Conflict.Wars.Settings(World) is not null,

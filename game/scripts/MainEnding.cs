@@ -13,8 +13,8 @@ using PaxMind.Ui;
 namespace PaxMind;
 
 /// <summary>
-/// The end of a game (TASARIM.md §5, §12.22). In the leader mode it comes with a lost election, a coup or a
-/// revolution; in either mode when the country has no land left. The special edition tells the news, then a
+/// The end of a game (TASARIM.md §5, §12.22). In the leader mode it comes with a lost election, a coup, a
+/// revolution or the leader's death; in either mode when the country has no land left. The special edition tells the news, then a
 /// window sets the end of the time in power beside its start. The world itself goes on, so a fallen
 /// ruler's player may stay as the state.
 /// </summary>
@@ -88,7 +88,7 @@ public partial class Main
         int fresh = (int)Math.Min(World.Events.Total - _reignEvents, EventLog.Capacity);
         _reignEvents = World.Events.Total;
         var fall = _mode == PlayMode.Leader
-            ? World.Events.Recent(fresh).FirstOrDefault(e => e.Country == _player && e.Kind is EventKind.GovernmentChanged or EventKind.Coup or EventKind.Revolution && e.Country == _player)
+            ? World.Events.Recent(fresh).FirstOrDefault(e => e.Country == _player && e.Kind is EventKind.GovernmentChanged or EventKind.Coup or EventKind.Revolution or EventKind.LeaderDied or EventKind.LeaderRetired)
             : null;
         if (Land(_player) == 0) _ending = new Ending(World.Day, null, "");
         else if (fall is not null) _ending = new Ending(fall.Day, fall.Kind, fall.Subject);
@@ -136,6 +136,8 @@ public partial class Main
                 => $"{FormatDate(to)}. Seçimi {Esc(BlocName(c, end.Subject))} kazandı: yüzde {Percent(last.Announced[last.Winner])}. İktidar yüzde {Percent(last.Announced[last.GovernmentBefore])} aldı.",
             EventKind.GovernmentChanged => $"{FormatDate(to)}. Seçimi {Esc(BlocName(c, end.Subject))} kazandı.",
             EventKind.Coup => $"{FormatDate(to)}. Darbe: {EliteWho(end.Subject)} yönetime el koydu.",
+            EventKind.LeaderDied => $"{FormatDate(to)}. {Esc(end.Subject)} görevi başında öldü.",
+            EventKind.LeaderRetired => $"{FormatDate(to)}. Seçimi iktidar kazandı, ama parti başka bir liderle sürdürmeye karar verdi.",
             EventKind.Revolution => $"{FormatDate(to)}. Devrim: kitlesel gösteriler iktidarı düşürdü.",
             _ => $"{FormatDate(to)}. {Esc(CountryName(c))} son ilini de yitirdi.",
         } + (end.Kind is null ? "" : $" Yeni lider: {Esc(next)}."));

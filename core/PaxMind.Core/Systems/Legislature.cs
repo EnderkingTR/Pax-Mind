@@ -67,7 +67,7 @@ public static class BlocBills
                 foreach (int to in (int[])[from - 1, from + 1])
                 {
                     if (to < 0 || to >= p.Levels.Count) continue;
-                    double gain = Legislatures.Stance(p, from, to, bloc.Ideology, bloc.AppealMask, groups);
+                    double gain = Legislatures.Stance(p, from, to, pol.BlocViews(country, b), bloc.AppealMask, groups);
                     if (council is not null && Legislatures.CouncilBlocks(council, p, from, to, groups)) continue;
                     if (gain > bestGain && Legislatures.YesShare(world, country, p, from, to, b) > 0.5)
                         (best, bestLevel, bestGain) = (p, to, gain);

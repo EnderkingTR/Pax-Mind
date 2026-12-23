@@ -255,11 +255,11 @@
     },
     "trade_treaty": {
       "title": "Ticaret anlaşması",
-      "text": "Gümrükleri düşüren karşılıklı anlaşma. İki tarafın da büyümesini artırır; küçük ekonomi büyüğünden daha çok kazanır. İki taraf da kabul etmeli; çekilmek ortağı kızdırır ve herkesin güvenini biraz azaltır."
+      "text": "Gümrükleri düşüren karşılıklı anlaşma. İki tarafın da büyümesini artırır; küçük ekonomi büyüğünden daha çok kazanır. İki taraf da kabul etmeli; on yılda bir yenilenir. Süresi dolmadan çekilmek ortağı kızdırır ve herkesin güvenini biraz azaltır."
     },
     "security_treaty": {
       "title": "Güvenlik anlaşması",
-      "text": "Savunma işbirliği ya da ittifak. Taraflar birbirine daha olumlu bakar; büyük güçle yapılırsa ordu memnun olur. Çekilmek ticaret anlaşmasından çok daha pahalıdır: herkes size daha az güvenir."
+      "text": "Savunma işbirliği ya da ittifak. Taraflar birbirine daha olumlu bakar; büyük güçle yapılırsa ordu memnun olur. On yılda bir yenilenir. Süresi dolmadan çekilmek ticaret anlaşmasından çok daha pahalıdır: herkes size daha az güvenir."
     },
     "aid": {
       "title": "Dış yardım",
@@ -580,6 +580,22 @@
     "unit_support": {
       "title": "Destek birliği",
       "text": "Topçu ve hava savunma, yanlarındaki piyade, mekanize ve zırhlı tümenleri güçlendirir. Katkıları bu tümenlerin gücünün yarısını geçemez; yalnız kalırlarsa hiç güçleri olmaz."
+    },
+    "generations": {
+      "title": "Kuşaklar",
+      "text": "İnsanlar yaşlanınca fikir değiştirmez; görüşlerini, kuruma güvenini ve haber alışkanlığını bir üst yaş grubuna taşır. En genç gruba her yıl 18 yaşına basanlar eklenir. Ülkenin görüşü bu yüzden yıllar içinde yavaşça değişir. Nüfus ve yaş dağılımı aynı kalır; eğitim düzeyi yükselir."
+    },
+    "formation": {
+      "title": "Yeni kuşağın görüşleri",
+      "text": "18 yaşına basanlar anne babalarının görüşlerinden yola çıkar. Büyüdükleri yıllar bunu değiştirir: savaş otoriteye, geçim sıkıntısı devletçiliğe, iyi yıllar özgürlüğe yaklaştırır. Sevilen lider gençleri kendi görüşüne çeker, sevilmeyen lider uzaklaştırır. Denetim altındaki okul ve medya liderin görüşünü öğretir."
+    },
+    "bloc_drift": {
+      "title": "Partilerin yer değiştirmesi",
+      "text": "Partiler seçmenlerinin peşinden gider. Seçim kaybeden parti ayrıca halkın geneline yaklaşır; bu yaklaşma yıllar içinde geçer. Kazanan parti kendi çizgisine döner."
+    },
+    "succession": {
+      "title": "Liderin değişmesi",
+      "text": "Liderler yaşlanır ve ölür: yıllık ölüm olasılığı 60 yaşında %1, 80 yaşında %6. Yerine kral ise vârisi, parti lideriyse aynı partiden biri geçer. Seçimlerin belirleyici olmadığı ülkelerde elitlerin sadakati düşer. Özgür seçimli ülkelerde iktidar partisi, yeniden kazandığı seçimden sonra 78 yaşını geçen ya da on yılı dolduran ve onayı %50'nin altındaki lideri değiştirir."
     },
     "b_housing": {
       "title": "Toplu konut",

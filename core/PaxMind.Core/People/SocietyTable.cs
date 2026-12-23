@@ -413,6 +413,22 @@ public sealed class SocietyTable
     public void MeanSupportBy(int country, SocietyAxis axis, int bloc, Span<double> into)
         => MeanByOf(country, axis, SupportColumn(country, bloc), into);
 
+    /// <summary>The mean views (economy, values, authority) of those who would vote for a bloc.</summary>
+    internal double[] VotersOf(int country, int bloc)
+    {
+        var mean = new double[3];
+        double people = 0;
+        int o = Offset[country], s = SupportOffset[country] + bloc, nb = BlocCountArr[country];
+        for (int i = 0; i < CellCount[country]; i++)
+        {
+            double n = CellPeople[o + i] * SupportArr[s + i * nb];
+            people += n;
+            for (int a = 0; a < 3; a++) mean[a] += n * ValueArr[(o + i) * CountryOpinion.ValueCount + a];
+        }
+        for (int a = 0; a < 3; a++) mean[a] = people > 0 ? mean[a] / people : 0;
+        return mean;
+    }
+
     public int IssueCount(int country) => IssueCountArr[country];
 
     /// <summary>Weight of one issue for one cell (a cell's weights add up to 1).</summary>
@@ -477,6 +493,7 @@ public sealed class SocietyTable
         foreach (double v in ValueArr) h.Add(v);
         foreach (double v in MediaArr) h.Add(v);
         foreach (double v in DemandArr) h.Add(v);
+        foreach (double v in BaseTrustArr) h.Add(v);
         foreach (double v in ApprovalArr) h.Add(v);
         foreach (double v in SupportArr) h.Add(v);
         foreach (double v in ProtestArr) h.Add(v);

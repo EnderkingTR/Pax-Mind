@@ -54,7 +54,7 @@ public class DiplomacyTests
         Run(sim, 1);
         Assert.Single(News(w, EventKind.Statement)); // cooldown
         Run(sim, 800);
-        Assert.Equal(before, w.Diplomacy.Opinion(grc, tur), 6); // words fade entirely
+        Assert.DoesNotContain(w.Diplomacy.ModifiersOf(grc), m => m.Target == tur && m.Source.StartsWith("statement")); // words fade entirely
     }
 
     [Fact]

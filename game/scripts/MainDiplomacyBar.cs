@@ -53,7 +53,7 @@ public partial class Main
             string name = kind == TreatyKind.Trade ? "Ticaret" : "Güvenlik";
             string what = kind == TreatyKind.Trade ? "Ticaret iki ekonomiyi de büyütür." : "Güvenlik anlaşması: savaşta yardıma çağrılır, krizde güvence verilir.";
             if (Dip.TreatyBetween(kind, me, t) is { } treaty)
-                treaties.Add(new(Step($"{name} anlaşmasından çekil", "Anlaşma biter; ilişki ve güven zarar görür.", new Move(MoveKind.Leave, t, Id: treaty.Id)), "ilişki ve güven düşer", -1));
+                treaties.Add(new(Step($"{name} anlaşmasından çekil", $"Anlaşma biter; ilişki ve güven zarar görür. Süresi {FormatDate(Def.StartDate.AddDays(Dip.TermEnd(treaty, World.Day)))} tarihinde dolar; iki hükümet birbirine o gün hâlâ olumlu bakıyorsa on yıl daha sürer.", new Move(MoveKind.Leave, t, Id: treaty.Id)), "ilişki ve güven düşer", -1));
             else
             {
                 double chance = LeaderBrain.AcceptChance(World, me, t, kind);

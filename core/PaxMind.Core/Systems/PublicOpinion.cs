@@ -149,7 +149,8 @@ public static class PublicOpinion
             for (int b = 0; b < nb; b++)
             {
                 var bloc = blocs[b];
-                double d = (Math.Abs(e - bloc.Ideology[0]) + Math.Abs(val - bloc.Ideology[1]) + Math.Abs(a - bloc.Ideology[2])) / 3;
+                var view = pol.BlocViewArr[country][b];
+                double d = (Math.Abs(e - view[0]) + Math.Abs(val - view[1]) + Math.Abs(a - view[2])) / 3;
                 double w = Math.Exp(-BlocSharpness * d);
                 if (bloc.AppealMask != 0) w *= (bloc.AppealMask >> identity & 1) != 0 ? AppealBonus : OutsiderFactor;
                 if (b == world.Politics.GovernmentBloc(country)) w *= GovernmentFloor + GovernmentSlope * approval;

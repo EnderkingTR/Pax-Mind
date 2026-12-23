@@ -21,7 +21,8 @@ public enum RelationStat
 /// </summary>
 /// <param name="Group">For <see cref="RelationStat.Public"/>: the identity group, or -1 for everyone.</param>
 /// <param name="StartDay">Day it takes effect; before that it has no strength (trust built over a year).</param>
-/// <param name="Fade">Days until it settles at <paramref name="Lasting"/>; 0 = it never fades.</param>
+/// <param name="Fade">Days until it settles at <paramref name="Lasting"/>; 0 = it stands as long as its cause does (a treaty, a sanction).</param>
+/// <param name="Lasting">What stays of it once it has settled. That is memory, and memory dies out with those who have it (§6.19).</param>
 public sealed record RelationModifier(int Target, RelationStat Stat, int Group, string Source, string LabelTr,
     double Value, int StartDay, int Fade, double Lasting)
 {
@@ -29,11 +30,15 @@ public sealed record RelationModifier(int Target, RelationStat Stat, int Group, 
     {
         if (day < StartDay) return 0;
         if (Fade <= 0) return 1;
-        double left = Math.Max(0, 1 - (day - StartDay) / (double)Fade);
-        return Lasting + (1 - Lasting) * left;
+        int age = day - StartDay;
+        if (age < Fade) return Lasting + (1 - Lasting) * (1 - age / (double)Fade);
+        return Lasting * Math.Pow(0.5, (age - Fade) / (double)HalfForgotten);
     }
 
-    public bool Spent(int day) => Fade > 0 && Lasting <= 0 && day - StartDay >= Fade;
+    /// <summary>Days after it settled until half of what stayed is forgotten.</summary>
+    public const int HalfForgotten = 12 * 365;
+
+    public bool Spent(int day) => Fade > 0 && day - StartDay >= Fade && Math.Abs(Value) * Strength(day) < 0.01;
 
     /// <summary>Average strength over <paramref name="days"/> days from <paramref name="from"/>, sampled monthly.</summary>
     public double AverageStrength(int from, int days)
@@ -173,9 +178,7 @@ public sealed class DiplomacyTable
         var ib = Ideology(b);
         if (ia is not null && ib is not null)
         {
-            double d = 0;
-            for (int k = 0; k < 3; k++) d += (ia[k] - ib[k]) * (ia[k] - ib[k]);
-            v -= def.IdeologyWeight * Math.Sqrt(d);
+            v -= def.IdeologyWeight * Distance(ia, ib);
         }
         return Math.Clamp(v, -1, 1);
     }
@@ -403,6 +406,12 @@ public sealed class DiplomacyTable
         _dirty = true;
     }
 
+    /// <summary>Removes every effect whose source starts with <paramref name="prefix"/>.</summary>
+    internal void RemoveSources(int holder, string prefix)
+    {
+        if (_mods[holder].RemoveAll(m => m.Source.StartsWith(prefix, StringComparison.Ordinal)) > 0) _dirty = true;
+    }
+
     internal int RemoveSource(int holder, string source)
     {
         int removed = _mods[holder].RemoveAll(m => m.Source == source);
@@ -411,6 +420,120 @@ public sealed class DiplomacyTable
     }
 
     internal void Prune(int holder, int day) => _mods[holder].RemoveAll(m => m.Spent(day));
+
+    /// <summary>Days a treaty holds before both sides decide on it again (§6.19).</summary>
+    public const int TreatyTerm = 3650;
+
+    /// <summary>True on the day a treaty has run its term. Those in force at the start run out one by one over the first term.</summary>
+    internal bool RunsOut(Treaty t, int day) => TermEnd(t, day) == day;
+
+    /// <summary>The next day a treaty must be renewed, counted from <paramref name="day"/>.</summary>
+    public int TermEnd(Treaty t, int day)
+    {
+        int from = t.Day >= 0 ? t.Day : t.Id * 97 % TreatyTerm - TreatyTerm;
+        int left = (day - from) % TreatyTerm;
+        return left == 0 && day > from ? day : day + TreatyTerm - left;
+    }
+
+    /// <summary>How a government sees another apart from what one treaty itself does to its view.</summary>
+    internal double OpinionWithout(int holder, int target, string source)
+    {
+        double sum = 0;
+        foreach (var m in _mods[holder])
+            if (m.Target == target && m.Stat == RelationStat.Opinion && m.Source == source) sum += m.Value * m.Strength(_world.Day);
+        return Opinion(holder, target) - sum;
+    }
+
+    /// <summary>How strongly the distance between two leaders' views tells once one of them is new: more than at the start, where old habits hold.</summary>
+    private const double NewLeaderWeight = 0.38;
+
+    /// <summary>How much of a new leader's view of others is what its people think.</summary>
+    private const double PeopleWeight = 0.25;
+
+    /// <summary>What a people's own view of a country is worth beside how the two governments stand.</summary>
+    private const double TaughtView = 0.6;
+
+    /// <summary>
+    /// A country has a new leader (§6.19): the distance between the two leaders' views counts anew in how
+    /// governments see each other, and the new leader brings some of what its people think.
+    /// </summary>
+    internal void LeaderChanged(int country, IReadOnlyList<double> before, IReadOnlyList<double> now)
+    {
+        if (!Definition.IsActor(country)) return;
+        double weight = NewLeaderWeight * Nearness();
+        foreach (int x in Definition.Actors)
+        {
+            if (x == country || Ideology(x) is not { } theirs) continue;
+            double closer = weight * (Distance(before, theirs) - Distance(now, theirs));
+            int ours = country * _n + x, other = x * _n + country;
+            double people = _public0[country] is null ? _opinion0[ours] : PublicView(country, x);
+            _opinion0[ours] = Math.Clamp(_opinion0[ours] + closer + PeopleWeight * (people - _opinion0[ours]), -1, 1);
+            _opinion0[other] = Math.Clamp(_opinion0[other] + closer, -1, 1);
+        }
+        _dirty = true;
+    }
+
+    /// <summary>How far apart the leaders' views were in 2027 (root mean square distance between two of them).</summary>
+    private const double UsualSpread = 0.79;
+
+    /// <summary>
+    /// "Far" is measured against the world of the day: when leaders everywhere drift apart, two of them are
+    /// not strangers for standing as far from each other as most do. 1 at the start, less in a wider world.
+    /// </summary>
+    internal double Nearness()
+    {
+        Span<double> sum = stackalloc double[3], square = stackalloc double[3];
+        sum.Clear(); square.Clear();
+        int n = 0;
+        foreach (int x in Definition.Actors)
+        {
+            if (Ideology(x) is not { } v) continue;
+            n++;
+            for (int k = 0; k < 3; k++) { sum[k] += v[k]; square[k] += v[k] * v[k]; }
+        }
+        if (n < 2) return 1;
+        double variance = 0;
+        for (int k = 0; k < 3; k++) variance += square[k] / n - sum[k] / n * (sum[k] / n);
+        double spread = Math.Sqrt(2 * Math.Max(0, variance));
+        return UsualSpread / Math.Max(UsualSpread, spread);
+    }
+
+    private static double Distance(IReadOnlyList<double> a, IReadOnlyList<double> b)
+    {
+        double d = 0;
+        for (int k = 0; k < 3; k++) d += (a[k] - b[k]) * (a[k] - b[k]);
+        return Math.Sqrt(d);
+    }
+
+    /// <summary>
+    /// A share of a people is replaced by those who did not live through the old quarrels and
+    /// friendships (§6.19): they see other countries as relations stand while they grow up.
+    /// The government's own habits fade as slowly, towards what its people think and how near the two
+    /// leaders are in their views: an old friend stays one only while something still ties them.
+    /// Others read these numbers during a phase, so it runs after it.
+    /// </summary>
+    internal void NewEyes(int country, double share)
+    {
+        if (_public0[country] is not { } views) return;
+        var mine = Ideology(country);
+        double nearness = Nearness();
+        foreach (int x in Definition.Actors)
+        {
+            if (x == country) continue;
+            double taught = TaughtView * Opinion(country, x);
+            for (int at = x; at < views.Length; at += _n) views[at] += share * (taught - views[at]);
+            double near = mine is not null && Ideology(x) is { } theirs ? NewLeaderWeight * (UsualDistance - nearness * Distance(mine, theirs)) : 0;
+            if (Definition.Region(country) >= 0 && Definition.Region(country) == Definition.Region(x)) near += Definition.RegionBonus;
+            int at0 = country * _n + x;
+            _opinion0[at0] += share * (Math.Clamp(PeopleHabit * PublicView(country, x) + near, -1, 1) - _opinion0[at0]);
+        }
+        _dirty = true;
+    }
+
+    /// <summary>The distance between two leaders at which they neither draw nor repel each other.</summary>
+    private const double UsualDistance = 0.6;
+
+    private const double PeopleHabit = 0.6;
 
     internal int NewId() => _nextId++;
 
@@ -455,6 +578,10 @@ public sealed class DiplomacyTable
     internal void HashInto(ref StateHasher h)
     {
         h.Add(_nextId);
+        foreach (double v in _opinion0) h.Add(v);
+        foreach (var views in _public0)
+            if (views is not null)
+                foreach (double v in views) h.Add(v);
         for (int c = 0; c < _n; c++)
         {
             h.Add(_mods[c].Count);

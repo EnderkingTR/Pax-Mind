@@ -210,6 +210,7 @@ public partial class Main
             EventKind.TreatyProposed => $"{Name(s[1])} ile {Kind(s[0])} anlaşması önerdi",
             EventKind.TreatySigned => $"{Name(s[1])} ile {Kind(s[0])} anlaşması imzalandı",
             EventKind.TreatyRefused => $"{Name(s[1])} ile {Kind(s[0])} anlaşmasını reddetti",
+            EventKind.TreatyLapsed => $"{Name(s[1])} ile süresi dolan {Kind(s[0])} anlaşmasını yenilemedi",
             EventKind.TreatyBroken => $"{Name(s[1])} ile {Kind(s[0])} anlaşmasından çekildi",
             EventKind.EuVeto => $"AB'nin {Name(s[1])} için {(s[0] == "sanction" ? "yaptırım" : Kind(s[0]) + " anlaşması")} kararını veto etti",
             _ => Esc(e.Subject),

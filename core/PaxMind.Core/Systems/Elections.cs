@@ -98,14 +98,18 @@ public static class Elections
             world.Modifiers.Add(country, new Modifier(StolenSource, "Seçime hile şüphesi", Stat.Unrest, StolenUnrest * bent,
                 [0, 0, 0], -1, CellSelector.All, world.Day, 240, 0));
 
-        if (!changed) return;
-        var bloc = def.Blocs[winner];
+        Generations.Learn(world, country, winner);
         var rng = ctx.Random(country, Rng.HashName("new-leader"));
+        if (!changed)
+        {
+            if (rule.Decides) Succession.Renew(world, country, ref rng);
+            return;
+        }
+        var bloc = def.Blocs[winner];
         int origin = bloc.Appeal.Count == 1 ? bloc.Appeal[0] : def.LeaderOrigin;
-        var drawn = PoliticsTable.DrawLeader(pol.Definition, def, bloc.Ideology, origin, Rise.Election, ref rng);
+        var drawn = PoliticsTable.DrawLeader(pol.Definition, def, pol.BlocViews(country, winner), origin, Rise.Election, ref rng);
         var leader = drawn with { AgeAtStart = drawn.AgeAtStart - world.Day / 365, Since = world.Day }; // the panel adds the years since the start
-        pol.ChangeGovernment(country, winner, leader);
-        world.Memory.NewLeader(country, world.Day);
+        Rulers.Install(world, country, winner, leader);
         world.Events.Post(country, new WorldEvent(world.Day, country, EventKind.GovernmentChanged, bloc.Key, Motive.None));
     }
 }

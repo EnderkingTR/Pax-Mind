@@ -32,6 +32,9 @@ public sealed class WorldState
     /// <summary>The people of every country, split into cells (TASARIM.md §6.1).</summary>
     public SocietyTable Society { get; }
 
+    /// <summary>What the years leave in those who grow up in them (§6.19).</summary>
+    public GenerationTable Generations { get; }
+
     /// <summary>Regimes, elites and leaders (TASARIM.md §6.6).</summary>
     public PoliticsTable Politics { get; }
 
@@ -106,6 +109,7 @@ public sealed class WorldState
         if (military is not null) Army = new Military.ArmyTable(military, this);
         // approval and bloc support start where views and trust put them
         for (int c = 0; c < map.CountryCount; c++) PublicOpinion.Step(this, c, settle: true);
+        Generations = new GenerationTable(Society, Politics, map.CountryCount);
         BlocBills.Seat(this); // the legislature as an election today would fill it (§6.13)
         _changed = new bool[map.ProvinceCount + 1];
     }
@@ -148,7 +152,7 @@ public sealed class WorldState
     }
 
     /// <summary>The tables of the state, in the order a save holds them (§10.7).</summary>
-    private object[] Tables() => [Provinces, Society, Politics, Economy, Modifiers, Events, Memory, Diplomacy, Information, Crises, Wars,
+    private object[] Tables() => [Provinces, Society, Politics, Economy, Modifiers, Events, Memory, Diplomacy, Information, Crises, Wars, Generations,
         .. Army is null ? Array.Empty<object>() : [Army], .. Buildings is null ? Array.Empty<object>() : [Buildings]];
 
     internal void Write(Saves.StateWriter w)
@@ -181,6 +185,7 @@ public sealed class WorldState
         Information.HashInto(ref h);
         Crises.HashInto(ref h);
         Wars.HashInto(ref h);
+        Generations.HashInto(ref h);
         Army?.HashInto(ref h);
         Buildings?.HashInto(ref h);
         return h.Value;

@@ -295,7 +295,6 @@ public static class Stability
 
     private static Leader NewLeader(WorldState world, CountryPolitics def, IReadOnlyList<double> ideology, int origin, Rise rise, ref Rng rng)
     {
-        world.Memory.NewLeader(def.Country, world.Day);
         var drawn = PoliticsTable.DrawLeader(world.Politics.Definition, def, ideology, origin, rise, ref rng);
         return drawn with { AgeAtStart = drawn.AgeAtStart - world.Day / 365, Since = world.Day }; // the panel adds the years since the start
     }
@@ -321,7 +320,7 @@ public static class Stability
         {
             var old = pol.LeaderOf(country)!;
             var leader = NewLeader(world, def, [old.Ideology[0], old.Ideology[1], -0.8], def.LeaderOrigin, Rise.Coup, ref rng);
-            pol.ReplaceRuler(country, -1, leader);
+            Rulers.Install(world, country, -1, leader);
             pol.SetRegime(country, new RegimeSettings(r.Elections - 0.3, r.Press - 0.25, r.Courts - 0.25, r.Coalition * 0.5));
             pol.SetElite(country, plotter, pol.ElitePower(country, plotter) + 0.1, 0.9, Math.Max(0.8, pol.EliteBaseLoyalty(country, plotter)));
             if (pol.HasElite(country, EliteKind.Party))
@@ -358,10 +357,10 @@ public static class Stability
         int government = pol.GovernmentBloc(country), winner = -1;
         for (int b = 0; b < def.Blocs.Count; b++)
             if (b != government && (winner < 0 || soc.MeanSupport(country, b) > soc.MeanSupport(country, winner))) winner = b;
-        IReadOnlyList<double> ideology = winner >= 0 ? def.Blocs[winner].Ideology
+        IReadOnlyList<double> ideology = winner >= 0 ? pol.BlocViews(country, winner)
             : [soc.Mean(country, Opinion.Economy), soc.Mean(country, Opinion.Values), soc.Mean(country, Opinion.Authority)];
         int origin = winner >= 0 && def.Blocs[winner].Appeal.Count == 1 ? def.Blocs[winner].Appeal[0] : def.LeaderOrigin;
-        pol.ReplaceRuler(country, winner, NewLeader(world, def, ideology, origin, Rise.Revolution, ref rng));
+        Rulers.Install(world, country, winner, NewLeader(world, def, ideology, origin, Rise.Revolution, ref rng));
 
         var r = pol.Settings(country);
         pol.SetRegime(country, new RegimeSettings(r.Elections + 0.3, r.Press + 0.3, r.Courts + 0.15, r.Coalition + 0.3));

@@ -79,7 +79,7 @@ public partial class SheetView
     private (Control, Action<Block>) Kinds(KindsBlock shape)
     {
         var look = Look.Now;
-        float cell = _width * (shape.Heads.Count > 2 && shape.Items.Any(i => i.Mark is not null) ? 0.14f : 0.19f);
+        float cell = _width * (shape.Narrow || shape.Heads.Count > 2 && shape.Items.Any(i => i.Mark is not null) ? 0.14f : 0.19f);
         var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         column.AddThemeConstantOverride("separation", 0);
         var heads = new HBoxContainer();

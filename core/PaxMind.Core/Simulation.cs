@@ -75,6 +75,8 @@ public sealed class Simulation
             AddSystem(new WarSystem());
             AddSystem(new ArmySystem());
             AddSystem(new BuildingSystem());
+            AddSystem(new GenerationSystem());
+            AddSystem(new SuccessionSystem());
         }
     }
 

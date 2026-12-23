@@ -173,8 +173,11 @@ public static class Foreign
                 plan.RemovePeople.Add((t, src));
                 if (opinion != 0)
                 {
-                    Rel(plan, t, issuer, RelationStat.Opinion, -1, src, $"Yaptırım: {us}", opinion, day, 0, 1);
-                    Rel(plan, t, issuer, RelationStat.Public, -1, src, $"Yaptırım: {us}", 0.75 * opinion, day, 0, 1);
+                    // the anger over new sanctions settles in ten years and is then slowly forgotten (§6.19): without
+                    // this two countries that sanction each other could never make up
+                    var (fade, lasting) = on ? (3650, 0.5) : (0, 1.0);
+                    Rel(plan, t, issuer, RelationStat.Opinion, -1, src, $"Yaptırım: {us}", opinion, day, fade, lasting);
+                    Rel(plan, t, issuer, RelationStat.Public, -1, src, $"Yaptırım: {us}", 0.75 * opinion, day, fade, lasting);
                     Elites(world, plan, t, src, $"Yaptırım: {us}", opinion * 0.075, day, 0, 1, EliteKind.Business);
                 }
                 if (on && world.Society.Has(t))
@@ -239,6 +242,33 @@ public static class Foreign
             }
         }
         return plan;
+    }
+
+    /// <summary>The least a government must think of its partner, the treaty itself aside, to renew it.</summary>
+    public const double RenewTrade = 0, RenewSecurity = 0.2;
+
+    /// <summary>True if a government would renew a treaty that ran out today.</summary>
+    public static bool Renews(WorldState world, Treaty t, int side)
+        => world.Diplomacy.OpinionWithout(side, t.Other(side), $"treaty:{t.Id}") >= (t.Kind == TreatyKind.Security ? RenewSecurity : RenewTrade);
+
+    /// <summary>
+    /// A treaty has run its term (§6.19). If both governments still think well enough of each other it goes
+    /// on for another; if not it simply ends, and nobody broke a word.
+    /// </summary>
+    internal static void Renew(WorldState world, int id)
+    {
+        var dip = world.Diplomacy;
+        if (dip.FindTreaty(id) is not { } t) return;
+        int unwilling = !Renews(world, t, t.A) ? t.A : !Renews(world, t, t.B) ? t.B : -1;
+        if (unwilling < 0) return;
+        foreach (int side in (int[])[t.A, t.B])
+        {
+            dip.RemoveSource(side, $"treaty:{id}");
+            world.Modifiers.RemoveSource(side, $"treaty:{id}");
+        }
+        dip.RemoveTreaty(t);
+        string kind = t.Kind == TreatyKind.Security ? "security" : "trade";
+        world.Events.Add(new WorldEvent(world.Day, unwilling, EventKind.TreatyLapsed, $"{kind}:{world.Map.Countries[t.Other(unwilling)].Tag}", Motive.Standing));
     }
 
     /// <summary>What a treaty between <paramref name="a"/> (who offered it) and <paramref name="b"/> brings.</summary>
