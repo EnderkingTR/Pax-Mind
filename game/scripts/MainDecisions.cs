@@ -212,7 +212,7 @@ public partial class Main
                 ? $"Ültimatom: {Math.Max(0, Crises.Deadline(World, c) - World.Day)} gün içinde boyun eğmezsek çatışma ya da savaş çıkabilir."
                 : $"Aşama: {StageName(c.Stage)}.";
             double odds = 1 - Crises.Odds(World, c, me);
-            string concede = Points(Cr.Definition.ConcedeApproval * Crises.Stake(World, c.Demand));
+            string concede = Points(Cr.Definition.ConcedeApproval * Crises.Stake(World, c.Demand) * Claims.GivingFactor(World, c.Demand));
             list.Add(new AgendaItem($"crisis:{c.Id}:{(int)c.Stage}", $"{CountryName(c.Challenger)} talepte bulunuyor",
                 $"İstenen: {Esc(DemandText(c.Demand))}.\n{stage}\n{T("clash_odds", "Çatışmada tahmini şansımız")} %{Percent(odds)}. Boyun eğmek onayı {concede} değiştirir.",
                 [new("Boyun eğ", Run($"cr:concede:{c.Id}")),

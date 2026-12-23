@@ -75,7 +75,7 @@ public static class Wars
     public static ClaimDef? ClaimOn(WorldState world, int claimant, int province)
     {
         int owner = world.Provinces.Owner(province);
-        foreach (var c in world.Crises.Definition.Claims)
+        foreach (var c in world.Crises.Claims)
             if (c.Claimant == claimant && c.Against == owner && world.Crises.Status(c.Index) != ClaimStatus.Renounced
                 && (c.Whole || c.Provinces.Contains(province)))
                 return c;
@@ -526,7 +526,15 @@ public static class Wars
             switch (a.Kind)
             {
                 case ArticleKind.Goal:
-                    if (a.Giver == w.Defender) Meet(a.Giver, w.Demand);
+                    // land goes with a claim opened in play, whoever started the war over it
+                    var over = w.Demand.Kind == DemandKind.Renounce ? w.Demand with { Kind = DemandKind.Recognise } : w.Demand;
+                    if (Claims.LandOf(world, over) is > 0 and var land && a.Giver == cr.Claim(over.Claim).Against)
+                    {
+                        if (w.Operation) break;
+                        Claims.HandOver(world, land, a.Giver, taker, day);
+                        ceded.Add(land);
+                    }
+                    else if (a.Giver == w.Defender) Meet(a.Giver, w.Demand);
                     else if (w.Demand.Kind == DemandKind.Recognise) cr.SetStatus(w.Demand.Claim, ClaimStatus.Renounced);
                     else if (w.Demand.Kind == DemandKind.Renounce) cr.SetStatus(w.Demand.Claim, ClaimStatus.Recognised);
                     break;
@@ -538,6 +546,7 @@ public static class Wars
                     wars.AddReparation(a.Giver, taker, a.Value * s.ReparationStep, day + 365 * s.ReparationYears);
                     break;
                 default:
+                    if (Claims.LandOf(world, a.Demand!) is > 0 and var more) ceded.Add(more);
                     Meet(a.Giver, a.Demand!);
                     break;
             }
@@ -578,6 +587,7 @@ public static class Wars
     {
         double pop = world.Society.ProvincePopulation(province);
         double share = world.Society.Has(from) ? pop / Math.Max(1, world.Society.Population(from)) : 0;
+        Claims.Annexed(world, province, from, to, day); // reads who lives there before they move
         world.Provinces.SetOwner(province, to);
         world.Buildings?.Lose(from, province); // buildings pass to the new owner, sites are abandoned (§6.18)
         world.Society.MoveProvince(province, from, to);
@@ -651,6 +661,14 @@ public static class Wars
 
     // ---- the economy of war ----------------------------------------------------------------------
 
+    /// <summary>
+    /// What a payer really pays a year of the agreed share, % of its GDP: a big payer's percent can be
+    /// many times a small winner's whole economy, so no more than the winner can take in.
+    /// </summary>
+    public static double Paid(WorldState world, int payer, int payee, double share)
+        => !world.Economy.Has(payer) || !world.Economy.Has(payee) ? share
+            : Math.Min(share, Settings(world)!.ReparationMost * world.Economy.Start(payee).Gdp / Math.Max(1e-9, world.Economy.Start(payer).Gdp));
+
     /// <summary>Yearly cost of the country's wars and reparations, % of its GDP; reparations received count against it.</summary>
     public static double CostOf(WorldState world, int country)
     {
@@ -661,9 +679,13 @@ public static class Wars
         foreach (var (payer, payee, share, until) in wars.ReparationsOf(country))
         {
             if (world.Day > until) continue;
-            if (payer == country) cost += share;
-            else if (world.Economy.Has(payer) && world.Economy.Has(country))
-                cost -= share * world.Economy.Start(payer).Gdp / Math.Max(1e-9, world.Economy.Start(country).Gdp);
+            if (!world.Economy.Has(payer) || !world.Economy.Has(payee))
+            {
+                if (payer == country) cost += share;
+                continue;
+            }
+            double paid = Paid(world, payer, payee, share);
+            cost += payer == country ? paid : -paid * world.Economy.Start(payer).Gdp / Math.Max(1e-9, world.Economy.Start(payee).Gdp);
         }
         return cost;
     }

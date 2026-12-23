@@ -33,8 +33,9 @@ public static class WarMotions
     /// demand today, or null. From a crisis, the challenger's ultimatum must have run out;
     /// without one, any demand it could make will do. Either way the two need a land border.
     /// </summary>
-    public static string? Check(WorldState world, int country, int target, Demand d, int crisis, bool pending = true)
+    public static string? Check(WorldState world, int country, int target, Demand d, int crisis, bool pending = true, bool operation = false)
     {
+        if (operation && Claims.LandOf(world, d) > 0) return "an operation takes no land";
         if (Wars.Settings(world) is null) return "no war in the data";
         if (country == target || !world.Politics.Has(country) || !world.Politics.Has(target)) return "only between countries on the map";
         if (world.Wars.Between(country, target) is not null) return "at war with them";
@@ -62,7 +63,7 @@ public static class WarMotions
         double v = -(operation ? s.MotionOperation : s.MotionReluctance);
         v += s.MotionHawk * (-ideology[2] - 0.5 * ideology[1]) / 1.5;
         v -= s.MotionView * world.Diplomacy.PublicView(country, target);
-        if (d.Kind == DemandKind.Recognise) v += s.MotionClaim;
+        if (d.Kind == DemandKind.Recognise && world.Crises.Claim(d.Claim).Kind != ClaimKind.Conquest) v += s.MotionClaim;
         if (world.Crises.Between(target, country) is { } c && c.Challenger == target) v += s.MotionAttacked;
         return v;
     }
@@ -115,7 +116,7 @@ public static class WarMotions
     {
         if (world.Wars.MotionOf(country) is not { } m || day < m.Due) return;
         world.Wars.RemoveMotion(m);
-        if (Check(world, country, m.Target, m.Demand, m.Crisis, pending: false) is not null) return; // overtaken by events
+        if (Check(world, country, m.Target, m.Demand, m.Crisis, pending: false, m.Operation) is not null) return; // overtaken by events
         if (m.Route == Route.Law)
         {
             double yes = YesShare(world, country, m.Target, m.Demand, m.Operation);

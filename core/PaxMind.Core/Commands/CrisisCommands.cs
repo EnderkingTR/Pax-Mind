@@ -16,7 +16,7 @@ public sealed record MakeDemand(string Target, DemandKind Kind, string Key = "",
             DemandKind.Policy => world.Politics.Definition.Policies[d.Policy].Key,
             DemandKind.Treaty => world.Map.Countries[d.Third].Tag,
             DemandKind.Sanction => "",
-            _ => world.Crises.Definition.Claims[d.Claim].Key,
+            _ => world.Crises.Claim(d.Claim).Key,
         }, d.Level, motive);
 
     /// <summary>The demand as indices, or null if a key is unknown.</summary>
@@ -31,7 +31,7 @@ public sealed record MakeDemand(string Target, DemandKind Kind, string Key = "",
             case DemandKind.Sanction:
                 return new Demand(Kind);
             default:
-                var claim = world.Crises.Definition.Claims.FirstOrDefault(c => c.Key == Key);
+                var claim = world.Crises.FindClaim(Key);
                 return claim is null ? null : new Demand(Kind, Claim: claim.Index);
         }
     }
@@ -42,6 +42,17 @@ public sealed record MakeDemand(string Target, DemandKind Kind, string Key = "",
         if (Resolve(world) is not { } d) return CommandResult.Rejected("unknown policy, country or claim");
         if (Crises.CheckDemand(world, ctx.Issuer, t.Index, d, ctx.Day) is { } why) return CommandResult.Rejected(why);
         Crises.Start(world, ctx.Issuer, t.Index, d, ctx.Day, Motive);
+        return CommandResult.Ok;
+    }
+}
+
+/// <summary>The issuer claims a province of another country (§6.15.1), on whatever ground it has.</summary>
+public sealed record OpenClaim(int Province, Motive Motive = Motive.None) : Command
+{
+    internal override CommandResult Apply(WorldState world, in CommandContext ctx)
+    {
+        if (Claims.Check(world, ctx.Issuer, Province, ctx.Day) is { } why) return CommandResult.Rejected(why);
+        Claims.Open(world, ctx.Issuer, Province, ctx.Day, Motive);
         return CommandResult.Ok;
     }
 }

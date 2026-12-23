@@ -1,3 +1,4 @@
+using System;
 using System.Globalization;
 using System.Linq;
 
@@ -25,13 +26,13 @@ public static class Suffix
 
     private static string Put(string name, Ending ending)
     {
-        string word = name.Split(' ', '-').Last();
+        string word = name.Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? "";
         // letters are read out: A-Be-De, Ka-Ka-Te-Ce
         string sound = word.Length > 1 && word == word.ToUpper(Turkish) ? "e" : Plain(word.ToLower(Turkish));
         char vowel = sound.LastOrDefault(c => Vowels.Contains(c), 'e');
         string i = vowel switch { 'a' or 'ı' => "ı", 'e' or 'i' => "i", 'o' or 'u' => "u", _ => "ü" };
         string a = "aıou".Contains(vowel) ? "a" : "e";
-        char last = sound[^1];
+        char last = sound.LastOrDefault('e');
         return $"{name}’{ending(Vowels.Contains(last), Possessive.Contains(word) && name != word, a, i, "fstkçşhp".Contains(last) ? "t" : "d")}";
     }
 

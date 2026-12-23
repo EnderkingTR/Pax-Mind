@@ -1024,6 +1024,7 @@ public partial class Main : Node2D
         EventKind.Statement or EventKind.AidChanged or EventKind.SanctionImposed or EventKind.SanctionLifted or EventKind.TreatyProposed
             or EventKind.TreatySigned or EventKind.TreatyRefused or EventKind.TreatyBroken or EventKind.EuVeto => ForeignEventText(e),
         EventKind.Address or EventKind.PromiseKept or EventKind.PromiseBroken or EventKind.OperationExposed => SpeechEventText(e),
+        EventKind.ClaimOpened => CrisisEventText(e),
         >= EventKind.BuildingStarted => BuildingEventText(e),
         >= EventKind.UnitRaised => ArmyEventText(e),
         >= EventKind.WarDeclared => WarEventText(e),
@@ -1369,6 +1370,7 @@ public partial class Main : Node2D
                 sb.Add(new SharesBlock([.. shares.OrderByDescending(x => x.Share).Select(x => new Part(x.NameTr, x.Share, $"%{Percent(x.Share)}"))]));
             }
         }
+        DescribeClaimOn(sb, id, owner);
         DescribeBuildingsIn(sb, id);
     }
 

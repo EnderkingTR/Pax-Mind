@@ -47,13 +47,18 @@ public static class Peace
         int taker = w.Enemy(giver);
         var list = new List<PeaceArticle> { new(giver, ArticleKind.Goal) };
         if (!w.Operation)
-            foreach (int p in Wars.Cedable(world, w, taker)) list.Add(new(giver, ArticleKind.Cede, p));
+            foreach (int p in Wars.Cedable(world, w, taker))
+                if (p != GoalLand(world, w)) list.Add(new(giver, ArticleKind.Cede, p));
         for (int i = 1; i <= 3; i++) list.Add(new(giver, ArticleKind.Pay, i));
         foreach (var d in Crises.DemandsOn(world, taker, giver))
-            if (!IsGoal(w, giver, d) && Crises.CheckDemandKind(world, taker, giver, d) is null)
+            if (!IsGoal(w, giver, d) && Claims.LandOf(world, d) == 0 && Crises.CheckDemandKind(world, taker, giver, d) is null)
                 list.Add(new(giver, ArticleKind.Demand, 0, d));
         return list;
     }
+
+    /// <summary>The province the war itself is about, or 0: it goes with the goal article.</summary>
+    private static int GoalLand(WorldState world, War w)
+        => Claims.LandOf(world, w.Demand.Kind == DemandKind.Renounce ? w.Demand with { Kind = DemandKind.Recognise } : w.Demand);
 
     /// <summary>True if the demand is what the war is about already: that is the goal article.</summary>
     private static bool IsGoal(War w, int giver, Demand d)
@@ -77,7 +82,7 @@ public static class Peace
                     break;
                 case ArticleKind.Cede:
                     if (w.Operation) return "an operation takes no land";
-                    if (!Wars.Cedable(world, w, taker).Contains(a.Value)) return "that province may not be handed over";
+                    if (a.Value == GoalLand(world, w) || !Wars.Cedable(world, w, taker).Contains(a.Value)) return "that province may not be handed over";
                     if (!seen.Add((a.Kind, a.Value, 0, 0, 0))) return "the same article twice";
                     break;
                 case ArticleKind.Pay:
@@ -86,6 +91,7 @@ public static class Peace
                     break;
                 default:
                     if (a.Demand is not { } d) return "no such demand";
+                    if (Claims.LandOf(world, d) > 0) return "land is asked for as a province, once held";
                     if (IsGoal(w, a.Giver, d)) return "that is what the war is about";
                     if (Crises.CheckDemandKind(world, taker, a.Giver, d) is { } why) return why;
                     // a claim is settled once, whoever gives way on it
@@ -106,8 +112,13 @@ public static class Peace
         switch (a.Kind)
         {
             case ArticleKind.Goal:
+            {
+                int land = w.Operation ? 0 : GoalLand(world, w);
+                if (land > 0 && world.Provinces.Owner(land) == a.Giver)
+                    return 0.4 * Crises.Stake(world, w.Demand) + Worth(world, w, new(a.Giver, ArticleKind.Cede, land));
                 return a.Giver == w.Defender || w.Demand.Kind is DemandKind.Recognise or DemandKind.Renounce
                     ? 0.4 * Crises.Stake(world, w.Demand) : 0.05;
+            }
             case ArticleKind.Cede:
             {
                 double pop = 0;

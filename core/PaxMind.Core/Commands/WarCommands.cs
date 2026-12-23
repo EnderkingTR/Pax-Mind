@@ -12,7 +12,7 @@ public sealed record DeclareWar(int Crisis, bool Operation = false, Motive Motiv
     {
         if (world.Crises.Find(Crisis) is not { } c) return CommandResult.Rejected("no such crisis");
         if (Wars.CheckDeclare(world, c, ctx.Issuer, ctx.Day) is { } why) return CommandResult.Rejected(why);
-        if (WarMotions.Check(world, ctx.Issuer, c.Target, c.Demand, c.Id) is { } why2) return CommandResult.Rejected(why2);
+        if (WarMotions.Check(world, ctx.Issuer, c.Target, c.Demand, c.Id, operation: Operation) is { } why2) return CommandResult.Rejected(why2);
         WarMotions.Propose(world, ctx.Issuer, c.Target, c.Demand, Operation, c.Id, ctx.Day, Motive);
         return CommandResult.Ok;
     }
@@ -29,7 +29,7 @@ public sealed record ProposeWar(string Target, DemandKind Kind, string Key = "",
     {
         if (!world.Map.TryGetCountry(Target, out var t)) return CommandResult.Rejected("no such target");
         if (new MakeDemand(Target, Kind, Key, Level).Resolve(world) is not { } d) return CommandResult.Rejected("unknown policy, country or claim");
-        if (WarMotions.Check(world, ctx.Issuer, t.Index, d, 0) is { } why) return CommandResult.Rejected(why);
+        if (WarMotions.Check(world, ctx.Issuer, t.Index, d, 0, operation: Operation) is { } why) return CommandResult.Rejected(why);
         WarMotions.Propose(world, ctx.Issuer, t.Index, d, Operation, 0, ctx.Day, Motive);
         return CommandResult.Ok;
     }

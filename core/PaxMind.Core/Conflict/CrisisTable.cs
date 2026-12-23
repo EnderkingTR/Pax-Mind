@@ -48,8 +48,9 @@ public sealed class CrisisTable
     private readonly List<Crisis>[] _byChallenger;
     private readonly List<GuaranteeRequest>[] _requests;  // by the country asked
     private readonly double[] _resolve;
-    private readonly ClaimStatus[] _claims;
-    private readonly int[] _lastPair, _lastStart;
+    private readonly List<ClaimStatus> _claims;
+    private readonly List<ClaimDef> _opened = []; // claims opened in play, numbered on from the data's
+    private readonly int[] _lastPair, _lastStart, _lastClaim;
     private readonly List<(double Growth, int Until)>[] _shocks;
     private int _nextId = 1;
 
@@ -69,7 +70,9 @@ public sealed class CrisisTable
         }
         _resolve = new double[n];
         Array.Fill(_resolve, def.ResolveStart);
-        _claims = new ClaimStatus[def.Claims.Count];
+        _claims = [.. new ClaimStatus[def.Claims.Count]];
+        _lastClaim = new int[n];
+        Array.Fill(_lastClaim, int.MinValue / 2);
         _lastPair = new int[n * n];
         _lastStart = new int[n];
         Array.Fill(_lastPair, int.MinValue / 2);
@@ -109,10 +112,25 @@ public sealed class CrisisTable
 
     public ClaimStatus Status(int claim) => _claims[claim];
 
-    public IEnumerable<ClaimDef> ActiveClaims => Definition.Claims.Where(c => _claims[c.Index] == ClaimStatus.Active);
+    /// <summary>Every claim ever made: the data's, then those opened in play.</summary>
+    public IEnumerable<ClaimDef> Claims => Definition.Claims.Concat(_opened);
+
+    public int ClaimCount => _claims.Count;
+
+    public ClaimDef Claim(int index) => index < Definition.Claims.Count ? Definition.Claims[index] : _opened[index - Definition.Claims.Count];
+
+    public ClaimDef? FindClaim(string key) => Claims.FirstOrDefault(c => c.Key == key);
+
+    /// <summary>True for a claim opened in play.</summary>
+    public bool IsOpened(ClaimDef c) => c.Index >= Definition.Claims.Count;
+
+    /// <summary>Day the country last opened a claim.</summary>
+    public int LastClaim(int country) => _lastClaim[country];
+
+    public IEnumerable<ClaimDef> ActiveClaims => Claims.Where(c => _claims[c.Index] == ClaimStatus.Active);
 
     /// <summary>Claims the country makes or that are made on it, of any status.</summary>
-    public IEnumerable<ClaimDef> ClaimsOf(int country) => Definition.Claims.Where(c => c.Claimant == country || c.Against == country);
+    public IEnumerable<ClaimDef> ClaimsOf(int country) => Claims.Where(c => c.Claimant == country || c.Against == country);
 
     public int LastPair(int challenger, int target) => _lastPair[challenger * _n + target];
 
@@ -175,6 +193,15 @@ public sealed class CrisisTable
 
     internal void ChangeResolve(int country, double delta) => _resolve[country] = Math.Clamp(_resolve[country] + delta, 0, 1);
 
+    internal ClaimDef OpenClaim(int claimant, int against, int province, string name, ClaimKind kind, int day)
+    {
+        var c = new ClaimDef(_claims.Count, $"new-{_world.Map.Countries[claimant].Tag}-{province}-{_claims.Count}", name, claimant, against, kind, false, false, [province]);
+        _opened.Add(c);
+        _claims.Add(ClaimStatus.Active);
+        _lastClaim[claimant] = day;
+        return c;
+    }
+
     internal void SetStatus(int claim, ClaimStatus s) => _claims[claim] = s;
 
     internal void AddShock(int country, double growth, int until) => _shocks[country].Add((growth, until));
@@ -199,6 +226,7 @@ public sealed class CrisisTable
             foreach (var (g, u) in _shocks[c]) { h.Add(g); h.Add(u); }
         }
         foreach (var s in _claims) h.Add((int)s);
+        foreach (var c in _opened) { h.Add(c.Claimant); h.Add(c.Against); h.Add(c.Provinces[0]); h.Add((int)c.Kind); }
         for (int i = 0; i < _lastPair.Length; i++)
             if (_lastPair[i] > int.MinValue / 2) { h.Add(i); h.Add(_lastPair[i]); }
     }

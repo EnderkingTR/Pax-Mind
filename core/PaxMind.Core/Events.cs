@@ -120,6 +120,8 @@ public enum EventKind
     BuildingFinished,
     /// <summary>Country gave up a building under construction. Subject: "province:type:0".</summary>
     BuildingCancelled,
+    /// <summary>Country claimed a province (§6.15.1). Subject: "id:TAG:kind", its owner and the ground in lower case.</summary>
+    ClaimOpened,
 }
 
 /// <summary>Why a government did something, as far as the decision maker says. The player gives none.</summary>

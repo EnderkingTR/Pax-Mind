@@ -351,7 +351,11 @@
     },
     "claim": {
       "title": "Toprak talebi",
-      "text": "Bir ülkenin başka bir ülkenin toprağı ya da deniz alanı üzerindeki talebi: çekirdek (vazgeçilmez), tarihî (pazarlık konusu) ya da sembolik. Haritada sahiplik değişmez. Krizde karşı taraftan talebin tanınması ya da talepten vazgeçilmesi istenebilir; tanınan talep ileride savaş ve barışta kullanılacak."
+      "text": "Bir ülkenin başka bir ülkenin toprağı ya da deniz alanı üzerindeki talebi: çekirdek (vazgeçilmez), tarihî (pazarlık konusu) ya da sembolik. Tek başına sınırı değiştirmez. Krizde karşı taraftan talebin tanınması ya da talepten vazgeçilmesi istenebilir. Talep edilen ve savaşta tutulan il barış masasında alınabilir. Oyun içinde yeni talep de açılabilir: haritada komşu ülkenin bir iline tıkla."
+    },
+    "open_claim": {
+      "title": "Talep açmak",
+      "text": "Sınırımızdaki ya da savaşta tuttuğumuz bir il için talep açabiliriz. 2027'de bizim olan illeri her yerde isteyebiliriz. Başkent ve güvenlik ortağının toprağı istenemez.\n\nBedeli gerekçeye bağlı: eskiden bizim olan toprak ve soydaşların yaşadığı il anlayışla karşılanır, gerekçesiz talepte her ülkenin bize bakışı ve güveni düşer. İl gerçekten alınınca tepki iki katına çıkar.\n\nKarşı taraf krizde boyun eğerse il bize geçer. Eğmezse yol savaştır; operasyonla ya da sınır çatışmasıyla il alınmaz. Alınan ilin halkı on yıla yayılan bir direniş gösterir."
     },
     "war": {
       "title": "Savaş",

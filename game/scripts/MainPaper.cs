@@ -320,7 +320,7 @@ public partial class Main
             {
                 int p = ProvinceId(e.Subject);
                 x = With(s[1]);
-                return Make(62, $"c:{c}-{p}", $"{ProvinceName(p)} el değiştirdi", "", $"İl, barış anlaşmasıyla {Suffix.From(x)} {Suffix.To(who)} geçti.", null, null, null, false, [p]);
+                return Make(62, $"c:{c}-{p}", $"{ProvinceName(p)} el değiştirdi", "", $"İl {Suffix.From(x)} {Suffix.To(who)} geçti.", null, null, null, false, [p]);
             }
             case EventKind.PeaceSigned:
                 x = With(s[0]);
@@ -351,6 +351,13 @@ public partial class Main
                 return Make(55, $"g:{c}", $"{Suffix.In(who)} yeni iktidar: {BlocName(c, e.Subject)}", "İktidar değişti", $"Hükümet {on} değişti. {Ruler(c)}{ElectionNews(c, e.Day)}", null, "meclis", null, c == _player);
             case EventKind.Election:
                 return Make(45, $"g:{c}", $"{Suffix.In(who)} seçimin birincisi: {BlocName(c, e.Subject)}", "", $"Sandık {on} kuruldu.{ElectionNews(c, e.Day)}", "election", "meclis");
+            case EventKind.ClaimOpened:
+            {
+                int p = ProvinceId(e.Subject);
+                x = With(s[1].Split(':')[0]);
+                string ground = e.Subject.EndsWith(":lost") ? "İl 2027'de o ülkenindi." : e.Subject.EndsWith(":kin") ? "Gerekçe olarak ildeki soydaşlar gösterildi." : "Bir gerekçe gösterilmedi.";
+                return Make(e.Country == _player || other == _player ? 58 : 44, Pair("t"), $"{who} {ProvinceName(p)} ilini istiyor", "", $"Talep {on} açıklandı. İl {Suffix.Of(x)} elinde. {ground}", "crisis", "kriz", null, false, [p]);
+            }
             case EventKind.CrisisStarted:
                 x = With(s[0]);
                 return Make(42, Pair("k"), $"{who} ile {x} arasında kriz", "", $"{who} hükümetinin isteği: {Levelled(Unmarked(Demanded(Rest())))}. Talep {on} iletildi.", "crisis", "kriz");
@@ -535,7 +542,7 @@ public partial class Main
             .Where(x => Wr.Between(x.A, x.B) is null).OrderBy(x => x.View - (x.A == _player || x.B == _player ? 0.3 : 0)).Take(5)
             .Select(x => new Brief($"{CountryName(x.A)} – {CountryName(x.B)}", OpinionWord(x.View) + "."));
         // what changes slowly fills a quiet week
-        var claims = Cr.Definition.Claims.Select(c => new Brief(CountryName(c.Claimant), Cap(c.NameTr) + ".")).DistinctBy(b => b.Who).Take(5);
+        var claims = Cr.ActiveClaims.Reverse().Select(c => new Brief(CountryName(c.Claimant), Cap(ClaimName(c)) + ".")).DistinctBy(b => b.Who).Take(5);
         var next = actors.Where(c => c != _player && World.Politics.Has(c) && IsNeighbour(c)).Take(5)
             .Select(c => new Brief(CountryName(c), $"{World.Politics.LeaderOf(c)!.Name}."));
         var powers = Def.Countries.Where(c => c.Kind == PaxMind.Core.Map.CountryKind.Power && _player >= 0 && Dip.IsActor(c.Index))

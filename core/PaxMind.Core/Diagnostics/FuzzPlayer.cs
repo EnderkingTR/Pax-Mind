@@ -80,6 +80,16 @@ public sealed class FuzzPlayer(float chance = 0.5f, bool moveUnits = true) : ICo
         }
         if (roll < 72)
         {
+            if (rng.Chance(0.3f)) // land: what it holds abroad, or something next to its own
+            {
+                var held = world.Contacts.Held(me).Where(p => world.Provinces.Owner(p) != me).ToArray();
+                var own = world.Contacts.Owned(me);
+                if (held.Length == 0 && own.Length == 0) return;
+                int at = held.Length > 0 ? held[rng.Next(held.Length)] : own[rng.Next(own.Length)];
+                if (held.Length == 0 && map.Province(at).Neighbors is { Length: > 0 } near) at = near[rng.Next(near.Length)];
+                output.Add(new OpenClaim(at));
+                return;
+            }
             // a war, an operation or a crisis over something we could demand of a neighbour
             int t = Neighbour(world, me, rng);
             if (t < 0) return;

@@ -24,6 +24,9 @@ public static class CrisisMind
     /// <summary>A new crisis must be worth this many of the leader's thresholds: it is a gamble.</summary>
     public const double StartMargin = 4;
 
+    /// <summary>Utility of a sizeable piece of land to a middling leader (§6.15.1).</summary>
+    public const double LandWeight = 0.03;
+
     /// <summary>How likely the target believes a strike is, by rung, before the ultimatum.</summary>
     private static readonly double[] StageWeight = [0.25, 0.45, 0.7, 1];
 
@@ -37,7 +40,8 @@ public static class CrisisMind
         double stake = Crises.Stake(world, c.Demand);
         double v = win * s.WinnerApproval + (1 - win) * s.LoserApproval + s.Casualties;
         // the challenger wins its demand; the target, if it loses, must give it
-        v += x == c.Challenger ? win * Gain(world, c, x) : (1 - win) * def.ConcedeApproval * stake;
+        if (Claims.LandOf(world, c.Demand) == 0) // a skirmish takes no land
+            v += x == c.Challenger ? win * Gain(world, c, x) : (1 - win) * def.ConcedeApproval * stake;
         v += GrowthWeight * (s.Growth + (1 - win) * s.LoserGrowth);
         v += ArmyValue(world, x, win * s.ArmyWinner + (1 - win) * s.ArmyLoser);
         v += ReputationWeight * def.ResolveFought;
@@ -47,7 +51,7 @@ public static class CrisisMind
     /// <summary>What getting the demand is worth to the challenger: approval, and its leader's conviction on top.</summary>
     public static double Gain(WorldState world, Crisis c, int challenger)
     {
-        double g = Def(world).ConcedeWinnerApproval * Crises.Stake(world, c.Demand);
+        double g = Def(world).ConcedeWinnerApproval * Crises.Stake(world, c.Demand) + (Claims.LandOf(world, c.Demand) > 0 ? LandWeight / 2 : 0);
         var leader = world.Politics.LeaderOf(challenger);
         return leader is null ? g : g * (1 + leader.Conviction);
     }
@@ -55,7 +59,7 @@ public static class CrisisMind
     /// <summary>What giving in costs the target: approval and reputation.</summary>
     public static double Loss(WorldState world, Crisis c)
     {
-        double loss = -Def(world).ConcedeApproval * Crises.Stake(world, c.Demand) - ReputationWeight * Def(world).ResolveConceded;
+        double loss = -Def(world).ConcedeApproval * Crises.Stake(world, c.Demand) * Claims.GivingFactor(world, c.Demand) - ReputationWeight * Def(world).ResolveConceded;
         // dropping a partner costs what the partner is worth: the more it is liked and the stronger it is
         if (c.Demand.Kind == DemandKind.Treaty)
             loss += 0.1 * Math.Max(0, world.Diplomacy.Opinion(c.Target, c.Demand.Third)) * world.Diplomacy.Definition.Strength(c.Demand.Third) / 0.5;
@@ -146,7 +150,7 @@ public static class CrisisMind
                 // the executive's to start (§6.16.2)
                 bool can = Wars.CheckDeclare(world, c, me, day) is null;
                 bool war = can && WarMotions.WouldPass(world, me, c.Target, c.Demand, false);
-                bool op = can && !war && WarMotions.WouldPass(world, me, c.Target, c.Demand, true);
+                bool op = can && !war && Claims.LandOf(world, c.Demand) == 0 && WarMotions.WouldPass(world, me, c.Target, c.Demand, true);
                 double value = war || op ? WarMind.DeclareValue(world, c, me) : double.NegativeInfinity;
                 output.Add(value > Math.Max(clash, back) + StartMargin * threshold ? new DeclareWar(c.Id, op, Motive.Pressure)
                     : clash > back ? new Strike(c.Id, Motive.Pressure) : new BackDown(c.Id, Motive.Pressure));
@@ -283,6 +287,62 @@ public static class CrisisMind
             if (v > bestValue) (best, bestValue) = ((t, d), v);
         }
         return best is { } b ? MakeDemand.From(world, b.Target, b.Demand, Motive.Pressure) : null;
+    }
+
+    /// <summary>
+    /// The claim a leader opens this month (§6.15.1), or null. In a war it is winning it claims
+    /// what it holds; in peace a province of a rival no stronger than itself, one claim per rival.
+    /// It weighs what the land is worth to it, more to a nationalist and a bold leader, against
+    /// what the world would think.
+    /// </summary>
+    public static Command? OpenClaim(WorldState world, int me, double threshold)
+    {
+        var cr = world.Crises;
+        int day = world.Day;
+        if (cr.Definition.Opening is not { } s || world.Politics.LeaderOf(me) is not { } leader || day - cr.LastClaim(me) < s.WarCooldown) return null;
+        var war = world.Wars.Of(me).FirstOrDefault(w => w.IsMain(me) && !w.Operation);
+        if (war is null && (world.Wars.AtWar(me) || day - cr.LastClaim(me) < s.Cooldown)) return null;
+        if (war is not null && Wars.Score(world, war, me) < 0.1) return null;
+
+        var dip = world.Diplomacy;
+        double hawk = 0.5 + (-leader.Ideology[2] - 0.5 * leader.Ideology[1]) / 1.5;
+        double eager = Math.Max(0, hawk) * (0.5 + leader.Traits.Risk) * (1 + leader.Conviction);
+        double world1 = 0; // what a claim without any ground costs abroad
+        foreach (int x in dip.Definition.Actors)
+            if (x != me) world1 += dip.Definition.Strength(x);
+        world1 *= LeaderBrain.StandingWeight * -s.WorldOpinion;
+
+        int best = -1;
+        double bestValue = StartMargin * threshold, bestPeople = 0;
+        var seen = new HashSet<int>();
+        void Look(int p)
+        {
+            if (!seen.Add(p) || Claims.Check(world, me, p, day) is not null) return;
+            int owner = world.Provinces.Owner(p);
+            if (war is null)
+            {
+                if (dip.Opinion(me, owner) > -0.3 || world.Contacts.Reach(me, owner) * Military.Armies.Weight(world, me) < Military.Armies.Weight(world, owner)) return;
+                foreach (var c in cr.ActiveClaims)
+                    if (c.Claimant == me && c.Against == owner) return;
+            }
+            double offence = Claims.Offence(world, me, p);
+            double stake = cr.Definition.ClaimStake(new ClaimDef(-1, "", "", me, owner, Claims.Ground(world, me, p), false, false, []));
+            double people = world.Society.ProvincePopulation(p);
+            // the land itself counts beside the cheers: all of it from a twentieth of our own people up
+            double land = LandWeight * Math.Min(1, 20 * people / Math.Max(1, world.Society.Population(me)));
+            double v = (cr.Definition.ConcedeWinnerApproval * stake + land) * eager * (war is null ? 1 : 1.5) - offence * world1;
+            if (v > bestValue + 1e-12 || (best >= 0 && Math.Abs(v - bestValue) <= 1e-12 && people > bestPeople)) (best, bestValue, bestPeople) = (p, v, people);
+        }
+        if (war is not null)
+        {
+            foreach (int p in world.Contacts.Held(me))
+                if (Claims.Held(world, me, p)) Look(p);
+        }
+        else
+            foreach (int q in world.Contacts.Owned(me))
+                foreach (int p in world.Map.Province(q).Neighbors)
+                    if (world.Provinces.Owner(p) != me) Look(p);
+        return best < 0 ? null : new OpenClaim(best, Motive.Conviction);
     }
 
     /// <summary>A great power stands by a side it cares about and likes better than the other (§9.2).</summary>

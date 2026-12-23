@@ -623,6 +623,32 @@ TARTISMALI_BOLGELER.md'deki toprak talepleri katmanı ilk kez veriye girdi. 13 t
 
 **Altyapı:** Bir ülkenin sistemi, başka ülkelerin verisini değiştiren bir sonuca karar verirse (ifşa olan operasyon, süresi dolan kriz), bunu paralel aşamada yapmaz. Sonuç aşamanın sonuna ertelenir ve ülke sırasıyla uygulanır (`WorldState.Defer`). Propagandada bu kural ihlal edilmişti ve nadir bir çökme ile determinizm riski doğuruyordu; birlikte düzeltildi.
 
+### 6.15.1 Oyun içinde talep açmak ve toprak almak (ilk sürümü uygulandı, 2026-12-23; sayılar taslak)
+
+Verideki 46 talep 2027'nin talepleridir. Artık her ülke yeni talep açabilir (`OpenClaim`, kurallar `Conflict/Claims.cs`, ayarlar `crisis_2027.toml` `[opening]`). Yeni bir savaş yolu eklenmedi: talep açmak, var olan kriz, savaş ve barış masası yolunun kapısıdır.
+
+**Hangi il istenebilir:** sınırımızdaki il, savaşta elimizde tuttuğumuz il ve 2027'de bizim olan her il. İstenemeyenler: başkent, güvenlik ortağının toprağı, vazgeçtiğimiz bir talebin konusu olan il. İki talep arasında 180 gün geçmeli; elde tutulan il için 30 gün.
+
+**Gerekçe bedeli belirler:**
+- *Kaybedilmiş toprak* (2027'de bizimdi): dünya tepki göstermez.
+- *Soydaş* (il halkının en az dörtte biri bize çok sıcak bakan bir kimlik grubundan; ülkenin geneli öyle bakıyorsa sayılmaz): pay büyüdükçe tepki azalır.
+- *Gerekçesiz:* her ülkenin bize bakışı ve güveni düşer. Meclis böyle bir savaşa kendi toprak talebi gibi evet demez.
+- İlin sahibinin bakışı her durumda düşer. İl gerçekten alınınca dünyanın tepkisi iki katıyla gelir.
+
+**Toprak nasıl geçer:**
+- Krizde boyun eğen, ili verir; bunun onay bedeli sıradan boyun eğmenin iki katı.
+- Savaşta talebin kabulü ili getirir; elde tutulan ve talep edilen iller ayrıca istenebilir.
+- Askerî operasyon ve sınır çatışması toprak almaz.
+- 2027'nin talepleri değişmedi: onlarda tanımak yalnızca tanımaktır.
+
+**Alınan il direnir:** halkı yeni yönetime düşük onayla başlar ve protestoya yatkındır; direniş on yılda söner. Eskiden bizim olan ilde çok daha hafiftir.
+
+**AI aynı kurallarla açar** (`CrisisMind.OpenClaim`): sevmediği ve kendinden güçlü olmayan bir komşudan, liderin sertliğine ve risk isteğine göre; toprağın değerini dünyadaki itibar kaybıyla tartar. Savaşta üstünse elinde tuttuğu illeri ister.
+
+**Ölçüm** (10 yıl, iki ayrı seed): dünyada 4 ve 12 yeni talep, 2 ve 4 savaş, 1 ve 3 devredilen il. Dünya bir fetih oyununa dönmüyor. AI'ın açtığı taleplerin hepsi gerekçesiz çıktı; bkz. BILINEN_HATALAR.
+
+**Arayüz:** yabancı bir ilin panelinde "Toprak talebi" bölümü gerekçeyi, bedeli ve "Talep aç" düğmesini gösterir. Talep açılınca gazeteye haber olur.
+
 ### 6.16 Savaş ve barış (kesinleşti ve ilk sürümü uygulandı, 2026-12-19; sayılar taslak)
 
 Krizin son basamağının devamı. Kullanıcı dört konuda da önerilen seçeneği seçti. Veri `tools/diplomacy/crisis_2027.toml` dosyasında (`[war]`, `[war.capitals]`). Çekirdekte `Conflict/Wars.cs` (kurallar), `Conflict/WarTable.cs` (`WorldState.Wars`) ve `Systems/War.cs` var. AI kodu `Ai/WarMind.cs` dosyasında.
@@ -1924,6 +1950,7 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
   - Savaş sırasında seçim ertelenmiyor.
   - Savaş yetkisi (§6.16.2): 32 ülkenin anayasa özetleri taslak ve gözden geçirilmeli. Operasyon meclisi her zaman atlıyor; ABD'deki 60 günlük sınır gibi bir süre yok (kullanıcının kararı). Meclis oylaması yalnızca blok düzeyinde; hükümet bloğundan kopma basit bir payla hesaplanıyor. AI krizsiz savaş açmıyor.
   - İşgal edilen ilde direniş ve işgal yönetimi yok.
+- [ ] Oyun içinde açılan talepler (§6.15.1): sayıların hepsi taslak. AI kendi soydaşlarının yaşadığı ili nadiren istiyor. Talep açmanın yanında bir ülkeye özerklik ya da bağımsızlık verdirmek yok.
 - [ ] Kriz pazarlığı (§6.15): sayıların hepsi taslak. Büyük güçler kriz başlatmıyor, yalnızca güvence veriyor. Karşı teklif ve kısmi uzlaşma yok: hedef ya boyun eğiyor ya direniyor. Talep edilebilecek politikalar az. Tanınan toprak talebinin şimdilik bir sonucu yok; savaş ve barış konferansında kullanılacak. Sınırlı çatışma savaş sistemi gelince onun parçası olacak. AB üyesine baskının AB'den bir tepkisi yok. Krizler haritada gösterilmiyor.
 - [ ] Sesleniş ve propaganda (§7.3, §8.1): tutumlar, ton değerleri, kanal denetim ağırlıkları ve operasyon olasılıkları taslak. Muhalefetin kendi seslenişleri yok. Seslenişin etkisi yalnızca onay; güven ve aktivizm etkilenmiyor. Operasyonlar ilişkiye yalnızca ifşa olunca yansıyor; üçüncü ülkelerin tepkisi yok. AI yalnızca sunduğu kanunlar için söz verdiğinden tutulmayan söz pek görülmüyor.
 - [ ] Çok oyunculu mod olacak mı? (Olacaksa bilgisayarlar arası determinizm için sabit noktalı sayılar gerekebilir, Bölüm 10.4)
@@ -2096,3 +2123,5 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-23:** Arkadaşlarla deneme için Windows paketi hazırlandı (§10.8). Godot ve .NET paketin içinde gelir. Künye ekranı ve ana menüden görünüm seçimi eklendi (§12.23): arkadaşlar stilleri aynı oyunda karşılaştırabilsin diye. Varsayılan stil `karargah` oldu; kesin seçim denemeden sonra.
 - **2026-12-23:** On bir büyük ülke elle yazıldı (§9.5): ABD, Rusya, Çin, İngiltere, Almanya, Fransa, İtalya, İspanya, Hindistan, Japonya, Brezilya. Kullanıcı "büyük ülkeleri yaz" dedi, sıra ABD ile başladı. Meclisler artık gerçek sandalye dağılımıyla başlayabiliyor ve hükümet azınlıkta olabiliyor.
 - **2026-12-23:** Onayın her ülkede yükselmesi düzeltildi (§6.7). Önce nedenler ölçüldü, sonra iki kural kondu: halk politikalara alışır, uzun süren iktidar yıpranır. Daha ağır bütçe bedeli seçilmedi, çünkü ölçümde artış ekonomiden değil, politikaların biriken etkisinden geliyordu. Liderin gününü tutan yeni alan yüzünden kayıt sürümü 2 oldu; eski kayıtlar açılmaz.
+- **2026-12-23:** Oyun içinde yeni toprak talebi açılabiliyor (§6.15.1). Kullanıcı toprak ele geçirmenin hâlâ olmadığını fark etti ve talep açılmasını onayladı. Ayrı bir fetih mekaniği yerine var olan kriz, savaş ve barış masası yolu kullanıldı; bedel gerekçeye göre değişir. Operasyon toprak almaz kuralı korundu. Kayıt sürümü 3 oldu; eski kayıtlar açılmaz.
+- **2026-12-23:** Savaş tazminatı, alanın kendi ekonomisinin yılda %3'üyle sınırlandı (§6.16.4). Büyük bir ülkenin yüzdesi küçücük bir ülkenin ekonomisinin yüz katını aşabiliyor ve onu çökertiyordu; ödeyen de yalnızca alınanı öder.

@@ -19,7 +19,11 @@ public enum DemandKind
     Renounce,
 }
 
-public enum ClaimKind { Core, Historic, Symbolic }
+/// <summary>
+/// The first three are written in the data. The others are the grounds of a claim opened in play
+/// (§6.15.1): land that was ours in 2027, land where our kin live, or no ground at all.
+/// </summary>
+public enum ClaimKind { Core, Historic, Symbolic, Lost, Kin, Conquest }
 
 /// <summary>Where a claim stands: asserted, accepted by the other side, or given up.</summary>
 public enum ClaimStatus { Active, Recognised, Renounced }
@@ -31,6 +35,10 @@ public enum ClaimStatus { Active, Recognised, Renounced }
 /// <param name="Cede">Its provinces may change hands in a peace (§6.16); false where the province is far more than the claim.</param>
 public sealed record ClaimDef(int Index, string Key, string NameTr, int Claimant, int Against, ClaimKind Kind, bool Sacred, bool Whole,
     IReadOnlyList<int> Provinces, bool Cede = true);
+
+/// <summary>The numbers of claims opened in play (§6.15.1).</summary>
+public sealed record OpeningSettings(int Cooldown, int WarCooldown, double KinShare, double TargetOpinion, double TargetTrust,
+    double WorldOpinion, double WorldTrust, double AnnexFactor, double Cession, double Home, double Resist, double ResistLost, int ResistYears);
 
 /// <summary>How a posture fights on a front (§6.16).</summary>
 /// <param name="Attack">Weight of the push into the enemy's province; 0 never advances.</param>
@@ -113,6 +121,8 @@ public sealed record WarSettings
     public double PeaceFull { get; init; }
     public int CallDays { get; init; }
     public double ReparationStep { get; init; }
+    /// <summary>The most a country can take in from one payer a year, % of its own GDP.</summary>
+    public double ReparationMost { get; init; }
     public int ReparationYears { get; init; }
     public double WinnerApproval { get; init; }
     public double LoserApproval { get; init; }
@@ -181,9 +191,13 @@ public sealed class CrisisDefinition
     public double TreatyStake { get; private init; }
     public double SanctionStake { get; private init; }
     public double SacredFactor { get; private init; }
-    private double _core, _historic, _symbolic;
+    private double _core, _historic, _symbolic, _lost, _kin, _conquest;
+
+    /// <summary>Claims opened in play; null when the data has none, and then none can be opened.</summary>
+    public OpeningSettings? Opening { get; private init; }
 
     public IReadOnlyList<DemandPolicy> Policies { get; private init; } = [];
+    /// <summary>The claims of 2027; those opened in play are in <see cref="CrisisTable.Claims"/>.</summary>
     public IReadOnlyList<ClaimDef> Claims { get; private init; } = [];
 
     /// <summary>War (§6.16); null when the data has none, and then no war can be declared.</summary>
@@ -203,7 +217,8 @@ public sealed class CrisisDefinition
         MaxAsChallenger = 0,
     };
 
-    public double ClaimStake(ClaimDef c) => (c.Kind switch { ClaimKind.Core => _core, ClaimKind.Historic => _historic, _ => _symbolic })
+    public double ClaimStake(ClaimDef c) => (c.Kind switch { ClaimKind.Core => _core, ClaimKind.Historic => _historic,
+            ClaimKind.Lost => _lost, ClaimKind.Kin => _kin, ClaimKind.Conquest => _conquest, _ => _symbolic })
         * (c.Sacred ? SacredFactor : 1);
 
     public DemandPolicy? DemandPolicy(int policy) => Policies.FirstOrDefault(p => p.Policy == policy);
@@ -235,6 +250,9 @@ public sealed class CrisisDefinition
             BeliefNoise = D(f.Belief, "noise"), CoercionOpinion = f.Coercion is { } co ? D(co, "opinion") : 0,
             PolicyStake = f.Demands.Policy.Stake, TreatyStake = f.Demands.Treaty.Stake, SanctionStake = f.Demands.Sanction.Stake,
             _core = D(f.Demands.Claim, "core"), _historic = D(f.Demands.Claim, "historic"), _symbolic = D(f.Demands.Claim, "symbolic"),
+            _lost = f.Demands.Claim.GetValueOrDefault("lost", 1), _kin = f.Demands.Claim.GetValueOrDefault("kin", 0.8), _conquest = f.Demands.Claim.GetValueOrDefault("conquest", 0.5),
+            Opening = f.Opening is { } n ? new OpeningSettings(I(n, "cooldown"), I(n, "war_cooldown"), D(n, "kin_share"), D(n, "target_opinion"), D(n, "target_trust"),
+                D(n, "world_opinion"), D(n, "world_trust"), D(n, "annex_factor"), D(n, "cession"), D(n, "home"), D(n, "resist"), D(n, "resist_lost"), I(n, "resist_years")) : null,
             SacredFactor = D(f.Demands.Claim, "sacred"),
             Policies = f.Demands.Policy.Policies.Select(p => new DemandPolicy(
                 politics.FindPolicy(p.Key)?.Index ?? throw new InvalidDataException($"crisis: unknown policy '{p.Key}'"),
@@ -274,7 +292,7 @@ public sealed class CrisisDefinition
             OfferDays = I("offer_days"), TruceDays = I("truce_days"), PeaceExtra = I("peace_extra"),
             MediateStart = I("mediate_start"), MediateCooldown = I("mediate_cooldown"), MediateOpinion = D("mediate_opinion"), MediateTrustMin = D("mediate_trust_min"),
             MediatePull = D("mediate_pull"), MediateThanks = D("mediate_thanks"), MediateApproval = D("mediate_approval"), MediateRefused = D("mediate_refused"),
-            PeaceFull = D("peace_full"), CallDays = I("call_days"), ReparationStep = D("reparation_step"), ReparationYears = I("reparation_years"),
+            PeaceFull = D("peace_full"), CallDays = I("call_days"), ReparationStep = D("reparation_step"), ReparationMost = D("reparation_most"), ReparationYears = I("reparation_years"),
             WinnerApproval = D("winner_approval"), LoserApproval = D("loser_approval"), ArmyWinner = D("army_winner"), ArmyLoser = D("army_loser"),
             PeaceResolve = D("peace_resolve"),
             MotionDays = I("motion_days"), MotionReluctance = D("motion_reluctance"), MotionOperation = D("motion_operation"),
@@ -296,5 +314,5 @@ public sealed class CrisisDefinition
     private sealed record FileJson(Dictionary<string, double> Settings, Dictionary<string, double> Resolve, List<StageJson> Stages,
         Dictionary<string, double> Mobilisation, Dictionary<string, double> Concession, Dictionary<string, double> Clash,
         Dictionary<string, double> Guarantee, Dictionary<string, double> Belief, DemandsJson Demands, List<ClaimJson> Claims,
-        Dictionary<string, double>? Coercion = null, JsonElement? War = null);
+        Dictionary<string, double>? Coercion = null, Dictionary<string, double>? Opening = null, JsonElement? War = null);
 }

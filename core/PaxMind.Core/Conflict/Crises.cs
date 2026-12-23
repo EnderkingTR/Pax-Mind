@@ -59,8 +59,8 @@ public static class Crises
                 break;
             default:
             {
-                if ((uint)d.Claim >= (uint)def.Claims.Count || cr.Status(d.Claim) != ClaimStatus.Active) return "no such claim";
-                var c = def.Claims[d.Claim];
+                if ((uint)d.Claim >= (uint)cr.ClaimCount || cr.Status(d.Claim) != ClaimStatus.Active) return "no such claim";
+                var c = cr.Claim(d.Claim);
                 bool ok = d.Kind == DemandKind.Recognise ? c.Claimant == challenger && c.Against == target : c.Claimant == target && c.Against == challenger;
                 if (!ok) return "no such claim";
                 break;
@@ -138,7 +138,7 @@ public static class Crises
             DemandKind.Policy => def.PolicyStake,
             DemandKind.Treaty => def.TreatyStake,
             DemandKind.Sanction => def.SanctionStake,
-            _ => def.ClaimStake(def.Claims[d.Claim]),
+            _ => def.ClaimStake(world.Crises.Claim(d.Claim)),
         };
     }
 
@@ -227,8 +227,8 @@ public static class Crises
         DemandKind.Policy => $"policy:{world.Politics.Definition.Policies[d.Policy].Key}:{d.Level.ToString(CultureInfo.InvariantCulture)}",
         DemandKind.Treaty => $"treaty:{Tag(world, d.Third)}",
         DemandKind.Sanction => "sanction",
-        DemandKind.Recognise => $"recognise:{world.Crises.Definition.Claims[d.Claim].Key}",
-        _ => $"renounce:{world.Crises.Definition.Claims[d.Claim].Key}",
+        DemandKind.Recognise => $"recognise:{world.Crises.Claim(d.Claim).Key}",
+        _ => $"renounce:{world.Crises.Claim(d.Claim).Key}",
     };
 
     /// <summary>The target does what was demanded.</summary>
@@ -265,6 +265,7 @@ public static class Crises
                 }
                 break;
             case DemandKind.Recognise:
+                if (Claims.LandOf(world, d) is > 0 and var land) Claims.HandOver(world, land, c.Target, c.Challenger, day);
                 world.Crises.SetStatus(d.Claim, ClaimStatus.Recognised);
                 break;
             default:
@@ -331,12 +332,12 @@ public static class Crises
     internal static void Concede(WorldState world, Crisis c, int day, Motive motive)
     {
         var def = world.Crises.Definition;
-        double stake = Stake(world, c.Demand);
+        double stake = Stake(world, c.Demand), giving = Claims.GivingFactor(world, c.Demand); // read before the land moves
         Fulfil(world, c, day);
         var plan = new ForeignPlan();
         string src = $"crisis:{c.Id}:conceded";
         if (world.Society.Has(c.Target))
-            plan.People.Add((c.Target, new Modifier(src, $"{Name(world, c.Challenger)} talebine boyun eğildi", Stat.Approval, def.ConcedeApproval * stake,
+            plan.People.Add((c.Target, new Modifier(src, $"{Name(world, c.Challenger)} talebine boyun eğildi", Stat.Approval, def.ConcedeApproval * stake * giving,
                 Modifier.NoLean, -1, CellSelector.All, day, 730, 0.3)));
         if (world.Society.Has(c.Challenger))
             plan.People.Add((c.Challenger, new Modifier(src, $"{Name(world, c.Target)} talebimizi kabul etti", Stat.Approval, def.ConcedeWinnerApproval * stake,
@@ -408,7 +409,7 @@ public static class Crises
         // the rest of the world judges who struck first by how it sees the one struck
         Foreign.React(world, plan, c.Challenger, c.Target, -0.15, src, $"Saldırı: {Name(world, c.Challenger)}", day);
         Foreign.Apply(world, plan);
-        if (won) Fulfil(world, c, day);
+        if (won && Claims.LandOf(world, c.Demand) == 0) Fulfil(world, c, day); // a skirmish takes no land
         End(world, c, day);
         world.Events.Add(new WorldEvent(day, c.Challenger, EventKind.Clash, $"{Tag(world, c.Target)}:{(won ? "won" : "lost")}", motive));
         return won;

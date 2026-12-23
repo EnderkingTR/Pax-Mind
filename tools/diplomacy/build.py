@@ -306,7 +306,8 @@ def build_crisis(actor, playable: set) -> dict:
         "demands": {"policy": {"stake": unit(d["policy"]["stake"], "demands.policy.stake", 0, 1), "policies": demand_policies},
                     "treaty": {"stake": unit(d["treaty"]["stake"], "demands.treaty.stake", 0, 1)},
                     "sanction": {"stake": unit(d["sanction"]["stake"], "demands.sanction.stake", 0, 1)},
-                    "claim": {k: unit(d["claim"][k], f"demands.claim.{k}", 0, 2) for k in ("core", "historic", "symbolic", "sacred")}},
+                    "claim": {k: unit(d["claim"][k], f"demands.claim.{k}", 0, 2) for k in ("core", "historic", "symbolic", "lost", "kin", "conquest", "sacred")}},
+        "opening": numbers("opening", -1, 5, ints=("cooldown", "war_cooldown", "resist_years")),
         "claims": claims,
         "war": war,
     }

@@ -159,6 +159,7 @@ peace_extra = 3            # barışta her taraftan istenebilecek ek talep sayı
 peace_full = 0.4           # bu değerdeki barış tam zafer sayılır; azı oranında
 call_days = 30
 reparation_step = 0.5       # tazminat seviyesi başına yıllık, ödeyenin GSYH %'si
+reparation_most = 3.0       # alanın bir ödeyenden yılda alabileceği en çok, kendi GSYH %'si
 reparation_years = 5
 winner_approval = 0.06
 loser_approval = -0.08
@@ -259,7 +260,26 @@ stake = 0.3
 core = 1.0
 historic = 0.6
 symbolic = 0.3
+lost = 1.0       # oyunda açılan talepler (§6.15.1): 2027'de bizim olan il
+kin = 0.8        # soydaşlarımızın yaşadığı il
+conquest = 0.5   # hiçbir bağımızın olmadığı il
 sacred = 1.5   # kutsal / bölünemez yerlerde çarpan
+
+# Oyun içinde talep açmak (§6.15.1). Gerekçesi zayıf talep dünyanın gözünde pahalıdır.
+[opening]
+cooldown = 180          # iki talep arasında gün
+war_cooldown = 30       # savaşta tuttuğumuz bir il için
+kin_share = 0.25        # ilde soydaş payı bundan azsa talep fetih sayılır
+target_opinion = -0.2   # il sahibinin bakışı
+target_trust = -0.2
+world_opinion = -0.06   # gerekçesiz talepte herkesin bakışı ve güveni; soydaş payı azaltır
+world_trust = -0.06
+annex_factor = 2.0      # il barışta gerçekten alınınca tepki kaç kat
+cession = 2.0           # boyun eğip ili vermenin onay bedeli, sıradan boyun eğmenin kaç katı
+home = 0.02             # içeride: gelenekçi ve otoriter kesim sevinir, ötekiler kızar
+resist = 0.4            # alınan ilde onay kaybı, soydaşı olmayan ilde
+resist_lost = 0.1       # eskiden bizim olan ilde
+resist_years = 10       # direnişin bitmesi
 
 # ---------------------------------------------------------------------------
 # Toprak talepleri (TARTISMALI_BOLGELER.md). Barışta yalnızca talep edilen ve işgal edilmiş iller

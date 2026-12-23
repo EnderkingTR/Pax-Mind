@@ -23,10 +23,15 @@ Görülüp sonraya bırakılan kusurlar. Tasarım kararı bekleyen konular burad
 - [x] **Onay bütün ülkelerde yükseliyordu** (üç yılda %46 → %71). Düzeldi (2026-12-23, TASARIM.md §6.7): halk politikalara alışır, uzun iktidar yıpranır; on yılda ortalama %50.
 - [ ] **İlk yıl onay kabarıyor** (%46 → %58, sonra iniyor). Bütün liderler aynı anda yeni politikalara başlıyor.
 - [ ] **İktidar altıncı yıldan sonra seyrek değişiyor.** On yılda 366 seçimde 47 değişiklik, 40'ı ilk beş yılda. *Neden (ölçülmedi):* oy niyeti çoğunlukla görüş uzaklığından geliyor, büyük olan blok hep büyük kalıyor. *Bakılacak yer:* `PublicOpinion` içindeki `BlocSharpness` ve `GovernmentSlope`.
+- [x] **Tazminat küçük ülkeyi çökertiyordu** (Abhazya'nın büyümesi −%287). Düzeldi (2026-12-23): alan, kendi GSYH'sinin yılda %3'ünden fazlasını alamaz.
+- [x] **Aynı ilde iki savaş kesişince oyun çöküyordu** (`Battles.Fight`). Düzeldi (2026-12-23): birbiriyle savaşta olan en güçlü çift çarpışır.
+- [ ] **AI'ın açtığı taleplerin hepsi gerekçesiz.** On yıllık iki ölçümde soydaş ya da kaybedilmiş toprak talebi çıkmadı. *Neden:* soydaş, o ülkede bize çok sıcak bakan kimlik grubu demek (`Claims.KinShare`); bu bakış az sayıda grup için yazılı. Birbirine soğuk bakan komşulara bakıldığında yalnızca Filistin–İsrail'de soydaş çıktı. *Çözüm:* grupların yabancılara bakışını yazmaya devam etmek (`diplomacy_2027.toml`) ya da kimlik gruplarına ortak bir halk anahtarı vermek.
+- [ ] **Alınan tazminat büyümeyi biraz düşürüyor.** Ekonomi modeli gelen parayı bütçe fazlası sayıyor, fazla da talebi kısıyor. *Çözüm:* dışarıdan gelen geliri uyarı hesabından ayırmak (`EconomyModel`).
 - [ ] **Hindistan'da seçim fazla tek taraflı bitebiliyor** (543 sandalyenin 496'sı; onay düzeltmesinden önce 510). *Neden:* çoğunluk sisteminin küp kuralı.
 
 ## Metin
 
+- [x] **Gazete, adı tireyle biten ilde çöküyordu** (Guyana). Düzeldi (2026-12-23): beş Guyana ili elle yazıldı, ekler boş kelimede de çalışıyor.
 - [ ] **Bazı savaş metinlerinde il adları Türkçe değil.** Çekirdeğin yazdığı "Cephede ilerleme: …" gibi metinler kaynak adı kullanıyor (`Conflict/Wars.cs`).
 - [ ] **Türkçe il adları taslak.** Arapça, Farsça ve Balkan adları gözden geçirilmeli (`province_names_tr.json`). Dünyanın geri kalanındaki 2.059 ad kurallarla temizlendi, okunmadı (`province_names_draft_tr.json`); bazıları iki kez geçiyor (Uruzgan, Mbarara, Üsküp).
 

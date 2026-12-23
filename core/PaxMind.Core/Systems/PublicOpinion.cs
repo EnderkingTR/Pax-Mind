@@ -17,6 +17,7 @@ public sealed class PublicOpinionSystem : ISystem
     public void Update(WorldState world, in SystemContext ctx, int country)
     {
         PublicOpinion.WearOffice(world, country);
+        Conflict.Claims.Resist(world, country);
         PublicOpinion.Step(world, country, settle: false);
     }
 }

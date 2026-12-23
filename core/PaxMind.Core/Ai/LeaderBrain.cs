@@ -173,6 +173,7 @@ public sealed class LeaderBrain : ICountryBrain
         BuildMind.Think(world, country, crisisMoves); // §6.18
         foreach (var m in crisisMoves) output.Add(m);
         if (CrisisMind.Start(world, country, ThresholdFor(leader)) is { } demand) output.Add(demand);
+        if (CrisisMind.OpenClaim(world, country, ThresholdFor(leader)) is { } claim) output.Add(claim); // §6.15.1
         // a decision, and separately an address: speaking does not take the place of governing
         var options = Options(world, country, world.Day);
         if (options.FirstOrDefault(o => o.Custom is not GiveAddress) is { } choice && choice.Utility > ThresholdFor(leader))

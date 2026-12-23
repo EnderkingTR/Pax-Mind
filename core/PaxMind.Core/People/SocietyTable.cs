@@ -22,6 +22,7 @@ public sealed class SocietyTable
     internal readonly double[] ChildrenArr;
     internal readonly double[] ProvinceUrbanArr;   // per province id
     internal readonly double[] ProvinceRuralArr;
+    private readonly double[] _resistance; // per province id
     internal readonly int[] ProvinceIdentityOffset; // per province id: first slot in ProvinceIdentityArr, -1 = none
     internal readonly double[] ProvinceIdentityArr;
     internal readonly int[] ProvinceCountry;        // per province id: the country whose people live there
@@ -95,6 +96,7 @@ public sealed class SocietyTable
         ProvinceUrbanArr = new double[map.ProvinceCount + 1];
         ProvinceRuralArr = new double[map.ProvinceCount + 1];
         ProvinceIdentityOffset = new int[map.ProvinceCount + 1];
+        _resistance = new double[map.ProvinceCount + 1];
         Array.Fill(ProvinceIdentityOffset, -1);
         var shares = new List<double>();
 
@@ -299,6 +301,14 @@ public sealed class SocietyTable
         }
     }
 
+    /// <summary>Protest that full resistance to a new owner adds in a province.</summary>
+    public const double ResistProtest = 0.2;
+
+    /// <summary>Approval lost in a province because it was taken from another country (§6.15.1); wears off over years.</summary>
+    public double Resistance(int province) => _resistance[province];
+
+    internal void SetResistance(int province, double value) => _resistance[province] = value;
+
     /// <summary>People living in a province (all ages).</summary>
     public double ProvincePopulation(int province) => ProvinceUrbanArr[province] + ProvinceRuralArr[province];
 
@@ -362,7 +372,7 @@ public sealed class SocietyTable
     public double ProvinceApproval(int province)
     {
         int country = ProvinceCountry[province];
-        return country == MapDefinition.None ? 0 : ProvinceMeanOf(province, country, ApprovalColumn(country));
+        return country == MapDefinition.None ? 0 : Math.Max(0, ProvinceMeanOf(province, country, ApprovalColumn(country)) - _resistance[province]);
     }
 
     /// <summary>Share of a cell that protests (0..1).</summary>
@@ -382,7 +392,7 @@ public sealed class SocietyTable
     public double ProvinceProtest(int province)
     {
         int country = ProvinceCountry[province];
-        return country == MapDefinition.None ? 0 : ProvinceMeanOf(province, country, ProtestColumn(country));
+        return country == MapDefinition.None ? 0 : Math.Min(1, ProvinceMeanOf(province, country, ProtestColumn(country)) + ResistProtest * _resistance[province]);
     }
 
     /// <summary>Political blocs people choose between; 0 where blocs are not modelled yet.</summary>

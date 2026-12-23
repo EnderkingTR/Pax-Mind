@@ -173,7 +173,7 @@ if (report)
         Console.Write($"  {k} {w.Events.TotalOf(k)}");
     Console.WriteLine();
     Console.WriteLine("  resolve: " + string.Join(" ", map.Countries.Where(c => w.Diplomacy.IsActor(c.Index)).Select(c => $"{c.Tag} {crises.Resolve(c.Index):0.00}")));
-    Console.WriteLine("  claims: " + string.Join(", ", crises.Definition.Claims.Select(c => $"{c.Key} {crises.Status(c.Index)}")));
+    Console.WriteLine("  claims: " + string.Join(", ", crises.Claims.Select(c => crises.IsOpened(c) ? $"{map.Countries[c.Claimant].Tag}>{map.Countries[c.Against].Tag} {c.NameTr} ({c.Kind}) {crises.Status(c.Index)}" : $"{c.Key} {crises.Status(c.Index)}")));
     foreach (var c in crises.All)
         Console.WriteLine($"  open: {map.Countries[c.Challenger].Tag} > {map.Countries[c.Target].Tag} {PaxMind.Core.Conflict.Crises.DemandKey(w, c.Demand)} {c.Stage}"
             + $" guarantees {string.Join(",", c.Guarantees.Select(g => $"{map.Countries[g.Guarantor].Tag}>{map.Countries[g.Side].Tag}"))}");

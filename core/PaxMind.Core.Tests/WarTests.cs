@@ -230,6 +230,18 @@ public class WarTests
     }
 
     [Fact]
+    public void A_small_winner_takes_in_no_more_than_its_economy_can()
+    {
+        var w = NewSim().World;
+        int usa = C("USA"), kos = C("KOS"), srb = C("SRB");
+        double most = Wars.Settings(w)!.ReparationMost;
+        w.Wars.AddReparation(usa, kos, 1.5, 1000);
+        Assert.Equal(-most, Wars.CostOf(w, kos), 6);
+        Assert.InRange(Wars.CostOf(w, usa), 1e-9, 0.01); // it pays what the other takes
+        Assert.Equal(0.5, Wars.Paid(w, kos, srb, 0.5)); // between ordinary pairs nothing changes
+    }
+
+    [Fact]
     public void Reparations_expire_in_peacetime()
     {
         var (sim, war) = KosovoWar();

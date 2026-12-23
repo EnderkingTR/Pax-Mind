@@ -27,6 +27,13 @@ public partial class Main
 
     private void SetDraft(War w, PeaceTerms t) => _drafts[w.Id] = [.. t.Articles.Select(a => Peace.Key(World, w, a))];
 
+    /// <summary>What the giver would really pay a year, % of its GDP: a small winner cannot take in a big payer's percent.</summary>
+    private string PaidShare(War w, PeaceArticle a)
+    {
+        double share = Wars.Paid(World, a.Giver, a.Giver == w.Attacker ? w.Defender : w.Attacker, a.Value * Wars.Settings(World)!.ReparationStep);
+        return share >= 0.05 ? Dec(share) : share.ToString("0.###", TurkishText);
+    }
+
     /// <summary>One article, from the point of view of <paramref name="me"/>.</summary>
     private string ArticleText(War w, PeaceArticle a, int me)
     {
@@ -39,7 +46,7 @@ public partial class Main
             ArticleKind.Goal => a.Giver == w.Defender
                 ? $"{(ours ? "talepleri" : "talebimiz")} kabul edilir ({DemandText(w.Demand)})"
                 : ours ? $"talebimizden vazgeçeriz ({DemandText(w.Demand)})" : $"{giver} talebinden vazgeçer ({DemandText(w.Demand)})",
-            ArticleKind.Pay => $"{giver} {s.ReparationYears} yıl boyunca yılda GSYH'sinden %{Dec(a.Value * s.ReparationStep)} tazminat öder",
+            ArticleKind.Pay => $"{giver} {s.ReparationYears} yıl boyunca yılda GSYH'sinden %{PaidShare(w, a)} tazminat öder",
             ArticleKind.Demand => $"{giver}: {DemandText(a.Demand!)}",
             _ => $"{giver} {ProvinceName(a.Value)} ilini bırakır",
         };
@@ -126,7 +133,7 @@ public partial class Main
         var s = Wars.Settings(World)!;
         Rows("Savaşın konusu", ArticleKind.Goal, a => a.Giver == w.Defender ? DemandText(w.Demand) : "talepten vazgeçilmesi");
         Rows("İl", ArticleKind.Cede, a => ProvinceName(a.Value));
-        Rows($"Tazminat, {s.ReparationYears} yıl boyunca", ArticleKind.Pay, a => $"yılda GSYH'den %{Dec(a.Value * s.ReparationStep)}");
+        Rows($"Tazminat, {s.ReparationYears} yıl boyunca", ArticleKind.Pay, a => $"yılda GSYH'den %{PaidShare(w, a)}");
         Rows($"Ek talep, en çok {s.PeaceExtra}", ArticleKind.Demand, a => DemandText(a.Demand!));
         sb.Head(head, Tip("peace_value"), "değeri");
         if (rows.Count > 0) sb.Add(new ArticlesBlock(rows));

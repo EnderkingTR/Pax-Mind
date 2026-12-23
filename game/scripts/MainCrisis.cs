@@ -22,9 +22,70 @@ public partial class Main
         DemandKind.Policy => _politics.Policies[d.Policy].LabelTr(d.Level),
         DemandKind.Treaty => $"{CountryName(d.Third)} ile güvenlik anlaşmasından çekilme",
         DemandKind.Sanction => "yaptırımların kaldırılması",
-        DemandKind.Recognise => $"{Cr.Definition.Claims[d.Claim].NameTr} talebinin tanınması",
-        _ => $"{Cr.Definition.Claims[d.Claim].NameTr} talebinden vazgeçilmesi",
+        DemandKind.Recognise => ClaimDemand(Cr.Claim(d.Claim)),
+        _ => $"{ClaimName(Cr.Claim(d.Claim))} talebinden vazgeçilmesi",
     };
+
+    /// <summary>A claim's name: a claim opened in play goes by its province.</summary>
+    private string ClaimName(ClaimDef c) => Cr.IsOpened(c) ? ProvinceName(c.Provinces[0]) : c.NameTr;
+
+    /// <summary>What recognising a claim means: for one opened in play, the land itself.</summary>
+    private string ClaimDemand(ClaimDef c) => Cr.IsOpened(c) ? $"{ClaimName(c)} ilinin verilmesi" : $"{c.NameTr} talebinin tanınması";
+
+    private static string GroundWord(ClaimKind k) => k switch
+    {
+        ClaimKind.Core => "çekirdek",
+        ClaimKind.Historic => "tarihî",
+        ClaimKind.Lost => "kaybedilmiş toprak",
+        ClaimKind.Kin => "soydaş",
+        ClaimKind.Conquest => "gerekçesiz",
+        _ => "sembolik",
+    };
+
+    private static string ClaimReject(string why) => why switch
+    {
+        "their capital" => "başkent istenemez",
+        "a security partner" => "güvenlik ortağımız",
+        "not next to our land" => "sınırımızda değil",
+        "claimed land too recently" => "yakında talep açtık",
+        "we gave this claim up" => "bu talepten vazgeçmiştik",
+        "already claimed" => "talebimiz var",
+        _ => why,
+    };
+
+    /// <summary>
+    /// Another country's province: our claim on it, or what opening one would rest on and cost
+    /// (§6.15.1). Nothing where the land is out of reach.
+    /// </summary>
+    private void DescribeClaimOn(Sheet sb, int id, int owner)
+    {
+        if (_player < 0 || owner == _player || Cr.Definition.Opening is not { } s || !World.Politics.Has(owner)) return;
+        string? why = Claims.Check(World, _player, id, World.Day);
+        if (why is "not next to our land" or "only between countries on the map" or "no such province") return;
+        sb.Head("Toprak talebi", Tip("open_claim"));
+        if (why is "already claimed" or "we gave this claim up")
+        {
+            var c = Cr.Claims.First(c => c.Claimant == _player && c.Against == owner && (c.Whole || c.Provinces.Contains(id)));
+            sb.Append($"{(why == "already claimed" ? "Bu il için talebimiz var" : "Bu talepten vazgeçtik")}: {Esc(ClaimName(c))} ({ClaimWord(c)}).");
+            return;
+        }
+        double kin = Claims.KinShare(World, _player, id), offence = Claims.Offence(World, _player, id);
+        var ground = Claims.Ground(World, _player, id);
+        string reason = ground switch
+        {
+            ClaimKind.Lost => "2027'de bizimdi",
+            ClaimKind.Kin => $"halkın %{Percent(kin)} kadarı soydaşımız",
+            _ => "yok",
+        };
+        sb.Add(new LedgerBlock([
+            new Entry("Gerekçe", reason, ground == ClaimKind.Conquest ? -1 : 1, Tip("open_claim")),
+            new Entry($"{CountryName(owner)}: bakış ve güven", Points(s.TargetOpinion), -1, Tip("foreign_opinion")),
+            new Entry("Öteki ülkeler: bakış ve güven", offence > 0 ? Points(offence * s.WorldOpinion) : "tepki yok", offence > 0 ? -1 : 0, Tip("foreign_opinion")),
+        ], null));
+        sb.Buttons(new Btn("Talep aç", $"cr:open:{id}", why is null ? null : why == "claimed land too recently"
+            ? $"{Cr.LastClaim(_player) + (Claims.Held(World, _player, id) ? s.WarCooldown : s.Cooldown) - World.Day} gün sonra" : ClaimReject(why),
+            Hint: "Sınır hemen değişmez. İl, krizde boyun eğerlerse ya da savaştan sonra barış masasında alınır."));
+    }
 
     private string StageName(Stage s) => Cr.Definition.Stages[(int)s].NameTr;
 
@@ -111,7 +172,7 @@ public partial class Main
             var list = claims.Where(c => c.Claimant == country == ours).ToList();
             if (list.Count == 0) return;
             sb.Head(head, Tip("claim"));
-            sb.Add(new LedgerBlock([.. list.Select(c => new Entry(c.NameTr, $"{CountryName(ours ? c.Against : c.Claimant)}, {ClaimWord(c)}", 0, Tip("claim")))], null));
+            sb.Add(new LedgerBlock([.. list.Select(c => new Entry(ClaimName(c), $"{CountryName(ours ? c.Against : c.Claimant)}, {ClaimWord(c)}", 0, Tip("claim")))], null));
         }
         Claims("Toprak taleplerimiz", true);
         Claims("Bizden toprak talep edenler", false);
@@ -160,7 +221,7 @@ public partial class Main
         }
         else if (country == c.Target)
         {
-            steps.Add(new(CrisisBtn($"cr:concede:{c.Id}", "Boyun eğ", null), $"onay {Points(def.ConcedeApproval * Crises.Stake(World, c.Demand))}, istenen olur", -1));
+            steps.Add(new(CrisisBtn($"cr:concede:{c.Id}", "Boyun eğ", null), $"onay {Points(def.ConcedeApproval * Crises.Stake(World, c.Demand) * Claims.GivingFactor(World, c.Demand))}, istenen olur", -1));
             steps.Add(new(CrisisBtn($"cr:mobilise:{c.Id}", "Yığınak yap", Crises.CheckMobilise(c, country)), $"gücümüz ×{Dec(def.MobilisationStrength)}, yılda GSYH %{Dec(def.MobilisationCost)}"));
         }
         else steps.Add(new(CrisisBtn($"cr:withdraw:{c.Id}", "Güvenceyi geri çek", null), "herkes bize daha az güvenir", -1));
@@ -187,20 +248,20 @@ public partial class Main
 
     /// <summary>"çekirdek, kutsal", and what became of the claim.</summary>
     private string ClaimWord(ClaimDef c)
-        => (c.Kind switch { ClaimKind.Core => "çekirdek", ClaimKind.Historic => "tarihî", _ => "sembolik" }) + (c.Sacred ? ", kutsal" : "")
-            + Cr.Status(c.Index) switch { ClaimStatus.Recognised => " · tanındı", ClaimStatus.Renounced => " · vazgeçildi", _ => "" };
+        => GroundWord(c.Kind) + (c.Sacred ? ", kutsal" : "")
+            + Cr.Status(c.Index) switch { ClaimStatus.Recognised => Cr.IsOpened(c) ? " · alındı" : " · tanındı", ClaimStatus.Renounced => " · vazgeçildi", _ => "" };
 
     private string ClaimLine(ClaimDef c)
     {
-        string kind = c.Kind switch { ClaimKind.Core => "çekirdek", ClaimKind.Historic => "tarihî", _ => "sembolik" };
+        string kind = GroundWord(c.Kind);
         if (c.Sacred) kind += ", kutsal";
         string status = Cr.Status(c.Index) switch
         {
-            ClaimStatus.Recognised => $" · {CountryName(c.Against)} tanıdı",
+            ClaimStatus.Recognised => Cr.IsOpened(c) ? " · alındı" : $" · {CountryName(c.Against)} tanıdı",
             ClaimStatus.Renounced => " · vazgeçildi",
             _ => "",
         };
-        return $"{Esc(c.NameTr)}: {Esc(CountryName(c.Claimant))} → {Esc(CountryName(c.Against))} ({kind}){Esc(status)}";
+        return $"{Esc(ClaimName(c))}: {Esc(CountryName(c.Claimant))} → {Esc(CountryName(c.Against))} ({kind}){Esc(status)}";
     }
 
     /// <summary>Crises and claims in the "Dış" tab of any country.</summary>
@@ -226,6 +287,7 @@ public partial class Main
         Command? cmd = p[1] switch
         {
             "demand" when Enum.TryParse<DemandKind>(p[3], out var kind) => MakeDemand.From(World, ByTag(p[2]), new Demand(kind, Int(4), Int(5), Int(6), Int(7))),
+            "open" => new OpenClaim(Int(2)),
             "escalate" => new Escalate(Int(2)),
             "strike" => new Strike(Int(2)),
             "back" => new BackDown(Int(2)),
@@ -258,9 +320,9 @@ public partial class Main
             case "treaty": return $"{Name(d[1])} ile güvenlik anlaşmasından çekilme";
             case "sanction": return "yaptırımların kaldırılması";
             default:
-                var claim = Cr.Definition.Claims.FirstOrDefault(c => c.Key == d[1]);
-                string n = claim is null ? d[1] : claim.NameTr;
-                return d[0] == "recognise" ? $"{Esc(n)} talebinin tanınması" : $"{Esc(n)} talebinden vazgeçilmesi";
+                var claim = Cr.FindClaim(d[1]);
+                string n = claim is null ? d[1] : ClaimName(claim);
+                return d[0] == "recognise" ? Esc(claim is null ? n : ClaimDemand(claim)) : $"{Esc(n)} talebinden vazgeçilmesi";
         }
     }
 
@@ -272,6 +334,7 @@ public partial class Main
         string rest = s.Length > 1 ? s[1] : "";
         return e.Kind switch
         {
+            EventKind.ClaimOpened => $"{Esc(ProvinceName(ProvinceId(e.Subject)))} ili üzerinde talep açtı ({Name(rest.Split(':')[0])})",
             EventKind.CrisisStarted => $"{Name(s[0])} hükümetinden talep: {Demanded(rest)}",
             EventKind.CrisisEscalated => rest == "ultimatum" ? $"{Name(s[0])} hükümetine ültimatom verdi" : $"{Name(s[0])} ile krizde {Stage(rest)}",
             EventKind.CrisisMobilised => $"{Name(s[0])} tehdidine karşı yığınak yaptı",

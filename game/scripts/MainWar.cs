@@ -158,9 +158,10 @@ public partial class Main
     private IEnumerable<StepRow> DeclareSteps(Crisis c, int country)
     {
         string? why = Wars.CheckDeclare(World, c, country, World.Day) ?? WarMotions.Check(World, country, c.Target, c.Demand, c.Id);
+        string? opWhy = why ?? WarMotions.Check(World, country, c.Target, c.Demand, c.Id, operation: true);
         string Who(bool op) => RouteWord(country, op) is { Length: > 0 } r ? r.Trim(' ', '(', ')') : "hükümet kararı";
         yield return new(WarBtn($"wr:declare:{c.Id}:0", "Savaş ilan et", why, main: true), Who(false));
-        yield return new(WarBtn($"wr:declare:{c.Id}:1", "Askerî operasyon", why), Who(true));
+        yield return new(WarBtn($"wr:declare:{c.Id}:1", "Askerî operasyon", opWhy), Who(true));
     }
 
     /// <summary>"(meclis oylar, %62 evet)", "(meclis görüşür)" or "" for a decree.</summary>
@@ -198,9 +199,10 @@ public partial class Main
         if (Wars.Settings(World) is null) return ([], "");
         string? why = WarMotions.Check(World, country, t, d, 0);
         string Meta(bool op) => $"wr:propose:{Tag(t)}:{d.Kind}:{d.Policy}:{d.Level}:{d.Third}:{d.Claim}:{(op ? 1 : 0)}";
+        bool land = Claims.LandOf(World, d) > 0; // an operation takes no land (§6.15.1)
         // the reason is the same for both: said once, under them
-        IReadOnlyList<Btn> buttons = [WarBtn(Meta(false), "Savaş", why is null ? null : ""), WarBtn(Meta(true), "Operasyon", why is null ? null : "")];
-        if (why is not null) return (buttons, $"savaş ve operasyon: {WarReject(why)}");
+        IReadOnlyList<Btn> buttons = [WarBtn(Meta(false), "Savaş", why is null ? null : ""), .. land ? Array.Empty<Btn>() : [WarBtn(Meta(true), "Operasyon", why is null ? null : "")]];
+        if (why is not null) return (buttons, $"{(land ? "savaş" : "savaş ve operasyon")}: {WarReject(why)}");
         string Who(bool op)
         {
             string chamber = _politics.For(country)?.Institutions.Legislature.NameTr is { Length: > 0 } n ? n : "meclis";
@@ -212,7 +214,7 @@ public partial class Main
             };
         }
         string war = Who(false), op = Who(true);
-        string note = war == op ? war : $"savaş: {war} · operasyon: {op}";
+        string note = war == op || land ? war : $"savaş: {war} · operasyon: {op}";
         return (buttons, note);
     }
 
@@ -288,7 +290,7 @@ public partial class Main
             EventKind.WarCallRefused => $"{Name(s[0])} hükümetinin savaşa çağrısına uymadı",
             EventKind.WarLeft => $"{Name(s[0])} yanında girdiği savaştan çekildi",
             EventKind.ProvinceTaken => $"{Province(s[0])} ilini {Name(rest)} kuvvetlerinden aldı",
-            EventKind.ProvinceCeded => $"barışla {Province(s[0])} ilini {Name(rest)} hükümetinden devraldı",
+            EventKind.ProvinceCeded => $"{Province(s[0])} ilini {Name(rest)} hükümetinden devraldı",
             EventKind.PeaceOffered => $"{Name(s[0])} hükümetine barış önerdi: {TermsText(rest)}",
             EventKind.MediationOffered => $"{Name(s[0])} ile {Name(rest.Split(':')[0])} arasında aracı oldu: {TermsText(rest[(rest.IndexOf(':') + 1)..])}",
             EventKind.MediationRefused => $"arabulucu {Name(s[0])} hükümetinin şartlarını reddetti",

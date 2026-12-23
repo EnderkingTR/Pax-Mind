@@ -148,7 +148,22 @@ public static class Battles
         var ws = Wars.Settings(world)!;
         var wars = world.Wars;
         int attacker = Lead(world, hostile), defender = Lead(world, friendly);
-        var w = WarOf(world, attacker, defender)!;
+        if (WarOf(world, attacker, defender) is not { } w)
+        {
+            // two wars meet here and the strongest of each side are not at war with each other:
+            // the strongest pair that is fights today, with those on their sides
+            var pairs = from a in hostile.Select(u => u.Country).Distinct()
+                        from d in friendly.Select(u => u.Country).Distinct()
+                        where WarOf(world, a, d) is not null
+                        orderby hostile.Where(u => u.Country == a).Sum(u => Armies.UnitPower(def, u))
+                            + friendly.Where(u => u.Country == d).Sum(u => Armies.UnitPower(def, u)) descending, a, d
+                        select (a, d);
+            (attacker, defender) = pairs.First(); // Resolve only pairs units that have an enemy here
+            w = WarOf(world, attacker, defender)!;
+            int one = w.SideOf(attacker), two = w.SideOf(defender);
+            hostile = hostile.Where(u => w.SideOf(u.Country) == one).ToList();
+            friendly = friendly.Where(u => w.SideOf(u.Country) == two).ToList();
+        }
         double Factor(Unit u) => (fed(u) ? 1 : ws.OutOfSupply) * (1 - ws.Weakness * Math.Min(1, wars.Exhaustion(u.Country)));
         var att = Armies.ForceOf(def, hostile, u => Factor(u) * Beach(s, u, day)); // a landing starts weak
         var dfn = Armies.ForceOf(def, friendly, Factor);
