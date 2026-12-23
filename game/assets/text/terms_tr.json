@@ -135,7 +135,11 @@
     },
     "inflation": {
       "title": "Enflasyon",
-      "text": "Fiyatların bir yılda yüzde kaç arttığı. Bütçe açığı büyüyünce yükselir, borç ne kadar yüksekse o kadar çok yükselir. Halk enflasyonu oyunun başındaki düzeyle karşılaştırır. Artışı en çok düşük eğitimliler ve 65 yaş üstü hisseder."
+      "text": "Fiyatların bir yılda yüzde kaç arttığı. Bütçe açığı büyüyünce yükselir, borç ne kadar yüksekse o kadar çok yükselir. Sonunda ülkenin yerleşik enflasyonuna döner. Halk enflasyonu oyunun başındaki düzeyle karşılaştırır. Artışı en çok düşük eğitimliler ve 65 yaş üstü hisseder."
+    },
+    "settled_inflation": {
+      "title": "Yerleşik enflasyon",
+      "text": "Esnafın, işçinin ve bankaların alıştığı fiyat artışı; enflasyon sonunda buna döner. Bağımsız merkez bankası ve başlangıçtakinden sıkı bir bütçe onu birkaç yılda indirir. Banka hükümete bağlanır ya da bütçe gevşek kalırsa yükselir. İnerken büyüme yavaşlar, çünkü kredi pahalıdır."
     },
     "unemployment": {
       "title": "İşsizlik",
@@ -147,7 +151,7 @@
     },
     "deficit": {
       "title": "Açık / fazla",
-      "text": "Harcamanın gelirden fazlası açıktır, azı fazladır. Açık borçla kapanır. Açığın büyümesi enflasyonu yükseltir, küçülmesi düşürür. Ekonomi yeni bütçeye birkaç yılda alışır."
+      "text": "Harcamanın gelirden fazlası açıktır, azı fazladır. Açık borçla kapanır. Açığın büyümesi enflasyonu yükseltir, küçülmesi düşürür. Ekonomi yeni bütçeye birkaç yılda alışır; sıkı kalan bütçe yerleşik enflasyonu indirir, gevşek kalan çıkarır."
     },
     "debt": {
       "title": "Borç",

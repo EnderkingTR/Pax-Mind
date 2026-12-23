@@ -61,7 +61,7 @@ public sealed class GoalDefinition
         GoalKind.Income => ["suit", "margin"],
         GoalKind.Rival => ["suit", "margin", "least", "most"],
         GoalKind.Debt or GoalKind.Jobs => ["suit", "from", "steep", "cut", "floor"],
-        GoalKind.Prices => ["suit", "from", "steep", "reach", "least"],
+        GoalKind.Prices => ["suit", "from", "steep", "reach", "tighter", "least"],
         GoalKind.Support => ["suit", "low", "steep", "rise", "least", "most", "partly"],
         GoalKind.Trust => ["suit", "low", "steep", "rise"],
         GoalKind.Land => ["core", "historic", "symbolic"],

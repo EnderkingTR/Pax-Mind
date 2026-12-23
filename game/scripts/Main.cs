@@ -704,6 +704,7 @@ public partial class Main : Node2D
                 var l = policy.Levels[i];
                 levels.Append($"\n  {LevelName(policy, i)}: %{Dec(l.Cost)}");
                 if (l.Growth != 0) levels.Append($", büyüme {(l.Growth > 0 ? "+" : "−")}{Dec(Math.Abs(l.Growth))} puan");
+                if (l.Steady > 0) levels.Append($", yerleşik enflasyonun %3 üstünü %{Percent(l.Steady)} azaltır");
             }
             string route = country < 0 || _politics.For(country) is not { } def ? ""
                 : Legislatures.RouteOf(def, policy) switch

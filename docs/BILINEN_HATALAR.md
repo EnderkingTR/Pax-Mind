@@ -36,7 +36,8 @@ Görülüp sonraya bırakılan kusurlar. Tasarım kararı bekleyen konular burad
 - [x] **Uzak ve ilgisiz ülkeler ara sıra savaşıyor.** Düzeldi (2026-12-23, §6.15). Son ölçümde komşu olmayanlar arasında savaş yok; sınırlı çatışma 100 yılda birkaç kez çıkıyor.
 - [ ] **Dünya yüzyıllar içinde kutuplaşıyor.** Ülkelerin görüşleri birbirinden uzaklaşıyor, yaptırımlar 40. yılda ~190 iken 300. yılda ~1.350. İlk yüzyılda belirgin değil.
 - [ ] **Hindistan'da seçim fazla tek taraflı bitebiliyor** (543 sandalyenin 496'sı; onay düzeltmesinden önce 510). *Neden:* çoğunluk sisteminin küp kuralı.
-- [ ] **Enflasyon ve işsizlik kalıcı olarak pek değişmiyor.** Enflasyon hep 2027'deki değerine dönüyor; kalıcı düşüşü yalnızca enerji santralleri sağlıyor, bütçe disiplininin etkisi üç yılda sönüyor. Türkiye %35'ten birkaç puandan fazla inemiyor. İşsizlik de büyümeyle az oynuyor (AI ülkelerin %0–2'si hedefe ulaştı). *Olası çözüm:* merkez bankası bağımsızlığı ve uzun süren bütçe disiplini enflasyonun döndüğü değeri yavaşça indirsin (`EconomyModel.Look`).
+- [x] **Enflasyon kalıcı olarak değişmiyordu.** Düzeldi (2026-12-24, TASARIM.md §6.9.2): merkez bankası bağımsızlığı ve kalıcı bütçe disiplini yerleşik enflasyonu indirir.
+- [ ] **İşsizlik kalıcı olarak pek değişmiyor.** Yalnızca büyüme olağandan hızlıyken düşüyor, sonra 2027'deki değerine dönüyor (AI ülkelerin %0–2'si hedefe ulaştı). *Olası çözüm:* eğitim ve çalışma hayatı politikaları işsizliğin döndüğü değeri yavaşça kaydırsın (`EconomyModel.Next`), yerleşik enflasyon gibi.
 
 ## Metin
 

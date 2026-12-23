@@ -105,7 +105,7 @@ Civ tarzı çoklu zafer koşulları **uygun değil**. Bunun yerine:
 - **Seçim:** ülkeye uyan en az 7 (ortalama 10) hedef önerilir, oyuncu üçünü seçer; sonra değişmez. İlk üç öneri farklı alanlardandır (ekonomi, toplum, dış siyaset, savunma).
 - **16 ölçü:** kişi başı gelir, ekonomide bir rakibi geçmek, borç, işsizlik, enflasyon, dönem ortalaması onay, güven, toprak davası, toprak bütünlüğü, orduda bir rakibi geçmek, dışarıda saygınlık, anlaşma ağı, savaştan uzak durmak, tarafsızlık, kendi silahını yapmak, hastane ve üniversite. Eşikler `tools/politics/goals_2027.toml` dosyasında.
 - **Etkisi yok:** hedefler yalnızca ölçer, bonus vermez. Simülasyon oyuncunun neyin peşinde olduğunu bilmez; AI ülkelerle kurallar aynı kalır (kural 7). Hash ve oyun kayıtları (replay) değişmez.
-- **Hedefin zorluğu ülkenin gidişine göre konur:** gelir hedefi, hiçbir şey yapılmasa varılacak yerin üstündedir; enflasyon hedefi enerji santralleriyle indirilebilecek payın %60'ıdır ve bu pay küçükse (ör. Türkiye) önerilmez.
+- **Hedefin zorluğu ülkenin gidişine göre konur:** gelir hedefi, hiçbir şey yapılmasa varılacak yerin üstündedir; enflasyon hedefi, bağımsız merkez bankası, 2 puan sıkı bütçe ve enerji santralleriyle o sürede indirilebilecek payın %60'ıdır (§6.9.2; Türkiye için 10 yılda %35 → %20) ve bu pay küçükse önerilmez.
 - **Değerlendirme:** her hedef ulaşıldı, kısmen ya da ulaşılmadı sayılır; aynı dönemde öteki ülkeler arasındaki sıra yazılır. Ulaşılan hedef iki, yarım kalan bir puandır; toplamdan "Başarılı bir dönem", "Karışık bir miras", "Kaçırılmış fırsatlar" ya da "Boşa geçen yıllar" çıkar. Paragrafa dönemin en çarpıcı iki olgusu eklenir (gelir sırası, savaşta geçen aylar, alınan ya da yitirilen il, onay, borç).
 - **Erken bitiş:** iktidar düşerse ya da ülke yok olursa değerlendirme o güne göre yapılır. Lider Modundan Devlet Modunda sürdürülen oyunda hedefler ve dönem aynı kalır.
 - **Dönem bitince** aynı oyun sınırsız sürdürülebilir. Sınırsız oyunda değerlendirme ilk yıldan sonra istenen gün alınır.
@@ -426,6 +426,20 @@ Kullanıcı dört konuda da önerilen seçeneği seçti:
 Kemer sıkma ve temerrüt kendiliğinden olur; oyuncunun ayrı bir kararı yok. Ölçüm aracı: `--economy CUB,AFG`.
 
 **Ölçüm** (üç ayrı dünya, 300'er yıl): hiçbir ülkenin ekonomisi bozulmuyor, denetçi bulgu yazmıyor. Ortanca büyüme %3,4'ten 100 yılda %2'ye, 300 yılda %1,2'ye iniyor; ortanca ülke 100 yılda 11 katına çıkıyor (önceden 50). Dünyada on yılda 1–11 temerrüt oluyor.
+
+### 6.9.2 Yerleşik enflasyon (2026-12-24; sayılar taslak)
+
+Önceden enflasyon hep 2027'deki değerine dönüyordu; Türkiye ne yaparsa yapsın %35'te kalıyordu. Artık döndüğü değer (*yerleşik enflasyon*: insanların alıştığı fiyat artışı) yavaşça kayar (`EconomyModel.SettlesAt`, `Indicators.Settled`):
+
+- **Merkez bankası bağımsızlığı** yerleşik enflasyonun %3 üstündeki bölümünün yarısını siler. Politikadaki alan `steady` (0–0,9).
+- **Alışılmış bütçe:** başlangıçtan kalıcı olarak sıkı her GSYH puanı bu bölümden %12 daha siler; gevşek olan ekler. İkisi birlikte en çok %90.
+- **Tersi de olur:** bağımsızlık kaldırılırsa ya da bütçe gevşek kalırsa yerleşik enflasyon yükselir; fiyatların sakin olduğu ülkede banka bağımsızlığını yitirmek yaklaşık 5 puan demektir.
+- **Hız:** her ay aradaki farkın 1/36'sı; üç yılda yolun üçte ikisi.
+- **Bedeli:** inerken büyüme yavaşlar (yılda inen her puan için 0,15; en çok 1,5 puan), yükselirken hızlanır. Kısa vadede gevşetmek bu yüzden çekicidir. Bağımsızlık hükümete bütçenin %0,15'ine ve parti sadakatinden 8 puana mal olur.
+- **Örnek:** yalnızca bankayı bağımsız kılan Türkiye on yılda %35'ten %20 dolayına iner, ilk yıl büyüme yarım puandan fazla düşer.
+- **AI:** aynı kuralla karar verir, bir yıl ilerisini görür. On yılda bağımsız bankası olmayan 60 ülkeden 17'si (seed 2: 12'si) bağımsızlığa geçti, 4 (seed 2: 5) ülke vazgeçti. Bedel sayıları bu dengeye göre seçildi: bedelsizken 39 ülke geçiyordu, %0,4'te 50 ülke vazgeçiyordu.
+- **Uzun koşu** (iki dünya, 100'er yıl): denetçi bulgu yazmadı; yerleşik enflasyondaki kayma ülkelerin onda sekizinde −6 ile +3 puan arasında kaldı, dağılıp gitmiyor.
+- **Arayüz:** Ekonomi, Genel durum: "Fiyatlar nereye gidiyor" altında yerleşik enflasyon ve varacağı yer.
 
 ### 6.10 Seçimler (kesinleşti ve ilk sürümü uygulandı, 2026-12-18; takvim ve sayılar taslak)
 
@@ -2221,3 +2235,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-23:** Fare tekerleği: çentik başına 1,28 kat (en uzaktan en yakına 35 yerine 20 çentik), görüntü yumuşak geçer, hassas tekerleklerin ara adımları hesaba katılır. Kaydırılacak içeriği olan listenin üstünde tekerlek yalnızca listeyi kaydırır; sonuna gelince harita oynamaz (`Chrome.KeepWheel`). Denetim aracı `--wheelscan`.
 - **2026-12-23:** Bütün ülkelere kamu malı, doğru bayraklar geldi (§12.24); eski sade çizimler kaldırıldı.
 - **2026-12-24:** Ulusal hedefler ve dönem sınırı eklendi (§5.3, §12.25). Kullanıcının kararları: dönemi oyuncu seçer (10, 25 yıl, sınırsız); ülkeye göre önerilenlerden üç hedef seçilir ve değişmez; hedefler yalnızca değerlendirmeye yarar, bonus yok; sonuç hedeflerle birlikte dünyayla kıyas verir.
+- **2026-12-24:** Yerleşik enflasyon eklendi (§6.9.2): merkez bankası bağımsızlığı ve uzun süren bütçe disiplini enflasyonu kalıcı olarak indirir, tersi yükseltir, inerken büyüme yavaşlar. Yeni politika eklenmedi, var olan ikisi anlam kazandı (kural 6). Kayıt sürümü 7; eski kayıtlar açılmaz.

@@ -113,26 +113,28 @@ public class GoalTests
         Assert.Equal(Grade.Missed, National.Of(w, past, def, goal, c).Grade);
     }
 
-    /// <summary>Whoever does what the hint says gets there, and what the hint does not say is not asked.</summary>
+    /// <summary>Whoever does what the hint says gets there.</summary>
     [Fact]
-    public void Prices_come_down_for_a_player_who_builds_power_plants()
+    public void Prices_come_down_for_a_player_who_follows_the_hint()
     {
         var w = TestMap.NewWorld();
         var sim = new Simulation(w, 1);
         var past = Chronicle.Begin(w);
-        int c = C("EGY");
-        Assert.DoesNotContain(National.Offer(w, Defs, C("TUR"), 10), x => x.Def.Kind == GoalKind.Prices); // too much to bring down this way
-        var (def, goal) = Offered(w, "EGY", GoalKind.Prices);
-        var power = w.Buildings!.Definition.Types.Single(t => t.Key == "power");
+        int c = C("TUR");
+        Assert.DoesNotContain(National.Offer(w, Defs, C("CHE"), 10), x => x.Def.Kind == GoalKind.Prices); // calm already
+        var (def, goal) = Offered(w, "TUR", GoalKind.Prices);
+        Assert.InRange(goal.Target, 15, 25);
+        var bank = w.Politics.Definition.FindPolicy("central_bank_independence")!;
         for (int d = 0; d < 3650; d++)
         {
-            if (d % 30 == 0)
-                foreach (int p in w.Contacts.Owned(c).OrderByDescending(w.Society.ProvincePopulation).ToList())
-                    if (Construction.Check(w, c, power, p) is null) { sim.Commands.Submit(c, new Build("power", p)); break; }
+            // the chamber may turn the bill down: try again
+            if (d % 180 == 0 && w.Politics.PolicyLevel(c, bank.Index) == 0) sim.Commands.Submit(c, new SetPolicy(bank.Key, true));
+            if (d == 30) sim.Commands.Submit(c, new SetPolicy("vat", 2));
+            if (d == 400) sim.Commands.Submit(c, new SetPolicy("corporate_tax", 2));
             sim.Tick();
         }
         var at = National.Of(w, past, def, goal, c);
-        Assert.True(at.Grade == Grade.Met, $"{goal.Start:0.0} -> {goal.Target:0.0}, got {at.Value:0.0}");
+        Assert.True(at.Grade == Grade.Met, $"{goal.Start:0.0} -> {goal.Target:0.0}, got {at.Value:0.0}, bank {w.Politics.PolicyLevel(c, bank.Index)}");
     }
 
     [Fact]

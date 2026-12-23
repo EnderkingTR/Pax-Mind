@@ -100,14 +100,26 @@ public partial class Main
         AddIf(growth, "Ödenmeyen borç", o.Default, 1, Tip("default"));
         AddIf(growth, "Borç yükü", o.DebtDrag, 1, Tip("debt"));
         AddIf(growth, "Yüksek enflasyon", o.InflationDrag, 1, Tip("inflation"));
+        AddIf(growth, o.Disinflation < 0 ? "Fiyatları dizginlemenin bedeli" : "Bol paranın itişi", o.Disinflation, 1, Tip("settled_inflation"));
         right.Add(new LedgerBlock(growth, new Entry("Varacağı yer", $"%{Dec(o.GrowthTarget)}", Level(o.GrowthTarget - e.Growth, -0.3, 0.3))));
 
         right.Head("Fiyatlar nereye gidiyor", Tip("inflation"), "puan");
         List<Entry> prices = [new("Başlangıç enflasyonu", $"%{Dec(s.Inflation)}")];
+        AddIf(prices, "Yerleşik enflasyondaki değişim", e.Settled, -1, Tip("settled_inflation"));
         AddIf(prices, "Bütçedeki değişim", o.DeficitInflation, -1, Tip("deficit"));
         AddIf(prices, "Binalar", o.BuildingInflation, -1, Tip("buildings"));
         right.Add(new LedgerBlock(prices, new Entry("Varacağı yer", $"%{Dec(o.InflationTarget)}", Level(e.Inflation - o.InflationTarget, -0.5, 0.5))));
-        right.Append($"[color=#{faint}]Ekonomi her ay aradaki farkın altıda birini kapatır.[/color]");
+        double settles = o.SteadyPolicy + o.SteadyBudget;
+        string settled = T("settled_inflation", "Yerleşik enflasyon");
+        right.Append(Math.Abs(settles - e.Settled) < 0.5 ? $"[color=#{faint}]{settled} %{Dec(s.Inflation + e.Settled)}, yerinde duruyor.[/color]"
+            : $"[color=#{faint}]{settled} %{Dec(s.Inflation + e.Settled)}. {SteadyCauses(o)} onu birkaç yılda %{Dec(s.Inflation + settles)} dolayına {(settles < e.Settled ? "indirir" : "çıkarır")}.[/color]");
+    }
+
+    /// <summary>Who moves the settled inflation: the central bank, the budget people have got used to, or both.</summary>
+    private static string SteadyCauses(EconomyModel.Outlook o)
+    {
+        bool bank = Math.Abs(o.SteadyPolicy) >= 0.5, budget = Math.Abs(o.SteadyBudget) >= 0.5;
+        return bank && budget ? "Merkez bankası ve alışılmış bütçe" : bank ? "Merkez bankasının durumu" : budget ? "Alışılmış bütçe" : "Bugünkü politikalar";
     }
 
     private static string InPoints(double v) => (v >= 0 ? "+" : "−") + Dec(Math.Abs(v));

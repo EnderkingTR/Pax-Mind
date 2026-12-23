@@ -196,8 +196,8 @@ public static class National
             }
             case GoalKind.Prices:
             {
-                // the economy returns to its own inflation; only buildings move that for good (§6.18)
-                double now = Now(), drop = d["reach"] * Buildings.Construction.InflationRoom(world, c);
+                // what can bring it down for good: steady money (§6.9.2) and power plants (§6.18)
+                double now = Now(), drop = d["reach"] * (Buildings.Construction.InflationRoom(world, c) + Economy.EconomyModel.SettledRoom(world, c, years, d["tighter"]));
                 if (now < d["from"] || drop < d["least"] * now) return null;
                 return (new Goal(d.Key, now, now - drop), Math.Min(0.95, d["suit"] + (now - d["from"]) * d["steep"]));
             }

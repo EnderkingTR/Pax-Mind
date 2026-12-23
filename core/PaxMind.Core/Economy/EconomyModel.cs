@@ -24,6 +24,8 @@ public sealed class EconomySystem : ISystem
 ///   deficit      = spending + policy costs + extra interest - revenue
 ///   extra deficit (against the start) pushes inflation up, more so with high debt, and lifts growth a little,
 ///                until the economy gets used to it
+///   settled      the inflation prices go back to is no fixed fate: an independent central bank and a budget
+///                kept tighter than at the start wear it down over years, the opposite lifts it (§6.9.2)
 ///   growth       drifts to trend + stimulus + policy effects - drag from debt and inflation above the start
 ///   unemployment follows growth (Okun's law)
 ///   debt         grows with the deficit, shrinks as GDP grows and prices rise
@@ -54,6 +56,14 @@ public static class EconomyModel
     public const double WorldPace = 1.2;                // % a year
     public const double CatchUpPull = 3;
     private const double MostRecovery = 8, MostSlowing = 20;
+
+    // The inflation prices go back to (§6.9.2) moves with what people have learnt to expect.
+    private const double NormalInflation = 3;           // what a trusted money still loses a year
+    private const double SettleRate = 1 / 36.0;         // how fast people change their minds
+    private const double BudgetSteady = 0.12;           // steadiness per point of GDP the usual budget is tighter than at the start
+    private const double MostSteady = 0.9, LeastSteady = -1; // share of the inflation above normal that can go, or come
+    private const double LoosePrices = 10;              // where prices were calm, losing all steadiness costs this many points
+    private const double DisinflationGrowth = 0.15, MostDisinflation = 1.5; // growth points lost per point a year the settled inflation falls
 
     // Debt has an end (§6.9.1): first cuts, then default.
     private const double CutsFromDebt = 90, CutsAboveStart = 30, CutsPerDebt = 0.1, CutsRate = 1 / 24.0, MostCuts = 15;
@@ -94,6 +104,41 @@ public static class EconomyModel
     }
 
     /// <summary>
+    /// How much steadier policies have made the money than at the start (§6.9.2): the share of the
+    /// inflation above normal that wears off because of them. Negative = less steady.
+    /// </summary>
+    public static double Steadiness(WorldState world, int country)
+    {
+        double sum = 0;
+        foreach (var p in world.Politics.Definition.Policies)
+            sum += p.Levels[world.Politics.PolicyLevel(country, p.Index)].Steady - p.Levels[p.StartLevel(country)].Steady;
+        return sum;
+    }
+
+    /// <summary>Where the settled inflation is heading, in points against the start, by its two causes.</summary>
+    private static (double Policy, double Budget) SettlesAt(CountryEconomy s, double steady, double usual)
+    {
+        double budget = -BudgetSteady * usual, sum = steady + budget, kept = Math.Clamp(sum, LeastSteady, MostSteady);
+        double above = Math.Max(0, s.Inflation - NormalInflation);
+        double move = kept >= 0 ? -kept * above : -kept * Math.Max(above, LoosePrices);
+        if (sum == 0) return (0, 0); // they cancel out
+        return (move * steady / sum, move * budget / sum);
+    }
+
+    /// <summary>
+    /// Points of settled inflation the country could shed in this many years with the steadiest policies
+    /// and a budget <paramref name="tighter"/> points of GDP tighter: what a goal may ask for (§5.3).
+    /// </summary>
+    public static double SettledRoom(WorldState world, int country, double years, double tighter)
+    {
+        var s = world.Economy.Start(country);
+        double steady = 0;
+        foreach (var p in world.Politics.Definition.Policies) steady += p.Levels.Max(l => l.Steady) - p.Levels[p.StartLevel(country)].Steady;
+        var (policy, budget) = SettlesAt(s, steady, -tighter);
+        return Math.Max(0, world.Economy.Of(country).Settled - policy - budget) * (1 - Math.Pow(1 - SettleRate, years * 12));
+    }
+
+    /// <summary>
     /// <see cref="PolicyEffects"/> cause by cause, for the player: "policy:KEY" for each policy changed since
     /// the start, then actions, protest, foreign, operations, crises, wars, army and buildings.
     /// Slower, so leaders use the sum.
@@ -129,15 +174,18 @@ public static class EconomyModel
     /// <param name="CatchUp">Growth lost by getting rich, or won back by a country that fell behind.</param>
     /// <param name="Default">Growth lost in the year after the country stopped paying its debt.</param>
     /// <param name="Extra">The deficit against the start, without the interest.</param>
+    /// <param name="Disinflation">Growth lost while the settled inflation is being worn down, or won while it is let go.</param>
+    /// <param name="SteadyPolicy">Where policies are taking the settled inflation, points against the start; <paramref name="SteadyBudget"/> likewise.</param>
     /// <param name="GrowthTarget">Growth the economy is moving towards; <paramref name="Stimulus"/> and the drags are parts of it.</param>
     public readonly record struct Outlook(double Interest, double Cuts, double Deficit, double Stimulus, double CatchUp, double Default,
-        double DebtDrag, double InflationDrag, double GrowthTarget, double DeficitInflation, double BuildingInflation, double InflationTarget, double Extra);
+        double DebtDrag, double InflationDrag, double GrowthTarget, double DeficitInflation, double BuildingInflation, double InflationTarget, double Extra,
+        double Disinflation, double SteadyPolicy, double SteadyBudget);
 
     /// <summary>The sums behind <see cref="Next"/>, taken apart for the player.</summary>
     public static Outlook Explain(WorldState world, int country)
     {
         var (cost, growth) = PolicyEffects(world, country);
-        return Look(world.Economy.Start(country), world.Economy.Of(country), cost, growth, Buildings.Construction.InflationOf(world, country));
+        return Look(world.Economy.Start(country), world.Economy.Of(country), cost, growth, Buildings.Construction.InflationOf(world, country), Steadiness(world, country));
     }
 
     /// <summary>Debt from which the government has to cut spending, % of GDP.</summary>
@@ -152,7 +200,7 @@ public static class EconomyModel
     /// </summary>
     public static double CatchUp(Indicators now) => now.Norm <= 0 || now.Gdp <= 0 ? 0 : Math.Clamp(CatchUpPull * Math.Log(now.Norm / now.Gdp), -MostSlowing, MostRecovery);
 
-    private static Outlook Look(CountryEconomy s, Indicators now, double policyCost, double policyGrowth, double policyInflation)
+    private static Outlook Look(CountryEconomy s, Indicators now, double policyCost, double policyGrowth, double policyInflation, double steady)
     {
         double interest = ExtraInterest * Math.Max(0, now.Debt - s.Debt);
         double wanted = s.Spending + policyCost + interest - s.Revenue; // before cuts
@@ -166,15 +214,22 @@ public static class EconomyModel
         double debt = -DebtDrag * Math.Max(0, now.Debt - Math.Max(s.Debt, DebtDragFrom));
         double prices = -InflationDrag * Math.Max(0, now.Inflation - Math.Max(s.Inflation, InflationDragFrom));
         double fromDeficit = (StimulusInflation + StimulusInflationDebt * Math.Min(now.Debt, 200) / 100) * extra;
+        // workers and shops that expect high prices raise theirs; teaching them otherwise costs work for a while
+        var (byPolicy, byBudget) = SettlesAt(s, steady, now.Usual);
+        double teaching = Math.Clamp(DisinflationGrowth * 12 * SettleRate * (byPolicy + byBudget - now.Settled), -MostDisinflation, MostDisinflation);
         return new Outlook(interest, cuts, deficit, stimulus, catchUp, closed, debt, prices,
-            Math.Clamp(s.Trend + stimulus + policyGrowth + catchUp + closed + debt + prices, -25, 25),
-            fromDeficit, policyInflation, Math.Max(Math.Min(-1, s.Inflation), s.Inflation + policyInflation + fromDeficit), fresh);
+            Math.Clamp(s.Trend + stimulus + policyGrowth + catchUp + closed + debt + prices + teaching, -25, 25),
+            fromDeficit, policyInflation, Math.Max(Math.Min(-1, s.Inflation), s.Inflation + now.Settled + policyInflation + fromDeficit), fresh,
+            teaching, byPolicy, byBudget);
     }
 
-    /// <summary>The economy one month on. <paramref name="policyInflation"/>: points buildings add to prices (§6.18).</summary>
-    public static Indicators Next(CountryEconomy s, Indicators now, double policyCost, double policyGrowth, double policyInflation = 0)
+    /// <summary>
+    /// The economy one month on. <paramref name="policyInflation"/>: points buildings add to prices (§6.18);
+    /// <paramref name="steady"/>: see <see cref="Steadiness"/>.
+    /// </summary>
+    public static Indicators Next(CountryEconomy s, Indicators now, double policyCost, double policyGrowth, double policyInflation = 0, double steady = 0)
     {
-        var o = Look(s, now, policyCost, policyGrowth, policyInflation);
+        var o = Look(s, now, policyCost, policyGrowth, policyInflation, steady);
         double growth = now.Growth + Rate * (o.GrowthTarget - now.Growth);
         double inflation = now.Inflation + Rate * (o.InflationTarget - now.Inflation);
         // jobs follow growth against what is usual for a country this rich
@@ -189,7 +244,8 @@ public static class EconomyModel
             closed = ClosedMonths;
         }
         return new Indicators(now.Gdp * (1 + growth / 1200), growth, inflation, unemployment, debt, o.Deficit, policyCost,
-            now.Norm * (1 + WorldPace / 1200), o.Cuts, closed, now.Usual + UsualRate * (o.Extra - now.Usual));
+            now.Norm * (1 + WorldPace / 1200), o.Cuts, closed, now.Usual + UsualRate * (o.Extra - now.Usual),
+            now.Settled + SettleRate * (o.SteadyPolicy + o.SteadyBudget - now.Settled));
     }
 
     /// <summary>Moves a country's economy one month and refreshes what people feel of it.</summary>
@@ -199,7 +255,7 @@ public static class EconomyModel
         if (!eco.Has(country) || !world.Politics.Has(country)) return;
         var (cost, growth) = PolicyEffects(world, country);
         int closed = eco.Now[country].Closed;
-        eco.Now[country] = Next(eco.Start(country), eco.Now[country], cost, growth, Buildings.Construction.InflationOf(world, country));
+        eco.Now[country] = Next(eco.Start(country), eco.Now[country], cost, growth, Buildings.Construction.InflationOf(world, country), Steadiness(world, country));
         eco.Record(country);
         if (eco.Now[country].Closed > closed)
             world.Events.Post(country, new WorldEvent(world.Day, country, EventKind.DebtDefault, "", Motive.Budget));
@@ -211,17 +267,18 @@ public static class EconomyModel
 
     /// <summary>
     /// Average indicators over the next <paramref name="months"/> months if the policies in force
-    /// cost <paramref name="cost"/> and change growth by <paramref name="growth"/>: a leader's forecast.
+    /// cost <paramref name="cost"/> and change growth by <paramref name="growth"/>: a leader's forecast. <paramref name="steadier"/>:
+    /// what a new policy would add to <see cref="Steadiness"/>.
     /// </summary>
-    public static Indicators Forecast(WorldState world, int country, double cost, double growth, int months)
+    public static Indicators Forecast(WorldState world, int country, double cost, double growth, int months, double steadier = 0)
     {
         var s = world.Economy.Start(country);
         var now = world.Economy.Of(country);
-        double cheaper = Buildings.Construction.InflationOf(world, country);
+        double cheaper = Buildings.Construction.InflationOf(world, country), steady = Steadiness(world, country) + steadier;
         double g = 0, infl = 0, unemp = 0, debt = 0, deficit = 0, cuts = 0;
         for (int m = 0; m < months; m++)
         {
-            now = Next(s, now, cost, growth, cheaper);
+            now = Next(s, now, cost, growth, cheaper, steady);
             g += now.Growth;
             infl += now.Inflation;
             unemp += now.Unemployment;
@@ -229,7 +286,7 @@ public static class EconomyModel
             deficit += now.Deficit;
             cuts += now.Cuts;
         }
-        return new Indicators(now.Gdp, g / months, infl / months, unemp / months, debt / months, deficit / months, cost, now.Norm, cuts / months, now.Closed, now.Usual);
+        return new Indicators(now.Gdp, g / months, infl / months, unemp / months, debt / months, deficit / months, cost, now.Norm, cuts / months, now.Closed, now.Usual, now.Settled);
     }
 
     /// <summary>The economy as people feel it, as modifiers: change against the start in prices, jobs and growth.</summary>

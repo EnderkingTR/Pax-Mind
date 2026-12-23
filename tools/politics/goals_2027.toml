@@ -61,9 +61,10 @@ icon = "inflation"
 tip = "inflation"
 name_tr = "Fiyatları dizginlemek"
 text_tr = "Yıllık enflasyon düşmeli."
-help_tr = "Kalıcı düşüşü enerji santralleri sağlar; en çok kalabalık illerde işe yarar. Bütçe açığını küçültmenin etkisi birkaç yılda söner."
-# reach: share of what power plants could still bring down; least: not offered below this share of today's inflation
-numbers = { suit = 0.48, from = 8, steep = 0.006, reach = 0.6, least = 0.08 }
+help_tr = "Merkez bankasını bağımsız kıl, bütçe açığını küçült ve küçük tut: yerleşik enflasyon birkaç yılda iner. Enerji santralleri de yardım eder."
+# reach: share of what power plants, steady policies and a budget "tighter" by so many points of GDP could
+# bring down in the term (§6.9.2); least: not offered below this share of today's inflation
+numbers = { suit = 0.48, from = 8, steep = 0.006, reach = 0.6, tighter = 2, least = 0.08 }
 
 [support]
 measure = "support"

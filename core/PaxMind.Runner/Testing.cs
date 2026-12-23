@@ -250,7 +250,7 @@ static class Testing
                 foreach (int c in who)
                 {
                     var e = w.Economy.Of(c);
-                    Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{d / 365,3} {data.Map.Countries[c].Tag} GDP x{e.Gdp / w.Economy.Start(c).Gdp:0.00} growth {e.Growth:0.0} inflation {e.Inflation:0.0} deficit {e.Deficit:0.0} debt {e.Debt:0} approval {w.Society.MeanApproval(c):0.00} | ")
+                    Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{d / 365,3} {data.Map.Countries[c].Tag} GDP x{e.Gdp / w.Economy.Start(c).Gdp:0.00} growth {e.Growth:0.0} inflation {e.Inflation:0.0} (settled {e.Settled:+0.0;-0.0}, steady {EconomyModel.Steadiness(w, c):+0.0;-0.0}) deficit {e.Deficit:0.0} debt {e.Debt:0} approval {w.Society.MeanApproval(c):0.00} | ")
                         + string.Join(" ", EconomyModel.Causes(w, c).Where(x => Math.Abs(x.Cost) >= 0.3 || Math.Abs(x.Growth) >= 0.2)
                             .Select(x => string.Create(CultureInfo.InvariantCulture, $"{x.Key} {x.Cost:0.0}/{x.Growth:0.0}"))));
                 }
@@ -303,6 +303,8 @@ static class Testing
                 Console.WriteLine($"  protest      {Spread(c => w.Society.MeanProtest(c), "0.000")}");
                 Console.WriteLine($"  growth %     {Spread(c => w.Economy.Of(c).Growth)}");
                 Console.WriteLine($"  inflation %  {Spread(c => w.Economy.Of(c).Inflation, "0.0")}");
+                var steady = who.ToDictionary(c => c, c => EconomyModel.Steadiness(w, c));
+                Console.WriteLine($"  settled, pts {Spread(c => w.Economy.Of(c).Settled, "0.0")}; steadier policies in {steady.Values.Count(v => v > 0)} countries, looser in {steady.Values.Count(v => v < 0)}: {string.Join(" ", steady.Where(x => x.Value != 0).OrderBy(x => x.Value).Take(80).Select(x => (x.Value < 0 ? "-" : "") + Tag(x.Key)))}");
                 Console.WriteLine($"  unemployed % {Spread(c => w.Economy.Of(c).Unemployment, "0.0")}");
                 Console.WriteLine($"  debt %       {Spread(c => w.Economy.Of(c).Debt, "0")}");
                 Console.WriteLine($"  GDP x 2027   {Spread(c => w.Economy.Of(c).Gdp / w.Economy.Start(c).Gdp, "0.0")}");

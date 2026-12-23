@@ -130,7 +130,8 @@ public sealed record Institutions(Legislature Legislature, double? VetoOverride,
 /// <summary>One setting of a policy: none, partial, full; low, mid, high.</summary>
 /// <param name="Cost">Yearly cost at this level, % of GDP (§6.9); negative = revenue.</param>
 /// <param name="Growth">Change of GDP growth at this level, points.</param>
-public sealed record PolicyLevel(string NameTr, double Cost, double Growth, IReadOnlyList<EffectSpec> Effects);
+/// <param name="Steady">How steady it keeps the money: share of the inflation above normal that wears off over years (§6.9.2).</param>
+public sealed record PolicyLevel(string NameTr, double Cost, double Growth, IReadOnlyList<EffectSpec> Effects, double Steady = 0);
 
 /// <summary>A group of policies in the interface: economy, taxes, media...</summary>
 public sealed record PolicyArea(string Key, string NameTr);
@@ -255,7 +256,7 @@ public sealed class PoliticsDefinition
     private sealed record FileJson(Dictionary<string, NameSetJson> Names, List<CountryJson> Countries, List<PolicyJson>? Policies, List<ActionJson>? Actions,
         Dictionary<string, Dictionary<string, double[]>>? LeaderTraits, List<AreaJson>? Areas, JsonElement? Speech);
     private sealed record AreaJson(string Key, string NameTr);
-    private sealed record LevelJson(string NameTr, double Cost, double Growth, List<EffectJson>? Effects);
+    private sealed record LevelJson(string NameTr, double Cost, double Growth, List<EffectJson>? Effects, double Steady = 0);
     private sealed record LegislatureJson(string Name, string NameTr, int Seats, string System, double Threshold, string Role, int Debate);
     private sealed record VetoJson(double Override);
     private sealed record CouncilJson(string Name, string NameTr, double[] Ideology);
@@ -418,7 +419,7 @@ public sealed class PoliticsDefinition
             if (p.Levels.Count < 2) throw new InvalidDataException($"policy {p.Key} needs at least two levels");
             if (areas.All(a => a.Key != p.Area)) throw new InvalidDataException($"policy {p.Key}: unknown area '{p.Area}'");
             var levels = p.Levels.Select(l => new PolicyLevel(l.NameTr, l.Cost, l.Growth,
-                (l.Effects ?? []).Select(e => Effect($"policy {p.Key}", e)).ToArray())).ToArray();
+                (l.Effects ?? []).Select(e => Effect($"policy {p.Key}", e)).ToArray(), l.Steady)).ToArray();
             var startIn = new Dictionary<int, int>();
             foreach (var (tag, level) in p.StartIn ?? [])
             {

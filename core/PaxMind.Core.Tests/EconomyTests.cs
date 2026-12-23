@@ -56,7 +56,8 @@ public class EconomyTests
 
             var now = w.Economy.Of(c.Index);
             var o = EconomyModel.Explain(w, c.Index);
-            var next = EconomyModel.Next(w.Economy.Start(c.Index), now, cost, growth, o.BuildingInflation);
+            var next = EconomyModel.Next(w.Economy.Start(c.Index), now, cost, growth, o.BuildingInflation, EconomyModel.Steadiness(w, c.Index));
+            Assert.Equal(now.Settled + (o.SteadyPolicy + o.SteadyBudget - now.Settled) / 36, next.Settled, 9);
             Assert.Equal(o.Deficit, next.Deficit, 9);
             Assert.Equal(now.Growth + EconomyModel.Rate * (o.GrowthTarget - now.Growth), next.Growth, 9);
             Assert.Equal(now.Inflation + EconomyModel.Rate * (o.InflationTarget - now.Inflation), next.Inflation, 9);
@@ -104,6 +105,36 @@ public class EconomyTests
         Assert.NotEmpty(prices);
         Assert.All(prices, m => Assert.True(m.Value < 0));
         Assert.Contains(prices, m => m.Target != CellSelector.All); // the old and the less educated feel it more
+    }
+
+    private static Indicators Settled(CountryEconomy s, int years, double cost, double steady)
+    {
+        var now = new Indicators(s.Gdp, s.Growth, s.Inflation, s.Unemployment, s.Debt, -s.Balance, 0, s.Gdp);
+        for (int m = 0; m < years * 12; m++) now = EconomyModel.Next(s, now, cost, 0, 0, steady);
+        return now;
+    }
+
+    [Fact]
+    public void An_independent_bank_wears_high_inflation_down_for_good_and_costs_growth_first()
+    {
+        var s = TestMap.NewWorld().Economy.Start(Country("TUR"));
+        var (left, bank) = (Settled(s, 1, 0, 0), Settled(s, 1, 0, 0.5));
+        Assert.InRange(bank.Growth, left.Growth - 1.5, left.Growth - 0.3);
+        Assert.InRange(bank.Inflation, s.Inflation - 7, s.Inflation - 2); // no miracle in a year
+        Assert.InRange(Settled(s, 10, 0, 0.5).Inflation, s.Inflation * 0.5, s.Inflation * 0.65);
+        Assert.InRange(Settled(s, 25, 0, 0.5).Growth - Settled(s, 25, 0, 0).Growth, -0.1, 0.1); // the cost passes, the gain stays
+    }
+
+    [Fact]
+    public void A_tight_budget_lasts_only_if_it_is_kept_and_a_loose_one_costs_calm_prices()
+    {
+        var w = TestMap.NewWorld();
+        var tur = w.Economy.Start(Country("TUR"));
+        Assert.InRange(Settled(tur, 10, -2, 0).Inflation, tur.Inflation - 9, tur.Inflation - 5);
+        var chl = w.Economy.Start(Country("CHL"));
+        Assert.InRange(Settled(chl, 10, 0, -0.5).Inflation, chl.Inflation + 4, chl.Inflation + 6); // the bank under orders
+        Assert.Equal(chl.Inflation, Settled(chl, 10, 0, 0).Inflation, 0);
+        Assert.True(Settled(chl, 30, 0, 0.5).Inflation > 1, "calm prices do not fall further");
     }
 
     [Fact]
@@ -176,7 +207,9 @@ public class EconomyTests
     {
         var s = TestMap.NewWorld().Economy.Start(Country("POL"));
         Assert.True(Years(s, 30, growth: 1).Gdp > 1.2 * Years(s, 30).Gdp);
-        Assert.InRange(Years(s, 200, growth: 1).Growth - Years(s, 200).Growth, -0.05, 0.05);
+        // debt comes to rest in long waves, so compare eighty years, not a day
+        double Pace(double growth) => 100 * (Math.Pow(Years(s, 240, growth: growth).Gdp / Years(s, 160, growth: growth).Gdp, 1 / 80.0) - 1);
+        Assert.InRange(Pace(1) - Pace(0), -0.05, 0.05);
     }
 
     [Fact]

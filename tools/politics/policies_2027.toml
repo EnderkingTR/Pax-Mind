@@ -16,7 +16,7 @@
 #   start           level on 1 January 2027 everywhere, then start_in = { "level" = [tags] }
 #   on_remove       added once when the level goes down (taking a benefit away hurts)
 # A switch has:
-#   effects, cost, growth    for "on"
+#   effects, cost, growth, steady    for "on"
 #   on_name_tr               the "on" level's name (default "Yürürlükte")
 # A policy with levels has:
 #   levels = [ { name_tr, effects, cost, growth }, ... ]   lowest first; level 0 often has none
@@ -27,6 +27,8 @@
 #
 #   cost     yearly cost to the budget at that level, % of GDP (§6.9); negative = revenue
 #   growth   change of GDP growth at that level, points
+#   steady   0..0.9, how steady it keeps the money: the share of the inflation above 3% that wears
+#            off for good over about three years (§6.9.2); given up, it comes back
 #
 # Effect fields:
 #   stat      approval (of the leader) | trust (in institutions) | unrest (readiness to protest, §6.11)
@@ -153,16 +155,20 @@ levels = [
 [central_bank_independence]
 name = "Central bank independence"
 name_tr = "Merkez bankası bağımsızlığı"
-note_tr = "Faizi hükümet değil merkez bankası belirler. Yatırımcı güveni ve büyüme artar; hükümet ucuz kredi ve para basma aracını kaybeder."
+note_tr = "Faizi hükümet değil merkez bankası belirler. Yüksek enflasyon yıllar içinde kalıcı olarak düşer, düşerken büyüme yavaşlar. Hükümet ucuz kredi ve para basma aracını kaybeder; bağımsızlık kaldırılırsa fiyatlar yıllarca tırmanır."
 area = "economy"
 issue = "economy"
 growth = 0.15
+# what cheap credit and the press were worth to the government; tuned so that about a quarter of the
+# governments without one take it up in ten years, and a few with one give it up
+cost = 0.15
+steady = 0.5
 start = 1
 start_in = { "0" = ["TUR", "IRN", "EGY", "SYR", "SNA", "YEM", "TRN", "LBN", "IRQ", "PSE"] }
 effects = [
   { stat = "trust", value = 0.02, target = { education = ["high"] }, fade = 365, lasting = 0.8 },
   { stat = "loyalty", elite = "business", value = 0.05 },
-  { stat = "loyalty", elite = "party", value = -0.04 },
+  { stat = "loyalty", elite = "party", value = -0.08 },
 ]
 
 [investment_incentives]
