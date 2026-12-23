@@ -248,6 +248,7 @@ static class Testing
             string F(double x) => x.ToString(format, CultureInfo.InvariantCulture);
             return $"{F(Rank(v, 0.1))} / {F(Rank(v, 0.5))} / {F(Rank(v, 0.9))}  (least {Tag(by[0].Country)} {F(v[0])}, most {Tag(by[^1].Country)} {F(v[^1])})";
         }
+        var crises = new CrisisCount(w);
         var clock = System.Diagnostics.Stopwatch.StartNew();
         double took = 0;
         for (int d = 0; d <= years * 365; d++)
@@ -291,6 +292,7 @@ static class Testing
                 Console.WriteLine($"  leaders: {who.Count(c => changed[c] == 0)} of {who.Count} countries never changed theirs, oldest {who.Max(c => w.Politics.LeaderOf(c) is { } l ? l.AgeAtStart + d / 365 : 0)} years");
                 Console.WriteLine("  events: " + string.Join(", ", Enum.GetValues<EventKind>().Select(k => (k, N: w.Events.TotalOf(k) - before[(int)k])).Where(x => x.N > 0).Select(x => $"{x.k} {x.N}")));
                 foreach (var k in Enum.GetValues<EventKind>()) before[(int)k] = w.Events.TotalOf(k);
+                crises.Report();
                 Console.WriteLine($"  audit: {audit.Findings.Count} ({string.Join(", ", audit.Findings.GroupBy(f => f.Code).Select(g => $"{g.Key} {g.Count()}, first day {g.First().Day} {g.First().Detail}"))})");
                 Console.Out.Flush();
             }
@@ -298,6 +300,7 @@ static class Testing
             try
             {
                 sim.Tick();
+                crises.Day();
                 audit.Day(w);
             }
             catch (Exception e)

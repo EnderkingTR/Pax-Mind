@@ -36,6 +36,8 @@ public sealed class CrisisSystem : ISystem
             bool lapsed = c.Stage == Stage.Ultimatum
                 ? ctx.Day > Crises.Deadline(world, c) + def.GraceDays
                 : ctx.Day - c.StageDay > def.ExpireDays;
+            // the leader has decided on war and waits for the chamber: that is not backing down (§6.16.2)
+            if (world.Wars.MotionOf(country) is { } motion && motion.Crisis == c.Id) lapsed = false;
             int day = ctx.Day;
             // ending a crisis touches the target and the guarantors: done after the phase (WorldState.Defer)
             if (lapsed) world.Defer(country, w => { if (w.Crises.Find(c.Id) is { } still) Crises.BackDown(w, still, day, Motive.None); });

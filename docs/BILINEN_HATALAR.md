@@ -31,7 +31,9 @@ Görülüp sonraya bırakılan kusurlar. Tasarım kararı bekleyen konular burad
 - [x] **Büyüme hiç yavaşlamıyor.** Düzeldi (2026-12-23, §6.9.1). Ortanca ülke 100 yılda 50 katına, 300 yılda milyonlarca katına çıkıyor; ortanca büyüme %3,4'ten %6'ya yükseliyor. *Olası çözüm:* ülke zenginleştikçe büyümenin yavaşlaması, politika ve bina etkisinin kalıcı büyüme yerine bir seferlik düzey artışı olması.
 - [x] **Dünya yirmi yılda donuyor.** Düzeldi (2026-12-23, kuşaklar, TASARIM.md §6.19). 195 ülkenin 140'ında lider 300 yıl boyunca aynı kişiydi, anlaşmalar sıfıra yakına iniyordu.
 - [x] **İlişki kayıtları birikiyor.** Düzeldi (2026-12-23, §6.19): eski izler siliniyor, sayı ~60 binde duruyor.
-- [ ] **Savaş ilk on yıldan sonra çok seyrek.** Ölçülen iki dünyada 300 yılda 11 ve 5 savaş ilanı var; krizler ise on yılda 80–390 kez çıkıyor ve çoğu geri adımla bitiyor. *Neden ölçülmedi.* *Bakılacak yer:* `Ai/CrisisMind.cs`, `Ai/WarMind.cs`.
+- [x] **Savaş ilk on yıldan sonra çok seyrek.** Düzeldi (2026-12-23, TASARIM.md §6.16.2). Meclise giden savaş önergeleri hep boşa düşüyordu: oylama gelmeden krizin süresi doluyor, lider geri adım atmış sayılıyordu. Üç dünyada 100 yılda 30, 4 ve 17 savaş ilanı var.
+- [ ] **Aynı iki ülke aynı savaşı tekrarlıyor.** Bir dünyada 100 yıldaki 30 savaşın yaklaşık yarısı Fas–Batı Sahra. *Neden:* savaşla bozdurulan güvenlik anlaşması, taahhüt süresi (5 yıl, `commitment_days`) dolunca yeniden imzalanıyor. *Olası çözüm:* savaşla alınan taahhüdün daha uzun sürmesi.
+- [ ] **Uzak ve ilgisiz ülkeler ara sıra savaşıyor** (100 yılda bir Cezayir–Lüksemburg, bir Pakistan–Butan). AI savaş kararında uzaklığı ne kadar tarttığı ölçülmedi. *Bakılacak yer:* `WarMind.DeclareValue`.
 - [ ] **Dünya yüzyıllar içinde kutuplaşıyor.** Ülkelerin görüşleri birbirinden uzaklaşıyor, yaptırımlar 40. yılda ~190 iken 300. yılda ~1.350. İlk yüzyılda belirgin değil.
 - [ ] **Hindistan'da seçim fazla tek taraflı bitebiliyor** (543 sandalyenin 496'sı; onay düzeltmesinden önce 510). *Neden:* çoğunluk sisteminin küp kuralı.
 

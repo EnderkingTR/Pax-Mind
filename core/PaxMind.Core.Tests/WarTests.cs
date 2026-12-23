@@ -47,6 +47,31 @@ public class WarTests
     }
 
     [Fact]
+    public void A_crisis_does_not_lapse_while_the_chamber_considers_the_war()
+    {
+        var sim = NewSim();
+        var w = sim.World;
+        int srb = C("SRB");
+        sim.Commands.Submit(srb, new MakeDemand("KOS", DemandKind.Recognise, "kosovo"));
+        Run(sim, 1);
+        int id = Assert.Single(w.Crises.All).Id;
+        while (w.Crises.Find(id)!.Stage < Stage.Ultimatum)
+        {
+            Run(sim, w.Crises.Definition.StageDays);
+            sim.Commands.Submit(srb, new Escalate(id));
+            Run(sim, 1);
+        }
+        // AI leaders think once a month, so they too decide in the last days of grace
+        Run(sim, w.Crises.Definition.UltimatumDays + w.Crises.Definition.GraceDays - 1);
+        sim.Commands.Submit(srb, new DeclareWar(id));
+        Run(sim, 1);
+        Assert.NotNull(w.Wars.MotionOf(srb));
+        Run(sim, w.Crises.Definition.War!.MotionDays + 1);
+        Assert.DoesNotContain(w.Events.All, e => e.Kind == EventKind.CrisisBackedDown);
+        Assert.True(w.Wars.Between(srb, C("KOS")) is not null || w.Events.All.Any(e => e.Kind == EventKind.WarMotionFailed));
+    }
+
+    [Fact]
     public void War_comes_only_after_the_ultimatum_and_at_any_distance()
     {
         var sim = NewSim();

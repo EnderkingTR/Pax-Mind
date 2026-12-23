@@ -825,7 +825,7 @@ Anayasa özetleri basitleştirilmiştir ve gözden geçirilecek:
   - hedef bize karşı kriz açmışsa evet.
 - Danışma meclisi görüşür ve savaş başlar.
 - Reddedilirse liderin kararlılık itibarı −0,15 düşer, lidere onay −0,03 düşer, ordunun sadakati −0,04 düşer. Bir kriz varsa sürer.
-- Önerge varken ikincisi verilemez. Oylama gününe kadar durum değişmişse önerge düşer; örneğin ültimatomun süresi dolmuş olabilir.
+- Önerge varken ikincisi verilemez. Oylama gününe kadar durum değişmişse önerge düşer; örneğin karşı taraf boyun eğmiş olabilir. Önerge beklerken krizin süresi dolmaz: karar verilmiş, meclis bekleniyordur.
 
 **Krizsiz savaş** (`ProposeWar`):
 - Kriz açmadan, talep edilebilecek her şey için savaş ya da operasyon önerilebilir.
@@ -2181,3 +2181,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-23:** Savaş tazminatı, alanın kendi ekonomisinin yılda %3'üyle sınırlandı (§6.16.4). Büyük bir ülkenin yüzdesi küçücük bir ülkenin ekonomisinin yüz katını aşabiliyor ve onu çökertiyordu; ödeyen de yalnızca alınanı öder.
 - **2026-12-23:** Ekonomi uzun vadede kararlı hâle getirildi (§6.9.1). Kullanıcı birkaç yüzyıllık koşu istedi, koşu borç sarmalını, sınırsız yaptırımları ve yavaşlamayan büyümeyi gösterdi; önce ekonominin düzeltilmesini, ardından kuşakları seçti. Kemer sıkma ve temerrüt yeni bir düğme değil, borcun kendiliğinden gelen sonucu. Kayıt sürümü 4 oldu; eski kayıtlar açılmaz.
 - **2026-12-23:** Kuşaklar eklendi (§6.19). Fikir kullanıcının: kuşak farkları hem renk katsın hem diplomasinin donmasını önlesin. Kararlar: nüfus sayıları bu adımda sabit, yalnızca görüşler el değiştirir; liderler ölür ve kural oyuncuya da uygulanır; anlaşmalar on yılda bir yenilenir. Kayıt sürümü 5 oldu; eski kayıtlar açılmaz.
+- **2026-12-23:** Meclisteki bir savaş önergesi beklerken kriz kendiliğinden kapanmaz (§6.16.2). Önceden ültimatomdan sonraki 30 günlük karar süresi oylamadan önce doluyor, AI liderlerin meclise giden savaş kararlarının hepsi boşa düşüyor ve geri adım sayılıyordu. `--century` artık krizlerin türünü, çıktığı basamağı, süre dolunca liderin tarttığı değerleri, önergelerin ve savaşların sonunu da yazar (`PaxMind.Runner/CrisisCount.cs`).
