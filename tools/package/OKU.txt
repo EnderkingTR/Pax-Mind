@@ -8,6 +8,13 @@ BAŞLATMA
 
 Gereken: 64 bit Windows 10 ya da 11.
 
+BU SÜRÜMDE YENİ
+- Yeni oyunda dönemi (10, 25 yıl ya da sınırsız) ve üç ulusal hedefi seçersin.
+  Dönem bitince tarih seni değerlendirir.
+- Enflasyon ve işsizlik doğru politikalarla yıllar içinde kalıcı olarak iner.
+- Vergi ve asgari ücretin artık gerçek bir bedeli var: küsen iş dünyası
+  yatırımı kısar.
+
 OYNARKEN
 - Haritayı sağ tıkla sürükle, tekerlekle yakınlaştır.
 - Boşluk zamanı durdurur, 1-5 hızı seçer.
@@ -26,6 +33,7 @@ MERAK ETTİKLERİM
 - Hangi görünümü beğendin?
 - İlk on dakikada nerede ne yapacağını bilemedin?
 - Hangi ülkeyi oynadın, oyunu neden bıraktın?
+- Hedeflerin çok mu kolaydı, çok mu zordu?
 
 Bilinen eksikler: donanma yok, ses yok, birçok ülkenin ayrıntılı siyaseti
 henüz yazılmadı. Önceki sürümün kayıtları bu sürümde açılmaz.
