@@ -32,6 +32,7 @@ public sealed class EconomySystem : ISystem
 ///                over years (§6.9.3)
 ///   debt         grows with the deficit, shrinks as GDP grows and prices rise
 ///   cuts         high debt forces spending down; too high and the country stops paying (§6.9.1)
+///   investment   business that is more loyal than usual builds more, business that is hurt holds back (§6.9.4)
 ///   catching up  growth slows as a country gets rich, so policies and buildings lift how rich it
 ///                ends up, not how fast it grows for ever
 ///
@@ -73,6 +74,10 @@ public static class EconomyModel
     private const double MostJobs = 0.7;                // share of the unemployment above normal that can go
     private const double LooseJobs = 5;                 // where few were out of work, the worst policies cost this many points
 
+    // Owners who trust the government build; owners who feel robbed wait, or take their money abroad (§6.9.4).
+    private const double InvestGrowth = 4;              // growth points per point of loyalty (0..1), times the weight of business
+    private const double MostInvestment = 1;
+
     // Debt has an end (§6.9.1): first cuts, then default.
     private const double CutsFromDebt = 90, CutsAboveStart = 30, CutsPerDebt = 0.1, CutsRate = 1 / 24.0, MostCuts = 15;
     private const double DefaultAbove = 100, Haircut = 0.5, DefaultGrowth = -4, ClosedDeficit = 1;
@@ -108,8 +113,20 @@ public static class EconomyModel
         return (cost + foreignCost + world.Information.CostOf(country) + world.Crises.CostOf(country) + Conflict.Wars.CostOf(world, country)
             + Military.Armies.CostOf(world, country) + Buildings.Construction.CostOf(world, country), // and construction (§6.18)
             growth + foreignGrowth + world.Crises.GrowthOf(country, world.Day) + Conflict.Wars.GrowthOf(world, country) + Military.Armies.GrowthOf(world, country)
-            + Buildings.Construction.GrowthOf(world, country));
+            + Buildings.Construction.GrowthOf(world, country) + Investment(world, country));
     }
+
+    /// <summary>
+    /// Growth points business adds by investing more than usual, or takes away by holding back (§6.9.4):
+    /// its loyalty against where it settles when nothing pushes it, times its weight in the country.
+    /// </summary>
+    public static double Investment(WorldState world, int country)
+        => world.Politics.HasElite(country, EliteKind.Business)
+            ? InvestmentFor(world, country, world.Politics.EliteLoyalty(country, EliteKind.Business) - world.Politics.EliteBaseLoyalty(country, EliteKind.Business)) : 0;
+
+    /// <summary>The same for a given distance from the usual loyalty.</summary>
+    public static double InvestmentFor(WorldState world, int country, double loyalty)
+        => Math.Clamp(InvestGrowth * world.Politics.ElitePower(country, EliteKind.Business) * loyalty, -MostInvestment, MostInvestment);
 
     /// <summary>
     /// What policies do that builds up over years, against the start: how much steadier they made the money
@@ -194,6 +211,7 @@ public static class EconomyModel
         Add("wars", Conflict.Wars.CostOf(world, country), Conflict.Wars.GrowthOf(world, country));
         Add("army", Military.Armies.CostOf(world, country), Military.Armies.GrowthOf(world, country));
         Add("buildings", Buildings.Construction.CostOf(world, country), Buildings.Construction.GrowthOf(world, country));
+        Add("investment", 0, Investment(world, country));
         return causes;
     }
 

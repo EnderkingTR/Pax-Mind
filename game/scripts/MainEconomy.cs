@@ -156,9 +156,10 @@ public partial class Main
             "wars" => "Savaş",
             "army" => "Ordunun büyümesi",
             "buildings" => "Binalar",
+            "investment" => "İş dünyasının yatırımı",
             _ => key,
         };
     }
 
-    private string? CauseTip(string key) => key.StartsWith("policy:") ? key : key switch { "protest" => Tip("protest"), "buildings" => Tip("construction"), _ => null };
+    private string? CauseTip(string key) => key.StartsWith("policy:") ? key : key switch { "protest" => Tip("protest"), "buildings" => Tip("construction"), "investment" => Tip("investment"), _ => null };
 }

@@ -1,3 +1,4 @@
+using PaxMind.Core.Politics;
 using PaxMind.Core.Ai;
 using PaxMind.Core.Commands;
 using PaxMind.Core.Diplomacy;
@@ -153,20 +154,39 @@ public class EconomyTests
     }
 
     [Fact]
-    public void Leaders_disagree_about_the_minimum_wage()
+    public void Business_builds_when_courted_and_holds_back_when_hurt()
     {
         var w = TestMap.NewWorld();
-        var p = w.Politics.Definition.FindPolicy("minimum_wage")!;
-        int raise = 0, lower = 0, all = 0;
-        foreach (var c in w.Map.Countries.Where(c => w.Politics.Has(c.Index) && w.Society.Has(c.Index) && p.StartLevel(c.Index) == 1))
+        int c = Country("TUR");
+        double usual = w.Politics.EliteBaseLoyalty(c, EliteKind.Business);
+        Assert.Equal(0, EconomyModel.Investment(w, c), 9);
+        double before = EconomyModel.Explain(w, c).GrowthTarget;
+        w.Politics.SetLoyalty(c, EliteKind.Business, usual - 0.2);
+        double hurt = EconomyModel.Investment(w, c);
+        Assert.InRange(hurt, -0.8, -0.1);
+        Assert.Equal(before + hurt, EconomyModel.Explain(w, c).GrowthTarget, 9);
+        w.Politics.SetLoyalty(c, EliteKind.Business, usual + 0.2);
+        Assert.Equal(-hurt, EconomyModel.Investment(w, c), 9);
+    }
+
+    [Theory] // a choice every leader makes the same way is no choice
+    [InlineData("minimum_wage")]
+    [InlineData("corporate_tax")]
+    [InlineData("wealth_tax")]
+    public void Leaders_disagree_about(string policy)
+    {
+        var w = TestMap.NewWorld();
+        var p = w.Politics.Definition.FindPolicy(policy)!;
+        int raise = 0, lower = 0, canLower = 0, all = 0;
+        foreach (var c in w.Map.Countries.Where(c => w.Politics.Has(c.Index) && w.Society.Has(c.Index)))
         {
-            var options = LeaderBrain.Weigh(w, c.Index, 0, [(p, 0), (p, 2)], actions: false);
+            int from = p.StartLevel(c.Index);
             double least = LeaderBrain.ThresholdFor(w.Politics.LeaderOf(c.Index)!);
-            all++;
-            if (options.Any(o => o.Level == 2 && o.Utility > least)) raise++;
-            if (options.Any(o => o.Level == 0 && o.Utility > least)) lower++;
+            bool Wants(int to) => LeaderBrain.Weigh(w, c.Index, 0, [(p, to)], actions: false)[0].Utility > least;
+            if (from + 1 < p.Levels.Count) { all++; if (Wants(from + 1)) raise++; }
+            if (from > 0) { canLower++; if (Wants(from - 1)) lower++; }
         }
-        Assert.True(raise > 0.1 * all && raise < 0.6 * all && lower > 0.02 * all, $"{raise} would raise it, {lower} would lower it, of {all}");
+        Assert.True(raise > 0.08 * all && raise < 0.6 * all && lower > 0.02 * canLower, $"{raise} of {all} would raise it, {lower} of {canLower} would lower it");
     }
 
     [Fact]

@@ -18,6 +18,7 @@
 //     --savelab      play each game twice, once saved and opened again every 37 days; both must stay the same (--seeds, --days 365)
 //     --century N    AI game of N years: every ten years, how far each system has drifted, with the audit (--seed)
 //     --economy CUB,AFG  AI game: once a year, these countries' economy and what moves it (--days, --seed)
+//     --weigh all    what leaders everywhere think of each policy on the start date, and why (a list of keys also works)
 //     --goals        AI game: how many countries reach each national goal after 10 and 25 years (--days, --seed)
 //     --approval     AI game: once a year, world mean approval and trust and what holds them there, by source (--days, --seed)
 //     --warlab       war lab: per seed two random neighbours go to war, AI on both sides; measure (--seeds, --days 365)
@@ -41,7 +42,7 @@ string? warArg = null, replayDir = null, fuzz = null, pairs = null;
 int after = 0, seeds = 1;
 bool daysGiven = false, trace = false, balance = false, warlab = false, saveLab = false, approvalLab = false, goalLab = false;
 int centuryYears = 0;
-string? economyOf = null;
+string? economyOf = null, weigh = null;
 
 for (int i = 0; i < args.Length; i++)
 {
@@ -57,6 +58,7 @@ for (int i = 0; i < args.Length; i++)
         case "--savelab": saveLab = true; break;
         case "--goals": goalLab = true; break;
         case "--approval": approvalLab = true; break;
+        case "--weigh": weigh = args[++i]; break;
         case "--economy": economyOf = args[++i]; break;
         case "--century": centuryYears = int.Parse(args[++i], CultureInfo.InvariantCulture); break;
         case "--pairs": pairs = args[++i]; break;
@@ -93,6 +95,7 @@ if (replayDir is not null) return Testing.Replay(data, replayDir, after, threads
 if (warlab) return Testing.WarLab(data, seeds, seed, daysGiven ? days : 365, threads, pairs);
 if (saveLab) return Testing.SaveLab(data, seeds, seed, daysGiven ? days : 365, threads);
 if (centuryYears > 0) return Testing.CenturyLab(data, seed, centuryYears, threads);
+if (weigh is not null) return Testing.WeighLab(data, seed, weigh);
 if (economyOf is not null) return Testing.EconomyLab(data, seed, economyOf, days, threads);
 if (goalLab) return Testing.GoalLab(data, Path.Combine(mapDir, "..", "politics", "goals.json"), seed, daysGiven ? days : 3650, threads);
 if (approvalLab) return Testing.ApprovalLab(data, seed, days, threads);

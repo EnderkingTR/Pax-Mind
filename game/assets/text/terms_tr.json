@@ -131,7 +131,7 @@
     },
     "growth": {
       "title": "Büyüme",
-      "text": "GSYH'nin bir yılda yüzde kaç arttığı. Kendi haline bırakılınca ülkenin uzun dönem ortalamasına döner; ülke zenginleştikçe bu ortalama yavaşlar. Bütçe açığının büyümesi onu birkaç yıl hızlandırır. Yüksek borç ve yükselen enflasyon yavaşlatır. Halk büyümeyi oyunun başındaki hızla karşılaştırır."
+      "text": "GSYH'nin bir yılda yüzde kaç arttığı. Kendi haline bırakılınca ülkenin uzun dönem ortalamasına döner; ülke zenginleştikçe bu ortalama yavaşlar. Bütçe açığının büyümesi onu birkaç yıl hızlandırır. Yüksek borç, yükselen enflasyon ve küsen iş dünyası yavaşlatır. Halk büyümeyi oyunun başındaki hızla karşılaştırır."
     },
     "inflation": {
       "title": "Enflasyon",
@@ -197,9 +197,13 @@
       "title": "Devrim riski",
       "text": "Bir yıl içinde kitlesel gösterilerin hükümeti devirme ihtimali. Bunun için yetişkinlerin yaklaşık %5'inden fazlasının sokakta olması ve silahlı güçlerin ateş açmaktan çekinmesi (düşük sadakat) gerekir. Devrimden sonra en güçlü muhalefet bloğu yönetimi alır ve rejim açılır."
     },
+    "investment": {
+      "title": "İş dünyasının yatırımı",
+      "text": "Yönetime güvenen iş dünyası her zamankinden çok yatırım yapar, küsen iş dünyası bekler ya da parasını yurt dışına taşır. Etki, sadakatin kendi olağan değerinden ne kadar uzak olduğuna ve iş dünyasının ülkedeki gücüne bağlıdır; büyümeyi en çok 1 puan değiştirir. Vergiler, ödünler ve ekonominin gidişi sadakati belirler."
+    },
     "loyalty": {
       "title": "Sadakat",
-      "text": "Bir elitin yönetene bağlılığı. Kendi başlangıç değerine doğru döner, ama politikalar, ödünler ve genel koşullar onu iter: iş dünyası ve sendikalar ekonomiye, ordu ve iktidar partisi liderin halk desteğine, güvenlik güçleri protestolara bakar. Ok işareti sadakatin yönünü, altındaki satır nedenlerini gösterir."
+      "text": "Bir elitin yönetene bağlılığı. Kendi başlangıç değerine doğru döner, ama politikalar, ödünler ve genel koşullar onu iter: iş dünyası ve sendikalar ekonomiye, ordu ve iktidar partisi liderin halk desteğine, güvenlik güçleri protestolara bakar. Küsen iş dünyası yatırımı kısar. Ok işareti sadakatin yönünü, altındaki satır nedenlerini gösterir."
     },
     "actions": {
       "title": "Eylemler",

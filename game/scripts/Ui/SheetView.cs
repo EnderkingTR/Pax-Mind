@@ -141,7 +141,8 @@ public partial class SheetView : VBoxContainer
         foreach (var r in _rows)
         {
             if (r.Shape == heading) continue; // a heading alone at the bottom says nothing
-            var inside = r.Shape == "split" ? r.Node.GetChildren().OfType<SheetView>().Last() : r.Node is GridContainer ? r.Node : null;
+            var inside = r.Shape == "split" ? r.Node.GetChildren().OfType<SheetView>().MaxBy(v => v.GetCombinedMinimumSize().Y) : // the longer column is the one that gets cut
+                 r.Node is GridContainer ? r.Node : null;
             var parts = inside is null ? [r.Node.Size.Y] : (inside is SheetView v ? v._rows.Where(x => x.Shape != heading).Select(x => x.Node) : inside.GetChildren().OfType<Control>()).Select(c => c.Position.Y + c.Size.Y);
             foreach (float part in parts)
                 if (r.Node.Position.Y + part <= room) best = Mathf.Max(best, r.Node.Position.Y + part);

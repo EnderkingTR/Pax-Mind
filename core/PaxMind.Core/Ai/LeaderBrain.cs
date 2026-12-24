@@ -356,6 +356,8 @@ public sealed class LeaderBrain : ICountryBrain
             bool peopleUnchanged = false, Move? move = null, double standing = 0, double chance = 1, double promise = 0,
             Command? custom = null, string? customKey = null, EconomyModel.Lasting lasting = default)
         {
+            // business holds back when it is hurt and builds when it is courted (§6.9.4)
+            extraGrowth += EconomyModel.InvestmentFor(world, country, Stability.LoyaltyShift(world, country, EliteKind.Business, removeSources, addedMods, day, horizon));
             var (eco, ecoFelt) = GetEco(extraCost, extraGrowth, lasting);
             Outlook after;
             if (!peopleUnchanged || !onlyElites.TryGetValue((extraCost, extraGrowth), out after))

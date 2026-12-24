@@ -233,6 +233,30 @@ static class Testing
         return 0;
     }
 
+    /// <summary>
+    /// What leaders everywhere think of moving a policy one step, on the start date: how many would do
+    /// it if it were on the agenda, and the average reasons in approval points (all policies: "all").
+    /// </summary>
+    public static int WeighLab(GameData data, ulong seed, string keys)
+    {
+        var w = data.NewWorld(seed);
+        var who = data.Map.Countries.Where(c => w.Politics.Has(c.Index) && w.Society.Has(c.Index)).Select(c => c.Index).ToList();
+        var list = keys.Split(',');
+        foreach (var p in w.Politics.Definition.Policies.Where(p => keys == "all" || list.Contains(p.Key)))
+        {
+            foreach (int step in (int[])[-1, 1])
+            {
+                var o = who.Where(c => w.Politics.PolicyLevel(c, p.Index) + step is >= 0 and var to && to < p.Levels.Count)
+                    .Select(c => (C: c, O: LeaderBrain.Weigh(w, c, 0, [(p, w.Politics.PolicyLevel(c, p.Index) + step)], actions: false)[0])).ToList();
+                if (o.Count == 0) continue;
+                int yes = o.Count(x => x.O.Utility > LeaderBrain.ThresholdFor(w.Politics.LeaderOf(x.C)!));
+                double Mean(Func<LeaderBrain.Option, double> f) => 100 * o.Average(x => f(x.O));
+                Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{p.Key,-28}{(step > 0 ? "up  " : "down")} {100 * yes / o.Count,3}% of {o.Count,3} | public {Mean(x => x.Support):+0.00;-0.00} budget {Mean(x => x.Budget):+0.00;-0.00} power {Mean(x => x.Power):+0.00;-0.00} all {Mean(x => x.Utility):+0.00;-0.00}"));
+            }
+        }
+        return 0;
+    }
+
     /// <summary>The economy of a few countries in an AI game, once a year, cause by cause (§6.9).</summary>
     public static int EconomyLab(GameData data, ulong seed, string tags, int days, int threads)
     {
@@ -312,7 +336,7 @@ static class Testing
                 var shifted = w.Politics.Definition.Policies.Select(p => (p.Key,
                     Up: 100 * who.Count(c => w.Politics.PolicyLevel(c, p.Index) > p.StartLevel(c)) / who.Count,
                     Down: 100 * who.Count(c => w.Politics.PolicyLevel(c, p.Index) < p.StartLevel(c)) / who.Count));
-                Console.WriteLine($"  policies raised/lowered, % of countries: {string.Join(", ", shifted.Where(m => Math.Max(m.Up, m.Down) >= 30).OrderByDescending(m => Math.Max(m.Up, m.Down)).Select(m => $"{m.Key} {m.Up}/{m.Down}"))}");
+                Console.WriteLine($"  policies raised/lowered, % of countries: {string.Join(", ", shifted.Where(m => Math.Max(m.Up, m.Down) >= 20).OrderByDescending(m => Math.Max(m.Up, m.Down)).Select(m => $"{m.Key} {m.Up}/{m.Down}"))}");
                 Console.WriteLine($"  debt %       {Spread(c => w.Economy.Of(c).Debt, "0")}");
                 Console.WriteLine($"  GDP x 2027   {Spread(c => w.Economy.Of(c).Gdp / w.Economy.Start(c).Gdp, "0.0")}");
                 Console.WriteLine($"  army x 2027  {Spread(c => w.Army is { } a && a.StartMen(c) > 0 ? a.Men(c) / a.StartMen(c) : 1)}");

@@ -702,7 +702,7 @@ public partial class Main : Node2D
             for (int i = 0; i < policy.Levels.Count; i++)
             {
                 var l = policy.Levels[i];
-                levels.Append($"\n  {LevelName(policy, i)}: %{Dec(l.Cost)}");
+                levels.Append($"\n  {LevelName(policy, i)}: %{Dec(Math.Abs(l.Cost))}{(l.Cost < 0 ? " tasarruf ya da gelir" : "")}");
                 if (l.Growth != 0) levels.Append($", büyüme {(l.Growth > 0 ? "+" : "−")}{Dec(Math.Abs(l.Growth))} puan");
                 if (l.Steady > 0) levels.Append($", yerleşik enflasyonun %3 üstünü %{Percent(l.Steady)} azaltır");
                 if (l.Jobs != 0) levels.Append($", yerleşik işsizliğin %4 üstünü %{Percent(Math.Abs(l.Jobs))} {(l.Jobs > 0 ? "azaltır" : "artırır")}");

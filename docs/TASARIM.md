@@ -455,6 +455,16 @@ Yerleşik enflasyonla aynı kural (`EconomyModel.JobsSettleAt`, `Indicators.Idle
 - **Uzun koşu** (iki dünya, 100'er yıl): denetçi bulgu yazmadı; ortanca işsizlik %5,3'ten 30 yılda %5,3'e, 100 yılda %4,3'e geldi. AI ülkeler çoğunlukla kamuya alımı ve eğitim harcamasını artırıyor.
 - **Arayüz:** Ekonomi, Genel durum: "İşsizlik nereye gidiyor".
 
+### 6.9.4 İş dünyasının yatırımı ve vergiler (2026-12-24; sayılar taslak)
+
+İş dünyasının sadakati artık büyümeyi etkiler (`EconomyModel.Investment`): sadakatin kendi olağan değerinden farkı × iş dünyasının gücü × 4 puan, en çok ±1 puan. Güvenen iş dünyası daha çok yatırım yapar, küsen bekler ya da parasını dışarı taşır. Vergi, ödün, sokak olayları ve ekonominin gidişi aynı yoldan işler; yeni bir eylem ya da kayıt alanı yok.
+
+- **AI liderler** bir kararı tartarken bu etkiyi de hesaplar (`Stability.LoyaltyShift`).
+- **Vergiler:** yatırım tek başına yetmedi; asıl neden seçmendeki karşılıksız destekti. Yüksek kurumlar vergisi bir ölçüde fiyatlara yansır ve büyümeyi daha çok düşürür, düşük vergi daha gerçek bir seçenektir. Servet vergisi daha az gelir getirir, yalnızca devletçi seçmen destekler.
+- **Ölçüm** (iki dünya): on yılda ülkelerin %24–28'i kurumlar vergisini yükseltiyor, %14–15'i düşürüyor (önce %90 ve %0); servet vergisi %35–36 (önce %96). Yüz yılda kurumlar vergisi iki yöne eşit dağılıyor. Ortanca büyüme ve işsizlik değişmedi, denetçi bulgu yazmadı.
+- **Araç:** `--weigh all` bütün liderlerin her politikaya başlangıçta nasıl baktığını nedenleriyle yazar. `EconomyTests.Leaders_disagree_about` asgari ücret ve iki vergi için korur.
+- **Arayüz:** Ekonomi, Genel durum, "Büyüme nereye gidiyor": "İş dünyasının yatırımı".
+
 ### 6.10 Seçimler (kesinleşti ve ilk sürümü uygulandı, 2026-12-18; takvim ve sayılar taslak)
 
 Kullanıcı dört konuda da önerilen seçeneği seçti:
@@ -2252,3 +2262,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-24:** Yerleşik enflasyon eklendi (§6.9.2): merkez bankası bağımsızlığı ve uzun süren bütçe disiplini enflasyonu kalıcı olarak indirir, tersi yükseltir, inerken büyüme yavaşlar. Yeni politika eklenmedi, var olan ikisi anlam kazandı (kural 6). Kayıt sürümü 7; eski kayıtlar açılmaz.
 - **2026-12-24:** Yerleşik işsizlik eklendi (§6.9.3): eğitim harcaması ve çalışma hayatı politikaları işsizliğin döndüğü değeri yıllar içinde kaydırır. Yeni politika yok. Kayıt sürümü 8.
 - **2026-12-24:** Yüksek asgari ücretin bütçe bedeli ve siyasi karşıtı var (§6.9.3). Aynı yöne gidilen öteki politikalar `BILINEN_HATALAR.md` dosyasında.
+- **2026-12-24:** İş dünyasının sadakati yatırımı ve büyümeyi etkiler; kurumlar ve servet vergisi yeniden dengelendi (§6.9.4).

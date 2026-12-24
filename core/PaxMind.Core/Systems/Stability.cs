@@ -234,6 +234,24 @@ public static class Stability
         return new Assessment(RiskOf(world, country, outlook.Protest, k => loyalty[(int)k]), loyalty);
     }
 
+    /// <summary>
+    /// How much more (or less) loyal an elite is on average over <paramref name="days"/> days if these
+    /// modifiers come and those from <paramref name="removeSources"/> go: a leader's forecast.
+    /// </summary>
+    internal static double LoyaltyShift(WorldState world, int country, EliteKind kind, ReadOnlySpan<string> removeSources, IReadOnlyList<Modifier>? added, int day, int days)
+    {
+        if (!world.Politics.HasElite(country, kind)) return 0;
+        double push = 0;
+        if (added is not null)
+            foreach (var m in added)
+                if (m.Stat == Stat.Loyalty && m.Elite == (int)kind) push += m.Value * m.AverageStrength(day, days);
+        if (removeSources.Length > 0)
+            foreach (var m in world.Modifiers.Of(country))
+                if (m.Stat == Stat.Loyalty && m.Elite == (int)kind && removeSources.Contains(m.Source)) push -= m.Value * m.AverageStrength(day, days);
+        int months = Math.Max(1, days / 30);
+        return push * (1 - (1 - Math.Pow(1 - LoyaltyRate, months)) / (months * LoyaltyRate));
+    }
+
     /// <summary>Why an elite's loyalty is heading where it is: each cause and its effect now, largest first.</summary>
     public static IReadOnlyList<Reason> Reasons(WorldState world, int country, EliteKind kind)
     {
