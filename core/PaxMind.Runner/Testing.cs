@@ -308,9 +308,11 @@ static class Testing
                 Console.WriteLine($"  unemployed % {Spread(c => w.Economy.Of(c).Unemployment, "0.0")}");
                 var jobs = who.ToDictionary(c => c, c => EconomyModel.LastingOf(w, c).Jobs);
                 Console.WriteLine($"  settled jobless, pts {Spread(c => w.Economy.Of(c).Idle, "0.0")}; policies easier on jobs in {jobs.Values.Count(v => v > 0.01)} countries, harder in {jobs.Values.Count(v => v < -0.01)}, mean {jobs.Values.Average():+0.00;-0.00}");
-                foreach (string key in (string[])["education_spending", "labour_flexibility", "minimum_wage", "public_hiring"])
-                    if (w.Politics.Definition.FindPolicy(key) is { } jp)
-                        Console.WriteLine($"    {key,-20} raised in {who.Count(c => w.Politics.PolicyLevel(c, jp.Index) > jp.StartLevel(c))}, lowered in {who.Count(c => w.Politics.PolicyLevel(c, jp.Index) < jp.StartLevel(c))}");
+                // a policy nearly every country moves the same way is too good (or too bad) a deal
+                var shifted = w.Politics.Definition.Policies.Select(p => (p.Key,
+                    Up: 100 * who.Count(c => w.Politics.PolicyLevel(c, p.Index) > p.StartLevel(c)) / who.Count,
+                    Down: 100 * who.Count(c => w.Politics.PolicyLevel(c, p.Index) < p.StartLevel(c)) / who.Count));
+                Console.WriteLine($"  policies raised/lowered, % of countries: {string.Join(", ", shifted.Where(m => Math.Max(m.Up, m.Down) >= 30).OrderByDescending(m => Math.Max(m.Up, m.Down)).Select(m => $"{m.Key} {m.Up}/{m.Down}"))}");
                 Console.WriteLine($"  debt %       {Spread(c => w.Economy.Of(c).Debt, "0")}");
                 Console.WriteLine($"  GDP x 2027   {Spread(c => w.Economy.Of(c).Gdp / w.Economy.Start(c).Gdp, "0.0")}");
                 Console.WriteLine($"  army x 2027  {Spread(c => w.Army is { } a && a.StartMen(c) > 0 ? a.Men(c) / a.StartMen(c) : 1)}");

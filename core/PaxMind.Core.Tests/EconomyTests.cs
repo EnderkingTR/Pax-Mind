@@ -153,6 +153,23 @@ public class EconomyTests
     }
 
     [Fact]
+    public void Leaders_disagree_about_the_minimum_wage()
+    {
+        var w = TestMap.NewWorld();
+        var p = w.Politics.Definition.FindPolicy("minimum_wage")!;
+        int raise = 0, lower = 0, all = 0;
+        foreach (var c in w.Map.Countries.Where(c => w.Politics.Has(c.Index) && w.Society.Has(c.Index) && p.StartLevel(c.Index) == 1))
+        {
+            var options = LeaderBrain.Weigh(w, c.Index, 0, [(p, 0), (p, 2)], actions: false);
+            double least = LeaderBrain.ThresholdFor(w.Politics.LeaderOf(c.Index)!);
+            all++;
+            if (options.Any(o => o.Level == 2 && o.Utility > least)) raise++;
+            if (options.Any(o => o.Level == 0 && o.Utility > least)) lower++;
+        }
+        Assert.True(raise > 0.1 * all && raise < 0.6 * all && lower > 0.02 * all, $"{raise} would raise it, {lower} would lower it, of {all}");
+    }
+
+    [Fact]
     public void Budget_pressure_makes_leaders_count_the_cost()
     {
         var w = TestMap.NewWorld();

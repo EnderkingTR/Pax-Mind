@@ -449,6 +449,7 @@ Yerleşik enflasyonla aynı kural (`EconomyModel.JobsSettleAt`, `Indicators.Idle
 - **Yükseltenler:** eğitimde kesinti ve yüksek asgari ücret (%10'ar); kamuya alımı bitirmek. İşsizliğin az olduğu ülkede bütün pay en az 5 puan üzerinden hesaplanır.
 - **Hız:** her ay aradaki farkın 1/60'ı; beş yılda yolun üçte ikisi. Enflasyondan yavaş.
 - **Bedeli** yeni değil: bütçe, sendikaların sadakati ve çalışanların onayı bu politikalarda zaten vardı.
+- **Asgari ücret tartışmalı bir karar (2026-12-24):** yüksek seviye kamunun ücret faturasını büyütür (GSYH'nin %0,3'ü), işverenleri küstürür, yalnızca düşük eğitimlileri sevindirir; piyasa yanlısı seçmen karşı çıkar, düşük seviyeyi ister. Önce bedelsizdi ve ülkelerin %89'u yükseltiyordu; şimdi on yılda %46–48'i yükseltiyor, %10–11'i indiriyor.
 - **Örnek:** esnek çalışma yasası Güney Afrika'nın işsizliğini iki yılda %32,4'ten %31,4'e indirir, yerleşik değer %28'e gider.
 - **Hedef:** işsizlik hedefi, bütün bu politikalarla o sürede indirilebilecek payın %60'ıdır.
 - **Uzun koşu** (iki dünya, 100'er yıl): denetçi bulgu yazmadı; ortanca işsizlik %5,3'ten 30 yılda %5,3'e, 100 yılda %4,3'e geldi. AI ülkeler çoğunlukla kamuya alımı ve eğitim harcamasını artırıyor.
@@ -2250,3 +2251,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-24:** Ulusal hedefler ve dönem sınırı eklendi (§5.3, §12.25). Kullanıcının kararları: dönemi oyuncu seçer (10, 25 yıl, sınırsız); ülkeye göre önerilenlerden üç hedef seçilir ve değişmez; hedefler yalnızca değerlendirmeye yarar, bonus yok; sonuç hedeflerle birlikte dünyayla kıyas verir.
 - **2026-12-24:** Yerleşik enflasyon eklendi (§6.9.2): merkez bankası bağımsızlığı ve uzun süren bütçe disiplini enflasyonu kalıcı olarak indirir, tersi yükseltir, inerken büyüme yavaşlar. Yeni politika eklenmedi, var olan ikisi anlam kazandı (kural 6). Kayıt sürümü 7; eski kayıtlar açılmaz.
 - **2026-12-24:** Yerleşik işsizlik eklendi (§6.9.3): eğitim harcaması ve çalışma hayatı politikaları işsizliğin döndüğü değeri yıllar içinde kaydırır. Yeni politika yok. Kayıt sürümü 8.
+- **2026-12-24:** Yüksek asgari ücretin bütçe bedeli ve siyasi karşıtı var (§6.9.3). Aynı yöne gidilen öteki politikalar `BILINEN_HATALAR.md` dosyasında.

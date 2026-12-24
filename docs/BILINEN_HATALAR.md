@@ -38,7 +38,8 @@ Görülüp sonraya bırakılan kusurlar. Tasarım kararı bekleyen konular burad
 - [ ] **Hindistan'da seçim fazla tek taraflı bitebiliyor** (543 sandalyenin 496'sı; onay düzeltmesinden önce 510). *Neden:* çoğunluk sisteminin küp kuralı.
 - [x] **Enflasyon kalıcı olarak değişmiyordu.** Düzeldi (2026-12-24, TASARIM.md §6.9.2): merkez bankası bağımsızlığı ve kalıcı bütçe disiplini yerleşik enflasyonu indirir.
 - [x] **İşsizlik kalıcı olarak pek değişmiyordu.** Düzeldi (2026-12-24, TASARIM.md §6.9.3): eğitim ve çalışma hayatı politikaları yerleşik işsizliği kaydırır.
-- [ ] **Neredeyse her ülke asgari ücreti yükseltiyor** (on yılda 195 ülkenin 175'i). Oyu çok, liderin gördüğü bedeli az: işverenin sadakati biraz düşer, işsizlik yıllar sonra artar. *Olası çözüm:* halkın alıştığı ücretin etkisini azaltmak ya da işverenlerin tepkisini büyütmek (`policies_2027.toml`).
+- [x] **Neredeyse her ülke asgari ücreti yükseltiyordu** (on yılda 195 ülkenin 175'i). Düzeldi (2026-12-24, TASARIM.md §6.9.3): on yılda ülkelerin %46–48'i yükseltiyor, %10–11'i indiriyor.
+- [ ] **Bazı politikalarda bütün liderler aynı yöne gidiyor.** On yılda ülkelerin yüzde kaçı: yolsuzlukla mücadele 100, servet vergisi 96, yüksek kurumlar vergisi 90, mülteci geri gönderme 87, sınır duvarı 73, savunmada kesinti 73, emeklilikte kesinti 72. *Neden:* işverenin küsmesinin ekonomiye etkisi yok, bu yüzden geniş koalisyonlu lider vergiyi bedelsiz görüyor; mülteci az olan ülkede geri göndermenin karşı çıkanı yok. *Olası çözüm:* iş dünyasının sadakati yatırımı ve büyümeyi etkilesin; sınır ve mülteci politikalarının etkisi ülkedeki göçmen payına bağlansın. Yüzyıl ölçümü bu listeyi yazıyor (`--century`).
 
 ## Metin
 
@@ -48,7 +49,7 @@ Görülüp sonraya bırakılan kusurlar. Tasarım kararı bekleyen konular burad
 
 ## Arayüz
 
-- [ ] **Çoğu ülkenin bayrağı yok.** Eski bölgeden sekiz ülke (SAU, IRQ, SNA, ALB, CYP, KOS, MNE, MDA) ve dünyanın geri kalanı harita rengiyle görünüyor. Doğru ve serbest lisanslı bir set gerekiyor.
+- [x] **Çoğu ülkenin bayrağı yoktu.** Düzeldi (2026-12-23, TASARIM.md §12.24).
 - [ ] **İlişkinin nedenleri toplamı vermiyor.** Diplomasi ekranı yalnızca sonradan olanları listeliyor; başlangıçtaki ilişki ayrı satır olarak yok.
 - [ ] **P kısayolu** elle denenmedi.
 - [x] **Yazı tipi klasöründe eksik ve fazlalık.** OFL lisans metinleri eklendi (2026-12-23). Kullanılmayan IBMPlexSans ve Spectral dosyaları git'e ve pakete girmiyor.
