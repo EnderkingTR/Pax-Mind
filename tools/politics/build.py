@@ -304,7 +304,7 @@ def speech(cfg: dict, issues: set[str], policy_levels: dict[str, int]) -> dict:
 
 
 def level(where: str, lv: dict, identities: set[str]) -> dict:
-    known = {"name_tr", "effects", "cost", "growth", "steady"}
+    known = {"name_tr", "effects", "cost", "growth", "steady", "jobs"}
     if set(lv) - known or "name_tr" not in lv:
         raise BuildError(f"{where}: needs name_tr; unknown fields {sorted(set(lv) - known)}")
     return {
@@ -312,6 +312,7 @@ def level(where: str, lv: dict, identities: set[str]) -> dict:
         "cost": unit(f"{where}.cost", lv.get("cost", 0), -8, 5),
         "growth": unit(f"{where}.growth", lv.get("growth", 0), -1, 1),
         "steady": unit(f"{where}.steady", lv.get("steady", 0), 0, 0.9),
+        "jobs": unit(f"{where}.jobs", lv.get("jobs", 0), -0.5, 0.5),
         "effects": [effect(f"{where}.effects[{i}]", e, identities) for i, e in enumerate(lv.get("effects", []))],
     }
 
@@ -321,7 +322,7 @@ def policies(cfg: dict, areas: dict, issues: set[str], identities: set[str], tag
     out = []
     for key, p in cfg.items():
         known = {"name", "name_tr", "note_tr", "area", "issue", "law", "rights", "start", "start_in",
-                 "effects", "on_remove", "cost", "growth", "steady", "on_name_tr", "levels"}
+                 "effects", "on_remove", "cost", "growth", "steady", "jobs", "on_name_tr", "levels"}
         if set(p) - known:
             raise BuildError(f"policy {key}: unknown fields {sorted(set(p) - known)}")
         if p.get("issue") not in issues:
@@ -329,7 +330,7 @@ def policies(cfg: dict, areas: dict, issues: set[str], identities: set[str], tag
         if p.get("area") not in areas:
             raise BuildError(f"policy {key}: area '{p.get('area')}' is not one of {sorted(areas)}")
         if "levels" in p:
-            if {"effects", "cost", "growth", "steady", "on_name_tr"} & set(p):
+            if {"effects", "cost", "growth", "steady", "jobs", "on_name_tr"} & set(p):
                 raise BuildError(f"policy {key}: give either levels or effects/cost/growth, not both")
             levels = [level(f"policy {key}.levels[{i}]", lv, identities) for i, lv in enumerate(p["levels"])]
             if not 2 <= len(levels) <= 4:
@@ -340,7 +341,7 @@ def policies(cfg: dict, areas: dict, issues: set[str], identities: set[str], tag
             levels = [level(f"policy {key}.off", {"name_tr": "Yok"}, identities),
                       level(f"policy {key}.on", {"name_tr": p.get("on_name_tr", "Yürürlükte"), "effects": p["effects"],
                                                  "cost": p.get("cost", 0), "growth": p.get("growth", 0),
-                                                 "steady": p.get("steady", 0)}, identities)]
+                                                 "steady": p.get("steady", 0), "jobs": p.get("jobs", 0)}, identities)]
         if not any(lv["effects"] or lv["cost"] or lv["growth"] for lv in levels):
             raise BuildError(f"policy {key}: no level does anything")
         start = p.get("start", 0)
@@ -423,7 +424,8 @@ def institutions(cfg: dict, tags: list[str]) -> dict:
 GOAL_AREAS = ("economy", "people", "abroad", "defence")
 GOAL_NUMBERS = {
     "income": {"suit", "margin"}, "rival": {"suit", "margin", "least", "most"},
-    **{k: {"suit", "from", "steep", "cut", "floor"} for k in ("debt", "jobs")},
+    **{k: {"suit", "from", "steep", "cut", "floor"} for k in ("debt",)},
+    "jobs": {"suit", "from", "steep", "reach", "least"},
     "prices": {"suit", "from", "steep", "reach", "tighter", "least"},
     "support": {"suit", "low", "steep", "rise", "least", "most", "partly"}, "trust": {"suit", "low", "steep", "rise"},
     "land": {"core", "historic", "symbolic"}, "borders": {"suit", "occupied"}, "army": {"suit", "least", "most"},

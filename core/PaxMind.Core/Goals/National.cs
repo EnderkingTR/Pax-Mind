@@ -201,7 +201,14 @@ public static class National
                 if (now < d["from"] || drop < d["least"] * now) return null;
                 return (new Goal(d.Key, now, now - drop), Math.Min(0.95, d["suit"] + (now - d["from"]) * d["steep"]));
             }
-            case GoalKind.Debt or GoalKind.Jobs:
+            case GoalKind.Jobs:
+            {
+                // what schools and labour law can bring down for good (§6.9.3)
+                double now = Now(), drop = d["reach"] * Economy.EconomyModel.JobsRoom(world, c, years);
+                if (now < d["from"] || drop < d["least"] * now) return null;
+                return (new Goal(d.Key, now, now - drop), Math.Min(0.95, d["suit"] + (now - d["from"]) * d["steep"]));
+            }
+            case GoalKind.Debt:
             {
                 double now = Now();
                 if (now < d["from"]) return null;

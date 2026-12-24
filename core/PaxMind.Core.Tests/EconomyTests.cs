@@ -56,8 +56,10 @@ public class EconomyTests
 
             var now = w.Economy.Of(c.Index);
             var o = EconomyModel.Explain(w, c.Index);
-            var next = EconomyModel.Next(w.Economy.Start(c.Index), now, cost, growth, o.BuildingInflation, EconomyModel.Steadiness(w, c.Index));
+            var next = EconomyModel.Next(w.Economy.Start(c.Index), now, cost, growth, o.BuildingInflation, EconomyModel.LastingOf(w, c.Index));
             Assert.Equal(now.Settled + (o.SteadyPolicy + o.SteadyBudget - now.Settled) / 36, next.Settled, 9);
+            Assert.Equal(now.Unemployment + EconomyModel.Rate * (o.UnemploymentTarget - now.Unemployment), next.Unemployment, 9);
+            Assert.Equal(now.Idle + (o.JobsPolicy - now.Idle) / 60, next.Idle, 9);
             Assert.Equal(o.Deficit, next.Deficit, 9);
             Assert.Equal(now.Growth + EconomyModel.Rate * (o.GrowthTarget - now.Growth), next.Growth, 9);
             Assert.Equal(now.Inflation + EconomyModel.Rate * (o.InflationTarget - now.Inflation), next.Inflation, 9);
@@ -107,10 +109,10 @@ public class EconomyTests
         Assert.Contains(prices, m => m.Target != CellSelector.All); // the old and the less educated feel it more
     }
 
-    private static Indicators Settled(CountryEconomy s, int years, double cost, double steady)
+    private static Indicators Settled(CountryEconomy s, int years, double cost, double steady, double jobs = 0)
     {
         var now = new Indicators(s.Gdp, s.Growth, s.Inflation, s.Unemployment, s.Debt, -s.Balance, 0, s.Gdp);
-        for (int m = 0; m < years * 12; m++) now = EconomyModel.Next(s, now, cost, 0, 0, steady);
+        for (int m = 0; m < years * 12; m++) now = EconomyModel.Next(s, now, cost, 0, 0, new(steady, jobs));
         return now;
     }
 
@@ -135,6 +137,19 @@ public class EconomyTests
         Assert.InRange(Settled(chl, 10, 0, -0.5).Inflation, chl.Inflation + 4, chl.Inflation + 6); // the bank under orders
         Assert.Equal(chl.Inflation, Settled(chl, 10, 0, 0).Inflation, 0);
         Assert.True(Settled(chl, 30, 0, 0.5).Inflation > 1, "calm prices do not fall further");
+    }
+
+    [Fact]
+    public void Schools_and_labour_law_wear_unemployment_down_slowly_and_neglect_lifts_it()
+    {
+        var w = TestMap.NewWorld();
+        var zaf = w.Economy.Start(Country("ZAF"));
+        double Gain(CountryEconomy s, int years, double jobs) => Settled(s, years, 0, 0).Unemployment - Settled(s, years, 0, 0, jobs).Unemployment;
+        Assert.InRange(Gain(zaf, 1, 0.4), 0.3, 2.5); // slower than prices
+        Assert.InRange(Gain(zaf, 25, 0.4), 0.38 * (zaf.Unemployment - 4), 0.41 * (zaf.Unemployment - 4));
+        var jpn = w.Economy.Start(Country("JPN"));
+        Assert.Equal(0, Gain(jpn, 25, 0.4), 9); // everyone who looks finds work already
+        Assert.InRange(Gain(jpn, 25, -0.2), -1.05, -0.9);
     }
 
     [Fact]

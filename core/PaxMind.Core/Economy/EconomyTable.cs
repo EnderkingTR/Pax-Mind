@@ -7,10 +7,11 @@ namespace PaxMind.Core.Economy;
 /// <param name="Cuts">Public spending cut because of the debt, % of GDP (§6.9.1).</param>
 /// <param name="Usual">The extra deficit the economy has got used to, % of GDP: only what differs from it moves prices and demand.</param>
 /// <param name="Settled">How far the inflation prices go back to has moved since the start, points (§6.9.2).</param>
+/// <param name="Idle">The same for unemployment (§6.9.3).</param>
 /// <param name="Closed">Months for which nobody lends to the country after it stopped paying its debt.</param>
 public readonly record struct Indicators(
     double Gdp, double Growth, double Inflation, double Unemployment, double Debt, double Deficit, double PolicyCost,
-    double Norm = 0, double Cuts = 0, int Closed = 0, double Usual = 0, double Settled = 0);
+    double Norm = 0, double Cuts = 0, int Closed = 0, double Usual = 0, double Settled = 0, double Idle = 0);
 
 /// <summary>Economy of every country during play (§6.9), indexed by country.</summary>
 public sealed class EconomyTable
@@ -85,6 +86,7 @@ public sealed class EconomyTable
             h.Add(i.Closed);
             h.Add(i.Usual);
             h.Add(i.Settled);
+            h.Add(i.Idle);
         }
     }
 }

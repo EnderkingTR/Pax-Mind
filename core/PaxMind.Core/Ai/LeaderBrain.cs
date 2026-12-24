@@ -328,20 +328,20 @@ public sealed class LeaderBrain : ICountryBrain
         double pressure = BudgetPressure(world, country);
         double narrow = 1 - pol.Settings(country).Coalition;
         var baseline = PublicOpinion.BuildBaseline(world, country, day, horizon);
-        var ecoCache = new Dictionary<(double, double, double), (Indicators? Eco, List<Modifier>? Felt)>();
-        (Indicators? Eco, List<Modifier>? Felt) GetEco(double extraCost, double extraGrowth, double steadier = 0)
+        var ecoCache = new Dictionary<(double, double, EconomyModel.Lasting), (Indicators? Eco, List<Modifier>? Felt)>();
+        (Indicators? Eco, List<Modifier>? Felt) GetEco(double extraCost, double extraGrowth, EconomyModel.Lasting lasting = default)
         {
-            if (ecoCache.TryGetValue((extraCost, extraGrowth, steadier), out var cached)) return cached;
+            if (ecoCache.TryGetValue((extraCost, extraGrowth, lasting), out var cached)) return cached;
             Indicators? eco = null;
             List<Modifier>? felt = null;
             if (world.Economy.Has(country))
             {
-                var forecast = EconomyModel.Forecast(world, country, cost + extraCost, growth + extraGrowth, horizon / 30, steadier);
+                var forecast = EconomyModel.Forecast(world, country, cost + extraCost, growth + extraGrowth, horizon / 30, lasting);
                 eco = forecast;
                 felt = EconomyModel.Felt(world, country, forecast, day);
             }
             cached = (eco, felt);
-            ecoCache[(extraCost, extraGrowth, steadier)] = cached;
+            ecoCache[(extraCost, extraGrowth, lasting)] = cached;
             return cached;
         }
         var (baseEco, baseEcoFelt) = GetEco(0, 0);
@@ -354,9 +354,9 @@ public sealed class LeaderBrain : ICountryBrain
             ReadOnlySpan<string> removeSources, IReadOnlyList<Modifier>? addedMods,
             double extraCost, double extraGrowth, double belief,
             bool peopleUnchanged = false, Move? move = null, double standing = 0, double chance = 1, double promise = 0,
-            Command? custom = null, string? customKey = null, double steadier = 0)
+            Command? custom = null, string? customKey = null, EconomyModel.Lasting lasting = default)
         {
-            var (eco, ecoFelt) = GetEco(extraCost, extraGrowth, steadier);
+            var (eco, ecoFelt) = GetEco(extraCost, extraGrowth, lasting);
             Outlook after;
             if (!peopleUnchanged || !onlyElites.TryGetValue((extraCost, extraGrowth), out after))
             {
@@ -444,7 +444,7 @@ public sealed class LeaderBrain : ICountryBrain
             string[] remove = [p.Source, p.RemovedSource];
             Weigh(p, null, -1, to, to > from, remove, SetPolicy.AddedModifiers(world, country, p, to, day),
                 p.Levels[to].Cost - p.Levels[from].Cost, p.Levels[to].Growth - p.Levels[from].Growth, Fit(p, from, to, leader.Ideology),
-                promise: PromiseValue(world, country, p.Index, from, to), steadier: p.Levels[to].Steady - p.Levels[from].Steady);
+                promise: PromiseValue(world, country, p.Index, from, to), lasting: EconomyModel.Change(p, from, to));
         }
         if (!actions) return options;
 

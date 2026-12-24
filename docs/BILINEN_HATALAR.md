@@ -37,7 +37,8 @@ Görülüp sonraya bırakılan kusurlar. Tasarım kararı bekleyen konular burad
 - [ ] **Dünya yüzyıllar içinde kutuplaşıyor.** Ülkelerin görüşleri birbirinden uzaklaşıyor, yaptırımlar 40. yılda ~190 iken 300. yılda ~1.350. İlk yüzyılda belirgin değil.
 - [ ] **Hindistan'da seçim fazla tek taraflı bitebiliyor** (543 sandalyenin 496'sı; onay düzeltmesinden önce 510). *Neden:* çoğunluk sisteminin küp kuralı.
 - [x] **Enflasyon kalıcı olarak değişmiyordu.** Düzeldi (2026-12-24, TASARIM.md §6.9.2): merkez bankası bağımsızlığı ve kalıcı bütçe disiplini yerleşik enflasyonu indirir.
-- [ ] **İşsizlik kalıcı olarak pek değişmiyor.** Yalnızca büyüme olağandan hızlıyken düşüyor, sonra 2027'deki değerine dönüyor (AI ülkelerin %0–2'si hedefe ulaştı). *Olası çözüm:* eğitim ve çalışma hayatı politikaları işsizliğin döndüğü değeri yavaşça kaydırsın (`EconomyModel.Next`), yerleşik enflasyon gibi.
+- [x] **İşsizlik kalıcı olarak pek değişmiyordu.** Düzeldi (2026-12-24, TASARIM.md §6.9.3): eğitim ve çalışma hayatı politikaları yerleşik işsizliği kaydırır.
+- [ ] **Neredeyse her ülke asgari ücreti yükseltiyor** (on yılda 195 ülkenin 175'i). Oyu çok, liderin gördüğü bedeli az: işverenin sadakati biraz düşer, işsizlik yıllar sonra artar. *Olası çözüm:* halkın alıştığı ücretin etkisini azaltmak ya da işverenlerin tepkisini büyütmek (`policies_2027.toml`).
 
 ## Metin
 

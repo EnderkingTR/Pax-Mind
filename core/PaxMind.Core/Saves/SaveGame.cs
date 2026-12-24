@@ -21,7 +21,7 @@ public sealed record SaveHeader(int Version, ulong Seed, string Data, int Day, s
 /// </summary>
 public static class SaveGame
 {
-    public const int Version = 7;
+    public const int Version = 8;
     private static readonly byte[] Magic = "PAXMIND1"u8.ToArray();
 
     /// <summary>The keys everything in the state is counted by. If they differ, numbers would mean other things.</summary>

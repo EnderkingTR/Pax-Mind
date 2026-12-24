@@ -16,7 +16,7 @@
 #   start           level on 1 January 2027 everywhere, then start_in = { "level" = [tags] }
 #   on_remove       added once when the level goes down (taking a benefit away hurts)
 # A switch has:
-#   effects, cost, growth, steady    for "on"
+#   effects, cost, growth, steady, jobs    for "on"
 #   on_name_tr               the "on" level's name (default "Yürürlükte")
 # A policy with levels has:
 #   levels = [ { name_tr, effects, cost, growth }, ... ]   lowest first; level 0 often has none
@@ -29,6 +29,7 @@
 #   growth   change of GDP growth at that level, points
 #   steady   0..0.9, how steady it keeps the money: the share of the inflation above 3% that wears
 #            off for good over about three years (§6.9.2); given up, it comes back
+#   jobs     -0.5..0.5, the same for the unemployment above 4%, over about five years (§6.9.3)
 #
 # Effect fields:
 #   stat      approval (of the leader) | trust (in institutions) | unrest (readiness to protest, §6.11)
@@ -362,11 +363,11 @@ on_remove = [
   { stat = "unrest", value = 0.03, target = { education = ["low"] }, fade = 120, lasting = 0 },
 ]
 levels = [
-  { name_tr = "Yok ya da düşük", growth = 0.1, effects = [
+  { name_tr = "Yok ya da düşük", growth = 0.1, jobs = 0.1, effects = [
     { stat = "approval", value = -0.03, target = { education = ["low"] }, fade = 365, lasting = 0.6 },
     { stat = "loyalty", elite = "business", value = 0.04 } ] },
   { name_tr = "Orta" },
-  { name_tr = "Yüksek", growth = -0.15, effects = [
+  { name_tr = "Yüksek", growth = -0.15, jobs = -0.1, effects = [
     { stat = "approval", value = 0.05, target = { education = ["low", "mid"], age = ["18-29", "30-44", "45-64"] }, fade = 180, lasting = 0.3 },
     { stat = "loyalty", elite = "unions", value = 0.08 },
     { stat = "loyalty", elite = "business", value = -0.07 } ] },
@@ -397,10 +398,11 @@ levels = [
 [labour_flexibility]
 name = "Flexible labour law"
 name_tr = "Esnek çalışma yasası"
-note_tr = "İşe alma ve çıkarma kolaylaşır, kıdem tazminatı azalır. Büyümeye yardım eder; çalışanlar güvencesini kaybeder."
+note_tr = "İşe alma ve çıkarma kolaylaşır, kıdem tazminatı azalır. Büyümeye yardım eder, işsizlik yıllar içinde iner; çalışanlar güvencesini kaybeder."
 area = "labour"
 issue = "economy"
 growth = 0.15
+jobs = 0.15
 effects = [
   { stat = "approval", value = -0.03, target = { age = ["30-44", "45-64"], education = ["low", "mid"] }, fade = 365, lasting = 0.6 },
   { stat = "approval", value = 0.0, lean = [0.04, 0, 0], fade = 365, lasting = 0.8 },
@@ -416,6 +418,7 @@ area = "labour"
 issue = "economy"
 cost = 0.6
 growth = -0.05
+jobs = 0.15
 start_in = { "1" = ["SAU", "KWT", "QAT", "ARE", "OMN", "BHR", "IRQ", "EGY", "ALB", "BIH"] }
 effects = [
   { stat = "approval", value = 0.04, target = { age = ["18-29"] }, fade = 365, lasting = 0.5 },
@@ -450,16 +453,16 @@ on_remove = [
 [education_spending]
 name = "Education spending"
 name_tr = "Eğitim harcaması"
-note_tr = "Okullara ve öğretmenlere ayrılan para. Etkisi yavaş gelir ama kalıcıdır: büyüme uzun vadede artar."
+note_tr = "Okullara ve öğretmenlere ayrılan para. Etkisi yavaş gelir ama kalıcıdır: büyüme artar, iş bulmak kolaylaşır."
 area = "education"
 issue = "economy"
 start = 1
 levels = [
-  { name_tr = "Düşük", cost = -0.6, growth = -0.1, effects = [
+  { name_tr = "Düşük", cost = -0.6, growth = -0.1, jobs = -0.1, effects = [
     { stat = "approval", value = -0.03, target = { age = ["30-44"] }, fade = 365, lasting = 0.6 },
     { stat = "trust", value = -0.02, fade = 365, lasting = 0.6 } ] },
   { name_tr = "Orta" },
-  { name_tr = "Yüksek", cost = 0.8, growth = 0.1, effects = [
+  { name_tr = "Yüksek", cost = 0.8, growth = 0.1, jobs = 0.2, effects = [
     { stat = "approval", value = 0.03, target = { age = ["30-44"] }, fade = 365, lasting = 0.5 },
     { stat = "trust", value = 0.02, target = { education = ["high"] }, fade = 365, lasting = 0.6 },
     { stat = "loyalty", elite = "unions", value = 0.03 } ] },

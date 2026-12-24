@@ -138,6 +138,24 @@ public class GoalTests
     }
 
     [Fact]
+    public void Work_is_found_for_a_player_who_follows_the_hint()
+    {
+        var w = TestMap.NewWorld();
+        var sim = new Simulation(w, 1);
+        var past = Chronicle.Begin(w);
+        int c = C("TUR");
+        var (def, goal) = Offered(w, "TUR", GoalKind.Jobs);
+        for (int d = 0; d < 3650; d++)
+        {
+            foreach (var (key, level, day) in new[] { ("education_spending", 2, 0), ("labour_flexibility", 1, 60), ("public_hiring", 1, 120) })
+                if (d % 180 == day && w.Politics.PolicyLevel(c, w.Politics.Definition.FindPolicy(key)!.Index) != level) sim.Commands.Submit(c, new SetPolicy(key, level));
+            sim.Tick();
+        }
+        var at = National.Of(w, past, def, goal, c);
+        Assert.True(at.Grade == Grade.Met, $"{goal.Start:0.0} -> {goal.Target:0.0}, got {at.Value:0.0}");
+    }
+
+    [Fact]
     public void The_score_survives_being_saved()
     {
         var w = TestMap.NewWorld();

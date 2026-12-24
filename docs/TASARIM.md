@@ -109,7 +109,7 @@ Civ tarzı çoklu zafer koşulları **uygun değil**. Bunun yerine:
 - **Değerlendirme:** her hedef ulaşıldı, kısmen ya da ulaşılmadı sayılır; aynı dönemde öteki ülkeler arasındaki sıra yazılır. Ulaşılan hedef iki, yarım kalan bir puandır; toplamdan "Başarılı bir dönem", "Karışık bir miras", "Kaçırılmış fırsatlar" ya da "Boşa geçen yıllar" çıkar. Paragrafa dönemin en çarpıcı iki olgusu eklenir (gelir sırası, savaşta geçen aylar, alınan ya da yitirilen il, onay, borç).
 - **Erken bitiş:** iktidar düşerse ya da ülke yok olursa değerlendirme o güne göre yapılır. Lider Modundan Devlet Modunda sürdürülen oyunda hedefler ve dönem aynı kalır.
 - **Dönem bitince** aynı oyun sınırsız sürdürülebilir. Sınırsız oyunda değerlendirme ilk yıldan sonra istenen gün alınır.
-- **Ölçüm** (`--goals`, 195 ülke, hedeflerden habersiz AI, seed 1; 10 ve 25 yıl): gelir %11 ve %23, rakip %27 ve %25, borç %41 ve %49, onay %21 ve %26, güven %19 ve %21, işsizlik %0 ve %2, savaştan uzak durmak %67 ve %55 oranında tuttu. Kendiliğinden gelmiyorlar; bir oyuncunun ne kadar zorlanacağı ancak oynanarak görülür.
+- **Ölçüm** (`--goals`, 195 ülke, hedeflerden habersiz AI, seed 1; 10 ve 25 yıl): gelir %11 ve %23, rakip %27 ve %25, borç %41 ve %49, onay %21 ve %26, güven %19 ve %21, savaştan uzak durmak %67 ve %55 oranında tuttu. Yeni kurallarla (§6.9.2, §6.9.3) enflasyon hedefi 10 yılda %25, işsizlik hedefi %0; ikisi de ipucunu izleyen Türkiye denemesinde tutuyor (`GoalTests`). Hedefler kendiliğinden gelmiyor; bir oyuncunun ne kadar zorlanacağı ancak oynanarak görülür.
 - **Kod:** çekirdekte `Goals/` (`GoalDefinition`, `National`, haftalık notları tutan `Chronicle`), `WorldState` dışında; arayüzde `MainGoals.cs`.
 
 ## 6. Toplum Modeli (Milletin Kendisi)
@@ -440,6 +440,19 @@ Kemer sıkma ve temerrüt kendiliğinden olur; oyuncunun ayrı bir kararı yok. 
 - **AI:** aynı kuralla karar verir, bir yıl ilerisini görür. On yılda bağımsız bankası olmayan 60 ülkeden 17'si (seed 2: 12'si) bağımsızlığa geçti, 4 (seed 2: 5) ülke vazgeçti. Bedel sayıları bu dengeye göre seçildi: bedelsizken 39 ülke geçiyordu, %0,4'te 50 ülke vazgeçiyordu.
 - **Uzun koşu** (iki dünya, 100'er yıl): denetçi bulgu yazmadı; yerleşik enflasyondaki kayma ülkelerin onda sekizinde −6 ile +3 puan arasında kaldı, dağılıp gitmiyor.
 - **Arayüz:** Ekonomi, Genel durum: "Fiyatlar nereye gidiyor" altında yerleşik enflasyon ve varacağı yer.
+
+### 6.9.3 Yerleşik işsizlik (2026-12-24; sayılar taslak)
+
+Yerleşik enflasyonla aynı kural (`EconomyModel.JobsSettleAt`, `Indicators.Idle`): işsizliğin büyüme olağanken döndüğü değer artık sabit değil. Politikadaki alan `jobs`: %4 üstündeki işsizliğin silinen (eksiyse eklenen) payı.
+
+- **İndirenler:** yüksek eğitim harcaması (%20), esnek çalışma yasası (%15), kamuya alım (%15), düşük asgari ücret (%10). Birlikte en çok %70.
+- **Yükseltenler:** eğitimde kesinti ve yüksek asgari ücret (%10'ar); kamuya alımı bitirmek. İşsizliğin az olduğu ülkede bütün pay en az 5 puan üzerinden hesaplanır.
+- **Hız:** her ay aradaki farkın 1/60'ı; beş yılda yolun üçte ikisi. Enflasyondan yavaş.
+- **Bedeli** yeni değil: bütçe, sendikaların sadakati ve çalışanların onayı bu politikalarda zaten vardı.
+- **Örnek:** esnek çalışma yasası Güney Afrika'nın işsizliğini iki yılda %32,4'ten %31,4'e indirir, yerleşik değer %28'e gider.
+- **Hedef:** işsizlik hedefi, bütün bu politikalarla o sürede indirilebilecek payın %60'ıdır.
+- **Uzun koşu** (iki dünya, 100'er yıl): denetçi bulgu yazmadı; ortanca işsizlik %5,3'ten 30 yılda %5,3'e, 100 yılda %4,3'e geldi. AI ülkeler çoğunlukla kamuya alımı ve eğitim harcamasını artırıyor.
+- **Arayüz:** Ekonomi, Genel durum: "İşsizlik nereye gidiyor".
 
 ### 6.10 Seçimler (kesinleşti ve ilk sürümü uygulandı, 2026-12-18; takvim ve sayılar taslak)
 
@@ -2236,3 +2249,4 @@ Görülüp sonraya bırakılan kusurlar ayrı dosyada: `docs/BILINEN_HATALAR.md`
 - **2026-12-23:** Bütün ülkelere kamu malı, doğru bayraklar geldi (§12.24); eski sade çizimler kaldırıldı.
 - **2026-12-24:** Ulusal hedefler ve dönem sınırı eklendi (§5.3, §12.25). Kullanıcının kararları: dönemi oyuncu seçer (10, 25 yıl, sınırsız); ülkeye göre önerilenlerden üç hedef seçilir ve değişmez; hedefler yalnızca değerlendirmeye yarar, bonus yok; sonuç hedeflerle birlikte dünyayla kıyas verir.
 - **2026-12-24:** Yerleşik enflasyon eklendi (§6.9.2): merkez bankası bağımsızlığı ve uzun süren bütçe disiplini enflasyonu kalıcı olarak indirir, tersi yükseltir, inerken büyüme yavaşlar. Yeni politika eklenmedi, var olan ikisi anlam kazandı (kural 6). Kayıt sürümü 7; eski kayıtlar açılmaz.
+- **2026-12-24:** Yerleşik işsizlik eklendi (§6.9.3): eğitim harcaması ve çalışma hayatı politikaları işsizliğin döndüğü değeri yıllar içinde kaydırır. Yeni politika yok. Kayıt sürümü 8.

@@ -20,6 +20,7 @@ public partial class Main
     {
         Sheet left = new(), right = new();
         EconomyPast(left, country);
+        JobsAccount(left, country);
         EconomyAccounts(right, country);
         sb.Add(new SplitBlock(left, right, HalfText, HalfText));
     }
@@ -29,6 +30,7 @@ public partial class Main
     {
         EconomyPast(sb, country);
         EconomyAccounts(sb, country);
+        JobsAccount(sb, country);
     }
 
     /// <summary>The numbers over time and what people feel of them.</summary>
@@ -110,10 +112,26 @@ public partial class Main
         AddIf(prices, "Binalar", o.BuildingInflation, -1, Tip("buildings"));
         right.Add(new LedgerBlock(prices, new Entry("Varacağı yer", $"%{Dec(o.InflationTarget)}", Level(e.Inflation - o.InflationTarget, -0.5, 0.5))));
         double settles = o.SteadyPolicy + o.SteadyBudget;
-        string settled = T("settled_inflation", "Yerleşik enflasyon");
-        right.Append(Math.Abs(settles - e.Settled) < 0.5 ? $"[color=#{faint}]{settled} %{Dec(s.Inflation + e.Settled)}, yerinde duruyor.[/color]"
-            : $"[color=#{faint}]{settled} %{Dec(s.Inflation + e.Settled)}. {SteadyCauses(o)} onu birkaç yılda %{Dec(s.Inflation + settles)} dolayına {(settles < e.Settled ? "indirir" : "çıkarır")}.[/color]");
+        Settling(right, "settled_inflation", "Yerleşik enflasyon", s.Inflation + e.Settled, s.Inflation + settles, 0.5, SteadyCauses(o), "birkaç yılda");
     }
+
+    /// <summary>Unemployment as an account: the settled rate and what growth does to it now.</summary>
+    private void JobsAccount(Sheet sb, int country)
+    {
+        var (e, s) = (World.Economy.Of(country), World.Economy.Start(country));
+        var o = EconomyModel.Explain(World, country);
+        sb.Head("İşsizlik nereye gidiyor", Tip("unemployment"), "puan");
+        List<Entry> jobs = [new("Başlangıç işsizliği", $"%{Dec(s.Unemployment)}")];
+        if (Math.Abs(e.Idle) >= 0.05) jobs.Add(new Entry("Yerleşik işsizlikteki değişim", InPoints(e.Idle), -Math.Sign(e.Idle), Tip("settled_unemployment")));
+        if (Math.Abs(o.JobsGrowth) >= 0.05) jobs.Add(new Entry(o.JobsGrowth > 0 ? "Olağandan yavaş büyüme" : "Olağandan hızlı büyüme", InPoints(o.JobsGrowth), -Math.Sign(o.JobsGrowth), Tip("growth")));
+        sb.Add(new LedgerBlock(jobs, new Entry("Varacağı yer", $"%{Dec(o.UnemploymentTarget)}", Level(e.Unemployment - o.UnemploymentTarget, -0.3, 0.3))));
+        Settling(sb, "settled_unemployment", "Yerleşik işsizlik", s.Unemployment + e.Idle, s.Unemployment + o.JobsPolicy, 0.2, "Eğitim ve çalışma hayatı politikaları", "on yılda");
+    }
+
+    /// <summary>Where a settled rate stands, and where it is being taken.</summary>
+    private void Settling(Sheet sb, string term, string name, double now, double to, double least, string who, string when)
+        => sb.Append($"[color=#{InkFaint.ToHtml(false)}]{T(term, name)} %{Dec(now)}" + (Math.Abs(to - now) < least ? ", yerinde duruyor.[/color]"
+            : $". {who} onu {when} %{Dec(to)} dolayına {(to < now ? "indirir" : "çıkarır")}.[/color]"));
 
     /// <summary>Who moves the settled inflation: the central bank, the budget people have got used to, or both.</summary>
     private static string SteadyCauses(EconomyModel.Outlook o)

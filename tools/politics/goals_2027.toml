@@ -51,8 +51,9 @@ icon = "work"
 tip = "unemployment"
 name_tr = "İş bulmak"
 text_tr = "İşsizlik kalıcı olarak düşmeli."
-help_tr = "Büyüme hızlanınca işsizlik düşer. Sanayi, liman ve ulaşım yatırımı en uzun süreli etkiyi yapar."
-numbers = { suit = 0.42, from = 8, steep = 0.01, cut = 0.10, floor = 3 }
+help_tr = "Eğitime yatırım, esnek çalışma yasası ve kamuya alım yerleşik işsizliği yıllar içinde indirir. Hızlı büyüme de bir süre düşürür."
+# reach: share of what schools and labour law could bring down in the term (§6.9.3)
+numbers = { suit = 0.42, from = 7, steep = 0.01, reach = 0.6, least = 0.08 }
 
 [prices]
 measure = "prices"

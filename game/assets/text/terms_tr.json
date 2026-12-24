@@ -143,7 +143,11 @@
     },
     "unemployment": {
       "title": "İşsizlik",
-      "text": "İş arayıp bulamayanların iş gücüne oranı. Büyüme ülkenin olağan hızının altına düşünce artar. Artışı en çok gençler hisseder. Gençlerdeki oran, genel oranla birlikte değişir."
+      "text": "İş arayıp bulamayanların iş gücüne oranı. Büyüme ülkenin olağan hızının altına düşünce artar, sonunda yerleşik işsizliğe döner. Artışı en çok gençler hisseder. Gençlerdeki oran, genel oranla birlikte değişir."
+    },
+    "settled_unemployment": {
+      "title": "Yerleşik işsizlik",
+      "text": "Büyüme olağan hızındayken de iş bulamayanların oranı: aranan beceriler eksiktir ya da işveren yeni işçi almaktan çekinir. Eğitim harcaması, esnek çalışma yasası ve kamuya alım onu yıllar içinde indirir. Yüksek asgari ücret ve eğitimde kesinti yükseltir."
     },
     "budget": {
       "title": "Bütçe",
